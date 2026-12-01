@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (2.0.1-dev)
+
+### Fixed: an Amazon line not yet shipped appeared twice (providers 1.0.4)
+
+On the orders page's line layout, a line not yet shipped has neither a shipment id nor a line id,
+and its parcel was keyed by the line's place on the whole listing. A newer order above it moved
+it, so the same line showed up as a second parcel until the removal grace period took the first
+one away. Such a line is now keyed by its place within its own order (`<order>-line<n>`). Its key
+changes once with this update: the parcel from before is removed after the grace period (6 hours)
+or can be deleted by hand.
+
 ## 2.0.0 (2026-11-28)
 
 The first release of the rewrite. The tags `2.0.0`, `2.0` and `latest` point to it on Docker Hub
