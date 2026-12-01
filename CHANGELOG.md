@@ -2,6 +2,20 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: item pictures as one grid thumbnail
+
+A parcel in the table and an order card show their item pictures as one square thumbnail instead
+of a row of small pictures: one picture fills it, more are laid out as a grid without empty cells
+(up to 2×2 in the table, 3×3 on an order card, where it leads the card in place of the bag icon),
+and the last tile counts the rest ("+3"). Pictures are scaled whole onto white, never cut.
+
+### Faster: sorting by expected delivery and deep order pages
+
+Migration 0034 adds indexes for the expected-date sort and the order list's date; parcel counts are
+one query. On a Raspberry Pi 4 at 10,000 parcels and 5,000 orders the expected-date sort is twice
+as fast (102 ms p95) and orders at offset 2000 about 30 % faster (169 ms); see
+`docs/performance.md`.
+
 ### Fixed: a shop's parcel appeared twice when its tracking number changed
 
 A shop or account connection that first lists a shipment under its own id and later under the

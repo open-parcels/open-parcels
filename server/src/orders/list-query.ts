@@ -1,7 +1,12 @@
-import { sql, type Kysely, type RawBuilder } from "kysely";
+import { sql, type Compilable, type Kysely, type RawBuilder } from "kysely";
 import type { Database } from "../db/schema.js";
 import { orderVisible, parcelVisible } from "../db/visibility.js";
 import { PARCELLESS_ARCHIVE_DAYS, type OrderView } from "../domain/order-lifecycle.js";
+
+/** The order page's query: one more id than the page holds, so the caller knows whether more follow. */
+export type OrderPageQuery = Compilable<{ id: string }> & {
+  execute(): Promise<{ id: string }[]>;
+};
 
 /**
  * The order list's page in one SQL query: each order's status and whether it is archived, derived
@@ -10,11 +15,11 @@ import { PARCELLESS_ARCHIVE_DAYS, type OrderView } from "../domain/order-lifecyc
  * newest first and paged. Nothing is stored, so it cannot drift from the parcels; the database
  * reads the parcels' states once per request instead of handing every order to JavaScript.
  */
-export async function orderPage(
+export function orderPageQuery(
   db: Kysely<Database>,
   page: { readonly view: OrderView; readonly limit: number; readonly offset: number },
   now: Date,
-): Promise<{ readonly ids: string[]; readonly more: boolean }> {
+): OrderPageQuery {
   // The parcels' effective states: a manual status wins over the carrier's (`effectiveStatus`).
   const status = sql<string>`coalesce(parcels.manual_status, parcels.status)`;
   const delivered = sql<number>`(case when parcels.manual_status is null then parcels.delivered
@@ -55,7 +60,7 @@ export async function orderPage(
     when ${total} = 0 then coalesce(orders.placed_at, orders.created_at) <= ${parcellessDue}
     else p.unarchived = 0 end`;
 
-  const rows = await db
+  return db
     .selectFrom("orders")
     .leftJoin(parcels.as("p"), "p.order_id", "orders.id")
     .where("orders.deleted_at", "is", null)
@@ -65,8 +70,15 @@ export async function orderPage(
     .orderBy(sql`coalesce(orders.placed_at, orders.created_at)`, "desc")
     .orderBy("orders.id")
     .limit(page.limit + 1)
-    .offset(page.offset)
-    .execute();
+    .offset(page.offset);
+}
+
+export async function orderPage(
+  db: Kysely<Database>,
+  page: { readonly view: OrderView; readonly limit: number; readonly offset: number },
+  now: Date,
+): Promise<{ readonly ids: string[]; readonly more: boolean }> {
+  const rows = await orderPageQuery(db, page, now).execute();
   return {
     ids: rows.slice(0, page.limit).map((row) => row.id),
     more: rows.length > page.limit,

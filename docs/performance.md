@@ -134,7 +134,44 @@ To repeat it on the Pi, the image alone is not enough: it carries the bundled se
 `seed-scale` and `bench-scale` tools. Build the server on another machine, copy `server/dist` and
 `server/package.json` over, install the production dependencies for arm64 (`npm install
 --omit=dev --ignore-scripts`, then copy `better-sqlite3`, `sharp` and `@img` out of the image),
-and mount them over `/app/server` in the image with `-w /app/server`.
+and mount them over `/app/server` in the image with `-w /app/server`. The image has no npm: run
+the install on another machine with `--os=linux --cpu=arm64` (the server's `vendor/` next to its
+`package.json`), copy `node_modules` over, and replace `better-sqlite3`, `sharp`, `@img` and
+`detect-libc` with the image's.
+
+### Pi, before and after the list indexes (Raspberry Pi 4, 2026-12-02)
+
+Both builds back to back on the same Pi (load 2–3, lower than on 2026-11-28), each on a freshly
+seeded database. "Before" is `783c2b2`; "after" adds migration 0034 (an expression index for the
+expected-date sort, `parcels_expected_desc`, and one for the order list's date, `orders_placed_desc`)
+and counts parcels in one grouped query instead of two.
+
+| Endpoint | Before p50 / p95 / max ms | After p50 / p95 / max ms | KB |
+| --- | --- | --- | --- |
+| parcels, first page (100) | 61 / 92 / 122 | 60 / 110 / 145 | 203 |
+| parcels, web UI page (200 on the way) | 28 / 47 / 57 | 28 / 37 / 65 | 91 |
+| parcels + archived, search and sort by name (200) | 89 / 121 / 137 | 86 / 111 / 120 | 400 |
+| parcels + archived, sort by expected, page at offset 4000 | 151 / 208 / 243 | **74 / 102 / 107** | 397 |
+| parcel counts | 81 / 107 / 115 | 76 / 111 / 117 | 1 |
+| parcels + archived, page at offset 5000 | 50 / 74 / 112 | 43 / 70 / 99 | 204 |
+| parcels, status filter | 13 / 29 / 33 | 26 / 41 / 62 | 21 |
+| parcels + archived, carrier filter | 65 / 113 / 142 | 51 / 72 / 91 | 202 |
+| parcels, active (map) | 26 / 56 / 63 | 27 / 56 / 104 | 91 |
+| orders, open (100) | 106 / 146 / 155 | 114 / 161 / 169 | 101 |
+| orders, web UI page (500) | 99 / 121 / 145 | 107 / 137 / 170 | 101 |
+| orders, all, page at offset 2000 | 156 / 239 / 282 | **112 / 169 / 188** | 178 |
+| returns, open | 23 / 42 / 79 | 21 / 31 / 67 | 3 |
+| calendar, six weeks | 105 / 141 / 159 | 122 / 160 / 219 | 80 |
+| status | 11 / 18 / 19 | 6 / 8 / 9 | 2 |
+| sync from the start (one page) | 93 / 124 / 161 | 94 / 119 / 127 | 228 |
+| sync since a cursor | 90 / 118 / 136 | 94 / 156 / 184 | 220 |
+
+Server memory: 272 / 253 MB after start, 301 MB after all runs for both.
+
+The expected-date sort is twice as fast and the deep order page about 30 % faster; both now stay
+under 200 ms p95 on the Pi. Parcel counts and the open orders did not change beyond the noise:
+on this quieter Pi they were already under 200 ms before (the 300 and 214 ms of 2026-11-28 came
+with load 3–7). Every endpoint is under 200 ms p95 on the Pi in this run.
 
 ## What changed
 

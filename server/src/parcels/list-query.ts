@@ -162,20 +162,17 @@ export async function parcelCounts(db: Kysely<Database>): Promise<ParcelCounts> 
   const active = sql<number>`coalesce(sum(not ${EFFECTIVE_DELIVERED}
     and parcels.archived_at is null), 0)`;
   const delivered = sql<number>`coalesce(sum(${EFFECTIVE_DELIVERED}), 0)`;
-  const [totals, carriers, connections] = await Promise.all([
+  const [carriers, connections] = await Promise.all([
     db
       .selectFrom("parcels")
       .where(parcelVisible)
       .select([
+        "parcels.carrier",
         active.as("active"),
         delivered.as("delivered"),
         sql<number>`coalesce(sum(parcels.archived_at is not null), 0)`.as("archived"),
+        sql<number>`count(*)`.as("parcels"),
       ])
-      .executeTakeFirstOrThrow(),
-    db
-      .selectFrom("parcels")
-      .where(parcelVisible)
-      .select(["parcels.carrier", sql<number>`count(*)`.as("parcels")])
       .groupBy("parcels.carrier")
       .orderBy("parcels.carrier")
       .execute(),
@@ -200,5 +197,17 @@ export async function parcelCounts(db: Kysely<Database>): Promise<ParcelCounts> 
       .groupBy("pc.connection_id")
       .execute(),
   ]);
-  return { ...totals, carriers, connections };
+  const totals = carriers.reduce(
+    (sum, carrier) => ({
+      active: sum.active + carrier.active,
+      delivered: sum.delivered + carrier.delivered,
+      archived: sum.archived + carrier.archived,
+    }),
+    { active: 0, delivered: 0, archived: 0 },
+  );
+  return {
+    ...totals,
+    carriers: carriers.map(({ carrier, parcels }) => ({ carrier, parcels })),
+    connections,
+  };
 }

@@ -34,6 +34,7 @@ import * as m0030 from "./migrations/0030-imported.js";
 import * as m0031 from "./migrations/0031-consumers.js";
 import * as m0032 from "./migrations/0032-ha-marker-fingerprints.js";
 import * as m0033 from "./migrations/0033-installs.js";
+import * as m0034 from "./migrations/0034-scale-list-indexes.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -74,6 +75,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0031-consumers": m0031,
   "0032-ha-marker-fingerprints": m0032,
   "0033-installs": m0033,
+  "0034-scale-list-indexes": m0034,
 };
 
 const staticProvider: MigrationProvider = {

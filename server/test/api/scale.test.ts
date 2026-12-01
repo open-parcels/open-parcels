@@ -7,6 +7,8 @@ import { loadConfig } from "../../src/config.js";
 import { migrateToLatest, openDatabase } from "../../src/db/database.js";
 import { orderVisible, parcelVisible } from "../../src/db/visibility.js";
 import { seedScale } from "../../src/tools/seed-scale.js";
+import { parcelPageQuery } from "../../src/parcels/list-query.js";
+import { orderPageQuery } from "../../src/orders/list-query.js";
 import type { App } from "../../src/api/app.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
@@ -141,6 +143,28 @@ describe("query plans at scale", () => {
     expect(detail).not.toContain("TEMP B-TREE");
     // The hidden set is a list subquery computed once, not a check per parcel.
     expect(detail).toContain("LIST SUBQUERY");
+  });
+
+  it("sorts expected dates by the matching expression index", async () => {
+    const detail = await plan(
+      parcelPageQuery(
+        context.services.db,
+        { includeArchived: true, sort: { key: "expected", desc: true }, limit: 200 },
+        "tracking_number",
+      ),
+    );
+    expect(detail).toContain("USING INDEX parcels_expected_desc");
+  });
+
+  it("pages orders along the placed-date index", async () => {
+    const detail = await plan(
+      orderPageQuery(
+        context.services.db,
+        { view: "open", limit: 100, offset: 0 },
+        new Date("2026-11-20T12:00:00Z"),
+      ),
+    );
+    expect(detail).toContain("USING INDEX orders_placed_desc");
   });
 
   it("checks order visibility once per query", async () => {

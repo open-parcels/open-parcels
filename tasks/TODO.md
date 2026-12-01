@@ -32,11 +32,13 @@ Groups 1–24 are shipped (see `DONE.md`). Left, optional:
       phone: the parcels table (scrolls, maybe cards), the split map/list pages and Leaflet's
       controls, FullCalendar's week/day views, the sign-in dialog's steps, the Settings place
       picker map, and Safari's dialog height (`100dvh`)
-- [x] Performance follow-ups (`docs/performance.md`, "Left as it is"): the parcel list is
-      searched, sorted, counted and paged in SQL, the map and the Connections page read only what
-      they show (NAS, 2026-11-26). Measured on the Pi 4 (2026-11-28): everyday lists 71–176 ms
-      p95; four endpoints at 214–362 ms p95 (sort by expected at offset 4000, parcel counts,
-      orders open and at offset 2000), over the NAS target of 200 ms
+- [x] Performance measurement (`docs/performance.md`): the parcel list is searched, sorted, counted
+      and paged in SQL, the map and Connections page read only what they show (NAS, 2026-11-26);
+      Pi 4 benchmark 2026-11-28 (four endpoints over 200 ms p95)
+- [x] Owner-requested Pi optimizations (2026-11-29, finished 2026-12-02): migration 0034's
+      expression indexes for the expected-date sort and the order list's date, parcel counts in one
+      grouped query. Pi before/after in `docs/performance.md`: expected sort 208 -> 102 ms p95, orders
+      at offset 2000 239 -> 169 ms; every endpoint under 200 ms p95 on the Pi
 - [x] Release 2.0.0 (2026-11-28, `ea86927`): changelog with the version 1 upgrade note, GitHub
       release with `openapi-2.0.0.json`, tags `2.0.0`, `2.0`, `latest` on Docker Hub and GHCR,
       website and the NAS's Unraid template on `:latest`, HA app 2.0.0.1 on the release
@@ -49,11 +51,17 @@ Groups 1–24 are shipped (see `DONE.md`). Left, optional:
       `backup_exclude` may want `backups/` once backups are on by default
 
 - [ ] Provider logos beyond the eight from simple-icons (`server/logos/manifest.json`): add
-      carriers' official logos from their press/brand pages where the terms allow, recording the
-      source per file; until then the picker shows monograms. Checked 2026-11-26: simple-icons
-      16.38.1 has no further mark of our providers (only Deutsche Post, covered by DHL). Left:
-      each carrier's brand page, one by one; where the terms only allow use with permission, the
-      carrier's written permission (owner)
+      carriers' official logos only where terms clearly permit, recording the source per file;
+      until then the picker shows monograms. Checked official USPS, UPS, Canada Post, DHL and FedEx
+      policy/brand pages on 2026-11-29: none clearly grants general use in this app (USPS and
+      Canada Post require review/limited use; UPS and FedEx portal pages do not grant permission;
+      DHL guidance was inconclusive). No new logos added. Sources: USPS
+      <https://about.usps.com/what/business-services/rights-permissions/logo-trademark-usage.htm>,
+      Canada Post <https://origin-www.canadapost.ca/cpc/en/our-company/media-centre/canada-post-logos.page>,
+      UPS <https://brand.ups.com/us/en/register.html>, FedEx
+      <https://brandfolder.com/portals/fedex-external>, DHL
+      <https://www.brandhub.dhl/dhl/en/guides/design-basics/logo-and-claim.html>. Continue carrier
+      by carrier; where use requires permission, the owner must obtain it.
 - [ ] Connection picker: look at it on a real phone (full-height dialog via `:has(.picker)`)
 
 ## 2b. Early groundwork for decision record 0004 (do soon: shapes the API and data model)
@@ -66,18 +74,9 @@ image are shipped (see `DONE.md`). Left:
 
 ## 3. Provider rewrite (decision record draft 0002, provider ecosystem)
 
-- [ ] Themes: replace the light/dark-only setting with installable themes. Two separate settings:
-      Theme (default, installed themes) and Mode (Automatic from device / Light / Dark); a theme
-      may ship a light and a dark variant (Automatic follows the device), or one variant that
-      fixes the mode. A theme is declarative only (design tokens: colours, fonts, radius, spacing,
-      map style, logo/icons; no JS, no external URLs — bundled assets only, CSP stays strict), so
-      community themes can't run code or leak data. Distributed standalone or inside a provider
-      repo (the repo manifest lists themes), installed from the providers page with the same tiers
-      and trust warnings. Precondition: the web UI must use design tokens (CSS custom properties)
-      everywhere, no hard-coded colours. Built (`docs/themes.md`): tokens everywhere, the two
-      settings with migration, manifest format 1 with contrast and file checks, the repo
-      manifest's `themes:` list, the default and the example theme, and installing themes from
-      git repositories on the Providers page (2026-11-26).
+- [x] Themes: installable themes, separate Theme and Mode settings, declarative validated manifests,
+      bundled assets, repository manifest and Providers page installation shipped 2026-11-26
+      (`c3461db`; details in `docs/themes.md` and `DONE.md`).
 - [x] Email routing: inboxes dispatch matching emails to providers' `parseEmail` (sender domain +
       DKIM/DMARC check, `OPENPARCELS_EMAIL_ROUTING` on by default); design note §3
 - [ ] Email routing follow-ups (0002 §2.14): subject/body filters and priority, per-route switches
