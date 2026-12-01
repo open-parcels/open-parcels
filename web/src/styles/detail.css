@@ -267,38 +267,87 @@
   margin: 0;
 }
 
+/*
+ * Item pictures as one square thumbnail (components/ItemPictures.tsx). `data-tiles` (1 to 9) picks
+ * a layout without empty cells: 2 side by side, 3 one tall beside two, 4 a 2×2 grid, 5 one tall
+ * beside four, 6 a 3×2 grid, 7 to 9 a 3×3 grid whose last tile takes the rest of its row.
+ */
 .item-pictures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  flex: none;
+  width: 88px;
+  aspect-ratio: 1;
+  gap: 2px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel-border);
+  grid-template: 1fr / 1fr;
 }
 
 .item-pictures.small {
-  gap: 6px;
+  width: 44px;
+  gap: 1px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+}
+
+.item-pictures[data-tiles="2"] {
+  grid-template: 1fr / 1fr 1fr;
+}
+
+.item-pictures[data-tiles="3"],
+.item-pictures[data-tiles="4"] {
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+
+.item-pictures[data-tiles="5"],
+.item-pictures[data-tiles="6"] {
+  grid-template: 1fr 1fr / repeat(3, 1fr);
+}
+
+.item-pictures[data-tiles="7"],
+.item-pictures[data-tiles="8"],
+.item-pictures[data-tiles="9"] {
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+}
+
+.item-pictures[data-tiles="3"] > span:first-child,
+.item-pictures[data-tiles="5"] > span:first-child {
+  grid-row: span 2;
+}
+
+.item-pictures[data-tiles="7"] > span:last-child {
+  grid-column: span 3;
+}
+
+.item-pictures[data-tiles="8"] > span:last-child {
+  grid-column: span 2;
 }
 
 .item-pictures > span {
-  width: 56px;
-  height: 56px;
-  border-radius: 8px;
-  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
   background: var(--tint-strong);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.item-pictures.small > span {
-  width: 32px;
-  height: 32px;
-  font-size: 0.75rem;
-  border: 1px solid var(--panel-border);
+.item-pictures-more {
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
+.item-pictures.small .item-pictures-more {
+  font-size: 0.65rem;
+}
+
+/* Shop pictures show the product on white: scaled whole into its tile, never cut. */
 .item-pictures img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #fff;
 }
 
 .order-progress {

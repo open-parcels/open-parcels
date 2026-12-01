@@ -16,10 +16,15 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
   const titleId = `order-${order.id}`;
   const summary = orderSummary(order);
   const shop = useProviderName(order.shop);
+  const pictured = order.items.some((item) => item.image_url !== null);
   return (
     <section className="glass-panel order-card" aria-labelledby={titleId}>
       <div className="order-head">
-        <ShoppingBag size={20} className="page-icon" aria-hidden="true" />
+        {pictured ? (
+          <ItemPictures items={order.items} size="large" />
+        ) : (
+          <ShoppingBag size={20} className="page-icon" aria-hidden="true" />
+        )}
         <div className="order-head-text">
           <h2 id={titleId}>
             <Link to="/orders/$orderId" params={{ orderId: order.id }}>
@@ -33,7 +38,6 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
         <OrderBadges order={order} />
       </div>
       {summary === "" ? null : <div className="muted">{summary}</div>}
-      <ItemPictures items={order.items} limit={6} size="large" />
       <OrderProgress order={order} />
       <OrderParcels order={order} />
     </section>

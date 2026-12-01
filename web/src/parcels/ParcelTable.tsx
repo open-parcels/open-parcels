@@ -44,7 +44,7 @@ const COLUMNS = [
             </>
           )}
         </span>
-        <ItemPictures items={info.row.original.items} limit={3} size="small" />
+        <ItemPictures items={info.row.original.items} size="small" />
       </Link>
     ),
   }),
