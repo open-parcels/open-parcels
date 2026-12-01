@@ -85,6 +85,34 @@ export async function findParcel(
 }
 
 /**
+ * The parcel a shop or account connection already lists under the same reference, for a snapshot
+ * whose tracking number changed: a shop that first names a shipment by its own id and later by the
+ * carrier's number reports one parcel, not two. Only that connection's own primary listing counts,
+ * and only a parcel of the same carrier that was not removed.
+ */
+export async function findListedParcel(
+  trx: Trx,
+  connection: Pick<ConnectionRow, "id" | "kind">,
+  carrier: string,
+  externalRef: string | null,
+): Promise<ParcelRow | undefined> {
+  if (externalRef === null || (connection.kind !== "shop" && connection.kind !== "account")) {
+    return undefined;
+  }
+  return trx
+    .selectFrom("parcels")
+    .innerJoin("parcel_connections", "parcel_connections.parcel_id", "parcels.id")
+    .selectAll("parcels")
+    .where("parcel_connections.connection_id", "=", connection.id)
+    .where("parcel_connections.external_ref", "=", externalRef)
+    .where("parcel_connections.role", "=", "primary")
+    .where("parcels.carrier", "=", carrier)
+    .where("parcels.removed_at", "is", null)
+    .orderBy("parcels.first_seen_at")
+    .executeTakeFirst();
+}
+
+/**
  * A shop that reports a carrier's code without naming the carrier (an unmapped carrier code, a
  * page without tracking details) still hands the parcel off: when exactly one parcel of another
  * carrier has the same code, the shop's snapshot becomes a hand-off to it.

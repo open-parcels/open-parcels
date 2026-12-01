@@ -2,6 +2,19 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Fixed: a shop's parcel appeared twice when its tracking number changed
+
+A shop or account connection that first lists a shipment under its own id and later under the
+carrier's number (Amazon, once the tracking page names it) made a second parcel, the first one
+only going away after the removal grace period. The server now also finds the parcel by the
+connection's own reference for that listing and gives it the new number.
+
+### Fixed: Amazon lines not yet shipped still appeared twice (providers 1.0.5)
+
+Amazon reorders an order's lines between reads, so keying a line by its place in the order
+(providers 1.0.4) still moved it to a new parcel. Such a line is now keyed by its item (`<order>-`
+and a short hash of its title). Its key changes once more with this update.
+
 ### Fixed: an Amazon line not yet shipped appeared twice (providers 1.0.4)
 
 On the orders page's line layout, a line not yet shipped has neither a shipment id nor a line id,

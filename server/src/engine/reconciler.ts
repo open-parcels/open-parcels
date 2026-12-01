@@ -21,6 +21,7 @@ import { utcSnapshot } from "./utc.js";
 import { normaliseTrackingNumber } from "./tracking-number.js";
 import {
   adoptShopTwin,
+  findListedParcel,
   findParcel,
   foldShopDuplicate,
   foldStoredTwins,
@@ -394,6 +395,9 @@ export class Reconciler {
     const now = isoNow(this.clock);
 
     let existing = await findParcel(trx, key.carrier, key.trackingNumber);
+    if (existing === undefined && snapshot.handoff === null) {
+      existing = await findListedParcel(trx, connection, key.carrier, snapshot.externalRef);
+    }
     if (snapshot.handoff !== null) {
       existing = await foldShopDuplicate(trx, this.#twinEnv(), snapshot, existing);
     }
@@ -448,6 +452,8 @@ export class Reconciler {
         .updateTable("parcels")
         .set({
           ...stateColumns(after),
+          // Found by its listing under a new number: the parcel takes the number it has now.
+          tracking_number: key.trackingNumber,
           order_id: orderId ?? existing.order_id,
           last_seen_at: now,
           updated_at: now,
