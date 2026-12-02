@@ -19,6 +19,13 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [ ] Courier map: log why a reading gave nothing (no token, no session, `success: false`), and
       make `OPENPARCELS_LOG_LEVEL` apply live (changing it in Settings had no effect, 2026-12-02).
 
+- [ ] Home postcode for providers (owner 2026-12-02): the Home lookup in Settings (Nominatim)
+      asks for `addressdetails=1` and keeps the postcode and country with Home (shown, editable).
+      Providers that declare it in their manifest get `{ postcode, country }` in their context;
+      postcode-keyed carriers (GLS, Mondial Relay, bpost, Evri, Colis Privé, Dynalogic, Paack,
+      Tipsa, Trunkrs) use it when their connection has none; a connection's own postcode wins.
+      Settle OP-115 (`postcode` vs `postalCode`) with one name and a config migration.
+
 ## 1. Core hardening (server + web, audit "Now" items not yet shipped)
 
 Groups 1–24 are shipped (see `DONE.md`). Left, optional:
