@@ -99,10 +99,15 @@ describe("an order's lines that ship", () => {
       line("SHIP0000001", "ORDER-2/SHIP0000001", ["Siren", "Bulbs"]),
       line("ORDER-2-cccc", "ORDER-2/ORDER-2-cccc", ["Shaver head"]),
     ];
-    expect((await run()).map((row) => row.tracking_number)).toEqual([
-      "ORDER-2-cccc",
-      "SHIP0000001",
-    ]);
+    const parcels = await run();
+    expect(parcels.map((row) => row.tracking_number)).toEqual(["ORDER-2-cccc", "SHIP0000001"]);
+    // The order's lines are in the shipment now, not in no parcel.
+    const lines = await context.services.db
+      .selectFrom("order_items")
+      .select(["title", "parcel_id"])
+      .where("title", "in", ["Siren", "Bulbs"])
+      .execute();
+    expect(lines.map((row) => row.parcel_id)).toEqual([parcels[1]?.id, parcels[1]?.id]);
   });
 
   it("stay when two listed parcels carry their item (which one is not clear)", async () => {

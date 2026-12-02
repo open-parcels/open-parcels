@@ -20,7 +20,7 @@ export const map = {
   away: (distance: string) => `${distance} away`,
   unavailable: "Location map not available",
   unavailableHint:
-    "This parcel has no place on the map yet. Its updates still appear in the history.",
+    "This parcel has no place on the map yet. Its updates still appear in the timeline.",
   parcelRoute: "Parcel route",
   approximatePlace: "Approximate place",
   courier: "Courier",

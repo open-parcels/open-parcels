@@ -20,7 +20,7 @@ export const map: Messages["map"] = {
   away: (distance) => `${distance} entfernt`,
   unavailable: "Karte nicht verfügbar",
   unavailableHint:
-    "Dieses Paket hat noch keinen Ort auf der Karte. Seine Ereignisse erscheinen weiterhin im Verlauf.",
+    "Dieses Paket hat noch keinen Ort auf der Karte. Seine Ereignisse erscheinen weiterhin im Zeitverlauf.",
   parcelRoute: "Weg des Pakets",
   approximatePlace: "Ungefährer Ort",
   courier: "Zusteller",

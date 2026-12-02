@@ -41,7 +41,8 @@ line under it. Details without a value (pickup point, sender, order) are left ou
 A line not shipped yet is its own parcel until Amazon lists the shipment it goes out in. The line's
 parcel then waited for the removal grace period (6 hours) beside the shipment. Once a complete
 listing no longer has it and exactly one listed parcel of the same order carries all its items,
-it is now folded into that shipment at once, history and timeline included.
+it is now folded into that shipment at once, history and timeline included. A folded parcel's
+order lines now move to the parcel it is folded into (they were left in no parcel).
 
 ### Fixed: an order showed the bag icon although its parcels had item pictures
 

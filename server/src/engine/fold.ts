@@ -122,6 +122,13 @@ export async function foldParcel(
     })
     .where("id", "=", target.id)
     .execute();
+  // The order's lines that were in the duplicate are in the target now (deleting the duplicate
+  // would otherwise leave them in no parcel).
+  await trx
+    .updateTable("order_items")
+    .set({ parcel_id: target.id })
+    .where("parcel_id", "=", duplicate.id)
+    .execute();
   const gone = await new ParcelRepository(trx, presentation).get(duplicate.id);
   await trx.deleteFrom("parcels").where("id", "=", duplicate.id).execute();
   if (gone !== undefined) {
