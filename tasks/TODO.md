@@ -13,12 +13,8 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [x] Courier map: logs why a reading gave nothing. The log level did apply live; nothing on that
       path logged at all.
 
-- [ ] Home postcode for providers (owner 2026-12-02): the Home lookup in Settings (Nominatim)
-      asks for `addressdetails=1` and keeps the postcode and country with Home (shown, editable).
-      Providers that declare it in their manifest get `{ postcode, country }` in their context;
-      postcode-keyed carriers (GLS, Mondial Relay, bpost, Evri, Colis Privé, Dynalogic, Paack,
-      Tipsa, Trunkrs) use it when their connection has none; a connection's own postcode wins.
-      Settle OP-115 (`postcode` vs `postalCode`) with one name and a config migration.
+- [x] Home postcode for providers (`1d4afbd`, providers 1.0.8): from the Home search, editable;
+      `home_postcode` providers get it for Home's country; OP-115 settled
 
 ## 1. Core hardening (server + web, audit "Now" items not yet shipped)
 
