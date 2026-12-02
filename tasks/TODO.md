@@ -5,34 +5,6 @@ users. Work top to bottom; move an item to `WIP.md` when starting it and to `DON
 commit) when it is shipped. Ids refer to the audits (`OP-` server, `RU-` rules, `HA-` Home
 Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website, `GH-` org profile).
 
-## 0. Owner requests (2026-12-02), do first
-
-- [ ] Timeline: rename "Tracking history" to "Timeline" and make it the whole story of a parcel,
-      oldest first: the order events (placed, accepted/processed, shipped) always come first, then
-      the carrier's tracking events, the live delivery events (stops away: "2 stops away",
-      "1 stop away"), and everything after arrival (returns, refunds). Live events must be kept
-      (with their time) so later predictions can learn how long the driver usually takes.
-- [ ] ETA prediction from history: learn from past parcels how long it usually takes from one
-      step to the next (per carrier: e.g. "out for delivery" to "delivered", "in delivery depot"
-      to "out for delivery", stops away to delivered) and predict when this parcel arrives. When
-      the prediction differs a lot from the carrier/shop expected date, show it in its own box
-      ("Usually arrives at …") on the parcel page.
-- [ ] One picture per parcel and per order made from its item pictures: the server composes the
-      item pictures into one image (1 item: just that picture; 2: side by side; 3: two on top, the
-      third across the whole bottom; more: a smart grid), and it replaces the shop/carrier
-      monogram ("AMA") as the parcel's and order's picture wherever one is shown (lists, cards,
-      detail headers). A parcel uses only the items in that parcel (knee socks parcel: only the
-      knee socks picture); the order uses all its items. Without item pictures the logo/monogram
-      stays.
-- [ ] Parcel page "Carrier lookup" says "Waiting for the carrier, not asked yet" although the
-      parcel has tracking events (Amazon parcel `DE6135369185`, 2026-12-02): find out why and
-      show what is really going on (e.g. tracking comes from the shop).
-- [ ] Parcel page details: hide rows that have no value (Pickup point "—", Sender "—").
-- [ ] Parcel page fits one browser window at any size: header, map and side panel stay on screen,
-      only the panel content scrolls.
-- [ ] Parcel page header: a long title gets a smaller font, and the "Mark delivered" button and
-      the status pill go on their own line instead of squeezing next to a three-line title.
-
 ## 1. Core hardening (server + web, audit "Now" items not yet shipped)
 
 Groups 1–24 are shipped (see `DONE.md`). Left, optional:

@@ -2,6 +2,23 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2026-12-02
+
+Owner requests of 2026-12-02 (`4d5b4cc`):
+
+- Timeline (was "Tracking history"): order placed and status changes first, then scans, courier-map
+  updates ("2 stops away", with the courier's position, owner's decision) and returns and refunds,
+  oldest first; kept in `timeline_entries` (migration 0035)
+- "Usually arrives": learned from earlier parcels' times from the same step to delivery: by the
+  courier's distance from home and stops left, by place (one depot takes longer than another,
+  owner), then by step for the carrier and all carriers; its own box when far from the expected date
+- One picture per parcel and order drawn by the server from its items' pictures (3 = two on top,
+  one across the bottom) in place of the "AMA" monogram everywhere; `GET /api/v1/orders/{id}/picture`
+- Carrier lookup "waiting for the carrier, not asked yet" on Amazon parcels: listed by the carrier's
+  own shop now counts as found
+- Parcel page: empty details hidden; fits the window also with the reader-password notice; long
+  titles smaller, "Mark delivered" and the status on their own line
+
 ## 2026-11-28
 
 - Release 2.0.0 (`ea86927`, tag `2.0.0`): images `2.0.0`, `2.0`, `latest` (and `dev`) for amd64
