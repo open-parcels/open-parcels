@@ -86,6 +86,7 @@ function baseFor(call: ConnectionCall, broker: Broker): BaseContext {
   let session = call.session;
   return {
     connectionId: call.connectionId,
+    home: call.home ?? null,
     http,
     clock,
     logger: loggerFor(broker),

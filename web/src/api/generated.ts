@@ -1336,6 +1336,17 @@ export type GetApiV1Settings200Home = {
    * @nullable
    */
   label: string | null;
+  /**
+   * @minLength 2
+   * @maxLength 12
+   * @nullable
+   */
+  postcode: string | null;
+  /**
+   * @nullable
+   * @pattern ^[A-Z]{2}$
+   */
+  country: string | null;
 } | null;
 
 /**
@@ -1371,6 +1382,17 @@ export type PutApiV1SettingsHomeBody = {
    * @nullable
    */
   label?: string | null;
+  /**
+   * @minLength 2
+   * @maxLength 12
+   * @nullable
+   */
+  postcode?: string | null;
+  /**
+   * @nullable
+   * @pattern ^[A-Z]{2}$
+   */
+  country?: string | null;
 };
 
 /**
@@ -1392,6 +1414,17 @@ export type PutApiV1SettingsHome200 = {
    * @nullable
    */
   label: string | null;
+  /**
+   * @minLength 2
+   * @maxLength 12
+   * @nullable
+   */
+  postcode: string | null;
+  /**
+   * @nullable
+   * @pattern ^[A-Z]{2}$
+   */
+  country: string | null;
 };
 
 export type PutApiV1SettingsParcelLabelBodyParcelLabel = "tracking_number" | "items";
@@ -1419,6 +1452,17 @@ export type PutApiV1SettingsParcelLabel200Home = {
    * @nullable
    */
   label: string | null;
+  /**
+   * @minLength 2
+   * @maxLength 12
+   * @nullable
+   */
+  postcode: string | null;
+  /**
+   * @nullable
+   * @pattern ^[A-Z]{2}$
+   */
+  country: string | null;
 } | null;
 
 /**
@@ -1869,6 +1913,10 @@ export type GetApiV1Geocode200Item = {
   label: string;
   latitude: number;
   longitude: number;
+  /** @nullable */
+  postcode: string | null;
+  /** @nullable */
+  country: string | null;
 };
 
 /**
@@ -2330,6 +2378,8 @@ export type GetApiV1Parcels200Item = {
   pickup: boolean;
   /** @nullable */
   pickup_point: string | null;
+  /** @nullable */
+  delivery_photo: string | null;
   history: GetApiV1Parcels200ItemHistoryItem[];
   /** @nullable */
   url: string | null;
@@ -2671,6 +2721,8 @@ export type PostApiV1Parcels201 = {
   pickup: boolean;
   /** @nullable */
   pickup_point: string | null;
+  /** @nullable */
+  delivery_photo: string | null;
   history: PostApiV1Parcels201HistoryItem[];
   /** @nullable */
   url: string | null;
@@ -3273,6 +3325,8 @@ export type GetApiV1ParcelsId200 = {
   pickup: boolean;
   /** @nullable */
   pickup_point: string | null;
+  /** @nullable */
+  delivery_photo: string | null;
   history: GetApiV1ParcelsId200HistoryItem[];
   /** @nullable */
   url: string | null;
@@ -3684,6 +3738,8 @@ export type PatchApiV1ParcelsId200 = {
   pickup: boolean;
   /** @nullable */
   pickup_point: string | null;
+  /** @nullable */
+  delivery_photo: string | null;
   history: PatchApiV1ParcelsId200HistoryItem[];
   /** @nullable */
   url: string | null;
@@ -10565,6 +10621,8 @@ export type GetApiV1Sync200ParcelsItem = {
   /** @nullable */
   pickup_point: string | null;
   /** @nullable */
+  delivery_photo: string | null;
+  /** @nullable */
   url: string | null;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
@@ -13476,6 +13534,24 @@ export const getApiV1ParcelsIdPicture = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<void> => {
   return apiFetch<void>(getGetApiV1ParcelsIdPictureUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetApiV1ParcelsIdDeliveryPhotoUrl = (id: string) => {
+  return `/api/v1/parcels/${id}/delivery-photo`;
+};
+
+/**
+ * Kept when a connection first reports it (the carrier's address expires). 404 when the parcel has none or the photo was pruned from the delivery-photo cache.
+ * @summary The carrier's proof-of-delivery photo, as this server kept it.
+ */
+export const getApiV1ParcelsIdDeliveryPhoto = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getGetApiV1ParcelsIdDeliveryPhotoUrl(id), {
     ...options,
     method: "GET",
   });

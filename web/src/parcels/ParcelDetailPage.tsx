@@ -28,6 +28,7 @@ import {
 import { ArchivedBadge, LookupBadge } from "./badges";
 import { formatDistance } from "../lib/geo";
 import { safeHref } from "../lib/links";
+import { apiUrl } from "../api/fetcher";
 import { useHome } from "../settings/home";
 import { kmToHome } from "./distance";
 import { useIsAdmin } from "../auth/session";
@@ -121,6 +122,17 @@ function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
         </div>
         <div className="eta-value">{when}</div>
       </div>
+      {done && parcel.delivery_photo !== null ? (
+        <a
+          className="delivery-photo"
+          href={apiUrl(parcel.delivery_photo)}
+          target="_blank"
+          rel="noreferrer noopener"
+          title={t.parcels.deliveryPhoto}
+        >
+          <img src={apiUrl(parcel.delivery_photo)} alt={t.parcels.deliveryPhoto} loading="lazy" />
+        </a>
+      ) : null}
     </div>
   );
 }

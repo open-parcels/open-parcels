@@ -186,3 +186,20 @@
   background: color-mix(in srgb, var(--yellow) 15%, transparent);
   border-color: color-mix(in srgb, var(--yellow) 25%, transparent);
 }
+
+/* Home's postcode and country: two short fields and a button, the help text on its own line. */
+.postcode-row {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.postcode-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.postcode-row p {
+  flex-basis: 100%;
+  margin: 0;
+}

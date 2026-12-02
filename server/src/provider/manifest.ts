@@ -135,6 +135,11 @@ const providerManifestSchema = z.strictObject({
     session: z.boolean(),
     /** Overrides the honest User-Agent (the value and its reason are in the code). */
     user_agent: z.boolean(),
+    /**
+     * Gets the owner's home postcode and country (Settings → Home) in its context, for carriers
+     * that look parcels up by the recipient's postcode. Off unless declared.
+     */
+    home_postcode: z.boolean().optional(),
   }),
   /**
    * The emails it reads (`parseEmail`): inboxes hand it the emails from these sender domains that

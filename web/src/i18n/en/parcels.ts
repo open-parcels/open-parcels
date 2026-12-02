@@ -64,6 +64,7 @@ export const parcels = {
   pending: "Pending information",
   pendingAway: (away: string) => `Pending information (${away})`,
   deliveryDate: "Delivery date",
+  deliveryPhoto: "Delivery photo",
   expectedDelivery: "Expected delivery",
   history: "Timeline",
   noHistory: "Nothing has happened yet.",

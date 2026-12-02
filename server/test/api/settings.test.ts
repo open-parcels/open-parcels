@@ -34,7 +34,8 @@ describe("home location", () => {
       headers,
       payload: home,
     });
-    expect(put.json()).toEqual(home);
+    // Postcode and country are filled from the address search; unset here.
+    expect(put.json()).toEqual({ ...home, postcode: null, country: null });
     expect((await app.inject({ url: "/api/v1/settings", headers })).json()).toMatchObject({ home });
 
     const bad = await app.inject({
@@ -75,14 +76,29 @@ describe("home location", () => {
         return Promise.resolve(new Response("busy", { status: 503 }));
       }
       return Promise.resolve(
-        Response.json([{ display_name: "Example Town, Nowhere", lat: "50.5", lon: "8.25" }]),
+        Response.json([
+          {
+            display_name: "Example Town, Nowhere",
+            lat: "50.5",
+            lon: "8.25",
+            address: { postcode: " 12345 ", country_code: "de" },
+          },
+        ]),
       );
     });
     const found = await app.inject({ url: "/api/v1/geocode?q=Example%20Town", headers });
     expect(found.json()).toEqual([
-      { label: "Example Town, Nowhere", latitude: 50.5, longitude: 8.25 },
+      {
+        label: "Example Town, Nowhere",
+        latitude: 50.5,
+        longitude: 8.25,
+        postcode: "12345",
+        country: "DE",
+      },
     ]);
     expect(seen[0]?.hostname).toBe("nominatim.openstreetmap.org");
+    // The address details carry the postcode and country for Home.
+    expect(seen[0]?.searchParams.get("addressdetails")).toBe("1");
 
     const failed = await app.inject({ url: "/api/v1/geocode?q=broken", headers });
     expect(failed.statusCode).toBe(502);

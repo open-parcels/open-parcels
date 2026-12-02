@@ -32,6 +32,8 @@ export interface CallBase {
   readonly connectionId: string;
   /** The core's time when the call started; the guest's clock moves with each answered hop. */
   readonly now: number;
+  /** The owner's home postcode, only for providers that declare `home_postcode`. */
+  readonly home?: { readonly postcode: string; readonly country: string | null } | null;
 }
 
 /** A connection call: config, secret and session travel with it; the child keeps none. */

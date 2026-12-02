@@ -58,6 +58,7 @@ export type NotFoundResource =
   | "sign_in"
   | "setting"
   | "pictures"
+  | "delivery_photo"
   | "job"
   | "consumer";
 export type InvalidConnectionReason =

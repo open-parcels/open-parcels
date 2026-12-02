@@ -2830,12 +2830,27 @@
                           "nullable": true,
                           "type": "string",
                           "maxLength": 300
+                        },
+                        "postcode": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 12
+                        },
+                        "country": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$"
                         }
                       },
                       "required": [
                         "latitude",
                         "longitude",
-                        "label"
+                        "label",
+                        "postcode",
+                        "country"
                       ],
                       "additionalProperties": false,
                       "description": "Where parcels go: centres the maps and gives distances. Set by the user."
@@ -2889,6 +2904,19 @@
                     "nullable": true,
                     "type": "string",
                     "maxLength": 300
+                  },
+                  "postcode": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 12
+                  },
+                  "country": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
                   }
                 },
                 "required": [
@@ -2924,12 +2952,27 @@
                       "nullable": true,
                       "type": "string",
                       "maxLength": 300
+                    },
+                    "postcode": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 12
+                    },
+                    "country": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
                     }
                   },
                   "required": [
                     "latitude",
                     "longitude",
-                    "label"
+                    "label",
+                    "postcode",
+                    "country"
                   ],
                   "additionalProperties": false,
                   "description": "Where parcels go: centres the maps and gives distances. Set by the user."
@@ -3006,12 +3049,27 @@
                           "nullable": true,
                           "type": "string",
                           "maxLength": 300
+                        },
+                        "postcode": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 12
+                        },
+                        "country": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$"
                         }
                       },
                       "required": [
                         "latitude",
                         "longitude",
-                        "label"
+                        "label",
+                        "postcode",
+                        "country"
                       ],
                       "additionalProperties": false,
                       "description": "Where parcels go: centres the maps and gives distances. Set by the user."
@@ -3890,12 +3948,22 @@
                       },
                       "longitude": {
                         "type": "number"
+                      },
+                      "postcode": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "country": {
+                        "nullable": true,
+                        "type": "string"
                       }
                     },
                     "required": [
                       "label",
                       "latitude",
-                      "longitude"
+                      "longitude",
+                      "postcode",
+                      "country"
                     ],
                     "additionalProperties": false
                   }
@@ -4290,6 +4358,10 @@
                         "type": "boolean"
                       },
                       "pickup_point": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "delivery_photo": {
                         "nullable": true,
                         "type": "string"
                       },
@@ -4806,6 +4878,7 @@
                       "expected_days",
                       "pickup",
                       "pickup_point",
+                      "delivery_photo",
                       "history",
                       "url",
                       "id",
@@ -4963,6 +5036,10 @@
                       "type": "boolean"
                     },
                     "pickup_point": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "delivery_photo": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -5479,6 +5556,7 @@
                     "expected_days",
                     "pickup",
                     "pickup_point",
+                    "delivery_photo",
                     "history",
                     "url",
                     "id",
@@ -5885,6 +5963,10 @@
                       "type": "boolean"
                     },
                     "pickup_point": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "delivery_photo": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -6592,6 +6674,7 @@
                     "expected_days",
                     "pickup",
                     "pickup_point",
+                    "delivery_photo",
                     "history",
                     "url",
                     "id",
@@ -6844,6 +6927,10 @@
                       "type": "boolean"
                     },
                     "pickup_point": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "delivery_photo": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -7360,6 +7447,7 @@
                     "expected_days",
                     "pickup",
                     "pickup_point",
+                    "delivery_photo",
                     "history",
                     "url",
                     "id",
@@ -19725,6 +19813,32 @@
         }
       }
     },
+    "/api/v1/parcels/{id}/delivery-photo": {
+      "get": {
+        "summary": "The carrier's proof-of-delivery photo, as this server kept it.",
+        "tags": [
+          "images"
+        ],
+        "description": "Kept when a connection first reports it (the carrier's address expires). 404 when the parcel has none or the photo was pruned from the delivery-photo cache.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/orders/{id}/picture": {
       "get": {
         "summary": "The order's item pictures as one square PNG, laid out as a parcel's.",
@@ -20154,6 +20268,10 @@
                             "type": "boolean"
                           },
                           "pickup_point": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "delivery_photo": {
                             "nullable": true,
                             "type": "string"
                           },
@@ -20611,6 +20729,7 @@
                           "expected_days",
                           "pickup",
                           "pickup_point",
+                          "delivery_photo",
                           "url",
                           "id",
                           "direction",

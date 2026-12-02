@@ -117,6 +117,7 @@ export async function foldParcel(
     .set({
       order_id: target.order_id ?? duplicate.order_id,
       label: target.label ?? duplicate.label,
+      delivery_photo_ref: target.delivery_photo_ref ?? duplicate.delivery_photo_ref,
       manual_status: manualFromTarget ? target.manual_status : duplicate.manual_status,
       manual_at: manualFromTarget ? target.manual_at : duplicate.manual_at,
     })

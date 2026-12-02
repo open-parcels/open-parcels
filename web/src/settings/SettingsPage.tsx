@@ -26,6 +26,70 @@ interface Place {
   readonly label: string;
   readonly latitude: number;
   readonly longitude: number;
+  readonly postcode: string | null;
+  readonly country: string | null;
+}
+
+/** Home from a found place: its point, name, postcode and country. */
+function homeOf(found: Place): Home {
+  return {
+    point: [found.latitude, found.longitude],
+    label: found.label,
+    postcode: found.postcode,
+    country: found.country,
+  };
+}
+
+/**
+ * Home's postcode and country, filled by the address search and editable: carriers that look
+ * parcels up by the recipient's postcode use them when their connection has none.
+ */
+function PostcodeRow({ home }: { readonly home: Home }): ReactNode {
+  const save = useSaveHome();
+  const [postcode, setPostcode] = useState(home.postcode ?? "");
+  const [country, setCountry] = useState(home.country ?? "");
+  const submit = (event: SyntheticEvent): void => {
+    event.preventDefault();
+    const code = postcode.trim();
+    const land = country.trim().toUpperCase();
+    save.mutate({
+      ...home,
+      postcode: code === "" ? null : code,
+      country: land === "" ? null : land,
+    });
+  };
+  return (
+    <form className="search-row postcode-row" onSubmit={submit}>
+      <label>
+        {t.settings.home.postcode}
+        <input
+          value={postcode}
+          maxLength={12}
+          autoComplete="postal-code"
+          onChange={(e) => {
+            setPostcode(e.target.value);
+          }}
+        />
+      </label>
+      <label>
+        {t.settings.home.country}
+        <input
+          value={country}
+          maxLength={2}
+          pattern="[A-Za-z]{2}"
+          autoComplete="country"
+          onChange={(e) => {
+            setCountry(e.target.value);
+          }}
+        />
+      </label>
+      <button type="submit" className="button" disabled={save.isPending}>
+        {t.settings.home.savePostcode}
+      </button>
+      <p className="muted">{t.settings.home.postcodeHelp}</p>
+      <ErrorNotice error={save.error} />
+    </form>
+  );
 }
 
 /** Clicking the map moves the home there. */
@@ -52,6 +116,9 @@ function HomeSection(): ReactNode {
   const point = home?.point ?? null;
   const bounds = useMemo(() => (point === null ? undefined : [point]), [point]);
 
+  // A point picked on the map or typed as coordinates names no address: the postcode stays.
+  const kept = { postcode: home?.postcode ?? null, country: home?.country ?? null };
+
   const place = (next: Home): void => {
     setPlaces(null);
     setText(null);
@@ -64,7 +131,7 @@ function HomeSection(): ReactNode {
     if (value.length === 0) return;
     const coordinates = parseLatLng(value);
     if (coordinates !== null) {
-      place({ point: coordinates, label: null });
+      place({ ...kept, point: coordinates, label: null });
       return;
     }
     setSearching(true);
@@ -72,7 +139,7 @@ function HomeSection(): ReactNode {
     searchPlaces(value)
       .then((found) => {
         if (found.length === 1 && found[0] !== undefined) {
-          place({ point: [found[0].latitude, found[0].longitude], label: found[0].label });
+          place(homeOf(found[0]));
         } else {
           setPlaces(found);
         }
@@ -160,7 +227,7 @@ function HomeSection(): ReactNode {
                 type="button"
                 className="link-button"
                 onClick={() => {
-                  place({ point: [found.latitude, found.longitude], label: found.label });
+                  place(homeOf(found));
                 }}
               >
                 {found.label}
@@ -178,7 +245,7 @@ function HomeSection(): ReactNode {
           {admin ? (
             <ClickToPlace
               onPlace={(clicked) => {
-                place({ point: clicked, label: null });
+                place({ ...kept, point: clicked, label: null });
               }}
             />
           ) : null}
@@ -190,7 +257,7 @@ function HomeSection(): ReactNode {
               eventHandlers={{
                 dragend: (event) => {
                   const { lat, lng } = (event.target as L.Marker).getLatLng();
-                  place({ point: [lat, lng], label: null });
+                  place({ ...kept, point: [lat, lng], label: null });
                 },
               }}
             />
@@ -205,6 +272,9 @@ function HomeSection(): ReactNode {
             : t.settings.home.saved(formatLatLng(point))}
       </p>
       <ErrorNotice error={save.error ?? clear.error} />
+      {home === null || !admin ? null : (
+        <PostcodeRow key={`${home.postcode ?? ""}|${home.country ?? ""}`} home={home} />
+      )}
       {home === null || !admin ? null : (
         <div className="actions">
           <button

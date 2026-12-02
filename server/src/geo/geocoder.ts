@@ -13,6 +13,10 @@ export interface Place {
   readonly kind: string | null;
   /** Nominatim's `importance` (0–1, higher is better known), null when not said. */
   readonly importance: number | null;
+  /** The place's postcode, when the service names one. */
+  readonly postcode: string | null;
+  /** ISO 3166-1 alpha-2, upper case (`DE`), when the service names it. */
+  readonly country: string | null;
 }
 
 /** Settlement types that name a town even when Nominatim ranks the boundary as a state. */
@@ -62,6 +66,9 @@ const answerSchema = z.array(
     place_rank: z.number().int().optional(),
     addresstype: z.string().optional(),
     importance: z.number().optional(),
+    address: z
+      .object({ postcode: z.string().optional(), country_code: z.string().optional() })
+      .optional(),
   }),
 );
 
@@ -72,6 +79,11 @@ const answerSchema = z.array(
  * answers cached, as Nominatim's usage policy asks; only the text searched for leaves the server.
  * Answers are kept per endpoint, so switching services never serves the old one's results.
  */
+function blankToNull(value: string | undefined): string | null {
+  const text = value?.trim() ?? "";
+  return text === "" ? null : text;
+}
+
 export class Geocoder {
   readonly #cache = new Map<string, readonly Place[]>();
   #queue: Promise<unknown> = Promise.resolve();
@@ -116,6 +128,8 @@ export class Geocoder {
     url.searchParams.set("q", text);
     url.searchParams.set("format", "jsonv2");
     url.searchParams.set("limit", String(RESULTS));
+    // For the postcode and country of a home address (providers that look parcels up by them).
+    url.searchParams.set("addressdetails", "1");
     const fetchImpl = this.options.fetchImpl ?? fetch;
     let response: Response;
     try {
@@ -145,6 +159,8 @@ export class Geocoder {
       rank: entry.place_rank ?? null,
       kind: entry.addresstype ?? null,
       importance: entry.importance ?? null,
+      postcode: blankToNull(entry.address?.postcode),
+      country: entry.address?.country_code?.toUpperCase() ?? null,
     }));
   }
 }

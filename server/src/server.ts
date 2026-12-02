@@ -35,12 +35,24 @@ async function runMaintenance(services: Services): Promise<void> {
   const tombstones = await services.sync.pruneTombstones();
   const events = await services.bus.pruneExpired();
   const images = await services.images.prune();
+  const deliveryPhotos = await services.deliveryPhotos.prune();
   const tiles = await services.tiles.prune();
   const collages = await services.collages.prune();
   const retention = await services.parcels.applyRetention(services.config.retention);
   const notifications = await services.notifications.prune();
   services.logger.debug(
-    { sessions, logins, tombstones, events, images, tiles, collages, notifications, ...retention },
+    {
+      sessions,
+      logins,
+      tombstones,
+      events,
+      images,
+      deliveryPhotos,
+      tiles,
+      collages,
+      notifications,
+      ...retention,
+    },
     "Maintenance finished.",
   );
 }

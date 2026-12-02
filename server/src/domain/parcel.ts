@@ -156,6 +156,8 @@ export const parcelSchema = z.object({
   expected_days: z.object({ from: localDate, to: localDate }).nullable(),
   pickup: z.boolean(),
   pickup_point: z.string().nullable(),
+  /** The carrier's proof-of-delivery photo, kept by this server; null when there is none. */
+  delivery_photo: z.string().nullable(),
   history: z.array(historyEntrySchema),
   url: z.string().nullable(),
 

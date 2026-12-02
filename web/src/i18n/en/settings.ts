@@ -22,6 +22,11 @@ export const settings = {
     clear: "Clear the box",
     searching: "Searching…",
     find: "Find",
+    postcode: "Postcode",
+    country: "Country (2 letters)",
+    savePostcode: "Save postcode",
+    postcodeHelp:
+      "Filled in by the address search. Carriers that look parcels up by the recipient's postcode (GLS, Mondial Relay, bpost, Evri, and others) use it when their connection has none.",
     attribution: "Address search: data ©",
     osmContributors: "OpenStreetMap contributors",
     license: ", ODbL.",

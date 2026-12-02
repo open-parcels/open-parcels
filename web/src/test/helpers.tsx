@@ -93,6 +93,7 @@ export function parcel(overrides: Partial<Parcel> = {}): Parcel {
     expected_days: null,
     pickup: false,
     pickup_point: null,
+    delivery_photo: null,
     history: [],
     url: null,
     direction: "receiving",

@@ -57,6 +57,41 @@ export function registerImageRoutes(app: TypedApp, services: Services): void {
   );
 
   app.get(
+    "/api/v1/parcels/:id/delivery-photo",
+    {
+      preHandler: requireScope("read"),
+      schema: {
+        tags: ["images"],
+        summary: "The carrier's proof-of-delivery photo, as this server kept it.",
+        description:
+          "Kept when a connection first reports it (the carrier's address expires). 404 when the " +
+          "parcel has none or the photo was pruned from the delivery-photo cache.",
+        params: z.object({ id: z.uuid() }),
+      },
+    },
+    async (request, reply) => {
+      const parcel = await services.db
+        .selectFrom("parcels")
+        .select("delivery_photo_ref")
+        .where("id", "=", request.params.id)
+        .executeTakeFirst();
+      const ref = parcel?.delivery_photo_ref ?? null;
+      const photo = ref === null ? undefined : await services.deliveryPhotos.cached(ref);
+      if (
+        photo === undefined ||
+        (await services.parcels.repository.getVisible(request.params.id)) === undefined
+      ) {
+        throw notFound("delivery_photo");
+      }
+      return reply
+        .header("content-type", photo.type)
+        .header("cache-control", "private, max-age=86400")
+        .header("x-content-type-options", "nosniff")
+        .send(photo.body);
+    },
+  );
+
+  app.get(
     "/api/v1/orders/:id/picture",
     {
       preHandler: requireScope("read"),

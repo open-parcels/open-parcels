@@ -123,4 +123,21 @@ describe("an order's lines that ship", () => {
       "SHIP0000002",
     ]);
   });
+
+  it("keep one order line when the shop adds its own id to a line it named by title", async () => {
+    shop.listing = [line("ORDER-2-aaaa", "ORDER-2/ORDER-2-aaaa", ["Socks"])];
+    await run();
+    shop.listing = [
+      {
+        ...line("SHIP0000001", "ORDER-2/SHIP0000001", []),
+        items: [{ ...item("Socks"), externalId: "line-1" }],
+      },
+    ];
+    const [shipment] = await run();
+    const lines = await context.services.db
+      .selectFrom("order_items")
+      .select(["title", "external_id", "parcel_id"])
+      .execute();
+    expect(lines).toEqual([{ title: "Socks", external_id: "line-1", parcel_id: shipment?.id }]);
+  });
 });

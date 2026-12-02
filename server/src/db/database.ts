@@ -36,6 +36,7 @@ import * as m0032 from "./migrations/0032-ha-marker-fingerprints.js";
 import * as m0033 from "./migrations/0033-installs.js";
 import * as m0034 from "./migrations/0034-scale-list-indexes.js";
 import * as m0035 from "./migrations/0035-timeline-entries.js";
+import * as m0036 from "./migrations/0036-delivery-photos.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -78,6 +79,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0033-installs": m0033,
   "0034-scale-list-indexes": m0034,
   "0035-timeline-entries": m0035,
+  "0036-delivery-photos": m0036,
 };
 
 const staticProvider: MigrationProvider = {

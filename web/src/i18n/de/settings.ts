@@ -24,6 +24,11 @@ export const settings: Messages["settings"] = {
     clear: "Feld leeren",
     searching: "Suche läuft…",
     find: "Suchen",
+    postcode: "Postleitzahl",
+    country: "Land (2 Buchstaben)",
+    savePostcode: "Postleitzahl speichern",
+    postcodeHelp:
+      "Kommt aus der Adresssuche. Paketdienste, die Sendungen nur mit der Postleitzahl des Empfängers finden (GLS, Mondial Relay, bpost, Evri und andere), nutzen sie, wenn ihre Verbindung keine eigene hat.",
     attribution: "Adresssuche: Daten ©",
     osmContributors: "OpenStreetMap-Mitwirkende",
     license: ", ODbL.",

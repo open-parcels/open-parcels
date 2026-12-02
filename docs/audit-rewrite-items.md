@@ -50,7 +50,7 @@ and not checked here.
 | OP-112 | HTML readers re-implemented next to the kit (Straightship, DPD, Hrvatska pošta, Colis Privé, Ampère) | Open | none yet |
 | OP-113 | "Parse the body as JSON or throw" by hand in 16 places; two copies of the multi-back-end merge | Open | none yet |
 | OP-114 | Date, time and unit handling repeated per provider | Open | none yet |
-| OP-115 | Postcode checks repeated; `postalCode` and `postcode` for one field | Open | none yet; the rename needs a config migration |
+| OP-115 | Postcode checks repeated; `postalCode` and `postcode` for one field | Done: one name `postalCode`, migration 0036 renames Mondial Relay's; one fallback helper `recipientPostcode` | `test/unit/postcode.test.ts` |
 | OP-116 | Tracking links built in code or missing although the rules have templates | Open | none yet; needs templates in `open-parcels-rules` |
 | OP-117 | Unused exports and dead re-exports | Partly: `lookUpStatus`, `StatusTable` and Amazon's `isTimeZone` re-export are gone; provider internals are still exported freely (knip skips `carriers/`) | knip (gate) for the kit; providers open |
 | OP-118 | Eight DHL files climb `../../../provider/api.js` | Open | none yet: a `#provider` subpath import or flattening the three folders |

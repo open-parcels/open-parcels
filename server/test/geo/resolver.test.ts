@@ -28,6 +28,8 @@ const TOWN: Place = {
   rank: 16,
   kind: "town",
   importance: 0.4,
+  postcode: null,
+  country: null,
 };
 const CITY_STATE: Place = {
   label: "Hamburg, Germany",
@@ -36,6 +38,8 @@ const CITY_STATE: Place = {
   rank: 8,
   kind: "city",
   importance: 0.8,
+  postcode: null,
+  country: null,
 };
 const COUNTRY: Place = {
   label: "Testland",
@@ -44,10 +48,21 @@ const COUNTRY: Place = {
   rank: 4,
   kind: "country",
   importance: 0.9,
+  postcode: null,
+  country: null,
 };
 
 function town(label: string, latitude: number, longitude: number, importance = 0.4): Place {
-  return { label, latitude, longitude, rank: 16, kind: "town", importance };
+  return {
+    label,
+    latitude,
+    longitude,
+    rank: 16,
+    kind: "town",
+    importance,
+    postcode: null,
+    country: null,
+  };
 }
 
 /** The live cases: three places called Greven, and a Mayong that is not the one in Dongguan. */
@@ -614,8 +629,26 @@ describe("place precision", () => {
         ),
     });
     expect(await geocoder.search("a")).toEqual([
-      { label: "X", latitude: 1, longitude: 2, rank: 4, kind: "country", importance: 0.7 },
-      { label: "Y", latitude: 3, longitude: 4, rank: null, kind: null, importance: null },
+      {
+        label: "X",
+        latitude: 1,
+        longitude: 2,
+        rank: 4,
+        kind: "country",
+        importance: 0.7,
+        postcode: null,
+        country: null,
+      },
+      {
+        label: "Y",
+        latitude: 3,
+        longitude: 4,
+        rank: null,
+        kind: null,
+        importance: null,
+        postcode: null,
+        country: null,
+      },
     ]);
     await geocoder.search("b");
     await geocoder.search("c");

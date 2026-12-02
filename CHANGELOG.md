@@ -44,6 +44,34 @@ The page fits the window at any size, also with a notice above it; only the pane
 title gets a smaller heading, and "Mark delivered", the status and Archive/Delete sit on their own
 line under it. Details without a value (pickup point, sender, order) are left out.
 
+### New: the proof-of-delivery photo (providers 1.0.8)
+
+When a carrier shows a delivery photo (Amazon: on the tracking page once delivered), the server
+downloads it right away, since its address expires (Amazon's after 3 days), and the parcel page
+shows it in the "Delivered" card. Photos live in their own file cache (`<data>/delivery-photos`,
+up to 2 GB, oldest pruned first), not in the database; the parcel keeps only the first address
+(migration 0036). New: `delivery_photo` on parcels and `GET /api/v1/parcels/{id}/delivery-photo`.
+
+### New: Home's postcode for carriers that need it
+
+The Home search in Settings now also keeps the address's postcode and country (editable). Carriers
+that look parcels up by the recipient's postcode (GLS, Mondial Relay, bpost, Evri, Colis Privé,
+Dynalogic, Paack, TIPSA, Trunkrs) use it when their connection has none, and only when they serve
+Home's country; a connection's own postcode still wins. Providers get it only when their manifest
+declares `home_postcode`. Mondial Relay's setting is now `postalCode` like every other carrier's
+(OP-115); migration 0036 moves saved settings over.
+
+### Fixed: an order line appeared twice once it shipped
+
+A shop line known by its title alone (Amazon, not shipped yet) was added a second time when the
+shop later named it by its own id, so the order and its picture showed the item twice. The line
+now takes the id; migration 0036 merges lines already stored twice.
+
+### Changed: Amazon's courier map says why it gave no position
+
+A courier-map reading without a position is logged with its reason (`no_token`, `no_session`,
+`refused`, `no_details`) instead of being dropped silently.
+
 ### Fixed: Amazon's courier map was never read (providers 1.0.7)
 
 The live courier position of Amazon's own deliveries never showed: the provider sent the map the

@@ -191,7 +191,13 @@ export function registerSettingsRoutes(app: TypedApp, services: Services): void 
         querystring: z.object({ q: z.string().trim().min(2).max(200) }),
         response: {
           200: z.array(
-            z.object({ label: z.string(), latitude: z.number(), longitude: z.number() }),
+            z.object({
+              label: z.string(),
+              latitude: z.number(),
+              longitude: z.number(),
+              postcode: z.string().nullable(),
+              country: z.string().nullable(),
+            }),
           ),
           400: errorBodySchema,
           502: errorBodySchema,

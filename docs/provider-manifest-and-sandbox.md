@@ -65,6 +65,10 @@ parsed into the same schema then. The schema moves to the engine package with th
   - `session`: whether it keeps a per-connection session store.
   - `user_agent`: whether it overrides the honest User-Agent (the reason stays next to the value
     in the code).
+  - `home_postcode` (optional, off by default): it gets the owner's Home postcode and country
+    (Settings → Home) as `context.home`, for carriers that look parcels up by the recipient's
+    postcode. Only when Home's country is one of its `countries`; a postcode in the connection's
+    own settings wins (`recipientPostcode` in `server/src/provider/postcode.ts`).
 - **Checked at registration** (start-up fails, and a test registers every built-in): the
   manifest parses; its `id` equals the code's; `provides.connections` covers exactly the kinds the
   code implements (`account`/`shop` need `fetchAccount`, `tracking` needs `track`); `live` iff

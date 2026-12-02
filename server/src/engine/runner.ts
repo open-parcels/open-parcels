@@ -10,6 +10,7 @@ import {
   SignInRejectedError,
   TransientError,
   type FetchResult,
+  type HomePostcode,
   type LiveReading,
   type LiveTarget,
   type ProviderLogger,
@@ -59,6 +60,20 @@ export interface RunnerDeps {
   readonly clock: Clock;
   readonly logger: Logger;
   readonly fetchImpl?: FetchLike;
+  /** The owner's home postcode (Settings → Home), handed to providers that declare it. */
+  readonly home?: () => HomePostcode | null;
+}
+
+/**
+ * Home's postcode for a provider that declares `home_postcode` and serves Home's country (a
+ * national carrier looks a German postcode up in vain); null otherwise.
+ */
+function homeFor(provider: RegisteredProvider, home: HomePostcode | null): HomePostcode | null {
+  if (home === null || provider.manifest.permissions.home_postcode !== true) return null;
+  const countries = provider.manifest.countries;
+  return home.country === null || countries.includes("*") || countries.includes(home.country)
+    ? home
+    : null;
 }
 
 function classify(error: unknown): {
@@ -303,6 +318,7 @@ export class ConnectionRunner {
       clock: this.deps.clock,
       logger: this.#providerLogger(log),
       session: this.#sessionStore(row),
+      home: homeFor(provider, this.deps.home?.() ?? null),
       reportUnknown: (kind, key) => {
         // Reports are written one after another (two reports of a new key would otherwise race
         // into a duplicate insert) and never fail the run.

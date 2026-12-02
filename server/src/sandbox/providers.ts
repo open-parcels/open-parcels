@@ -155,6 +155,7 @@ function connectionCall(
     provider: provider.info.id,
     connectionId: base.connectionId,
     now: base.clock.now().getTime(),
+    home: base.home ?? null,
     rawConfig,
     rawSecret,
     session: provider.manifest.permissions.session ? base.session.load() : null,

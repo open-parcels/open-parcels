@@ -480,6 +480,8 @@ export class ParcelRepository {
       expected_days: expectedDays(row.expected_from, row.expected_to, this.presentation.timeZone),
       pickup: row.pickup === 1,
       pickup_point: row.pickup_point,
+      delivery_photo:
+        row.delivery_photo_ref === null ? null : `/api/v1/parcels/${row.id}/delivery-photo`,
       history: related.history.get(row.id) ?? [],
       url: row.url,
       id: row.id,

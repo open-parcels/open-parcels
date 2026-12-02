@@ -67,6 +67,7 @@ export type NotFoundResource =
   | "sign_in"
   | "setting"
   | "pictures"
+  | "delivery_photo"
   | "job"
   | "consumer";
 
@@ -114,6 +115,7 @@ const NOT_FOUND_TEXT: Readonly<Record<NotFoundResource, string>> = {
   sign_in: "The sign-in attempt",
   setting: "The setting",
   pictures: "The item pictures",
+  delivery_photo: "The delivery photo",
   job: "The job",
   consumer: "The consumer",
 };

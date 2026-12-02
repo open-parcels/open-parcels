@@ -10,6 +10,16 @@ export const homeSchema = z
     latitude: z.number().min(-90).max(90),
     longitude: z.number().min(-180).max(180),
     label: z.string().trim().max(300).nullable().default(null),
+    /**
+     * The home address's postcode and country (ISO alpha-2), filled from the address search and
+     * editable. Providers that declare `uses_home_postcode` get them to look parcels up.
+     */
+    postcode: z.string().trim().min(2).max(12).nullable().default(null),
+    country: z
+      .string()
+      .regex(/^[A-Z]{2}$/)
+      .nullable()
+      .default(null),
   })
   .describe("Where parcels go: centres the maps and gives distances. Set by the user.");
 export type Home = z.infer<typeof homeSchema>;

@@ -53,7 +53,8 @@ import { TileProxy } from "./tiles/proxy.js";
 import { Geocoder } from "./geo/geocoder.js";
 import { PlaceResolver } from "./geo/resolver.js";
 import { ConfigSettings } from "./settings/config-settings.js";
-import { SettingsStore } from "./settings/store.js";
+import { SettingsStore, type Home } from "./settings/store.js";
+import type { HomePostcode } from "./provider/api.js";
 import { CollageMaker } from "./images/collage.js";
 import { BackupService } from "./data/backup.js";
 import type { Consumer } from "./consumers/api.js";
@@ -89,6 +90,8 @@ export interface Services {
   readonly registry: ProviderRegistry;
   readonly connections: ConnectionService;
   readonly images: ImageProxy;
+  /** Kept proof-of-delivery photos (`parcels.delivery_photo_ref`), see `imageProxies`. */
+  readonly deliveryPhotos: ImageProxy;
   readonly tiles: TileProxy;
   readonly geocoder: Geocoder;
   /** Background job placing scans that only name a place; started by main. */
@@ -310,6 +313,33 @@ function jobService(
   });
 }
 
+/** Home's postcode as providers get it (`home_postcode`), or null when Home has none. */
+function homePostcode(home: Home | null): HomePostcode | null {
+  const postcode = home?.postcode ?? null;
+  return postcode === null ? null : { postcode, country: home?.country ?? null };
+}
+
+/**
+ * The image proxy for item pictures, and delivery photos in a cache of their own, so item pictures
+ * never push them out. Their addresses expire, so a pruned photo is gone; 2 GB is years of
+ * deliveries (owner: no pictures in the database).
+ */
+function imageProxies(
+  deps: ServiceDeps,
+  registry: ProviderRegistry,
+): { images: ImageProxy; deliveryPhotos: ImageProxy; keepPhoto: (url: string) => Promise<void> } {
+  const proxy = (folder: string, maxCacheBytes?: number): ImageProxy =>
+    new ImageProxy({
+      secretKey: deps.secrets.derive("image proxy"),
+      cacheDir: path.join(deps.config.dataDir, folder),
+      ...(maxCacheBytes === undefined ? {} : { maxCacheBytes }),
+      logger: deps.logger,
+      allowedHosts: () => registry.list().flatMap((provider) => provider.info.imageHosts),
+    });
+  const deliveryPhotos = proxy("delivery-photos", 2 * 1024 * 1024 * 1024);
+  return { images: proxy("images"), deliveryPhotos, keepPhoto: (url) => deliveryPhotos.keep(url) };
+}
+
 export async function createServices(deps: ServiceDeps): Promise<Services> {
   const { db, clock, logger } = deps;
   // First: values saved in the UI change `deps.config` in place before anything reads it.
@@ -334,12 +364,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
   );
   const registry = new ProviderRegistry(deps.providers ?? builtins);
   const connections = new ConnectionService(db, registry, deps.secrets, bus, clock);
-  const images = new ImageProxy({
-    secretKey: deps.secrets.derive("image proxy"),
-    cacheDir: path.join(deps.config.dataDir, "images"),
-    logger,
-    allowedHosts: () => registry.list().flatMap((provider) => provider.info.imageHosts),
-  });
+  const { images, deliveryPhotos, keepPhoto } = imageProxies(deps, registry);
   const tiles = new TileProxy({
     cacheDir: path.join(deps.config.dataDir, "tiles"),
     userAgent: () => serviceUserAgent(deps.config.contactEmail),
@@ -366,7 +391,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     providerName: (id) => registry.get(id)?.info.name ?? id,
   };
   const { timeZone } = presentation;
-  const reconciler = new Reconciler(db, bus, clock, logger, { presentation, timeZone });
+  const reconciler = new Reconciler(db, bus, clock, logger, { presentation, timeZone, keepPhoto });
   const runner = new ConnectionRunner({
     db,
     registry,
@@ -377,6 +402,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     clock,
     logger,
     ...(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl }),
+    home: () => homePostcode(settings.home),
   });
   // The scheduler hands live targets to the tracker after each poll, and the tracker asks the
   // scheduler for an immediate poll when a session ends; the closures break the cycle.
@@ -466,6 +492,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     registry,
     connections,
     images,
+    deliveryPhotos,
     tiles,
     geocoder,
     places,

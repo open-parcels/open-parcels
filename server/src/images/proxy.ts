@@ -65,6 +65,11 @@ export interface ImageProxyOptions {
  * third-party or carrier-signed links. Addresses are signed: the proxy only fetches what the
  * server itself handed out.
  */
+/** Where an image is cached: the hash of its address. */
+function cacheName(remote: URL): string {
+  return createHash("sha256").update(remote.toString()).digest("hex");
+}
+
 export class ImageProxy {
   readonly #key: Buffer;
   readonly #cacheDir: string;
@@ -114,7 +119,7 @@ export class ImageProxy {
       throw new ImageProxyError(404, "Unknown image.");
     }
     const remote = new URL(Buffer.from(token, "base64url").toString("utf8"));
-    const name = createHash("sha256").update(remote.toString()).digest("hex");
+    const name = cacheName(remote);
     const cached = await this.#readCache(name);
     if (cached !== undefined) {
       return cached;
@@ -126,6 +131,22 @@ export class ImageProxy {
       this.#pending.set(name, pending);
     }
     return pending;
+  }
+
+  /**
+   * Downloads a remote image into the cache now, with the same checks as `get` (https, public
+   * host on a carrier's allow-list, image type, size), unless it is there already: for pictures
+   * whose address expires (delivery photos), so they are kept while the address still works.
+   */
+  async keep(remote: string): Promise<void> {
+    const url = new URL(remote);
+    const name = cacheName(url);
+    if ((await this.#readCache(name)) === undefined) await this.#download(url, name);
+  }
+
+  /** A kept image by its original address, or undefined when it is not (or no longer) cached. */
+  async cached(remote: string): Promise<{ body: Buffer; type: string } | undefined> {
+    return this.#readCache(cacheName(new URL(remote)));
   }
 
   async #readCache(name: string): Promise<{ body: Buffer; type: string } | undefined> {

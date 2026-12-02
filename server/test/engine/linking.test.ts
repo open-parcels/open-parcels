@@ -58,37 +58,30 @@ describe("linking untracked parcels", () => {
       expect(connection !== undefined, provider.info.id).toBe(creatable);
       expect(result.unlinkedCarriers.has(provider.info.id), provider.info.id).toBe(!creatable);
     }
-    // The carriers whose settings need a postcode or a country are among those left waiting.
-    expect(result.unlinkedCarriers.has("gls")).toBe(true);
-    expect(result.unlinkedCarriers.has("evri")).toBe(true);
+    // Postcode carriers need no settings any more: Home's postcode stands in (owner 2026-12-02).
+    expect(result.unlinkedCarriers.has("gls")).toBe(false);
+    expect(result.unlinkedCarriers.has("evri")).toBe(false);
   });
 
-  it("links a waiting parcel once the user adds the carrier's connection", async () => {
+  it("links a postcode carrier's parcel at once: Home's postcode stands in for its settings", async () => {
     const parcelId = await insertParcel("gls", "TESTGLS000001");
-    expect((await context.services.connections.linkUntracked()).parcels).toBe(0);
-    const connection = await context.services.connections.create({
-      provider: "gls",
-      kind: "tracking",
-      label: "GLS",
-      config: { country: "NL", postalCode: "1234 AB" },
-      secret: null,
-    });
     expect((await context.services.connections.linkUntracked()).parcels).toBe(1);
     const link = await context.services.db
       .selectFrom("parcel_connections")
-      .select("connection_id")
+      .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+      .select("connections.provider")
       .where("parcel_id", "=", parcelId)
       .executeTakeFirst();
-    expect(link?.connection_id).toBe(connection.id);
+    expect(link?.provider).toBe("gls");
   });
 
-  it("stores a code added by hand for a carrier that needs settings, unlinked", async () => {
+  it("links a code added by hand for a postcode carrier to its tracking connection", async () => {
     const parcel = await context.services.parcels.create({
       carrier: "gls",
       trackingNumber: "TESTGLS000002",
       direction: "receiving",
       label: null,
     });
-    expect(parcel.connections).toEqual([]);
+    expect(parcel.connections.map((connection) => connection.provider)).toEqual(["gls"]);
   });
 });

@@ -62,6 +62,7 @@ export const parcels: Messages["parcels"] = {
   pending: "Noch keine Angaben",
   pendingAway: (away) => `Noch keine Angaben (${away})`,
   deliveryDate: "Zugestellt am",
+  deliveryPhoto: "Zustellfoto",
   expectedDelivery: "Voraussichtliche Zustellung",
   history: "Zeitverlauf",
   noHistory: "Noch keine Ereignisse.",

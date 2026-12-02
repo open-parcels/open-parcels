@@ -48,6 +48,12 @@ export interface ParcelSnapshot {
   readonly expectedTo: string | null;
   readonly pickup: boolean;
   readonly pickupPoint: string | null;
+  /**
+   * The carrier's proof-of-delivery photo (https), when it shows one. Fetched once and kept, so
+   * an address that expires (a presigned link) is fine; its host must be in the provider's
+   * `image_hosts`.
+   */
+  readonly deliveryPhotoUrl?: string | null;
   readonly url: string | null;
   readonly sender: string | null;
   readonly receiver: string | null;

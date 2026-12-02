@@ -24,6 +24,7 @@ const NOT_FOUND: Readonly<Record<NotFoundResource, ErrorText>> = {
   sign_in: () => "Die Anmeldung wurde nicht gefunden. Bitte neu beginnen.",
   setting: () => "Diese Einstellung gibt es nicht.",
   pictures: () => "Es gibt keine Artikelbilder.",
+  delivery_photo: () => "Es gibt kein Zustellfoto.",
   job: () => "Der Auftrag wurde nicht gefunden.",
   consumer: () => "Der Consumer wurde nicht gefunden.",
 };

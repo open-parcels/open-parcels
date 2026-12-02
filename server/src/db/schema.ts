@@ -153,6 +153,8 @@ interface ParcelTable {
   archive_reason: ColumnType<string | null, string | null | undefined>;
   /** When an import job created the parcel; retention never deletes it. See migration 0030. */
   imported_at: ColumnType<Timestamp | null, Timestamp | null | undefined>;
+  /** The proof-of-delivery photo's address as first reported (cached in files). See 0036. */
+  delivery_photo_ref: ColumnType<string | null, string | null | undefined>;
   /** What a carrier last said about the code: pending (never answered), found or not_found. */
   lookup_state: ColumnType<
     "pending" | "found" | "not_found",

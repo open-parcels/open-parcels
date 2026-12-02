@@ -192,10 +192,60 @@ export class Reconciler {
     private readonly bus: EventBus,
     private readonly clock: Clock,
     private readonly logger: Logger,
-    options: { readonly presentation?: Presentation; readonly timeZone?: string } = {},
+    options: {
+      readonly presentation?: Presentation;
+      readonly timeZone?: string;
+      /** Downloads a delivery photo into its cache now; absent: photos are not kept. */
+      readonly keepPhoto?: (url: string) => Promise<void>;
+    } = {},
   ) {
     this.presentation = options.presentation ?? RAW_PRESENTATION;
     this.timeZone = options.timeZone ?? "UTC";
+    this.#keepPhoto = options.keepPhoto;
+  }
+
+  readonly #keepPhoto: ((url: string) => Promise<void>) | undefined;
+
+  /**
+   * Keeps the delivery photos a run reported for parcels that have none yet. Their addresses
+   * expire, so this happens right after the run; a failed download is tried on the next run.
+   */
+  async #keepPhotos(photos: readonly { parcelId: string; url: string }[]): Promise<void> {
+    const keepPhoto = this.#keepPhoto;
+    if (keepPhoto === undefined || photos.length === 0) return;
+    const known = new Set(
+      (
+        await this.db
+          .selectFrom("parcels")
+          .select("id")
+          .where(
+            "id",
+            "in",
+            photos.map((photo) => photo.parcelId),
+          )
+          .where("delivery_photo_ref", "is not", null)
+          .execute()
+      ).map((row) => row.id),
+    );
+    for (const { parcelId, url } of photos) {
+      // The first address is kept: a later run reports the same photo under a new signature.
+      if (known.has(parcelId)) continue;
+      try {
+        await keepPhoto(url);
+        await this.db
+          .updateTable("parcels")
+          .set({ delivery_photo_ref: url })
+          .where("id", "=", parcelId)
+          .where("delivery_photo_ref", "is", null)
+          .execute();
+        known.add(parcelId);
+      } catch (error) {
+        this.logger.warn(
+          { parcelId, error: error instanceof Error ? error.message : "unknown" },
+          "Keeping a delivery photo failed; trying again on the next run.",
+        );
+      }
+    }
   }
 
   #twinEnv(): TwinEnv {
@@ -227,6 +277,7 @@ export class Reconciler {
       asked: asked.length,
       found: 0,
     };
+    const photos: { parcelId: string; url: string }[] = [];
     if (connection === undefined) {
       // Deleted by the user while this run was fetching: nothing of its answer is kept.
       return summary;
@@ -271,6 +322,8 @@ export class Reconciler {
         if (snapshot.live !== null) {
           summary.liveTargets.push({ parcelId: outcome.parcelId, target: snapshot.live });
         }
+        const photo = snapshot.deliveryPhotoUrl ?? null;
+        if (photo !== null) photos.push({ parcelId: outcome.parcelId, url: photo });
         summary[outcome.created ? "created" : "updated"] += 1;
         summary.events += outcome.events;
       }
@@ -297,6 +350,7 @@ export class Reconciler {
       }
     });
     await this.bus.notify();
+    await this.#keepPhotos(photos);
     const vocab = { db: this.db, bus: this.bus, clock: this.clock };
     for (const value of unknown) {
       // Recording is best effort; the parcels are already stored.

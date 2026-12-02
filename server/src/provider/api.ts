@@ -37,6 +37,12 @@ export interface ProviderLogger {
   warn(context: Record<string, unknown>, message: string): void;
 }
 
+/** Where the owner's parcels go, as far as a carrier's lookup needs it. */
+export interface HomePostcode {
+  readonly postcode: string;
+  readonly country: string | null;
+}
+
 /** Encrypted per-connection storage for whatever the carrier renews: cookies, refresh tokens, device ids. */
 export interface SessionStore {
   load(): unknown;
@@ -51,6 +57,12 @@ export interface ProviderContext<Config, Secret> {
   readonly clock: Clock;
   readonly logger: ProviderLogger;
   readonly session: SessionStore;
+  /**
+   * The owner's home postcode and country (ISO alpha-2), for providers whose manifest declares
+   * `home_postcode`; absent or null otherwise, or when Home has no postcode. A postcode in the
+   * connection's own settings is for parcels going elsewhere and wins over it.
+   */
+  readonly home?: HomePostcode | null;
   /**
    * Reports a status code, text or response key the provider could not map. The core warns once
    * per new value and records it for the "please report this" list. Pass keys or codes, never
@@ -205,3 +217,4 @@ export function defineCarrier<Config, Secret>(
 ): CarrierProvider<Config, Secret> {
   return provider;
 }
+export { recipientPostcode } from "./postcode.js";

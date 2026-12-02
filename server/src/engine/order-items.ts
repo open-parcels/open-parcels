@@ -69,9 +69,27 @@ export async function writeOrderItems(
   let position = stored.length;
   for (const item of snapshot.items) {
     const key = itemKey(item);
-    const existing = stored.find(
+    const byKey = stored.find(
       (candidate) => itemKey({ externalId: candidate.external_id, title: candidate.title }) === key,
     );
+    // A shop may name a line by title first and add its own id later (Amazon, once it ships):
+    // the line known by title alone is the same line, which takes the id.
+    const byTitle =
+      byKey === undefined && item.externalId !== null
+        ? stored.find(
+            (candidate) => candidate.external_id === null && candidate.title === item.title,
+          )
+        : undefined;
+    if (byTitle !== undefined) {
+      await trx
+        .updateTable("order_items")
+        .set({ external_id: item.externalId, parcel_id: byTitle.parcel_id ?? parcelId })
+        .where("id", "=", byTitle.id)
+        .execute();
+      byTitle.external_id = item.externalId;
+      continue;
+    }
+    const existing = byKey;
     if (existing === undefined) {
       await trx.insertInto("order_items").values(row(item, position)).execute();
       position += 1;

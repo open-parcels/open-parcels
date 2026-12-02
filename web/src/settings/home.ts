@@ -22,6 +22,10 @@ const settingsQuery = {
 export interface Home {
   readonly point: LatLngTuple;
   readonly label: string | null;
+  /** From the address search, editable; providers that look parcels up by it get it. */
+  readonly postcode: string | null;
+  /** ISO 3166-1 alpha-2 (`DE`). */
+  readonly country: string | null;
 }
 
 /** The home location set on the Settings page, or null. Read by the maps and distances. */
@@ -34,7 +38,12 @@ export function useHome(): { readonly home: Home | null; readonly loading: boole
     () =>
       home === null || home === undefined
         ? null
-        : { point: [home.latitude, home.longitude], label: home.label },
+        : {
+            point: [home.latitude, home.longitude],
+            label: home.label,
+            postcode: home.postcode,
+            country: home.country,
+          },
     [home],
   );
   return { home: value, loading: query.isPending };
@@ -48,6 +57,8 @@ export function useSaveHome() {
         latitude: home.point[0],
         longitude: home.point[1],
         label: home.label,
+        postcode: home.postcode,
+        country: home.country,
       }),
     onSuccess: () => client.invalidateQueries({ queryKey: settingsKey }),
   });

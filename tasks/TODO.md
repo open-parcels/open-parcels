@@ -9,15 +9,9 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 
 - [x] Theming: one dropdown (Automatic or one fixed look per theme and variant), `b942ad1`
 
-- [ ] Proof-of-delivery photo: show the carrier's delivery photo on the parcel page and in the
-      timeline's "Delivered" entry. Amazon (seen 2026-12-02): the tracking page's server-rendered
-      HTML has `section.pt-card.delivery-card span[data-action="pt-delivery-card-pod-popup"] >
-      img.photo-on-delivery-img-thumb` (src = presigned S3 GET on gb-prod-temp.s3.eu-west-1,
-      re-signed per page load, expires after 3 days): fetch it through the image proxy right away
-      and keep the bytes, since the link dies. Also store the delivery place text ("Delivered to
-      letterbox"). Needs a snapshot field, a column, API and page.
-- [ ] Courier map: log why a reading gave nothing (no token, no session, `success: false`), and
-      make `OPENPARCELS_LOG_LEVEL` apply live (changing it in Settings had no effect, 2026-12-02).
+- [x] Proof-of-delivery photo (providers 1.0.8, file cache `<data>/delivery-photos`, 2 GB)
+- [x] Courier map: logs why a reading gave nothing. The log level did apply live; nothing on that
+      path logged at all.
 
 - [ ] Home postcode for providers (owner 2026-12-02): the Home lookup in Settings (Nominatim)
       asks for `addressdetails=1` and keeps the postcode and country with Home (shown, editable).
