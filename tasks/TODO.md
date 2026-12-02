@@ -24,6 +24,14 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       detail headers). A parcel uses only the items in that parcel (knee socks parcel: only the
       knee socks picture); the order uses all its items. Without item pictures the logo/monogram
       stays.
+- [ ] Parcel page "Carrier lookup" says "Waiting for the carrier, not asked yet" although the
+      parcel has tracking events (Amazon parcel `DE6135369185`, 2026-12-02): find out why and
+      show what is really going on (e.g. tracking comes from the shop).
+- [ ] Parcel page details: hide rows that have no value (Pickup point "—", Sender "—").
+- [ ] Parcel page fits one browser window at any size: header, map and side panel stay on screen,
+      only the panel content scrolls.
+- [ ] Parcel page header: a long title gets a smaller font, and the "Mark delivered" button and
+      the status pill go on their own line instead of squeezing next to a three-line title.
 
 ## 1. Core hardening (server + web, audit "Now" items not yet shipped)
 
