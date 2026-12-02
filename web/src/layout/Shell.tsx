@@ -23,10 +23,11 @@ import { useSession, useSignOut } from "../auth/session";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { apiUrl } from "../api/fetcher";
 import { useThemes } from "../api/queries";
-import { setMode, setTheme, useAppearance, type Mode } from "../lib/theme";
+import { useAppearance, useResolvedMode } from "../lib/theme";
+import { applyChoice, AUTOMATIC, currentChoice, themeChoices } from "../lib/theme-choices";
 import { AddParcelDialog } from "../parcels/AddParcelDialog";
 import { BRAND, t } from "../i18n";
-import { HeaderMenu, MODES } from "./HeaderMenu";
+import { HeaderMenu } from "./HeaderMenu";
 import { ReaderNotice } from "./ReaderNotice";
 
 const NAV = [
@@ -51,49 +52,29 @@ const NAV = [
 
 const LIVE_LABELS: Readonly<Record<LiveState, string>> = t.shell.live;
 
-/** The two appearance settings: Theme (when more than one is installed) and Mode. */
-function AppearancePickers(): ReactNode {
+/** The one theme picker: Automatic, or a theme in one of its variants (`lib/theme-choices.ts`). */
+function AppearancePicker(): ReactNode {
   const themes = useThemes();
-  const { theme, mode, fixed } = useAppearance();
-  const list = themes.data ?? [];
-  const chosen = list.find((candidate) => candidate.id === theme) ?? list[0];
+  const { theme, mode } = useAppearance();
+  const resolved = useResolvedMode();
+  const choices = themeChoices(themes.data ?? []);
+  const value = currentChoice(theme, mode, resolved);
   return (
-    <>
-      {list.length > 1 ? (
-        <label className="theme-picker">
-          <span className="visually-hidden">{t.shell.theme}</span>
-          <select
-            value={chosen?.id}
-            onChange={(e) => {
-              setTheme(e.target.value);
-            }}
-          >
-            {list.map((candidate) => (
-              <option key={candidate.id} value={candidate.id}>
-                {candidate.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
-      <label className="theme-picker">
-        <span className="visually-hidden">{t.shell.mode}</span>
-        <select
-          value={fixed ?? mode}
-          disabled={fixed !== null}
-          title={fixed === null ? undefined : t.shell.modeFixed(chosen?.name ?? "")}
-          onChange={(e) => {
-            setMode(e.target.value as Mode);
-          }}
-        >
-          {MODES.map((value) => (
-            <option key={value} value={value}>
-              {t.shell.modes[value]}
-            </option>
-          ))}
-        </select>
-      </label>
-    </>
+    <label className="theme-picker">
+      <span className="visually-hidden">{t.shell.theme}</span>
+      <select
+        value={choices.some((choice) => choice.value === value) ? value : AUTOMATIC}
+        onChange={(e) => {
+          applyChoice(e.target.value);
+        }}
+      >
+        {choices.map((choice) => (
+          <option key={choice.value} value={choice.value}>
+            {choice.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -190,7 +171,7 @@ export function Shell(): ReactNode {
             <span className="live-text">{LIVE_LABELS[live]}</span>
           </span>
           <div className="topbar-inline">
-            <AppearancePickers />
+            <AppearancePicker />
           </div>
           <span
             className={`badge role-badge role-${admin ? "admin" : "reader"}`}

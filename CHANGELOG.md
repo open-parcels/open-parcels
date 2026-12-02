@@ -31,6 +31,13 @@ and "+N"; each scaled whole onto white. It replaces the carrier's or shop's mono
 wherever a parcel or order is shown: the parcel table, cards, the order cards and both detail
 pages. A parcel only uses the pictures of its own items. New: `GET /api/v1/orders/{id}/picture`.
 
+### Changed: one theme picker
+
+The header's Theme and Mode pickers are one: Automatic (the default theme, light or dark as the
+device prefers) or one look, a theme in one of its variants ("Open Parcels · Dark", "Paper"),
+which then stays whatever the device prefers. A theme other than the default one kept with the
+old automatic mode keeps the variant the device preferred when this version first loads.
+
 ### Changed: the parcel page
 
 The page fits the window at any size, also with a notice above it; only the panels scroll. A long

@@ -1,10 +1,10 @@
-// The phone header's menu: a menu button with Mode and Log in, used from the keyboard. jsdom has
+// The phone header's menu: a menu button with Theme and Log in, used from the keyboard. jsdom has
 // no media queries, so the inline controls are rendered as well; the menu is queried by its role.
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { setMode } from "../lib/theme";
+import { chooseAutomatic } from "../lib/theme";
 import { mockApi, renderApp } from "../test/helpers";
 
 const ANONYMOUS = {
@@ -18,12 +18,12 @@ const ANONYMOUS = {
 };
 
 afterEach(() => {
-  setMode("automatic");
+  chooseAutomatic();
   vi.restoreAllMocks();
 });
 
 describe("header menu", () => {
-  it("opens from the keyboard, moves with the arrows, sets the mode and closes with Escape", async () => {
+  it("opens from the keyboard, moves with the arrows, picks a look and closes with Escape", async () => {
     mockApi({
       "GET /api/v1/session": () => ({ body: ANONYMOUS }),
       "GET /api/v1/parcels": () => ({ body: [] }),
@@ -42,7 +42,7 @@ describe("header menu", () => {
     const automatic = within(menu).getByRole("menuitemradio", { name: "Automatic" });
     expect(automatic).toHaveFocus();
     expect(automatic).toHaveAttribute("aria-checked", "true");
-    expect(within(menu).getByRole("group", { name: "Mode" })).toBeInTheDocument();
+    expect(within(menu).getByRole("group", { name: "Theme" })).toBeInTheDocument();
     const result = await axe.run(menu, { rules: { "color-contrast": { enabled: false } } });
     expect(result.violations.map((v) => v.id)).toEqual([]);
 
@@ -54,7 +54,7 @@ describe("header menu", () => {
     expect(button).toHaveFocus();
 
     await user.click(button);
-    expect(screen.getByRole("menuitemradio", { name: "Light" })).toHaveAttribute(
+    expect(screen.getByRole("menuitemradio", { name: "Open Parcels · Light" })).toHaveAttribute(
       "aria-checked",
       "true",
     );

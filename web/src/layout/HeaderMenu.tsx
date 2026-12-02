@@ -1,5 +1,5 @@
 /**
- * The header's menu on phones: one button that opens Theme, Mode and Log in/Log out as a menu
+ * The header's menu on phones: one button that opens Theme and Log in/Log out as a menu
  * (WAI-ARIA menu button pattern). Wider screens show the same controls inline; CSS picks one.
  */
 import { Check, LogIn, LogOut, Menu } from "lucide-react";
@@ -14,9 +14,8 @@ import {
 } from "react";
 import { useThemes } from "../api/queries";
 import { t } from "../i18n";
-import { setMode, setTheme, useAppearance, type Mode } from "../lib/theme";
-
-export const MODES: readonly Mode[] = ["automatic", "light", "dark"];
+import { useAppearance, useResolvedMode } from "../lib/theme";
+import { applyChoice, currentChoice, themeChoices } from "../lib/theme-choices";
 
 interface Entry {
   readonly key: string;
@@ -33,38 +32,24 @@ interface Group {
   readonly entries: readonly Entry[];
 }
 
-/** The menu's groups: Theme (when more than one is installed), Mode, then the account. */
+/** The menu's groups: Theme (Automatic or one look, as the header's picker), then the account. */
 function useGroups(account: readonly Entry[]): Group[] {
   const themes = useThemes();
-  const { theme, mode, fixed } = useAppearance();
-  const list = themes.data ?? [];
-  const chosen = list.find((candidate) => candidate.id === theme) ?? list[0];
-  const groups: Group[] = [];
-  if (list.length > 1) {
-    groups.push({
+  const { theme, mode } = useAppearance();
+  const value = currentChoice(theme, mode, useResolvedMode());
+  const groups: Group[] = [
+    {
       label: t.shell.theme,
-      entries: list.map((candidate) => ({
-        key: `theme-${candidate.id}`,
-        label: candidate.name,
-        checked: candidate.id === chosen?.id,
+      entries: themeChoices(themes.data ?? []).map((choice) => ({
+        key: `theme-${choice.value}`,
+        label: choice.label,
+        checked: choice.value === value,
         run: () => {
-          setTheme(candidate.id);
+          applyChoice(choice.value);
         },
       })),
-    });
-  }
-  groups.push({
-    label: t.shell.mode,
-    entries: MODES.map((value) => ({
-      key: `mode-${value}`,
-      label: t.shell.modes[value],
-      checked: (fixed ?? mode) === value,
-      disabled: fixed !== null,
-      run: () => {
-        setMode(value);
-      },
-    })),
-  });
+    },
+  ];
   if (account.length > 0) {
     groups.push({ label: null, entries: account });
   }

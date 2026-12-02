@@ -2,18 +2,25 @@
 
 Design note for TODO §3 "Themes". It narrows decision record [0002](decisions/0002-providers.md)
 owner decision 10 to what is built now: the theme format, its checks, the built-in themes and the
-two settings. Themes also install from git repositories on the Providers page (§4).
+theme picker. Themes also install from git repositories on the Providers page (§4).
 
-## 1. Two settings
+## 1. One picker
 
-- **Theme:** the default theme or an installed one. Chosen in the web UI's header when more than
-  one is installed; kept in the browser's local storage (`open-parcels.theme-id`), like the
-  language. A theme that is no longer installed falls back to the default one.
-- **Mode:** Automatic (follows the device), Light or Dark (`open-parcels.mode`). A theme with one
-  variant fixes the mode; the Mode picker then shows that variant and is disabled.
-- **Migration:** the light/dark-only setting (`open-parcels.theme`: `system`, `light`, `dark`)
-  became the mode on the first start of this version (`migrateStoredAppearance`), with the default
-  theme; the old key is removed.
+The web UI's header has one picker (owner 2026-12-02; before, Theme and Mode were two):
+
+- **Automatic** (the default): the default theme, light or dark as the device prefers, following
+  its changes.
+- **One look per theme and variant:** "Open Parcels · Light", "Open Parcels · Dark", and a theme
+  with one variant by its name alone ("Paper"). A picked look stays, whatever the device prefers.
+
+It is kept in the browser's local storage as the theme (`open-parcels.theme-id`, absent for the
+default one) and the mode (`open-parcels.mode`: `light` or `dark`, absent for Automatic), like the
+language. A theme that is no longer installed falls back to the default one.
+
+**Migration** (`migrateStoredAppearance`, once): the light/dark-only setting from before themes
+(`open-parcels.theme`: `system`, `light`, `dark`) became the mode with the default theme, and the
+old key is removed; another theme kept with the old automatic mode keeps the variant the device
+prefers at that moment, since only Automatic follows the device now.
 
 ## 2. The theme manifest (format 1)
 
