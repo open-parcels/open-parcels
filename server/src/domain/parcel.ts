@@ -190,6 +190,78 @@ export const parcelSchema = z.object({
 });
 export type Parcel = z.infer<typeof parcelSchema>;
 
+/**
+ * One line of a parcel's timeline, oldest first: the order (placed and its status changes), the
+ * carrier's scans, courier-map updates (stops away), and the order's returns and refunds.
+ */
+const timelineEntrySchema = z.object({
+  at: isoDateTime,
+  kind: z.enum(["order", "tracking", "live", "return", "refund"]),
+  /**
+   * `order`: the order status (`ordered` when it was placed). `live`: `en_route`, `next_stop`,
+   * `delivered` or `ended`. `return`: the return status. `refund`: `pending` or `issued`.
+   * `tracking`: null (see `status`).
+   */
+  value: z.string().nullable(),
+  /** `tracking`: the scan's normalised status, when known. */
+  status: parcelStatusSchema.nullable(),
+  /** `tracking`: what the carrier wrote. `live`: the courier map's message, if any. */
+  text: z.string().nullable(),
+  location: z.string().nullable(),
+  /** `live`: stops before this parcel's, when the courier map says. */
+  stops_away: z.number().int().nullable(),
+  /** `live`: where the courier was, when the courier map said. */
+  latitude: z.number().min(-90).max(90).nullable(),
+  longitude: z.number().min(-180).max(180).nullable(),
+});
+export type TimelineEntry = z.infer<typeof timelineEntrySchema>;
+
+/**
+ * When the parcel usually arrives, learned from earlier parcels: how long they took from the same
+ * step (scan text, status or stops away) to delivery. Null without enough earlier parcels.
+ */
+const predictionSchema = z.object({
+  /** The middle of what earlier parcels took (median). */
+  at: isoDateTime,
+  /** The quicker and slower quarter of earlier parcels (25th and 75th percentile). */
+  from: isoDateTime,
+  to: isoDateTime,
+  /** The step it was learned from: the newest scan or courier-map update of this parcel. */
+  step: z.object({
+    kind: z.enum(["tracking", "live"]),
+    at: isoDateTime,
+    /** The scan's text; for `live` null (see `stops_away`). */
+    text: z.string().nullable(),
+    status: parcelStatusSchema.nullable(),
+    stops_away: z.number().int().nullable(),
+    /**
+     * Where it was (for `live` the place of the scan before). Earlier parcels at the same place
+     * are learned from first, when there are enough of them.
+     */
+    location: z.string().nullable(),
+    /** `live`: how far the courier was from home, in km, when home is set. */
+    distance_km: z.number().nullable(),
+  }),
+  /**
+   * What it was learned from: `distance`, earlier couriers as far from home (with as many stops
+   * left); `place`, earlier parcels at the same place; `step`, the same step anywhere.
+   */
+  basis: z.enum(["distance", "place", "step"]),
+  /** How long earlier parcels usually took from that step to delivery, in minutes (median). */
+  usual_minutes: z.number().int(),
+  /** How many earlier parcels it is learned from. */
+  samples: z.number().int(),
+  /** True when it is far from the carrier's or shop's expected delivery, or there is none. */
+  differs: z.boolean(),
+});
+export type Prediction = z.infer<typeof predictionSchema>;
+
+/** One parcel as its page shows it: the parcel, its whole timeline and the learned arrival. */
+export const parcelDetailSchema = parcelSchema.extend({
+  timeline: z.array(timelineEntrySchema),
+  prediction: predictionSchema.nullable(),
+});
+
 /** A parcel counts as active until it is delivered; a manual status always wins. */
 export function effectiveStatus(parcel: {
   readonly status: ParcelStatus;

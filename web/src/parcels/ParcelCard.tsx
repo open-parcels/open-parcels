@@ -2,7 +2,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { Parcel } from "../api/types";
-import { CarrierLogo, useProviderName } from "../components/CarrierLogo";
+import { useProviderName } from "../components/CarrierLogo";
+import { ParcelPicture } from "../components/EntityPicture";
 import { deliveryLine } from "../lib/format";
 import { LookupBadge, StatusBadge } from "./badges";
 import { t } from "../i18n";
@@ -21,7 +22,7 @@ export function ParcelCard({ parcel }: { readonly parcel: Parcel }): ReactNode {
   const carrierName = useProviderName(parcel.carrier);
   return (
     <Link to="/parcels/$parcelId" params={{ parcelId: parcel.id }} className="parcel-card">
-      <CarrierLogo carrier={parcel.carrier} />
+      <ParcelPicture parcel={parcel} />
       <div className="parcel-card-body">
         <div className="parcel-card-title">{parcel.display_name}</div>
         <div className="parcel-card-meta">

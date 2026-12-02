@@ -3,7 +3,7 @@ import { render, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { ParcelDetail } from "../api/types";
-import { mockApi, parcel } from "../test/helpers";
+import { mockApi, parcelDetail } from "../test/helpers";
 import LocationMap from "./LocationMap";
 import type { LatLng } from "./mapIcons";
 
@@ -34,7 +34,7 @@ const scan = (timestamp: string, latitude: number, longitude: number) => ({
   approximate: false,
 });
 
-const DETAIL: ParcelDetail = parcel({
+const DETAIL: ParcelDetail = parcelDetail({
   history: [scan("2026-11-18T08:00:00Z", 10.5, 20.25), scan("2026-11-18T12:00:00Z", 11.5, 21.25)],
 });
 

@@ -314,7 +314,10 @@ export function useUpdateParcel(id: string) {
     },
     onError: () => client.invalidateQueries({ queryKey: keys.parcel(id) }),
     onSuccess: (parcel) => {
-      client.setQueryData(keys.parcel(id), parcel);
+      // The answer is the parcel without its page's timeline and learned arrival: keep those.
+      client.setQueryData<ParcelDetail>(keys.parcel(id), (previous) =>
+        previous === undefined ? undefined : { ...previous, ...parcel },
+      );
       return invalidateParcelViews(client);
     },
   });

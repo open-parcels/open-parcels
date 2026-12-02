@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Order } from "../api/types";
-import { carrier, mockApi, parcel, renderApp, SIGNED_IN } from "../test/helpers";
+import { carrier, mockApi, parcelDetail, renderApp, SIGNED_IN } from "../test/helpers";
 import { archiveExplanation } from "./OrderDetailPage";
 import { formatTotal } from "./parts";
 
@@ -107,9 +107,10 @@ describe("orders page", () => {
     expect(within(card).getByText("DEMO-1001")).toBeInTheDocument();
     expect(within(card).getByText("Lamp parcel")).toBeInTheDocument();
     expect(within(card).getByText("Sorting centre")).toBeInTheDocument();
-    // Pictures go through the web UI's base address (Home Assistant ingress).
-    expect(within(card).getByRole("img", { name: "Desk lamp" }).getAttribute("src")).toMatch(
-      /api\/v1\/images\/abc$/,
+    // The order's picture, drawn by the server from its items' pictures, goes through the web
+    // UI's base address (Home Assistant ingress).
+    expect(card.querySelector("img.entity-picture")?.getAttribute("src")).toMatch(
+      new RegExp(`api/v1/orders/${ORDER_ID}/picture$`),
     );
     expect(screen.getByText(/at least one parcel has not arrived/)).toBeInTheDocument();
 
@@ -210,7 +211,7 @@ describe("orders page", () => {
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
       "GET /api/v1/carriers": () => ({ body: [] }),
       [`GET /api/v1/parcels/${PARCEL_ID}`]: () => ({
-        body: parcel({
+        body: parcelDetail({
           id: PARCEL_ID,
           order: { id: ORDER_ID, shop: "demo_shop", order_number: "DEMO-1001", items: [] },
         }),

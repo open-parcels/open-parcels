@@ -21,6 +21,23 @@ const dateOnly = new Intl.DateTimeFormat(locales, {
 });
 const timeOnly = new Intl.DateTimeFormat(locales, { timeStyle: "short" });
 const relative = new Intl.RelativeTimeFormat(locales, { numeric: "auto" });
+const durationUnits = (["day", "hour", "minute"] as const).map((unit) => ({
+  unit,
+  format: new Intl.NumberFormat(locales, { style: "unit", unit, unitDisplay: "short" }),
+}));
+
+/** "45 min", "3 hr 20 min", "2 days 4 hr": the two largest units of a duration. */
+export function formatDuration(minutes: number): string {
+  const parts = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60];
+  const first = parts.findIndex((value) => value > 0);
+  if (first === -1) return durationUnits[2]?.format.format(0) ?? "0";
+  return durationUnits
+    .slice(first, first + 2)
+    .map(({ format }, index) => ({ format, value: parts[first + index] ?? 0 }))
+    .filter(({ value }, index) => index === 0 || value > 0)
+    .map(({ format, value }) => format.format(Math.round(value)))
+    .join(" ");
+}
 
 export function formatDateTime(value: string | null | undefined): string {
   if (value === null || value === undefined) {
@@ -68,7 +85,7 @@ export function formatExpected(parcel: ExpectedDelivery): string {
 }
 
 /** "Mon 3 Nov, 10:00–12:00", or one side only when the other is missing. */
-function formatWindow(from: string | null, to: string | null): string {
+export function formatWindow(from: string | null, to: string | null): string {
   if (from === null && to === null) {
     return "—";
   }

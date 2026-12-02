@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parcel } from "../test/helpers";
+import { parcelDetail } from "../test/helpers";
 import type { ParcelDetail } from "./types";
 import { LIVE_LIST_REFRESH_MS, useLiveUpdates } from "./events";
 import { keys } from "./queries";
@@ -139,7 +139,7 @@ describe("useLiveUpdates (OP-163)", () => {
 
   it("moves the courier in the cached parcel without asking the server", () => {
     const onRoad: ParcelDetail = {
-      ...parcel({ id: ID }),
+      ...parcelDetail({ id: ID }),
       connections: [],
       live: {
         state: "en_route",

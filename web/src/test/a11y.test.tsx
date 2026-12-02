@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { t } from "../i18n";
-import { mockApi, parcel, renderApp, SIGNED_IN } from "./helpers";
+import { mockApi, parcel, parcelDetail, renderApp, SIGNED_IN } from "./helpers";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -24,7 +24,7 @@ function mockAll(): void {
     "GET /api/v1/parcels/counts": () => ({
       body: { active: 1, delivered: 0, archived: 0, carriers: [], connections: [] },
     }),
-    [`GET /api/v1/parcels/${PARCEL.id}`]: () => ({ body: PARCEL }),
+    [`GET /api/v1/parcels/${PARCEL.id}`]: () => ({ body: parcelDetail(PARCEL) }),
     "GET /api/v1/orders": () => ({ body: [] }),
     "GET /api/v1/returns": () => ({ body: [] }),
     "GET /api/v1/calendar": () => ({ body: [] }),

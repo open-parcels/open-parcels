@@ -3135,6 +3135,113 @@ export type GetApiV1ParcelsId200Lookup = {
   checked_at: string | null;
 };
 
+export type GetApiV1ParcelsId200TimelineItemKind =
+  "order" | "tracking" | "live" | "return" | "refund";
+/**
+ * @nullable
+ */
+export type GetApiV1ParcelsId200TimelineItemStatus =
+  | "registered"
+  | "in_transit"
+  | "out_for_delivery"
+  | "at_pickup_point"
+  | "delivered"
+  | "returning"
+  | "problem"
+  | "unknown"
+  | null;
+export type GetApiV1ParcelsId200TimelineItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  at: string;
+  kind: GetApiV1ParcelsId200TimelineItemKind;
+  /** @nullable */
+  value: string | null;
+  /** @nullable */
+  status: GetApiV1ParcelsId200TimelineItemStatus;
+  /** @nullable */
+  text: string | null;
+  /** @nullable */
+  location: string | null;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  stops_away: number | null;
+  /**
+   * @minimum -90
+   * @maximum 90
+   * @nullable
+   */
+  latitude: number | null;
+  /**
+   * @minimum -180
+   * @maximum 180
+   * @nullable
+   */
+  longitude: number | null;
+};
+
+export type GetApiV1ParcelsId200PredictionStepKind = "tracking" | "live";
+/**
+ * @nullable
+ */
+export type GetApiV1ParcelsId200PredictionStepStatus =
+  | "registered"
+  | "in_transit"
+  | "out_for_delivery"
+  | "at_pickup_point"
+  | "delivered"
+  | "returning"
+  | "problem"
+  | "unknown"
+  | null;
+export type GetApiV1ParcelsId200PredictionStep = {
+  kind: GetApiV1ParcelsId200PredictionStepKind;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  at: string;
+  /** @nullable */
+  text: string | null;
+  /** @nullable */
+  status: GetApiV1ParcelsId200PredictionStepStatus;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  stops_away: number | null;
+  /** @nullable */
+  location: string | null;
+  /** @nullable */
+  distance_km: number | null;
+};
+
+export type GetApiV1ParcelsId200PredictionBasis = "distance" | "place" | "step";
+/**
+ * @nullable
+ */
+export type GetApiV1ParcelsId200Prediction = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  at: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  from: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  to: string;
+  step: GetApiV1ParcelsId200PredictionStep;
+  basis: GetApiV1ParcelsId200PredictionBasis;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  usual_minutes: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  samples: number;
+  differs: boolean;
+} | null;
+
 export type GetApiV1ParcelsId200 = {
   carrier: string;
   tracking_number: string;
@@ -3199,6 +3306,9 @@ export type GetApiV1ParcelsId200 = {
   first_seen_at: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   updated_at: string;
+  timeline: GetApiV1ParcelsId200TimelineItem[];
+  /** @nullable */
+  prediction: GetApiV1ParcelsId200Prediction;
 };
 
 /**
@@ -12443,7 +12553,8 @@ export const getGetApiV1ParcelsIdUrl = (id: string) => {
 };
 
 /**
- * @summary One parcel with its full history.
+ * `timeline` tells the whole story oldest first (order, scans, courier map, returns); `prediction` is learned from how long earlier parcels took from the same step.
+ * @summary One parcel with its full history, its timeline and when it usually arrives.
  */
 export const getApiV1ParcelsId = async (
   id: string,
@@ -13357,14 +13468,32 @@ export const getGetApiV1ParcelsIdPictureUrl = (id: string) => {
 };
 
 /**
- * 404 when none of its items has a picture. Used as the entity picture in Home Assistant.
- * @summary The parcel's item pictures as one square PNG (1, 2×2 or 3×3 tiles).
+ * One picture alone, two side by side, three as two on top and one across the bottom, then rows of three; more than nine show eight and "+N". 404 when none of its items has a picture. Used as the parcel's picture in the web UI and in Home Assistant.
+ * @summary The parcel's item pictures as one square PNG.
  */
 export const getApiV1ParcelsIdPicture = async (
   id: string,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<void> => {
   return apiFetch<void>(getGetApiV1ParcelsIdPictureUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetApiV1OrdersIdPictureUrl = (id: string) => {
+  return `/api/v1/orders/${id}/picture`;
+};
+
+/**
+ * 404 when none of its items has a picture.
+ * @summary The order's item pictures as one square PNG, laid out as a parcel's.
+ */
+export const getApiV1OrdersIdPicture = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getGetApiV1OrdersIdPictureUrl(id), {
     ...options,
     method: "GET",
   });

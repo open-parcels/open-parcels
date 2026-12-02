@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { DIRECTIONS, parcelSchema, parcelStatusSchema } from "../../domain/parcel.js";
+import {
+  DIRECTIONS,
+  parcelDetailSchema,
+  parcelSchema,
+  parcelStatusSchema,
+} from "../../domain/parcel.js";
 import { detectCarrier } from "../../engine/detect.js";
 import {
   PARCEL_PAGE_DEFAULT,
@@ -8,6 +13,8 @@ import {
   type ParcelSortKey,
 } from "../../parcels/list-query.js";
 import { DuplicateParcelError } from "../../parcels/service.js";
+import { DeliveryPredictor } from "../../parcels/prediction.js";
+import { buildTimeline } from "../../parcels/timeline.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
 import { requireScope } from "../auth-plugin.js";
@@ -30,6 +37,12 @@ const sortQuery = z
 const countSchema = z.number().int().nonnegative();
 
 export function registerParcelRoutes(app: TypedApp, services: Services): void {
+  // Learns delivery times from earlier parcels for the parcel page's "usually arrives".
+  const predictor = new DeliveryPredictor(
+    services.db,
+    services.clock,
+    () => services.settings.home,
+  );
   const read = requireScope("read");
   const write = requireScope("write");
 
@@ -95,9 +108,12 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
       preHandler: read,
       schema: {
         tags: ["parcels"],
-        summary: "One parcel with its full history.",
+        summary: "One parcel with its full history, its timeline and when it usually arrives.",
+        description:
+          "`timeline` tells the whole story oldest first (order, scans, courier map, returns); " +
+          "`prediction` is learned from how long earlier parcels took from the same step.",
         params: idParams,
-        response: { 200: parcelSchema, 404: errorBodySchema },
+        response: { 200: parcelDetailSchema, 404: errorBodySchema },
       },
     },
     async (request) => {
@@ -105,7 +121,9 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
       if (parcel === undefined) {
         throw notFound("parcel");
       }
-      return parcel;
+      const timeline = await buildTimeline(services.db, parcel);
+      const prediction = await predictor.predict(parcel, timeline);
+      return { ...parcel, timeline, prediction };
     },
   );
 

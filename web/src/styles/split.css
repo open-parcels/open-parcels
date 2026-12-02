@@ -60,6 +60,48 @@
   max-height: none;
 }
 
+/*
+ * A page with a split view fits the window, whatever the window size or notices above it (the
+ * reader-password notice, errors): the page takes what is left under the header and only the
+ * panels scroll inside.
+ */
+.app:has(.split-page) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app:has(.split-page) .content {
+  min-height: 0;
+}
+
+.content > .stack:has(> .split-page) {
+  flex: 1;
+  min-height: 0;
+}
+
+.app:has(.split-page) .split-page,
+.app:has(.split-page) .split-page.with-bar {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+/* Stacked (narrow): the panel scrolls, the map keeps a share of the height. */
+.app:has(.split-page) .stacked {
+  height: 100%;
+}
+
+.app:has(.split-page) .stacked .panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.app:has(.split-page) .stacked .map-panel {
+  flex: none;
+  height: clamp(140px, 35%, 360px);
+}
+
 @media (max-width: 900px) {
   .split-page,
   .split-page.with-bar {

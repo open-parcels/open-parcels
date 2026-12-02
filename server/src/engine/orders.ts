@@ -11,6 +11,7 @@ import type { Order } from "../domain/order-lifecycle.js";
 import { appendEvent } from "../events/bus.js";
 import type { OrderSnapshot } from "../provider/snapshot.js";
 import { createOrder, findOrder, type OrderRow } from "./order-rows.js";
+import { recordTimeline } from "./timeline.js";
 
 type Trx = Transaction<Database>;
 
@@ -152,6 +153,7 @@ async function applyOrder(
       .where("id", "=", id)
       .execute();
   }
+  await recordStatus(trx, env, id, row?.status ?? null, next.status);
   const added = await addItems(trx, id, report.items);
   await trx
     .insertInto("order_connections")
@@ -164,6 +166,29 @@ async function applyOrder(
     await trx.updateTable("orders").set({ updated_at: now }).where("id", "=", id).execute();
   }
   return fire(trx, env, id, "order.updated");
+}
+
+/**
+ * Keeps a status change for the timeline. "Ordered" is told by the order date; an import's
+ * statuses are old news without a time and are left out.
+ */
+async function recordStatus(
+  trx: Trx,
+  env: OrderEnv,
+  orderId: string,
+  before: string | null,
+  after: string | null,
+): Promise<void> {
+  const imported = (env.importedAt ?? null) !== null;
+  if (after === null || after === before || after === "ordered" || imported) {
+    return;
+  }
+  await recordTimeline(trx, {
+    order_id: orderId,
+    at: isoNow(env.clock),
+    kind: "order",
+    value: after,
+  });
 }
 
 /** Stores a run's order reports; returns how many live events fired. */
@@ -193,6 +218,7 @@ export async function markRefunded(trx: Trx, env: OrderEnv, orderId: string): Pr
   if (row?.deleted_at !== null) return 0;
   const status = nextReportedStatus(asReportedOrderStatus(row.status), "refunded");
   if (status === row.status) return 0;
+  await recordStatus(trx, env, orderId, row.status, status);
   await trx
     .updateTable("orders")
     .set({ status, updated_at: isoNow(env.clock) })

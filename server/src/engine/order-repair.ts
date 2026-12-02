@@ -30,6 +30,11 @@ async function mergeOrderInto(
       .executeTakeFirst();
     const offset = (last?.position ?? -1) + 1;
     await trx
+      .updateTable("timeline_entries")
+      .set({ order_id: into })
+      .where("order_id", "=", id)
+      .execute();
+    await trx
       .updateTable("order_items")
       .set((eb) => ({ order_id: into, position: eb("position", "+", offset) }))
       .where("order_id", "=", id)

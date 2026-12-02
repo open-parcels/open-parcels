@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseLivePosition, throttled, withLivePosition } from "./events";
-import { parcel } from "../test/helpers";
+import { parcelDetail } from "../test/helpers";
 import { parseRetryAfter } from "./fetcher";
 import { allPages, invalidateParcelViews } from "./queries";
 
@@ -96,7 +96,7 @@ describe("a courier position from the live stream (OP-061)", () => {
   });
 
   it("moves the courier of a parcel on the road and leaves others alone", () => {
-    const idle = { ...parcel(), connections: [] };
+    const idle = parcelDetail();
     expect(withLivePosition(idle, message)).toBe(idle);
     const onRoad = {
       ...idle,

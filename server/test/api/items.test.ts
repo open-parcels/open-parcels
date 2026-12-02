@@ -7,7 +7,7 @@ import { registerBuiltin } from "../manifests.js";
 import { mkdtemp, readdir, rm, utimes } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { CollageMaker, gridFor } from "../../src/images/collage.js";
+import { CollageMaker, rowsFor } from "../../src/images/collage.js";
 import { createTestContext, signIn, type TestContext } from "../helpers.js";
 
 /* Pictures are made up on the spot; no network is used. */
@@ -123,17 +123,21 @@ describe("image proxy paths", () => {
   });
 });
 
-describe("gridFor", () => {
-  // The grid is square: gridFor returns its side, the number of rows and of columns.
+describe("rowsFor", () => {
+  // Tiles per row, top to bottom: no cell is ever left empty.
   it.each([
-    { count: 1, side: 1 },
-    { count: 2, side: 2 },
-    { count: 4, side: 2 },
-    { count: 5, side: 3 },
-    { count: 9, side: 3 },
-    { count: 12, side: 3 },
-  ])("puts $count pictures in a $side×$side grid", ({ count, side }) => {
-    expect(gridFor(count)).toBe(side);
+    { count: 1, rows: [1] },
+    { count: 2, rows: [2] },
+    { count: 3, rows: [2, 1] },
+    { count: 4, rows: [2, 2] },
+    { count: 5, rows: [3, 2] },
+    { count: 6, rows: [3, 3] },
+    { count: 7, rows: [3, 3, 1] },
+    { count: 8, rows: [3, 3, 2] },
+    { count: 9, rows: [3, 3, 3] },
+    { count: 12, rows: [3, 3, 3] },
+  ])("lays out $count pictures in rows of $rows", ({ count, rows }) => {
+    expect(rowsFor(count)).toEqual(rows);
   });
 });
 

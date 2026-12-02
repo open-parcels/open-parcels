@@ -1,10 +1,10 @@
-import { ItemPictures } from "../components/ItemPictures";
+import { ParcelPicture } from "../components/EntityPicture";
 import { Segmented } from "../components/Segmented";
 import { Link } from "@tanstack/react-router";
 import { createColumnHelper, type SortingState } from "@tanstack/react-table";
 import type { ReactNode } from "react";
 import type { Parcel } from "../api/types";
-import { CarrierLogo, ProviderName, useProviderNames } from "../components/CarrierLogo";
+import { ProviderName, useProviderNames } from "../components/CarrierLogo";
 import { DataTable, type TableSearch } from "../components/DataTable";
 import { formatRelative, formatExpected } from "../lib/format";
 import { ArchivedBadge, LookupBadge, StatusBadge } from "./badges";
@@ -31,7 +31,7 @@ const COLUMNS = [
         params={{ parcelId: info.row.original.id }}
         className="row-link"
       >
-        <CarrierLogo carrier={info.row.original.carrier} size={32} />
+        <ParcelPicture parcel={info.row.original} size={40} />
         <span className="cell-title">
           <strong>{info.getValue()}</strong>
           {info.row.original.label === null ? null : (
@@ -44,7 +44,6 @@ const COLUMNS = [
             </>
           )}
         </span>
-        <ItemPictures items={info.row.original.items} size="small" />
       </Link>
     ),
   }),

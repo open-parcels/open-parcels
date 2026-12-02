@@ -4,7 +4,7 @@ import { render, type RenderResult } from "@testing-library/react";
 import { vi } from "vitest";
 import { createQueryClient } from "../api/client";
 import { setCsrfToken } from "../api/fetcher";
-import type { Carrier, Connection, Parcel } from "../api/types";
+import type { Carrier, Connection, Parcel, ParcelDetail } from "../api/types";
 import { App } from "../App";
 import { createAppRouter } from "../router";
 
@@ -113,6 +113,11 @@ export function parcel(overrides: Partial<Parcel> = {}): Parcel {
     ...overrides,
   };
   return { ...base, display_name: overrides.display_name ?? base.label ?? base.tracking_number };
+}
+
+/** A made-up parcel as its page loads it: with a timeline and no learned arrival. */
+export function parcelDetail(overrides: Partial<ParcelDetail> = {}): ParcelDetail {
+  return { ...parcel(overrides), timeline: [], prediction: null, ...overrides };
 }
 
 /** A made-up connection; every value is invented. */

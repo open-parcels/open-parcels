@@ -2,9 +2,10 @@
 import { ArchiveButton, DeleteButton } from "../components/RecordActions";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, RotateCcw, ShoppingBag } from "lucide-react";
+import { ArrowLeft, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { useProviderName } from "../components/CarrierLogo";
+import { OrderPicture } from "../components/EntityPicture";
 import { keys, useDeleteOrder, useOrder, useUpdateOrder } from "../api/queries";
 import type { Order } from "../api/types";
 import { ErrorNotice, Spinner } from "../components/ui";
@@ -87,7 +88,7 @@ function Header({ order }: { readonly order: Order }): ReactNode {
   const shop = useProviderName(order.shop);
   return (
     <div className="detail-head">
-      <ShoppingBag size={40} className="page-icon" aria-hidden="true" />
+      <OrderPicture order={order} size={72} />
       <div className="detail-head-text">
         <div className="muted">
           {shop} <span className="mono">{order.order_number}</span>

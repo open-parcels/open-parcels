@@ -204,6 +204,7 @@ describe("migrations", () => {
         "0032-ha-marker-fingerprints",
         "0033-installs",
         "0034-scale-list-indexes",
+        "0035-timeline-entries",
       ]);
       expect(await migrateToLatest(db)).toEqual([]);
       // Every table rebuild kept its references whole (OP-025).

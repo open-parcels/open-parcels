@@ -2,12 +2,45 @@
 
 ## Unreleased (2.0.1-dev)
 
-### Changed: item pictures as one grid thumbnail
+### New: the parcel timeline
 
-A parcel in the table and an order card show their item pictures as one square thumbnail instead
-of a row of small pictures: one picture fills it, more are laid out as a grid without empty cells
-(up to 2×2 in the table, 3×3 on an order card, where it leads the card in place of the bag icon),
-and the last tile counts the rest ("+3"). Pictures are scaled whole onto white, never cut.
+"Tracking history" is now "Timeline" and tells the parcel's whole story, oldest first: when the
+order was placed and how its status moved on, the carrier's scans, the courier map's updates
+("2 stops away"), and the order's returns and refunds. Each courier-map change keeps where the
+courier was (latitude and longitude; the live position itself stays in memory as before). Order status changes, courier-map updates
+and return and refund changes are now kept with their time (migration 0035, `timeline_entries`);
+older ones are told from what is stored (order date, return start, issued refund, delivery time).
+`GET /api/v1/parcels/{id}` has `timeline`.
+
+### New: "Usually arrives", learned from earlier parcels
+
+The server learns how long earlier parcels took from each step to delivery (the scan's text or
+status, or the courier map's stops away) and predicts when a parcel arrives from its newest step:
+for the courier map's last stops from earlier couriers as far from home with as many stops left,
+for scans from earlier parcels at the same place (one depot takes longer than another); else from
+the same step anywhere for that carrier, else for all carriers, only counting parcels that were still on their way after as
+long as this one. When that is far from the carrier's or shop's expected delivery, or there is
+none, the parcel page shows it in its own box. `GET /api/v1/parcels/{id}` has `prediction`.
+
+### Changed: one picture per parcel and order, made from its item pictures
+
+The server draws a parcel's or order's item pictures into one picture: one alone, two side by
+side, three as two on top and one across the bottom, then rows of three, more than nine as eight
+and "+N"; each scaled whole onto white. It replaces the carrier's or shop's monogram ("AMA")
+wherever a parcel or order is shown: the parcel table, cards, the order cards and both detail
+pages. A parcel only uses the pictures of its own items. New: `GET /api/v1/orders/{id}/picture`.
+
+### Changed: the parcel page
+
+The page fits the window at any size, also with a notice above it; only the panels scroll. A long
+title gets a smaller heading, and "Mark delivered", the status and Archive/Delete sit on their own
+line under it. Details without a value (pickup point, sender, order) are left out.
+
+### Fixed: "Carrier lookup: waiting for the carrier, not asked yet" on a parcel its own shop lists
+
+A parcel whose carrier is also the shop listing it (Amazon) was never asked through public
+tracking, so the page kept saying it waited for the carrier. Such a parcel now counts as found
+since it was first listed, as one listed by a carrier account already did.
 
 ### Faster: sorting by expected delivery and deep order pages
 

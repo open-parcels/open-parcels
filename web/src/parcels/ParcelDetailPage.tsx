@@ -1,16 +1,27 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Calendar, CheckCircle2, ExternalLink, MapPin, PackageOpen } from "lucide-react";
+import {
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  ExternalLink,
+  History,
+  MapPin,
+  PackageOpen,
+} from "lucide-react";
 import { lazy, Suspense, type ReactNode } from "react";
 import { useParcel, useUpdateParcel } from "../api/queries";
 import type { ParcelDetail } from "../api/types";
-import { CarrierLogo, ProviderName, useProviderName } from "../components/CarrierLogo";
+import { ProviderName, useProviderName } from "../components/CarrierLogo";
+import { ParcelPicture } from "../components/EntityPicture";
 import { SplitContainer } from "../components/SplitContainer";
 import { ErrorNotice, Spinner } from "../components/ui";
 import {
   describeLookup,
   formatDateTime,
   formatRelative,
+  formatDuration,
   formatExpected,
+  formatWindow,
   CONNECTION_KIND_LABELS,
   STATUS_LABELS,
 } from "../lib/format";
@@ -28,9 +39,10 @@ const LocationMap = lazy(() => import("../map/LocationMap"));
 
 function Facts({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const carrierPage = safeHref(parcel.url);
-  const rows: [string, ReactNode][] = [
+  // Rows without a value are left out rather than shown as "—".
+  const all: [string, ReactNode][] = [
     [t.parcels.trackingNumber, <span className="mono">{parcel.tracking_number}</span>],
-    [t.parcels.carrierSays, parcel.raw_status ?? "—"],
+    [t.parcels.carrierSays, parcel.raw_status],
     [
       t.parcels.columnLookup,
       <>
@@ -38,17 +50,15 @@ function Facts({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
         <span className="muted">{describeLookup(parcel.lookup)}</span>
       </>,
     ],
-    [t.parcels.pickupPoint, parcel.pickup_point ?? (parcel.pickup ? t.common.yes : "—")],
-    [t.parcels.sender, parcel.sender ?? "—"],
+    [t.parcels.pickupPoint, parcel.pickup_point ?? (parcel.pickup ? t.common.yes : null)],
+    [t.parcels.sender, parcel.sender],
     [
       t.parcels.direction,
       parcel.direction === "receiving" ? t.parcels.receiving : t.parcels.sending,
     ],
     [
       t.parcels.order,
-      parcel.order === null ? (
-        "—"
-      ) : (
+      parcel.order === null ? null : (
         <Link to="/orders/$orderId" params={{ orderId: parcel.order.id }}>
           <ProviderName id={parcel.order.shop} /> {parcel.order.order_number}
         </Link>
@@ -56,6 +66,7 @@ function Facts({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
     ],
     [t.parcels.columnUpdated, formatDateTime(parcel.updated_at)],
   ];
+  const rows = all.filter(([, value]) => value !== null && value !== "");
   return (
     <section className="detail-section" aria-labelledby="facts-title">
       <h2 id="facts-title">{t.parcels.details}</h2>
@@ -114,33 +125,123 @@ function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   );
 }
 
-function History({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
-  const events = [...parcel.history].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+/** What else the learned arrival matched on: the courier's distance from home, or the place. */
+function predictionWhere(prediction: NonNullable<ParcelDetail["prediction"]>): string | null {
+  const { step } = prediction;
+  if (prediction.basis === "distance" && step.distance_km !== null) {
+    return t.parcels.usuallyAway(formatDistance(step.distance_km));
+  }
+  if (prediction.basis === "place" && step.location !== null) {
+    return t.parcels.usuallyIn(step.location);
+  }
+  return null;
+}
+
+/** "Usually arrives": learned from earlier parcels, shown when it is far from the expected date. */
+function PredictionCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
+  const prediction = parcel.prediction;
+  if (parcel.delivered || prediction?.differs !== true) return null;
+  const step = prediction.step;
+  const stepText =
+    step.text ??
+    (step.stops_away === null
+      ? step.status === null
+        ? ""
+        : STATUS_LABELS[step.status]
+      : step.stops_away === 0
+        ? t.parcels.nextStop
+        : t.parcels.stopsAway(step.stops_away));
+  return (
+    <div className="eta-card predicted">
+      <History size={20} aria-hidden="true" />
+      <div>
+        <div className="eta-label">{t.parcels.usuallyArrives}</div>
+        <div className="eta-value">
+          {formatWindow(prediction.from, prediction.to)} ({formatRelative(prediction.at)})
+        </div>
+        <div className="eta-basis">
+          {t.parcels.usuallyBasis(
+            prediction.samples,
+            formatDuration(prediction.usual_minutes),
+            stepText,
+            predictionWhere(prediction),
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type TimelineEntry = ParcelDetail["timeline"][number];
+
+function labelOf(labels: Readonly<Record<string, string>>, value: string | null): string {
+  if (value === null) return "";
+  return Object.hasOwn(labels, value) ? (labels[value] ?? value) : value;
+}
+
+/** What a timeline line says. */
+function entryText(entry: TimelineEntry): string {
+  const words = t.parcels.timeline;
+  switch (entry.kind) {
+    case "order":
+      return entry.value === "ordered"
+        ? words.orderPlaced
+        : words.order(labelOf(t.orders.status, entry.value));
+    case "tracking":
+      return entry.text ?? (entry.status === "delivered" ? words.delivered : "");
+    case "live":
+      if (entry.stops_away !== null) {
+        return entry.stops_away === 0 ? t.parcels.nextStop : t.parcels.stopsAway(entry.stops_away);
+      }
+      return entry.value === "delivered"
+        ? words.liveDelivered
+        : entry.value === "ended"
+          ? words.liveEnded
+          : words.liveOnTheWay;
+    case "return":
+      return words.returnStatus(labelOf(t.returns.status, entry.value));
+    case "refund":
+      return entry.value === "issued" ? words.refundIssued : words.refundPending;
+  }
+}
+
+/**
+ * The parcel's whole story, oldest first: the order, the carrier's scans, the courier map's
+ * updates (stops away) and the order's returns and refunds.
+ */
+function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
+  const entries = parcel.timeline;
   return (
     <section className="detail-section" aria-labelledby="history-title">
       <h2 id="history-title">{t.parcels.history}</h2>
-      {events.length === 0 ? (
+      {entries.length === 0 ? (
         <div className="empty-state">
           <PackageOpen size={32} aria-hidden="true" />
           <p>{t.parcels.noHistory}</p>
         </div>
       ) : (
         <ol className="timeline">
-          {events.map((event, index) => (
-            <li key={`${event.timestamp}-${index}`}>
+          {entries.map((entry, index) => (
+            <li key={`${entry.at}-${String(index)}`} className={`timeline-${entry.kind}`}>
               <div className="timeline-row">
                 <div className="timeline-text">
-                  {event.raw_status}
-                  {event.status === null ? null : (
-                    <span className="chip">{STATUS_LABELS[event.status]}</span>
+                  {entryText(entry)}
+                  {entry.kind === "tracking" ? (
+                    entry.status === null ? null : (
+                      <span className="chip">{STATUS_LABELS[entry.status]}</span>
+                    )
+                  ) : (
+                    <span className={`chip chip-${entry.kind}`}>
+                      {t.parcels.timeline.kinds[entry.kind]}
+                    </span>
                   )}
                 </div>
-                <time dateTime={event.timestamp}>{formatDateTime(event.timestamp)}</time>
+                <time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
               </div>
-              {event.location === null ? null : (
+              {entry.location === null ? null : (
                 <div className="timeline-location">
                   <MapPin size={12} aria-hidden="true" />
-                  {event.location}
+                  {entry.location}
                 </div>
               )}
             </li>
@@ -217,37 +318,44 @@ function Connections({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   );
 }
 
+/** Titles longer than this get the smaller heading, so they wrap less. */
+const LONG_TITLE = 60;
+
 function Header({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const carrierName = useProviderName(parcel.carrier);
   const update = useUpdateParcel(parcel.id);
   const canEdit = useIsAdmin();
   const markedDelivered = parcel.manual_status === "delivered";
+  const long = parcel.display_name.length > LONG_TITLE;
   return (
     <div className="detail-head">
-      <CarrierLogo carrier={parcel.carrier} size={52} />
-      <div className="detail-head-text">
+      <ParcelPicture parcel={parcel} size={72} />
+      <div className={long ? "detail-head-text long-title" : "detail-head-text"}>
         <div className="muted">{carrierName}</div>
         <EditableTitle parcel={parcel} />
       </div>
-      <div className="detail-head-tags">
-        {canEdit ? (
-          <button
-            type="button"
-            className="button small"
-            aria-pressed={markedDelivered}
-            disabled={update.isPending}
-            onClick={() => {
-              update.mutate({ manual_status: markedDelivered ? null : "delivered" });
-            }}
-          >
-            {markedDelivered ? t.parcels.markNotDelivered : t.parcels.markDelivered}
-          </button>
-        ) : null}
-        {parcel.archived_at === null ? null : <ArchivedBadge />}
-        <EditableStatus parcel={parcel} />
-      </div>
-      <div className="detail-head-actions">
-        <ParcelActions parcel={parcel} />
+      {/* Their own line under the title: never squeezed beside a title of several lines. */}
+      <div className="detail-head-bar">
+        <div className="detail-head-tags">
+          {canEdit ? (
+            <button
+              type="button"
+              className="button small"
+              aria-pressed={markedDelivered}
+              disabled={update.isPending}
+              onClick={() => {
+                update.mutate({ manual_status: markedDelivered ? null : "delivered" });
+              }}
+            >
+              {markedDelivered ? t.parcels.markNotDelivered : t.parcels.markDelivered}
+            </button>
+          ) : null}
+          {parcel.archived_at === null ? null : <ArchivedBadge />}
+          <EditableStatus parcel={parcel} />
+        </div>
+        <div className="detail-head-actions">
+          <ParcelActions parcel={parcel} />
+        </div>
       </div>
       <ErrorNotice error={update.error} />
     </div>
@@ -260,7 +368,8 @@ function Overview({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
       <div className="panel-scroll">
         <Header parcel={parcel} />
         <EtaCard parcel={parcel} />
-        <History parcel={parcel} />
+        <PredictionCard parcel={parcel} />
+        <Timeline parcel={parcel} />
         <Items parcel={parcel} />
         <Connections parcel={parcel} />
         <Facts parcel={parcel} />

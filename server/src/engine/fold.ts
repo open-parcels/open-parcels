@@ -94,6 +94,11 @@ export async function foldParcel(
     )
     .onConflict((oc) => oc.doNothing())
     .execute();
+  await trx
+    .updateTable("timeline_entries")
+    .set({ parcel_id: target.id })
+    .where("parcel_id", "=", duplicate.id)
+    .execute();
   const targetItems = await trx
     .selectFrom("items")
     .select("id")

@@ -2,7 +2,14 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Parcel } from "../api/types";
-import { mockApi, parcel, renderApp, SIGNED_IN, type Recorded } from "../test/helpers";
+import {
+  mockApi,
+  parcel,
+  parcelDetail,
+  renderApp,
+  SIGNED_IN,
+  type Recorded,
+} from "../test/helpers";
 
 const PARCELS = [
   parcel({ id: "00000000-0000-4000-8000-00000000000a", label: "Book", carrier: "dhl" }),
@@ -165,7 +172,9 @@ describe("parcel list", () => {
       "GET /api/v1/parcels": () => ({ body: [] }),
       "GET /api/v1/carriers": () => ({ body: [] }),
       "POST /api/v1/parcels": () => ({ status: 201, body: PARCELS[0] }),
-      "GET /api/v1/parcels/00000000-0000-4000-8000-00000000000a": () => ({ body: PARCELS[0] }),
+      "GET /api/v1/parcels/00000000-0000-4000-8000-00000000000a": () => ({
+        body: parcelDetail(PARCELS[0]),
+      }),
     });
     const user = userEvent.setup();
     renderApp();
@@ -220,7 +229,7 @@ describe("an ended session and a deleted parcel", () => {
     let signedIn = true;
     mockApi({
       "GET /api/v1/session": () => ({ body: signedIn ? SIGNED_IN : SIGNED_OUT }),
-      [`GET /api/v1/parcels/${ID}`]: () => ({ body: { ...parcel({ id: ID }), connections: [] } }),
+      [`GET /api/v1/parcels/${ID}`]: () => ({ body: parcelDetail({ id: ID }) }),
       [`PATCH /api/v1/parcels/${ID}`]: () => {
         signedIn = false;
         return { status: 401, body: { error: "unauthorized", message: "Sign in again." } };
@@ -241,7 +250,7 @@ describe("an ended session and a deleted parcel", () => {
       [`GET /api/v1/parcels/${ID}`]: () =>
         deleted
           ? { status: 404, body: { error: "not_found", message: "Gone." } }
-          : { body: { ...parcel({ id: ID }), connections: [] } },
+          : { body: parcelDetail({ id: ID }) },
       [`DELETE /api/v1/parcels/${ID}`]: () => {
         deleted = true;
         return { status: 204 };
@@ -274,7 +283,7 @@ describe("parcel detail", () => {
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
       "GET /api/v1/parcels/00000000-0000-4000-8000-0000000000a1": () => ({
         body: {
-          ...ARCHIVED,
+          ...parcelDetail(ARCHIVED),
           connections: [
             {
               connection_id: "s1",
@@ -312,5 +321,76 @@ describe("parcel detail", () => {
     await user.click(screen.getByRole("button", { name: "Unarchive" }));
     expect(await screen.findByText("Restored from the archive.")).toBeInTheDocument();
     expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ archived: false });
+  });
+});
+
+describe("parcel timeline", () => {
+  it("tells the order, scans and courier map oldest first, and when it usually arrives", async () => {
+    const id = "00000000-0000-4000-8000-0000000000b1";
+    const empty = {
+      value: null,
+      status: null,
+      text: null,
+      location: null,
+      stops_away: null,
+      latitude: null,
+      longitude: null,
+    };
+    mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/carriers": () => ({ body: [] }),
+      "GET /api/v1/settings": () => ({ body: { home: null } }),
+      [`GET /api/v1/parcels/${id}`]: () => ({
+        body: parcelDetail({
+          id,
+          sender: null,
+          pickup_point: null,
+          status: "out_for_delivery",
+          timeline: [
+            { ...empty, at: "2026-11-16T10:00:00.000Z", kind: "order", value: "ordered" },
+            { ...empty, at: "2026-11-17T10:00:00.000Z", kind: "order", value: "shipped" },
+            {
+              ...empty,
+              at: "2026-11-18T08:00:00.000Z",
+              kind: "tracking",
+              status: "out_for_delivery",
+              text: "Out for delivery",
+            },
+            { ...empty, at: "2026-11-18T10:00:00.000Z", kind: "live", stops_away: 2 },
+          ],
+          prediction: {
+            at: "2026-11-18T12:00:00.000Z",
+            from: "2026-11-18T11:00:00.000Z",
+            to: "2026-11-18T13:00:00.000Z",
+            step: {
+              kind: "tracking",
+              at: "2026-11-18T08:00:00.000Z",
+              text: "Out for delivery",
+              status: "out_for_delivery",
+              stops_away: null,
+              location: "Testtown",
+              distance_km: null,
+            },
+            basis: "place",
+            usual_minutes: 240,
+            samples: 5,
+            differs: true,
+          },
+        }),
+      }),
+    });
+    renderApp(`/parcels/${id}`);
+    const timeline = await screen.findByRole("heading", { name: "Timeline" });
+    const lines = within(timeline.closest("section") ?? document.body).getAllByRole("listitem");
+    expect(
+      lines.map((line) => line.querySelector(".timeline-text")?.firstChild?.textContent),
+    ).toEqual(["Order placed", "Order: Shipped", "Out for delivery", "2 stops away"]);
+    expect(screen.getByText("Usually arrives")).toBeInTheDocument();
+    expect(
+      screen.getByText(/5 earlier parcels took about 4 hr from “Out for delivery” in Testtown/),
+    ).toBeInTheDocument();
+    // Rows without a value are left out.
+    expect(screen.queryByText("Sender")).toBeNull();
+    expect(screen.queryByText("Pickup point")).toBeNull();
   });
 });

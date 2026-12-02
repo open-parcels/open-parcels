@@ -1,0 +1,94 @@
+import type { Kysely } from "kysely";
+import type { Database } from "../db/schema.js";
+import type { Parcel, TimelineEntry } from "../domain/parcel.js";
+
+const EMPTY = {
+  value: null,
+  status: null,
+  text: null,
+  location: null,
+  stops_away: null,
+  latitude: null,
+  longitude: null,
+} as const;
+
+function byTime(a: TimelineEntry, b: TimelineEntry): number {
+  return a.at.localeCompare(b.at);
+}
+
+/**
+ * A parcel's whole story, oldest first: when the order was placed and how its status moved on,
+ * the carrier's scans, the courier map's updates, and the order's returns and refunds. Things
+ * stored before the timeline existed are told from the rows themselves (order date, return start,
+ * issued refund, delivery time).
+ */
+export async function buildTimeline(
+  db: Kysely<Database>,
+  parcel: Parcel,
+): Promise<TimelineEntry[]> {
+  const orderId = parcel.order?.id ?? null;
+  const [stored, order, returns] = await Promise.all([
+    db
+      .selectFrom("timeline_entries")
+      .selectAll()
+      .where((eb) =>
+        orderId === null
+          ? eb("parcel_id", "=", parcel.id)
+          : eb.or([eb("parcel_id", "=", parcel.id), eb("order_id", "=", orderId)]),
+      )
+      .orderBy("at")
+      .orderBy("id")
+      .execute(),
+    orderId === null
+      ? Promise.resolve(undefined)
+      : db.selectFrom("orders").select("placed_at").where("id", "=", orderId).executeTakeFirst(),
+    orderId === null
+      ? Promise.resolve([])
+      : db
+          .selectFrom("returns")
+          .select(["id", "status", "refund_status", "created_at", "updated_at"])
+          .where("order_id", "=", orderId)
+          .execute(),
+  ]);
+  const entries: TimelineEntry[] = [];
+  const placedAt = order?.placed_at ?? null;
+  if (placedAt !== null) {
+    entries.push({ ...EMPTY, at: placedAt, kind: "order", value: "ordered" });
+  }
+  for (const row of stored) {
+    entries.push({
+      ...EMPTY,
+      at: row.at,
+      kind: row.kind,
+      value: row.value,
+      text: row.message,
+      stops_away: row.stops_away,
+      latitude: row.latitude,
+      longitude: row.longitude,
+    });
+  }
+  for (const event of parcel.history) {
+    entries.push({
+      ...EMPTY,
+      at: event.timestamp,
+      kind: "tracking",
+      status: event.status,
+      text: event.raw_status,
+      location: event.location,
+    });
+  }
+  const deliveredScan = parcel.history.some((event) => event.status === "delivered");
+  if (parcel.delivered && parcel.delivered_at !== null && !deliveredScan) {
+    entries.push({ ...EMPTY, at: parcel.delivered_at, kind: "tracking", status: "delivered" });
+  }
+  for (const row of returns) {
+    const own = stored.filter((entry) => entry.return_id === row.id);
+    if (!own.some((entry) => entry.kind === "return")) {
+      entries.push({ ...EMPTY, at: row.created_at, kind: "return", value: row.status });
+    }
+    if (row.refund_status === "issued" && !own.some((entry) => entry.kind === "refund")) {
+      entries.push({ ...EMPTY, at: row.updated_at, kind: "refund", value: "issued" });
+    }
+  }
+  return entries.sort(byTime);
+}

@@ -8,6 +8,7 @@ import { loadReturns, localDay } from "../returns/repository.js";
 import { safeUrl } from "./links.js";
 import { createOrder, findOrder, findOrderByPayment } from "./order-rows.js";
 import { markRefunded, type OrderEnv } from "./orders.js";
+import { recordTimeline } from "./timeline.js";
 
 type Trx = Transaction<Database>;
 type ReturnRow = ReturnTable;
@@ -204,6 +205,7 @@ async function applyReturn(
       .where("id", "=", id)
       .execute();
   }
+  await recordChanges(trx, env, { orderId: order.id, returnId: id }, row, next);
   const itemsBefore = await countItems(trx, id);
   await writeItems(trx, order.id, id, report.items);
   await trx
@@ -222,6 +224,24 @@ async function applyReturn(
     payload: { return: shown },
   });
   return { id, events: 1 };
+}
+
+/** Keeps the return's status and refund changes for the timeline (not an import's old ones). */
+async function recordChanges(
+  trx: Trx,
+  env: ReturnEnv,
+  ids: { readonly orderId: string; readonly returnId: string },
+  row: ReturnRow | undefined,
+  next: Columns,
+): Promise<void> {
+  if ((env.importedAt ?? null) !== null) return;
+  const base = { order_id: ids.orderId, return_id: ids.returnId, at: isoNow(env.clock) };
+  if (next.status !== row?.status) {
+    await recordTimeline(trx, { ...base, kind: "return", value: next.status });
+  }
+  if (next.refund_status !== null && next.refund_status !== row?.refund_status) {
+    await recordTimeline(trx, { ...base, kind: "refund", value: next.refund_status });
+  }
 }
 
 /** Stores a run's return reports; returns how many events fired. */

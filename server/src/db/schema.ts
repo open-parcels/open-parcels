@@ -281,6 +281,26 @@ export interface OrderItemTable {
   parcel_id: string | null;
 }
 
+/**
+ * An order status change, courier-map update, or return or refund change, for the timeline and for
+ * learning delivery times. See migration 0035.
+ */
+interface TimelineEntryTable {
+  id: Generated<number>;
+  parcel_id: string | null;
+  order_id: string | null;
+  return_id: string | null;
+  at: Timestamp;
+  kind: "order" | "live" | "return" | "refund";
+  /** The order status, live state (`en_route`, `next_stop`, …), return status or refund status. */
+  value: string;
+  stops_away: number | null;
+  message: string | null;
+  /** `live`: where the courier was, when the courier map said. */
+  latitude: ColumnType<number | null, number | null | undefined>;
+  longitude: ColumnType<number | null, number | null | undefined>;
+}
+
 interface LiveStateTable {
   parcel_id: string;
   /** The connection following the session; only its runs may end it. See migration 0022. */
@@ -436,6 +456,7 @@ export interface Database {
   parcel_raw: ParcelRawTable;
   items: ItemTable;
   live_state: LiveStateTable;
+  timeline_entries: TimelineEntryTable;
   places: PlaceTable;
   outbox: OutboxTable;
   unknown_vocab: UnknownVocabTable;

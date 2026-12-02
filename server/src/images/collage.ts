@@ -3,24 +3,64 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path";
 import sharp from "sharp";
 
-/** Width and height of a parcel picture, in pixels. */
+/** Width and height of a parcel or order picture, in pixels. */
 const COLLAGE_SIZE = 256;
 const MAX_TILES = 9;
 /** Collages not rebuilt for this long are deleted by `prune()`; a parcel still shown builds anew. */
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** Square tiles: one picture alone, 2 to 4 in a 2×2 grid, 5 and more in 3×3. */
-export function gridFor(count: number): number {
-  if (count <= 1) return 1;
-  if (count <= 4) return 2;
-  return 3;
+/** Bump when the layout changes, so collages drawn the old way are not served again. */
+const LAYOUT_VERSION = "rows-1";
+/** Space between tiles, in pixels; the canvas colour shows through it. */
+const GAP = 4;
+const CANVAS = { r: 226, g: 232, b: 240, alpha: 1 };
+const TILE = { r: 255, g: 255, b: 255, alpha: 1 };
+
+/**
+ * How many tiles go in each row, top to bottom, so no cell stays empty: 1 alone, 2 side by side,
+ * 3 as two on top and one across the bottom, 4 as 2×2, then rows of three with what is left
+ * across the bottom (5: 3+2, 7: 3+3+1, 8: 3+3+2, 9: 3×3). More than nine show eight and "+N".
+ */
+export function rowsFor(count: number): number[] {
+  const tiles = Math.max(1, Math.min(count, MAX_TILES));
+  if (tiles <= 2) return [tiles];
+  if (tiles <= 4) return [2, tiles - 2];
+  const rows: number[] = [];
+  for (let left = tiles; left > 0; left -= 3) rows.push(Math.min(3, left));
+  return rows;
+}
+
+interface Cell {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Where each tile goes on the square canvas, row by row. */
+function cells(count: number): Cell[] {
+  const rows = rowsFor(count);
+  const height = (COLLAGE_SIZE - GAP * (rows.length - 1)) / rows.length;
+  return rows.flatMap((columns, row) => {
+    const width = (COLLAGE_SIZE - GAP * (columns - 1)) / columns;
+    return Array.from({ length: columns }, (_, column) => {
+      const left = Math.round(column * (width + GAP));
+      const top = Math.round(row * (height + GAP));
+      return {
+        left,
+        top,
+        width: Math.round((column + 1) * (width + GAP) - GAP) - left,
+        height: Math.round((row + 1) * (height + GAP) - GAP) - top,
+      };
+    });
+  });
 }
 
 /** The "+N" tile when more pictures exist than fit. */
-function moreTile(size: number, more: number): Buffer {
-  const font = Math.round(size * 0.36);
+function moreTile(cell: Cell, more: number): Buffer {
+  const font = Math.round(Math.min(cell.width, cell.height) * 0.36);
   return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${String(size)}" height="${String(size)}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${String(cell.width)}" height="${String(cell.height)}">` +
       `<rect width="100%" height="100%" fill="#1e293b"/>` +
       `<text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" ` +
       `font-family="sans-serif" font-weight="700" font-size="${String(font)}" fill="#f8fafc">` +
@@ -28,9 +68,19 @@ function moreTile(size: number, more: number): Buffer {
   );
 }
 
+/** One picture fitted whole into its cell on white, never cropped. */
+function fitted(bytes: Buffer, cell: Cell): Promise<Buffer | null> {
+  return sharp(bytes)
+    .flatten({ background: TILE })
+    .resize(cell.width, cell.height, { fit: "contain", background: TILE })
+    .png()
+    .toBuffer()
+    .catch(() => null);
+}
+
 /**
- * One PNG from a parcel's item pictures, as square tiles. Built pictures are kept on disk by
- * their connections, so the same items never cost the work twice. `load` returns a picture's bytes,
+ * One PNG from item pictures, laid out in rows (see `rowsFor`). Built pictures are kept on disk by
+ * their addresses, so the same items never cost the work twice. `load` returns a picture's bytes,
  * or null when it cannot be had (it is then left out).
  */
 export class CollageMaker {
@@ -44,55 +94,47 @@ export class CollageMaker {
     load: (picture: string) => Promise<Buffer | null>,
   ): Promise<Buffer | null> {
     if (pictures.length === 0) return null;
-    const key = createHash("sha256").update(pictures.join("\n")).digest("hex").slice(0, 32);
+    const key = createHash("sha256")
+      .update([LAYOUT_VERSION, ...pictures].join("\n"))
+      .digest("hex")
+      .slice(0, 32);
     const file = path.join(this.cacheDir, `${key}.png`);
     const cached = await readFile(file).catch(() => null);
     if (cached !== null) return cached;
 
-    const wanted = pictures.slice(0, MAX_TILES);
+    const overflow = pictures.length > MAX_TILES;
+    // With more pictures than tiles, the last tile counts the rest.
+    const wanted = pictures.slice(0, overflow ? MAX_TILES - 1 : MAX_TILES);
     const loaded = (await Promise.all(wanted.map(load))).filter(
       (bytes): bytes is Buffer => bytes !== null,
     );
     if (loaded.length === 0) return null;
-    const overflow = pictures.length - MAX_TILES;
-    const columns = gridFor(Math.min(pictures.length, MAX_TILES));
-    const tile = Math.floor(COLLAGE_SIZE / columns);
-    // With more pictures than tiles, the last tile counts the rest.
-    const shown = overflow > 0 ? loaded.slice(0, MAX_TILES - 1) : loaded;
+    const layout = cells(overflow ? MAX_TILES : loaded.length);
     const tiles = await Promise.all(
-      shown.map((bytes) =>
-        sharp(bytes)
-          .resize(tile, tile, { fit: "cover" })
-          .png()
-          .toBuffer()
-          .catch(() => null),
-      ),
+      loaded.map((bytes, index) => {
+        const cell = layout[index];
+        return cell === undefined ? Promise.resolve(null) : fitted(bytes, cell);
+      }),
     );
-    const layers: { input: Buffer; left: number; top: number }[] = tiles
-      .flatMap((bytes) => (bytes === null ? [] : [bytes]))
-      .map((input, index) => ({
-        input,
-        left: (index % columns) * tile,
-        top: Math.floor(index / columns) * tile,
-      }));
-    if (overflow > 0) {
-      const index = MAX_TILES - 1;
+    const layers: { input: Buffer; left: number; top: number }[] = [];
+    tiles.forEach((input, index) => {
+      const cell = layout[index];
+      if (input !== null && cell !== undefined)
+        layers.push({ input, left: cell.left, top: cell.top });
+    });
+    const last = layout[MAX_TILES - 1];
+    if (overflow && last !== undefined) {
       layers.push({
-        input: await sharp(moreTile(tile, overflow + 1))
+        input: await sharp(moreTile(last, pictures.length - wanted.length))
           .png()
           .toBuffer(),
-        left: (index % columns) * tile,
-        top: Math.floor(index / columns) * tile,
+        left: last.left,
+        top: last.top,
       });
     }
     if (layers.length === 0) return null;
     const png = await sharp({
-      create: {
-        width: tile * columns,
-        height: tile * columns,
-        channels: 4,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      },
+      create: { width: COLLAGE_SIZE, height: COLLAGE_SIZE, channels: 4, background: CANVAS },
     })
       .composite(layers)
       .png()

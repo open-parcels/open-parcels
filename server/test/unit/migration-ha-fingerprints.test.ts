@@ -45,6 +45,7 @@ describe("migration 0032-ha-marker-fingerprints", () => {
         "0032-ha-marker-fingerprints",
         "0033-installs",
         "0034-scale-list-indexes",
+        "0035-timeline-entries",
       ]);
 
       const stored = await db.selectFrom("settings").select(["key", "value"]).execute();

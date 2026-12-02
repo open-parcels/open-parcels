@@ -3,7 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Order, OrderStatus, OrderView, ParcelStatus } from "../api/types";
-import { CarrierLogo, ProviderName } from "../components/CarrierLogo";
+import { ProviderName } from "../components/CarrierLogo";
+import { ParcelPicture } from "../components/EntityPicture";
 import { deliveryLine, formatMoney, formatRelative } from "../lib/format";
 import { t } from "../i18n";
 import { ArchivedBadge, StatusBadge } from "../parcels/badges";
@@ -102,7 +103,13 @@ export function OrderParcels({ order }: { readonly order: Order }): ReactNode {
         return (
           <li key={parcel.id}>
             <Link to="/parcels/$parcelId" params={{ parcelId: parcel.id }} className="parcel-card">
-              <CarrierLogo carrier={parcel.carrier} />
+              <ParcelPicture
+                parcel={{
+                  id: parcel.id,
+                  carrier: parcel.carrier,
+                  items: order.items.filter((item) => item.parcel_id === parcel.id),
+                }}
+              />
               <div className="parcel-card-body">
                 <div className="parcel-card-title">{parcel.display_name}</div>
                 <div className="parcel-card-meta">

@@ -1,12 +1,12 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { mockApi, parcel, renderApp, SIGNED_IN } from "../test/helpers";
+import { mockApi, parcelDetail, renderApp, SIGNED_IN } from "../test/helpers";
 import { t } from "../i18n";
 
 /* Every value is made up. */
 const ID = "00000000-0000-4000-8000-0000000000e1";
-const BASE = { ...parcel({ id: ID, label: "Desk lamp", status: "in_transit" }), connections: [] };
+const BASE = parcelDetail({ id: ID, label: "Desk lamp", status: "in_transit" });
 
 /** A fake server that keeps what a successful PATCH answered. */
 function routes(patch: (body: unknown) => { status?: number; body: unknown }) {

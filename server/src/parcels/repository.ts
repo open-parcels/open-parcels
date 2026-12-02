@@ -512,11 +512,12 @@ export class ParcelRepository {
               id: order.id,
             },
       connections: related.connections.get(row.id) ?? [],
-      // Another connection of the same carrier (an account) listing the parcel means the carrier
-      // found it, whatever its public tracking answered. It has been found since the app first
-      // saw it, which is when a connection first listed it.
+      // Another connection of the same carrier (an account, or the shop that is also the carrier,
+      // as Amazon) listing the parcel means the carrier found it, whatever its public tracking
+      // answered or whether it was ever asked. It has been found since the app first saw it,
+      // which is when a connection first listed it.
       lookup:
-        row.lookup_state === "not_found" && listed
+        row.lookup_state !== "found" && listed
           ? { state: "found", since: row.first_seen_at, checked_at: row.lookup_checked_at }
           : {
               state: row.lookup_state,

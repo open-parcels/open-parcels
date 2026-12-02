@@ -352,6 +352,27 @@ describe("connection states", () => {
     expect(after?.lookup.since).not.toBeNull();
   });
 
+  it("calls a parcel the carrier's own account lists found although nobody asked yet", async () => {
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP7006",
+        status: "out_for_delivery",
+        rawStatus: "x",
+      }),
+    ];
+    await runNow(await addConnection("fakepost", "account"));
+    const [parcel] = await context.services.parcels.repository.list({}, false);
+    // Public tracking was never asked: the state is still the stored "pending".
+    const stored = await context.services.db
+      .selectFrom("parcels")
+      .select("lookup_state")
+      .executeTakeFirst();
+    expect(stored?.lookup_state).toBe("pending");
+    const after = await context.services.parcels.repository.get(parcel?.id ?? "");
+    expect(after?.lookup).toMatchObject({ state: "found", since: parcel?.first_seen_at });
+  });
+
   it("dates a found parcel without a recorded start from when it was first seen", async () => {
     const parcel = await context.services.parcels.create({
       carrier: "fakepost",

@@ -1,6 +1,6 @@
 /** Orders from shop connections and mails, sorted into open, delivered and archived. */
 import { useProviderName } from "../components/CarrierLogo";
-import { ItemPictures } from "../components/ItemPictures";
+import { OrderPicture } from "../components/EntityPicture";
 import { Segmented } from "../components/Segmented";
 import { Link } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
@@ -20,11 +20,7 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
   return (
     <section className="glass-panel order-card" aria-labelledby={titleId}>
       <div className="order-head">
-        {pictured ? (
-          <ItemPictures items={order.items} size="large" />
-        ) : (
-          <ShoppingBag size={20} className="page-icon" aria-hidden="true" />
-        )}
+        <OrderPicture order={order} size={pictured ? 88 : 40} />
         <div className="order-head-text">
           <h2 id={titleId}>
             <Link to="/orders/$orderId" params={{ orderId: order.id }}>

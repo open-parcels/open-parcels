@@ -8,6 +8,7 @@ import { parcelEventPayload } from "../events/payload.js";
 import { ParcelRepository, type LivePosition, type Presentation } from "../parcels/repository.js";
 import { RateLimitedError, type LiveReading, type LiveTarget } from "../provider/api.js";
 import type { ConnectionRunner } from "./runner.js";
+import { recordTimeline } from "./timeline.js";
 
 /** Cadence of the carrier's own tracking page while a map session is open. */
 export const LIVE_FAST_MS = 30_000;
@@ -277,7 +278,8 @@ export class LiveTracker {
     const session: Session = { state: reading.state, stopsAway: reading.stopsAway };
     this.#sessions.set(parcelId, session);
     // The courier is shown until the delivery ends, the last stops included (owner's decision).
-    // Positions stay in memory and in this ephemeral message; never in history or the outbox.
+    // Positions stay in memory and in this ephemeral message, never in the outbox; a timeline
+    // entry keeps the position of each change of stops (owner's decision 2026-12-02).
     const hasFix = onRoad(session) && reading.latitude !== null && reading.longitude !== null;
     if (hasFix) {
       const position: LivePosition = {
@@ -304,7 +306,7 @@ export class LiveTracker {
     const changed = previous?.state !== session.state || previous.stopsAway !== session.stopsAway;
     await this.#upsertState(parcelId, connectionId, reading);
     if (changed) {
-      await this.#record(parcelId, previous, session);
+      await this.#record(parcelId, previous, session, reading);
     }
     if (!onRoad(session) && (previous === undefined || onRoad(previous))) {
       await this.deps.refreshConnection(connectionId);
@@ -332,6 +334,7 @@ export class LiveTracker {
     parcelId: string,
     previous: Session | undefined,
     next: Session | null,
+    reading: LiveReading | null = null,
   ): Promise<void> {
     if (next === null) {
       this.#sessions.delete(parcelId);
@@ -342,6 +345,21 @@ export class LiveTracker {
       const parcel = await new ParcelRepository(trx, this.deps.presentation).get(parcelId);
       if (parcel === undefined) {
         return;
+      }
+      if (next !== null) {
+        // Kept for the timeline and for learning how long the last stops take.
+        await recordTimeline(trx, {
+          parcel_id: parcelId,
+          at: isoNow(this.deps.clock),
+          kind: "live",
+          value: next.state,
+          stops_away: next.stopsAway,
+          message: reading?.message ?? null,
+          // Kept, unlike the live position itself (owner's decision 2026-12-02): how far the
+          // courier still was is what predicts the last stops best.
+          latitude: reading?.latitude ?? null,
+          longitude: reading?.longitude ?? null,
+        });
       }
       await appendEvent(trx, this.deps.clock, {
         type: "parcel.live_updated",

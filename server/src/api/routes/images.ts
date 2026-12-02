@@ -1,3 +1,4 @@
+import type { FastifyReply } from "fastify";
 import { z } from "zod";
 import { ImageProxyError } from "../../images/proxy.js";
 import type { Services } from "../../services.js";
@@ -7,41 +8,72 @@ import { ApiError, notFound } from "../errors.js";
 
 const PROXY_PATH = /^\/img\/([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{32})$/;
 
+/** The pictures of these items, in their order; items without one are left out. */
+function picturesOf(items: readonly { readonly image_url: string | null }[]): string[] {
+  return items.map((item) => item.image_url).filter((url): url is string => url !== null);
+}
+
 export function registerImageRoutes(app: TypedApp, services: Services): void {
+  /** The items' pictures as one PNG, drawn from the proxied pictures; null when none loads. */
+  const collage = (pictures: readonly string[]): Promise<Buffer | null> =>
+    services.collages.make(pictures, async (picture) => {
+      const match = PROXY_PATH.exec(picture);
+      if (match?.[1] === undefined || match[2] === undefined) return null;
+      try {
+        return (await services.images.get(match[1], match[2])).body;
+      } catch {
+        return null;
+      }
+    });
+  const send = (reply: FastifyReply, png: Buffer) =>
+    reply
+      .header("content-type", "image/png")
+      .header("cache-control", "private, max-age=3600")
+      .header("x-content-type-options", "nosniff")
+      .send(png);
+
   app.get(
     "/api/v1/parcels/:id/picture",
     {
       preHandler: requireScope("read"),
       schema: {
         tags: ["images"],
-        summary: "The parcel's item pictures as one square PNG (1, 2×2 or 3×3 tiles).",
+        summary: "The parcel's item pictures as one square PNG.",
         description:
-          "404 when none of its items has a picture. Used as the entity picture in Home Assistant.",
+          "One picture alone, two side by side, three as two on top and one across the bottom, " +
+          'then rows of three; more than nine show eight and "+N". 404 when none of its items ' +
+          "has a picture. Used as the parcel's picture in the web UI and in Home Assistant.",
         params: z.object({ id: z.uuid() }),
       },
     },
     async (request, reply) => {
       const parcel = await services.parcels.repository.getVisible(request.params.id);
-      const pictures = (parcel?.items ?? [])
-        .map((item) => item.image_url)
-        .filter((url): url is string => url !== null);
-      const png = await services.collages.make(pictures, async (picture) => {
-        const match = PROXY_PATH.exec(picture);
-        if (match?.[1] === undefined || match[2] === undefined) return null;
-        try {
-          return (await services.images.get(match[1], match[2])).body;
-        } catch {
-          return null;
-        }
-      });
+      const png = await collage(picturesOf(parcel?.items ?? []));
       if (png === null) {
         throw notFound("pictures");
       }
-      return reply
-        .header("content-type", "image/png")
-        .header("cache-control", "private, max-age=3600")
-        .header("x-content-type-options", "nosniff")
-        .send(png);
+      return send(reply, png);
+    },
+  );
+
+  app.get(
+    "/api/v1/orders/:id/picture",
+    {
+      preHandler: requireScope("read"),
+      schema: {
+        tags: ["images"],
+        summary: "The order's item pictures as one square PNG, laid out as a parcel's.",
+        description: "404 when none of its items has a picture.",
+        params: z.object({ id: z.uuid() }),
+      },
+    },
+    async (request, reply) => {
+      const order = await services.orders.get(request.params.id);
+      const png = await collage(picturesOf(order?.items ?? []));
+      if (png === null) {
+        throw notFound("pictures");
+      }
+      return send(reply, png);
     },
   );
 
