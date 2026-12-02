@@ -5,6 +5,24 @@ users. Work top to bottom; move an item to `WIP.md` when starting it and to `DON
 commit) when it is shipped. Ids refer to the audits (`OP-` server, `RU-` rules, `HA-` Home
 Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website, `GH-` org profile).
 
+## 0. Owner requests (2026-12-02, evening)
+
+- [ ] Theming: one dropdown only. Every entry is one fixed look (e.g. "Open Parcels dark",
+      "Open Parcels light", "Paper light", …). "Automatic" (the default) picks the default dark
+      theme when the browser/OS is dark and the default light theme when it is light. Once a
+      theme is chosen it is saved and used from then on, ignoring the OS setting. The separate
+      Light/Dark/Automatic mode dropdown goes away.
+
+- [ ] Proof-of-delivery photo: show the carrier's delivery photo on the parcel page and in the
+      timeline's "Delivered" entry. Amazon (seen 2026-12-02): the tracking page's server-rendered
+      HTML has `section.pt-card.delivery-card span[data-action="pt-delivery-card-pod-popup"] >
+      img.photo-on-delivery-img-thumb` (src = presigned S3 GET on gb-prod-temp.s3.eu-west-1,
+      re-signed per page load, expires after 3 days): fetch it through the image proxy right away
+      and keep the bytes, since the link dies. Also store the delivery place text ("Delivered to
+      letterbox"). Needs a snapshot field, a column, API and page.
+- [ ] Courier map: log why a reading gave nothing (no token, no session, `success: false`), and
+      make `OPENPARCELS_LOG_LEVEL` apply live (changing it in Settings had no effect, 2026-12-02).
+
 ## 1. Core hardening (server + web, audit "Now" items not yet shipped)
 
 Groups 1–24 are shipped (see `DONE.md`). Left, optional:

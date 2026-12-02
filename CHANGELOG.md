@@ -4,7 +4,8 @@
 
 ### New: the parcel timeline
 
-"Tracking history" is now "Timeline" and tells the parcel's whole story, oldest first: when the
+"Tracking history" is now "Timeline" and tells the parcel's whole story, newest on top (the API
+sends it oldest first): when the
 order was placed and how its status moved on, the carrier's scans, the courier map's updates
 ("2 stops away"), and the order's returns and refunds. Each courier-map change keeps where the
 courier was (latitude and longitude; the live position itself stays in memory as before). Order status changes, courier-map updates
@@ -35,6 +36,13 @@ pages. A parcel only uses the pictures of its own items. New: `GET /api/v1/order
 The page fits the window at any size, also with a notice above it; only the panels scroll. A long
 title gets a smaller heading, and "Mark delivered", the status and Archive/Delete sit on their own
 line under it. Details without a value (pickup point, sender, order) are left out.
+
+### Fixed: Amazon's courier map was never read (providers 1.0.7)
+
+The live courier position of Amazon's own deliveries never showed: the provider sent the map the
+wrong one of the page's tokens (`aapi` instead of `window.csrfToken`) and a JSON body where the
+map expects a form, and Amazon's refusal was dropped without a word. The courier's position is
+also kept at "You're the next stop" now.
 
 ### Fixed: an Amazon line that shipped stood beside its shipment for six hours
 

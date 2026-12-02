@@ -325,7 +325,7 @@ describe("parcel detail", () => {
 });
 
 describe("parcel timeline", () => {
-  it("tells the order, scans and courier map oldest first, and when it usually arrives", async () => {
+  it("tells the order, scans and courier map newest on top, and when it usually arrives", async () => {
     const id = "00000000-0000-4000-8000-0000000000b1";
     const empty = {
       value: null,
@@ -384,7 +384,7 @@ describe("parcel timeline", () => {
     const lines = within(timeline.closest("section") ?? document.body).getAllByRole("listitem");
     expect(
       lines.map((line) => line.querySelector(".timeline-text")?.firstChild?.textContent),
-    ).toEqual(["Order placed", "Order: Shipped", "Out for delivery", "2 stops away"]);
+    ).toEqual(["2 stops away", "Out for delivery", "Order: Shipped", "Order placed"]);
     expect(screen.getByText("Usually arrives")).toBeInTheDocument();
     expect(
       screen.getByText(/5 earlier parcels took about 4 hr from “Out for delivery” in Testtown/),

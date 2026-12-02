@@ -150,7 +150,7 @@
   border: 2px solid var(--bg);
 }
 
-/* Oldest first: the newest line is the last one. Order, live and return lines get their own dot. */
+/* Newest on top: the first line is the newest. Order, live and return lines get their own dot. */
 .timeline li.timeline-order::before {
   background: var(--violet);
 }
@@ -164,7 +164,7 @@
   background: var(--warn, var(--muted));
 }
 
-.timeline li:last-child::before {
+.timeline li:first-child::before {
   background: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-line);
 }
@@ -182,7 +182,7 @@
   color: var(--text-soft);
 }
 
-.timeline li:last-child .timeline-text {
+.timeline li:first-child .timeline-text {
   color: var(--text);
 }
 

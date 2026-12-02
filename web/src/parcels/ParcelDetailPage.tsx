@@ -206,11 +206,12 @@ function entryText(entry: TimelineEntry): string {
 }
 
 /**
- * The parcel's whole story, oldest first: the order, the carrier's scans, the courier map's
- * updates (stops away) and the order's returns and refunds.
+ * The parcel's whole story, newest on top (owner): the order's returns and refunds, the courier
+ * map's updates (stops away), the carrier's scans, and the order at the bottom. The server sends
+ * it oldest first.
  */
 function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
-  const entries = parcel.timeline;
+  const entries = [...parcel.timeline].reverse();
   return (
     <section className="detail-section" aria-labelledby="history-title">
       <h2 id="history-title">{t.parcels.history}</h2>
