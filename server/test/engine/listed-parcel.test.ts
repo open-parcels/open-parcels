@@ -64,3 +64,58 @@ describe("a shop's listing under a new tracking number", () => {
     expect((await run()).map((row) => row.tracking_number)).toEqual(["SHIPID0001", "SHIPID0002"]);
   });
 });
+
+const item = (title: string) => ({
+  title,
+  imageUrl: null,
+  url: null,
+  externalId: null,
+  quantity: null,
+  price: null,
+  currency: null,
+});
+
+const line = (trackingNumber: string, externalRef: string, titles: readonly string[]) =>
+  snapshot({
+    carrier: "fakeshop",
+    trackingNumber,
+    status: "registered",
+    rawStatus: "Not shipped yet",
+    externalRef,
+    items: titles.map(item),
+    order: { shop: "fakeshop", orderNumber: "ORDER-2", placedAt: null },
+  });
+
+describe("an order's lines that ship", () => {
+  it("fold into the shipment that carries their items, not standing beside it", async () => {
+    shop.listing = [
+      line("ORDER-2-aaaa", "ORDER-2/ORDER-2-aaaa", ["Siren"]),
+      line("ORDER-2-bbbb", "ORDER-2/ORDER-2-bbbb", ["Bulbs"]),
+      line("ORDER-2-cccc", "ORDER-2/ORDER-2-cccc", ["Shaver head"]),
+    ];
+    await run();
+    // Siren and bulbs ship together; the shaver head is still waiting.
+    shop.listing = [
+      line("SHIP0000001", "ORDER-2/SHIP0000001", ["Siren", "Bulbs"]),
+      line("ORDER-2-cccc", "ORDER-2/ORDER-2-cccc", ["Shaver head"]),
+    ];
+    expect((await run()).map((row) => row.tracking_number)).toEqual([
+      "ORDER-2-cccc",
+      "SHIP0000001",
+    ]);
+  });
+
+  it("stay when two listed parcels carry their item (which one is not clear)", async () => {
+    shop.listing = [line("ORDER-2-aaaa", "ORDER-2/ORDER-2-aaaa", ["Socks"])];
+    await run();
+    shop.listing = [
+      line("SHIP0000001", "ORDER-2/SHIP0000001", ["Socks"]),
+      line("SHIP0000002", "ORDER-2/SHIP0000002", ["Socks"]),
+    ];
+    expect((await run()).map((row) => row.tracking_number)).toEqual([
+      "ORDER-2-aaaa",
+      "SHIP0000001",
+      "SHIP0000002",
+    ]);
+  });
+});

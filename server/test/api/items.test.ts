@@ -103,6 +103,21 @@ describe("items on orders and parcels", () => {
     expect(settings).toHaveLength(1);
   });
 
+  it("gives an order line without a picture its parcel's picture, for the order's picture", async () => {
+    const lamp = await parcel("DEMO0000000002");
+    const orderId = (lamp.order as { id?: string } | null)?.id ?? "";
+    // An order mail names the items without pictures; the shop's parcel has them.
+    await context.services.db.updateTable("order_items").set({ image_ref: null }).execute();
+    const order = (await app.inject({ url: `/api/v1/orders/${orderId}`, headers })).json<{
+      items: { title: string; image_url: string | null }[];
+    }>();
+    const ownPicture = (lamp.items[0] as { image_url?: string | null } | undefined)?.image_url;
+    expect(ownPicture).toBeTruthy();
+    expect(order.items.find((line) => line.title === "Desk lamp")?.image_url).toBe(ownPicture);
+    const picture = await app.inject({ url: `/api/v1/orders/${orderId}/picture`, headers });
+    expect(picture.statusCode).toBe(200);
+  });
+
   it("draws the item pictures as one square picture", async () => {
     const mugs = await parcel("DEMO0000000001");
     const picture = await app.inject({ url: `/api/v1/parcels/${mugs.id}/picture`, headers });

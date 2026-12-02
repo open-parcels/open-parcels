@@ -36,11 +36,24 @@ The page fits the window at any size, also with a notice above it; only the pane
 title gets a smaller heading, and "Mark delivered", the status and Archive/Delete sit on their own
 line under it. Details without a value (pickup point, sender, order) are left out.
 
+### Fixed: an Amazon line that shipped stood beside its shipment for six hours
+
+A line not shipped yet is its own parcel until Amazon lists the shipment it goes out in. The line's
+parcel then waited for the removal grace period (6 hours) beside the shipment. Once a complete
+listing no longer has it and exactly one listed parcel of the same order carries all its items,
+it is now folded into that shipment at once, history and timeline included.
+
+### Fixed: an order showed the bag icon although its parcels had item pictures
+
+An order line without its own picture now takes the picture of the same item in one of the
+order's parcels, so the order's picture is drawn from it too.
+
 ### Fixed: "Carrier lookup: waiting for the carrier, not asked yet" on a parcel its own shop lists
 
 A parcel whose carrier is also the shop listing it (Amazon) was never asked through public
 tracking, so the page kept saying it waited for the carrier. Such a parcel now counts as found
-since it was first listed, as one listed by a carrier account already did.
+since it was first listed, as one listed by a carrier account already did, without "not asked
+yet".
 
 ### Faster: sorting by expected delivery and deep order pages
 

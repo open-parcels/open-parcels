@@ -116,6 +116,24 @@ function toOrder(
  * Orders as their own resource. Status and archiving are derived from the parcels on every read
  * (see `order-lifecycle.ts`), so they can never drift from what the parcels say.
  */
+/**
+ * A line without its own picture (an order mail, a shop listing without pictures) takes the
+ * picture of the same item in one of the order's parcels: its own parcel first, else any.
+ */
+function pictureFromParcels(
+  parcels: readonly Parcel[],
+  line: { readonly title: string; readonly parcel_id: string | null },
+): string | null {
+  const own = parcels.filter((parcel) => parcel.id === line.parcel_id);
+  for (const parcel of own.length > 0 ? own : parcels) {
+    const item = parcel.items.find(
+      (entry) => entry.title === line.title && entry.image_url !== null,
+    );
+    if (item !== undefined) return item.image_url;
+  }
+  return null;
+}
+
 export class OrderService {
   readonly #parcels: ParcelRepository;
 
@@ -250,25 +268,27 @@ export class OrderService {
     const linesOf = groupBy(lines, (line) => line.order_id);
     const parcelsOf = groupBy(parcels, (entry) => entry.orderId);
     const returnsOf = groupBy(returns, (entry) => entry.order_id);
-    return rows.map((row) =>
-      toOrder(
+    return rows.map((row) => {
+      const shipped = (parcelsOf.get(row.id) ?? []).map((entry) => entry.parcel);
+      return toOrder(
         row,
         {
           items: (linesOf.get(row.id) ?? []).map((line) => ({
             title: line.title,
-            image_url: this.presentation.imagePath(line.image_ref),
+            image_url:
+              this.presentation.imagePath(line.image_ref) ?? pictureFromParcels(shipped, line),
             url: line.url,
             quantity: line.quantity,
             price: line.price,
             currency: line.currency,
             parcel_id: line.parcel_id,
           })),
-          parcels: (parcelsOf.get(row.id) ?? []).map((entry) => entry.parcel),
+          parcels: shipped,
           returns: returnsOf.get(row.id) ?? [],
         },
         now,
         this.presentation.providerName(row.shop),
-      ),
-    );
+      );
+    });
   }
 }

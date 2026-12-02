@@ -269,3 +269,93 @@ export async function foldShopDuplicate(
   env.logger.debug({ parcelId: target.id }, "Folded a shop duplicate into the carrier parcel.");
   return target;
 }
+
+/** The item titles of these parcels, by parcel. */
+async function titlesOf(trx: Trx, ids: readonly string[]): Promise<Map<string, Set<string>>> {
+  const titles = new Map<string, Set<string>>();
+  if (ids.length === 0) return titles;
+  const rows = await trx
+    .selectFrom("items")
+    .select(["parcel_id", "title"])
+    .where("parcel_id", "in", ids)
+    .execute();
+  for (const row of rows) {
+    const set = titles.get(row.parcel_id) ?? new Set<string>();
+    set.add(row.title);
+    titles.set(row.parcel_id, set);
+  }
+  return titles;
+}
+
+/**
+ * A shop lists an order's lines that have not shipped yet as parcels of their own, and the shipment
+ * a line goes out in as another (Amazon: `<order>-<item>` until it ships, then the shipment). Once
+ * a complete listing no longer has such a parcel and exactly one parcel of the same order it does
+ * list carries all of its items, the line has shipped: it is folded into that shipment at once
+ * (history, timeline and links move over), instead of standing beside it as a duplicate until the
+ * removal grace period ends. Parcels another connection also follows are left alone.
+ */
+export async function foldShippedLines(
+  trx: Trx,
+  env: TwinEnv,
+  connectionId: string,
+  seen: ReadonlySet<string>,
+): Promise<number> {
+  if (seen.size === 0) return 0;
+  const gone = await trx
+    .selectFrom("parcels")
+    .innerJoin("parcel_connections", "parcel_connections.parcel_id", "parcels.id")
+    .selectAll("parcels")
+    .where("parcel_connections.connection_id", "=", connectionId)
+    .where("parcel_connections.role", "=", "primary")
+    .where("parcel_connections.missing_since", "is not", null)
+    .where("parcels.removed_at", "is", null)
+    .where("parcels.delivered", "=", 0)
+    .where("parcels.order_id", "is not", null)
+    .where("parcels.id", "not in", [...seen])
+    .execute();
+  if (gone.length === 0) return 0;
+  const listed = await trx
+    .selectFrom("parcels")
+    .selectAll()
+    .where("id", "in", [...seen])
+    .where(
+      "order_id",
+      "in",
+      gone.map((row) => row.order_id ?? ""),
+    )
+    .execute();
+  const titles = await titlesOf(
+    trx,
+    [...gone, ...listed].map((row) => row.id),
+  );
+  let folded = 0;
+  for (const line of gone) {
+    const own = titles.get(line.id);
+    if (own === undefined || own.size === 0) continue;
+    const others = await trx
+      .selectFrom("parcel_connections")
+      .select("connection_id")
+      .where("parcel_id", "=", line.id)
+      .where("connection_id", "!=", connectionId)
+      .executeTakeFirst();
+    if (others !== undefined) continue;
+    const shipments = listed.filter(
+      (parcel) =>
+        parcel.order_id === line.order_id &&
+        [...own].every((title) => titles.get(parcel.id)?.has(title) === true),
+    );
+    const [target] = shipments;
+    if (shipments.length !== 1 || target === undefined) continue;
+    // The line's own listing ended; the shipment's link stands for the connection now.
+    await trx
+      .deleteFrom("parcel_connections")
+      .where("parcel_id", "=", line.id)
+      .where("connection_id", "=", connectionId)
+      .execute();
+    await foldParcel(trx, env, line, target);
+    env.logger.debug({ parcelId: target.id }, "Folded a shipped order line into its shipment.");
+    folded += 1;
+  }
+  return folded;
+}

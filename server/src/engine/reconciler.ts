@@ -23,6 +23,7 @@ import {
   adoptShopTwin,
   findListedParcel,
   findParcel,
+  foldShippedLines,
   foldShopDuplicate,
   foldStoredTwins,
   withInferredHandoff,
@@ -278,6 +279,9 @@ export class Reconciler {
       // `parcel.removed`, whatever the provider says about completeness.
       if (result.complete && connection.kind !== "tracking") {
         await this.#markMissing(trx, connectionId, seen);
+        if (connection.kind === "shop" || connection.kind === "account") {
+          await foldShippedLines(trx, this.#twinEnv(), connectionId, seen);
+        }
       }
       summary.found = await this.#recordLookup(trx, asked, seen);
       summary.events += await applyReturns(trx, env, connection.id, result.returns ?? []);

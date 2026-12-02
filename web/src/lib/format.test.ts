@@ -56,4 +56,10 @@ describe("carrier lookup wording", () => {
       ),
     ).toBe("Not found by the carrier 2 days ago, not asked yet");
   });
+
+  it("does not call a parcel its carrier's own shop lists 'not asked yet'", () => {
+    expect(
+      describeLookup({ state: "found", since: "2026-11-17T12:00:00.000Z", checked_at: null }, now),
+    ).toBe("Found by the carrier yesterday");
+  });
 });

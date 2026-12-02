@@ -126,7 +126,8 @@ export function formatRelative(value: string | null | undefined, now = Date.now(
 
 /**
  * "Found by the carrier 2 days ago, last asked 1 hour ago". Unknown times are left out rather
- * than called "never"; a parcel never asked says so.
+ * than called "never"; a parcel never asked says so, unless it is found anyway (its carrier's own
+ * account or shop lists it), where "not asked yet" would only confuse.
  */
 export function describeLookup(
   lookup: {
@@ -137,11 +138,11 @@ export function describeLookup(
   now = Date.now(),
 ): string {
   const since = lookup.since === null ? "" : ` ${formatRelative(lookup.since, now)}`;
-  const asked =
-    lookup.checked_at === null
-      ? t.common.notAskedYet
-      : t.common.lastAsked(formatRelative(lookup.checked_at, now));
-  return `${t.common.lookupPhrase[lookup.state]}${since}, ${asked}`;
+  const phrase = `${t.common.lookupPhrase[lookup.state]}${since}`;
+  if (lookup.checked_at === null) {
+    return lookup.state === "found" ? phrase : `${phrase}, ${t.common.notAskedYet}`;
+  }
+  return `${phrase}, ${t.common.lastAsked(formatRelative(lookup.checked_at, now))}`;
 }
 
 const plainMoney = new Intl.NumberFormat(UI_LOCALE, {
