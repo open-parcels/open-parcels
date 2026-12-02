@@ -7,11 +7,7 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 
 ## 0. Owner requests (2026-12-02, evening)
 
-- [ ] Theming: one dropdown only. Every entry is one fixed look (e.g. "Open Parcels dark",
-      "Open Parcels light", "Paper light", …). "Automatic" (the default) picks the default dark
-      theme when the browser/OS is dark and the default light theme when it is light. Once a
-      theme is chosen it is saved and used from then on, ignoring the OS setting. The separate
-      Light/Dark/Automatic mode dropdown goes away.
+- [x] Theming: one dropdown (Automatic or one fixed look per theme and variant), `b942ad1`
 
 - [ ] Proof-of-delivery photo: show the carrier's delivery photo on the parcel page and in the
       timeline's "Delivered" entry. Amazon (seen 2026-12-02): the tracking page's server-rendered
