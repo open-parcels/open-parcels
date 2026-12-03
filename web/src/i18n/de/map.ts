@@ -7,7 +7,6 @@ export const map: Messages["map"] = {
     `${String(pins)} ${plural(pins, "Paket", "Pakete")} mit Ort, ${String(couriers)} ${plural(couriers, "Zusteller", "Zusteller")} live`,
   parcelsOnMap: "Pakete auf der Karte",
   home: "Zuhause",
-  lastCarrierEvent: "Letztes Ereignis des Paketdiensts",
   stopsAway: (stops) => `, noch ${String(stops)} ${plural(stops, "Stopp", "Stopps")}`,
   approximateTown: "Ungefähr: Das Ereignis nannte nur den Ort",
   inTransit: "Pakete unterwegs",

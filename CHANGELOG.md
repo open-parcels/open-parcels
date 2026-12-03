@@ -2,6 +2,21 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Fixed: times in browsers that hide their time zone
+
+LibreWolf and others report UTC to every page, so all times in the web UI were an hour or two early.
+The UI now shows times in the server's zone (`OPENPARCELS_TIMEZONE`). A tracking step the carrier
+gives only a day for no longer shows a made-up midnight.
+
+### Changed: the Live Map shows only where a parcel is now
+
+With the parcel in the courier's van, the depot it came from and the line from there are gone, and the
+map zooms in on the van and your home. The parcel's own page shows its whole journey, now with
+every place the courier was at (`courier_track`, migration 0040). Both maps follow every
+update of the courier, gliding instead of jumping.
+On the parcel's page the home turns gold once the parcel is delivered, and red when the delivery
+failed or the parcel waits at a pickup point.
+
 ### New: `parcel.updated` and `order.updated` for every change
 
 Every change to a parcel or order (each new tracking step too, which fired nothing before when the

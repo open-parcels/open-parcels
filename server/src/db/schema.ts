@@ -312,6 +312,15 @@ interface TimelineEntryTable {
   longitude: ColumnType<number | null, number | null | undefined>;
 }
 
+/** Where the courier map reported a parcel. See migration 0040. */
+interface CourierPositionTable {
+  id: Generated<number>;
+  parcel_id: string;
+  at: Timestamp;
+  latitude: number;
+  longitude: number;
+}
+
 interface LiveStateTable {
   parcel_id: string;
   /** The connection following the session; only its runs may end it. See migration 0022. */
@@ -475,6 +484,7 @@ export interface Database {
   items: ItemTable;
   live_state: LiveStateTable;
   timeline_entries: TimelineEntryTable;
+  courier_positions: CourierPositionTable;
   places: PlaceTable;
   outbox: OutboxTable;
   unknown_vocab: UnknownVocabTable;

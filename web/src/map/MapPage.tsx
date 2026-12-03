@@ -13,55 +13,49 @@ import { boundsAround } from "../lib/geo";
 import { formatRelative, STATUS_LABELS } from "../lib/format";
 import { useHome } from "../settings/home";
 import { ParcelCard } from "../parcels/ParcelCard";
-import { AnimatedRoute } from "./AnimatedRoute";
-import {
-  determineTransportMethod,
-  generateCurvedPath,
-  getTransportMarkerIcon,
-  iconSource,
-  iconVan,
-} from "./mapIcons";
+import { determineTransportMethod, getTransportMarkerIcon } from "./mapIcons";
+import { CourierMarker } from "./CourierMarker";
 import { pinFor, type Pin } from "./pins";
 import { PopupMeta } from "./PopupMeta";
 import { SharedMap } from "./SharedMap";
 
 function PinMarker({ pin }: { readonly pin: Pin }): ReactNode {
-  const icon = pin.courier
-    ? iconVan
-    : getTransportMarkerIcon(determineTransportMethod(pin.parcel.history));
-  const route = useMemo(
-    () => (pin.from === null ? null : generateCurvedPath([pin.from, pin.point])),
-    [pin.from, pin.point],
+  const popup = (
+    <Popup>
+      <div className="popup-content">
+        <Link to="/parcels/$parcelId" params={{ parcelId: pin.parcel.id }}>
+          {pin.parcel.display_name}
+        </Link>
+        <span className="muted">
+          <ProviderName id={pin.parcel.carrier} />
+        </span>
+        <span>
+          {pin.parcel.raw_status ?? STATUS_LABELS[pin.parcel.status]}
+          {typeof pin.parcel.live?.stops_away === "number"
+            ? t.map.stopsAway(pin.parcel.live.stops_away)
+            : null}
+        </span>
+        <PopupMeta when={formatRelative(pin.at)} point={pin.point} />
+        {pin.approximate ? <span className="muted">{t.map.approximateTown}</span> : null}
+      </div>
+    </Popup>
   );
+  if (pin.courier) {
+    return (
+      <CourierMarker position={pin.point} title={pin.parcel.display_name}>
+        {popup}
+      </CourierMarker>
+    );
+  }
   return (
-    <>
-      {route === null || pin.from === null ? null : (
-        <>
-          <AnimatedRoute positions={route} />
-          <Marker position={pin.from} icon={iconSource} title={t.map.lastCarrierEvent} />
-        </>
-      )}
-      <Marker position={pin.point} icon={icon} title={pin.parcel.display_name} zIndexOffset={1000}>
-        <Popup>
-          <div className="popup-content">
-            <Link to="/parcels/$parcelId" params={{ parcelId: pin.parcel.id }}>
-              {pin.parcel.display_name}
-            </Link>
-            <span className="muted">
-              <ProviderName id={pin.parcel.carrier} />
-            </span>
-            <span>
-              {pin.parcel.raw_status ?? STATUS_LABELS[pin.parcel.status]}
-              {typeof pin.parcel.live?.stops_away === "number"
-                ? t.map.stopsAway(pin.parcel.live.stops_away)
-                : null}
-            </span>
-            <PopupMeta when={formatRelative(pin.at)} point={pin.point} />
-            {pin.approximate ? <span className="muted">{t.map.approximateTown}</span> : null}
-          </div>
-        </Popup>
-      </Marker>
-    </>
+    <Marker
+      position={pin.point}
+      icon={getTransportMarkerIcon(determineTransportMethod(pin.parcel.history))}
+      title={pin.parcel.display_name}
+      zIndexOffset={1000}
+    >
+      {popup}
+    </Marker>
   );
 }
 
@@ -96,7 +90,7 @@ export default function MapPage(): ReactNode {
   const homePoint = home?.point;
   // With a home location, it sits in the middle and the view widens until every parcel fits.
   const bounds = useMemo(() => {
-    const points = pins.flatMap((pin) => (pin.from === null ? [pin.point] : [pin.point, pin.from]));
+    const points = pins.map((pin) => pin.point);
     return homePoint === undefined ? points : boundsAround(homePoint, points);
   }, [pins, homePoint]);
   const couriers = pins.filter((pin) => pin.courier).length;
@@ -124,6 +118,8 @@ export default function MapPage(): ReactNode {
                 <SharedMap
                   label={t.map.parcelsOnMap}
                   bounds={bounds}
+                  // A courier is followed street by street; a scan only names a town.
+                  fitMaxZoom={couriers > 0 ? 16 : 13}
                   {...(homePoint === undefined ? {} : { center: homePoint, zoom: 12 })}
                 >
                   {homePoint === undefined ? null : (

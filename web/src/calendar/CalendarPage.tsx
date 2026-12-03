@@ -13,6 +13,7 @@ import { ErrorNotice } from "../components/ui";
 import { t } from "../i18n";
 import { pickOne, useUrlParam } from "../lib/urlState";
 import { UI_HOUR12, UI_LOCALE } from "../lib/locale";
+import { wallTime } from "../lib/zone";
 import { toCalendarEvent } from "./events";
 
 /** FullCalendar matches "en-DE" to its "en" locale (12-hour); the hour cycle comes from Intl. */
@@ -46,11 +47,14 @@ function defaultView(): ViewName {
   return phone ? "list" : "month";
 }
 
-/** A local calendar day as YYYY-MM-DD. */
-function dayString(date: Date): string {
-  const pad = (n: number): string => String(n).padStart(2, "0");
-  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
+/**
+ * FullCalendar knows only UTC and the browser's zone without a plugin, so it runs on UTC and gets
+ * wall-clock times of the zone the UI shows. Its dates are then wall-clock times written as UTC.
+ */
+const now = (): string => wallTime(new Date());
+const DAY_MS = 86_400_000;
+const shifted = (date: Date, days: number): string =>
+  new Date(date.getTime() + days * DAY_MS).toISOString();
 
 /** Linkable: `?view=month|week|day|list|year` and `?date=YYYY-MM-DD` (a day in the shown range). */
 export default function CalendarPage(): ReactNode {
@@ -74,13 +78,14 @@ export default function CalendarPage(): ReactNode {
   );
 
   const onDates = (arg: DatesSetArg): void => {
-    const next = { from: arg.start.toISOString(), to: arg.end.toISOString() };
+    // A day more on both sides: the shown days begin at another instant than the UTC ones.
+    const next = { from: shifted(arg.start, -1), to: shifted(arg.end, 1) };
     if (next.from !== range?.from || next.to !== range.to) {
       setRange(next);
     }
     const name = viewName(arg.view.type);
-    const shownDay = dayString(arg.view.currentStart);
-    const today = new Date();
+    const shownDay = arg.view.currentStart.toISOString().slice(0, 10);
+    const today = new Date(`${now()}Z`);
     const containsToday = today >= arg.view.currentStart && today < arg.view.currentEnd;
     const wantedView = name === "month" ? null : name;
     const wantedDate = containsToday ? null : shownDay;
@@ -119,6 +124,8 @@ export default function CalendarPage(): ReactNode {
           locale={UI_LOCALE}
           eventTimeFormat={TIME_FORMAT}
           slotLabelFormat={TIME_FORMAT}
+          timeZone="UTC"
+          now={now}
           firstDay={1}
           height="auto"
           events={events}

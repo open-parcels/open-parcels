@@ -7,7 +7,6 @@ export const map = {
     `${String(pins)} ${plural(pins, "parcel", "parcels")} with a place, ${String(couriers)} live ${plural(couriers, "courier", "couriers")}`,
   parcelsOnMap: "Parcels on the map",
   home: "Home",
-  lastCarrierEvent: "Last carrier event",
   stopsAway: (stops: number) => `, ${String(stops)} ${plural(stops, "stop", "stops")} away`,
   approximateTown: "Approximate: the event named only the town",
   inTransit: "Parcels in transit",

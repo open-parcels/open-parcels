@@ -33,7 +33,7 @@ export const serverSettings: Messages["serverSettings"] = {
     OPENPARCELS_PUBLIC_URL: "Öffentliche Basis-URL, für Links in Kalender-Feeds.",
     OPENPARCELS_LOG_LEVEL: "Wie viel der Server protokolliert.",
     OPENPARCELS_TIMEZONE:
-      "IANA-Zeitzone (z. B. Europe/Berlin) für die nächtliche Ruhezeit, E-Mail-Daten und Kalendertage. Ohne Wert gilt TZ bzw. die Systemzone.",
+      "IANA-Zeitzone (z. B. Europe/Berlin) für die nächtliche Ruhezeit, E-Mail-Daten, Kalendertage und die Zeiten auf diesen Seiten. Ohne Wert gilt TZ bzw. die Systemzone.",
     OPENPARCELS_QUIET_WINDOW:
       "Paketdienste zwischen 00:00 und 06:00 Uhr Ortszeit nicht abfragen. Ausschalten, um die ganze Nacht abzufragen.",
     OPENPARCELS_EMAIL_ROUTING:

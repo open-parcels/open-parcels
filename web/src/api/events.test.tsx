@@ -153,6 +153,7 @@ describe("useLiveUpdates (OP-163)", () => {
       },
     };
     client.setQueryData(keys.parcel(ID), onRoad);
+    client.setQueryData(keys.activeParcels, [onRoad]);
     const { stream } = start();
     act(() => {
       stream().emit("parcel.live_position", {
@@ -169,6 +170,11 @@ describe("useLiveUpdates (OP-163)", () => {
       latitude: 52.5,
       longitude: 13.4,
       stops_away: 2,
+    });
+    expect(client.getQueryData<ParcelDetail>(keys.parcel(ID))?.courier_track).toHaveLength(1);
+    expect(client.getQueryData<ParcelDetail[]>(keys.activeParcels)?.[0]?.location).toMatchObject({
+      latitude: 52.5,
+      longitude: 13.4,
     });
     expect(invalidated).toEqual([]);
   });

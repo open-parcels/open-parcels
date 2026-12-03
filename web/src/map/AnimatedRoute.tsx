@@ -6,8 +6,7 @@ import { useTokenValue } from "../lib/theme";
 import type { LatLng } from "./mapIcons";
 
 /**
- * An animated "marching ants" line between points: the maps draw it from the carrier's last scan
- * to the courier's live position. No trail of past courier positions is ever drawn.
+ * An animated "marching ants" line between points: the way a parcel has come, and the way still ahead.
  */
 export function AnimatedRoute(props: {
   readonly positions: readonly LatLng[];

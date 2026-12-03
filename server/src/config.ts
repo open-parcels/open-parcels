@@ -231,7 +231,7 @@ export const SETTINGS = {
   OPENPARCELS_TIMEZONE: setting({
     group: "tracking",
     description:
-      "IANA time zone (e.g. Europe/Berlin) for the night-time quiet window, mail dates and calendar days. Unset uses TZ / the system zone.",
+      "IANA time zone (e.g. Europe/Berlin) for the night-time quiet window, mail dates, calendar days and the times in the web UI. Unset uses TZ / the system zone.",
     schema: z
       .string()
       .min(1)

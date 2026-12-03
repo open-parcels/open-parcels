@@ -40,7 +40,7 @@ export const serverSettings: {
     OPENPARCELS_PUBLIC_URL: "Public base URL, used for links in calendar feeds.",
     OPENPARCELS_LOG_LEVEL: "How much the server logs.",
     OPENPARCELS_TIMEZONE:
-      "IANA time zone (e.g. Europe/Berlin) for the night-time quiet window, email dates and calendar days. Unset uses TZ / the system zone.",
+      "IANA time zone (e.g. Europe/Berlin) for the night-time quiet window, email dates, calendar days and the times on these pages. Unset uses TZ / the system zone.",
     OPENPARCELS_QUIET_WINDOW:
       "Pause carrier polling 00:00–06:00 local time. Turn off to poll all night.",
     OPENPARCELS_EMAIL_ROUTING:

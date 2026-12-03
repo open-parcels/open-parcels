@@ -1,12 +1,14 @@
 import { MapPin } from "lucide-react";
 import { HomeMarker } from "./HomeMarker";
 import { useMemo, type ReactNode } from "react";
-import { Marker, Popup } from "react-leaflet";
+import { CircleMarker, Marker, Popup } from "react-leaflet";
 import type { ParcelDetail } from "../api/types";
 import { t } from "../i18n";
-import { formatDateTime } from "../lib/format";
+import { formatDateTime, formatStepTime } from "../lib/format";
+import { useTokenValue } from "../lib/theme";
 import { useHome } from "../settings/home";
 import { AnimatedRoute } from "./AnimatedRoute";
+import { CourierMarker } from "./CourierMarker";
 import {
   determineTransportMethod,
   generateCurvedPath,
@@ -17,75 +19,65 @@ import {
   iconVan,
   type LatLng,
 } from "./mapIcons";
+import { homeState, journeyOf, journeyPath, type Stop } from "./journey";
 import { PopupMeta } from "./PopupMeta";
 import { SharedMap } from "./SharedMap";
 
-interface Stop {
-  readonly point: LatLng;
-  readonly at: string;
-  readonly label: string;
-  /** Placed from the scan's place name by the server, not by the carrier. */
-  readonly approximate: boolean;
-}
-
 /**
- * The scans with coordinates (the carrier's, or approximate ones the server looked up from the
- * place name), oldest first, without repeats of the same place.
- */
-function stopsOf(parcel: ParcelDetail): Stop[] {
-  const stops: Stop[] = [];
-  const sorted = [...parcel.history].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-  for (const entry of sorted) {
-    if (entry.latitude === null || entry.longitude === null) continue;
-    const previous = stops.at(-1);
-    if (previous?.point[0] === entry.latitude && previous.point[1] === entry.longitude) continue;
-    stops.push({
-      point: [entry.latitude, entry.longitude],
-      at: entry.timestamp,
-      label: entry.location ?? entry.raw_status,
-      approximate: entry.approximate,
-    });
-  }
-  return stops;
-}
-
-/**
- * The parcel's way on the detail page, as the original UI drew it: every placed scan, joined by a
- * curved animated line, then the live courier, then a fainter line for the way still ahead to the
- * home location (set on the Settings page).
+ * The parcel's way on the detail page, its whole journey: every placed scan and every place the
+ * courier was at, joined by an animated line, then the live courier, then a fainter line for the
+ * way still ahead to the home location (set on the Settings page).
  */
 export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const { home } = useHome();
   // Derived once per change of the parcel or home, so the animated lines are not removed and
   // redrawn on every refetch (OP-149).
   const route = useMemo(() => {
-    const stops = stopsOf(parcel);
+    const journey = journeyOf(parcel);
+    const arrival = homeState(parcel);
+    const delivered = arrival === "delivered";
     // Where the parcel is now comes from the server; a courier is one of its answers.
     const location = parcel.location;
     const courier: LatLng | null =
       location?.source === "courier" ? [location.latitude, location.longitude] : null;
-    const travelled: LatLng[] = [
-      ...stops.map((stop) => stop.point),
-      ...(courier === null ? [] : [courier]),
-    ];
-    const current = travelled.at(-1) ?? null;
+    const now: Stop[] =
+      courier === null ? [] : [{ point: courier, at: "", label: null, approximate: false }];
+    const travelled = [...journey, ...now];
+    const current = travelled.at(-1)?.point ?? null;
     const homePoint: LatLng | null = home === null ? null : [home.point[0], home.point[1]];
     return {
-      stops,
+      scans: journey.filter((stop) => stop.label !== null),
+      driven: journey.filter((stop) => stop.label === null),
       courier,
+      // Without a live position, the van stays where the courier map saw it last. Once the parcel
+      // is delivered, only the home's colour says so (owner).
+      van: courier ?? (!delivered && journey.at(-1)?.label === null ? current : null),
+      arrival,
       homePoint,
       current,
-      reachedPath: travelled.length > 1 ? generateCurvedPath(travelled) : null,
+      reachedPath: travelled.length > 1 ? journeyPath(travelled) : null,
       // The way still ahead, to the home location, while the parcel is not delivered.
       aheadPath:
         !parcel.delivered && current !== null && homePoint !== null
           ? generateCurvedPath([current, homePoint])
           : null,
-      bounds: [...travelled, ...(homePoint === null ? [] : [homePoint])],
+      bounds: [...travelled.map((stop) => stop.point), ...(homePoint === null ? [] : [homePoint])],
     };
   }, [parcel, home]);
-  const { stops, courier, homePoint, current, reachedPath, aheadPath, bounds } = route;
+  const {
+    arrival,
+    scans,
+    driven,
+    courier,
+    van,
+    homePoint,
+    current,
+    reachedPath,
+    aheadPath,
+    bounds,
+  } = route;
   const live = parcel.live;
+  const routeColor = useTokenValue("map-route-reached");
 
   if (current === null) {
     return (
@@ -107,8 +99,23 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
           <AnimatedRoute positions={reachedPath} token="map-route-reached" />
         )}
         {aheadPath === null ? null : <AnimatedRoute positions={aheadPath} opacity={0.45} />}
-        {stops.map((stop, index) => {
-          const last = index === stops.length - 1 && courier === null;
+        {driven.map((stop, index) => (
+          <CircleMarker
+            key={`${stop.at}-${String(index)}`}
+            center={stop.point}
+            radius={4}
+            pathOptions={{ color: routeColor, fillOpacity: 0.8, weight: 1 }}
+          >
+            <Popup>
+              <div className="popup-content">
+                <strong>{t.map.courier}</strong>
+                <PopupMeta when={formatDateTime(stop.at)} point={stop.point} />
+              </div>
+            </Popup>
+          </CircleMarker>
+        ))}
+        {scans.map((stop, index) => {
+          const last = stop.point === current && courier === null && arrival !== "delivered";
           return (
             <Marker
               key={`${stop.at}-${String(index)}`}
@@ -127,7 +134,7 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
               <Popup>
                 <div className="popup-content">
                   <strong>{stop.label}</strong>
-                  <PopupMeta when={formatDateTime(stop.at)} point={stop.point} />
+                  <PopupMeta when={formatStepTime(stop.at)} point={stop.point} />
                   {stop.approximate ? (
                     <span className="muted">{t.map.approximatePlace}</span>
                   ) : null}
@@ -136,17 +143,22 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
             </Marker>
           );
         })}
-        {courier === null ? null : (
-          <Marker position={courier} icon={iconVan} zIndexOffset={1000}>
+        {van === null ? null : (
+          <CourierMarker position={van}>
             <Popup>
               <div className="popup-content">
                 <strong>{t.map.courier}</strong>
-                <PopupMeta when={formatDateTime(live?.position_at)} point={courier} />
+                <PopupMeta
+                  when={formatDateTime(live?.position_at ?? driven.at(-1)?.at)}
+                  point={van}
+                />
               </div>
             </Popup>
-          </Marker>
+          </CourierMarker>
         )}
-        {homePoint === null ? null : <HomeMarker point={homePoint} label={home?.label} />}
+        {homePoint === null ? null : (
+          <HomeMarker point={homePoint} label={home?.label} state={arrival} />
+        )}
       </SharedMap>
     </div>
   );

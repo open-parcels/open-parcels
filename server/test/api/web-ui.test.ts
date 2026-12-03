@@ -16,7 +16,7 @@ describe("web UI serving", () => {
     mkdirSync(path.join(webDir, "assets"));
     writeFileSync(
       path.join(webDir, "index.html"),
-      '<html><head><base href="%OPENPARCELS_BASE%"></head><body>ui</body></html>',
+      '<html><head><base href="%OPENPARCELS_BASE%"><meta content="%OPENPARCELS_TIMEZONE%"></head><body>ui</body></html>',
     );
     writeFileSync(path.join(webDir, "assets", "app-1234.js"), "console.log(1)");
   });
@@ -32,6 +32,7 @@ describe("web UI serving", () => {
       const response = await app.inject({ url, headers: HTML });
       expect(response.statusCode).toBe(200);
       expect(response.body).toContain('<base href="/">');
+      expect(response.body).toContain(`<meta content="${ctx.services.config.timeZone}">`);
     }
   });
 

@@ -254,8 +254,8 @@ On top of that:
 - Stops after 3 failed passes, until the next full poll.
 - Honours `Retry-After`, and never signs in again because of a network error.
 - Refreshes the parcel immediately when the session reports delivered or ended.
-- Keeps the courier's position in memory and in the current `live` value only. Positions are
-  never written to history.
+- Keeps every new place of the courier (`courier_positions`) for the journey on the parcel's page.
+  Events never carry positions.
 
 #### Email watcher
 

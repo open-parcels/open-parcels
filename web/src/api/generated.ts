@@ -3246,6 +3246,21 @@ export type GetApiV1ParcelsId200TimelineItem = {
   longitude: number | null;
 };
 
+export type GetApiV1ParcelsId200CourierTrackItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  at: string;
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  latitude: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  longitude: number;
+};
+
 export type GetApiV1ParcelsId200PredictionStepKind = "tracking" | "live";
 /**
  * @nullable
@@ -3373,6 +3388,7 @@ export type GetApiV1ParcelsId200 = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   updated_at: string;
   timeline: GetApiV1ParcelsId200TimelineItem[];
+  courier_track: GetApiV1ParcelsId200CourierTrackItem[];
   /** @nullable */
   prediction: GetApiV1ParcelsId200Prediction;
 };
@@ -11281,6 +11297,8 @@ export type GetApiV1Themes200ItemLight = {
   "map-route-reached": string;
   "map-marker-shadow": string;
   "map-home": string;
+  "map-home-delivered": string;
+  "map-home-failed": string;
   "map-parcel": string;
   "map-truck": string;
   "map-van": string;
@@ -11334,6 +11352,8 @@ export type GetApiV1Themes200ItemDark = {
   "map-route-reached": string;
   "map-marker-shadow": string;
   "map-home": string;
+  "map-home-delivered": string;
+  "map-home-failed": string;
   "map-parcel": string;
   "map-truck": string;
   "map-van": string;

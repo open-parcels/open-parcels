@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { SESSION_KEY } from "../auth/session";
 import { apiUrl } from "./fetcher";
 import type { GetApiV1Events200Event } from "./generated";
-import type { ParcelDetail } from "./types";
+import type { Parcel, ParcelDetail } from "./types";
 import { settingsKey } from "../settings/home";
 import { keys } from "./queries";
 
@@ -120,7 +120,7 @@ interface EventPayload {
   readonly parcel?: { readonly id?: unknown };
 }
 
-/** A courier position from `parcel.live_position`; never stored, never replayed. */
+/** A courier position from `parcel.live_position`; never replayed. */
 export interface LivePositionMessage {
   readonly parcel_id: string;
   readonly latitude: number;
@@ -153,28 +153,34 @@ export function parseLivePosition(data: string): LivePositionMessage | null {
  * The parcel with the courier moved to the new position, without asking the server again
  * (OP-061). A parcel not on the road (no `live`) is left alone.
  */
-export function withLivePosition(parcel: ParcelDetail, message: LivePositionMessage): ParcelDetail {
+function moveCourier<T extends Parcel>(parcel: T, message: LivePositionMessage): T {
   if (parcel.live === null) return parcel;
+  const { latitude, longitude, accuracy, position_at, stops_away } = message;
   return {
     ...parcel,
-    live: {
-      ...parcel.live,
-      latitude: message.latitude,
-      longitude: message.longitude,
-      accuracy: message.accuracy,
-      position_at: message.position_at,
-      stops_away: message.stops_away,
-    },
+    live: { ...parcel.live, latitude, longitude, accuracy, position_at, stops_away },
     location: {
-      latitude: message.latitude,
-      longitude: message.longitude,
+      latitude,
+      longitude,
       source: "courier",
       precision: "exact",
       name: null,
       address: null,
-      at: message.position_at,
+      at: position_at,
     },
   };
+}
+
+/** `moveCourier` for a parcel's page, whose journey gains the place. */
+export function withLivePosition(parcel: ParcelDetail, message: LivePositionMessage): ParcelDetail {
+  const moved = moveCourier(parcel, message);
+  const { latitude, longitude } = message;
+  const last = parcel.courier_track.at(-1);
+  if (moved === parcel || (last?.latitude === latitude && last.longitude === longitude)) {
+    return moved;
+  }
+  const at = message.position_at ?? new Date().toISOString();
+  return { ...moved, courier_track: [...parcel.courier_track, { at, latitude, longitude }] };
 }
 
 function subjectIdOf(data: string): string | undefined {
@@ -293,6 +299,12 @@ export function useLiveUpdates(enabled: boolean): LiveState {
       if (message === null) return;
       client.setQueryData<ParcelDetail>(keys.parcel(message.parcel_id), (parcel) =>
         parcel === undefined ? undefined : withLivePosition(parcel, message),
+      );
+      // The Live Map.
+      client.setQueryData<Parcel[]>(keys.activeParcels, (parcels) =>
+        parcels?.map((parcel) =>
+          parcel.id === message.parcel_id ? moveCourier(parcel, message) : parcel,
+        ),
       );
     };
     const handlers: Record<Reaction, (event: MessageEvent<string>) => void> = {

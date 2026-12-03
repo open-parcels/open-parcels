@@ -52,7 +52,14 @@ function createDivIcon(iconNode: ReactNode, token: string, containerSize = 32): 
   });
 }
 
-export const iconHome = createDivIcon(<Home size={28} />, "map-home", 36);
+const homeIcon = (token: string): L.DivIcon => createDivIcon(<Home size={28} />, token, 36);
+/** The home, recoloured by how the delivery there went. */
+export const HOME_ICONS = {
+  waiting: homeIcon("map-home"),
+  delivered: homeIcon("map-home-delivered"),
+  failed: homeIcon("map-home-failed"),
+} as const;
+export type HomeState = keyof typeof HOME_ICONS;
 const iconPackage = createDivIcon(<Package size={24} />, "map-parcel", 32);
 const iconTruck = createDivIcon(<Truck size={24} />, "map-truck", 32);
 export const iconVan = createDivIcon(<Van size={24} />, "map-van", 32);

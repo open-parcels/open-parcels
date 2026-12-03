@@ -5,7 +5,7 @@ import { Marker, useMapEvents } from "react-leaflet";
 import { ErrorNotice, ReadOnlyHint, Spinner, errorMessage } from "../components/ui";
 import { chooseLanguage, LANGUAGES, storedLanguageChoice, t, type LanguageChoice } from "../i18n";
 import { formatLatLng, parseLatLng, type LatLngTuple } from "../lib/geo";
-import { iconHome } from "../map/mapIcons";
+import { HOME_ICONS } from "../map/mapIcons";
 import { SharedMap } from "../map/SharedMap";
 import {
   searchPlaces,
@@ -252,7 +252,7 @@ function HomeSection(): ReactNode {
           {point === null ? null : (
             <Marker
               position={[point[0], point[1]]}
-              icon={iconHome}
+              icon={HOME_ICONS.waiting}
               draggable={admin}
               eventHandlers={{
                 dragend: (event) => {

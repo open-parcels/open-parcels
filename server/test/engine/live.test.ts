@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LIVE_FAST_MS, LIVE_PROBE_MS, LiveTracker } from "../../src/engine/live.js";
 import type { EphemeralMessage } from "../../src/events/bus.js";
+import { courierTrack } from "../../src/parcels/courier-track.js";
 import { RateLimitedError, TransientError } from "../../src/provider/api.js";
 import { FakeWorld, fakeShop, reading, snapshot } from "../fakes/carriers.js";
 import { createTestContext, type TestContext } from "../helpers.js";
@@ -154,7 +155,7 @@ describe("live courier tracking", () => {
     });
   });
 
-  it("never stores or emits coordinates in events or the database", async () => {
+  it("keeps coordinates out of events and the live state", async () => {
     await poll("out_for_delivery", true);
     shop.liveScript = [reading("en_route", 5, COURIER)];
     await context.services.live.pass();
@@ -169,6 +170,18 @@ describe("live courier tracking", () => {
       latitude: COURIER.latitude,
       longitude: COURIER.longitude,
     });
+  });
+
+  it("keeps every new place of the courier for the parcel's journey", async () => {
+    const parcelId = await poll("out_for_delivery", true);
+    const moved = { latitude: 10.75, longitude: 20.25 };
+    // Standing still adds nothing; the stop count need not change for a new place.
+    for (const place of [COURIER, COURIER, moved]) {
+      shop.liveScript = [reading("en_route", 5, place)];
+      await context.services.live.pass();
+    }
+    const track = await courierTrack(context.services.db, parcelId);
+    expect(track).toMatchObject([COURIER, moved]);
   });
 
   it("asks for an immediate full poll when the session reports delivered", async () => {

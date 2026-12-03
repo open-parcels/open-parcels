@@ -229,6 +229,7 @@ export async function buildApp(services: Services, options: BuildAppOptions = {}
     (await registerWebUi(app, {
       root: options.webDir,
       trustIngressPath: options.trustedIngressAddress !== undefined,
+      timeZone: services.config.timeZone,
     }));
   if (!servesWebUi) {
     app.setNotFoundHandler((request, reply) =>

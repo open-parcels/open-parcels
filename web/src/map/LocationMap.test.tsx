@@ -22,7 +22,11 @@ vi.mock("./AnimatedRoute", () => ({
 vi.mock("./SharedMap", () => ({
   SharedMap: (props: { readonly children: ReactNode }) => props.children,
 }));
-vi.mock("react-leaflet", () => ({ Marker: () => null, Popup: () => null }));
+vi.mock("react-leaflet", () => ({
+  CircleMarker: () => null,
+  Marker: () => null,
+  Popup: () => null,
+}));
 
 const scan = (timestamp: string, latitude: number, longitude: number) => ({
   timestamp,

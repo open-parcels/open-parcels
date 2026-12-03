@@ -14,6 +14,7 @@ import {
 } from "../../parcels/list-query.js";
 import { DuplicateParcelError } from "../../parcels/service.js";
 import { DeliveryPredictor } from "../../parcels/prediction.js";
+import { courierTrack } from "../../parcels/courier-track.js";
 import { buildTimeline } from "../../parcels/timeline.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
@@ -123,7 +124,8 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
       }
       const timeline = await buildTimeline(services.db, parcel);
       const prediction = await predictor.predict(parcel, timeline);
-      return { ...parcel, timeline, prediction };
+      const track = await courierTrack(services.db, parcel.id);
+      return { ...parcel, timeline, courier_track: track, prediction };
     },
   );
 

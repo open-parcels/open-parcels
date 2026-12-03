@@ -1,6 +1,7 @@
 import type { LookupState, ParcelStatus, Connection, ConnectionState } from "../api/types";
 import { t } from "../i18n";
 import { formatNumber, UI_LOCALE } from "./locale";
+import { UI_TIME_ZONE, wallTime } from "./zone";
 
 export const STATUS_LABELS: Readonly<Record<ParcelStatus, string>> = t.common.parcelStatus;
 
@@ -13,13 +14,18 @@ export const CONNECTION_KIND_LABELS: Readonly<Record<Connection["kind"], string>
   t.common.connectionKind;
 
 const locales = UI_LOCALE;
-const dateTime = new Intl.DateTimeFormat(locales, { dateStyle: "medium", timeStyle: "short" });
-const dateOnly = new Intl.DateTimeFormat(locales, {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
+const timeZone = UI_TIME_ZONE;
+const dateTime = new Intl.DateTimeFormat(locales, {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone,
 });
-const timeOnly = new Intl.DateTimeFormat(locales, { timeStyle: "short" });
+const mediumDate = new Intl.DateTimeFormat(locales, { dateStyle: "medium", timeZone });
+const DAY = { weekday: "short", day: "numeric", month: "short" } as const;
+const dateOnly = new Intl.DateTimeFormat(locales, { ...DAY, timeZone });
+/** For calendar days, which have no zone: they are formatted as UTC days. */
+const plainDay = new Intl.DateTimeFormat(locales, { ...DAY, timeZone: "UTC" });
+const timeOnly = new Intl.DateTimeFormat(locales, { timeStyle: "short", timeZone });
 const relative = new Intl.RelativeTimeFormat(locales, { numeric: "auto" });
 const durationUnits = (["day", "hour", "minute"] as const).map((unit) => ({
   unit,
@@ -47,6 +53,16 @@ export function formatDateTime(value: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? value : dateTime.format(date);
 }
 
+/**
+ * When a tracking step or order happened. Carriers give some steps only a day, stored as that day's
+ * midnight; those show the day without a time nobody reported.
+ */
+export function formatStepTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return (wallTime(date).endsWith("T00:00:00") ? mediumDate : dateTime).format(date);
+}
+
 /** What a parcel says about its expected delivery, as the API sends it. */
 export interface ExpectedDelivery {
   readonly expected_from: string | null;
@@ -55,10 +71,9 @@ export interface ExpectedDelivery {
   readonly expected_days: { readonly from: string; readonly to: string } | null;
 }
 
-/** A `YYYY-MM-DD` day as a date at noon in the browser's zone, so formatting keeps the day. */
-function localDay(day: string): Date {
-  const [year, month, date] = day.split("-").map(Number);
-  return new Date(year ?? 1970, (month ?? 1) - 1, date ?? 1, 12);
+/** A `YYYY-MM-DD` day, whatever the zone. */
+function formatDay(day: string): string {
+  return plainDay.format(new Date(`${day}T00:00:00Z`));
 }
 
 /** "Delivered 2 hours ago", "Expected Thu 20 Nov", or null when neither is known. */
@@ -78,8 +93,8 @@ export function formatExpected(parcel: ExpectedDelivery): string {
   const days = parcel.expected_days;
   if (days !== null) {
     return days.from === days.to
-      ? dateOnly.format(localDay(days.from))
-      : `${dateOnly.format(localDay(days.from))} – ${dateOnly.format(localDay(days.to))}`;
+      ? formatDay(days.from)
+      : `${formatDay(days.from)} – ${formatDay(days.to)}`;
   }
   return formatWindow(parcel.expected_from, parcel.expected_to);
 }
@@ -93,7 +108,7 @@ export function formatWindow(from: string | null, to: string | null): string {
   const end = to === null ? null : new Date(to);
   if (start !== null && end !== null) {
     // Whole days come as `expected_days`; a window here always has times.
-    const sameDay = start.toDateString() === end.toDateString();
+    const sameDay = wallTime(start).slice(0, 10) === wallTime(end).slice(0, 10);
     return sameDay
       ? `${dateOnly.format(start)}, ${timeOnly.format(start)}–${timeOnly.format(end)}`
       : `${dateOnly.format(start)} – ${dateOnly.format(end)}`;

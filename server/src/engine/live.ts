@@ -6,6 +6,7 @@ import type { LiveState } from "../domain/parcel.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
 import { announceParcelUpdate } from "../events/changes.js";
 import { parcelEventPayload } from "../events/payload.js";
+import { recordCourierPosition } from "../parcels/courier-track.js";
 import { ParcelRepository, type LivePosition, type Presentation } from "../parcels/repository.js";
 import { RateLimitedError, type LiveReading, type LiveTarget } from "../provider/api.js";
 import type { ConnectionRunner } from "./runner.js";
@@ -45,7 +46,7 @@ export interface LiveDeps {
 /**
  * Follows couriers on the last mile. Readings update the parcel's `live` value; events fire only
  * when a session starts or ends, its state changes, or the stop count changes, never for a
- * position alone. Positions live in memory and are pushed to clients as ephemeral messages.
+ * position alone. Positions are pushed to clients as ephemeral messages.
  */
 export class LiveTracker {
   readonly #targets = new Map<string, Tracked>();
@@ -279,8 +280,8 @@ export class LiveTracker {
     const session: Session = { state: reading.state, stopsAway: reading.stopsAway };
     this.#sessions.set(parcelId, session);
     // The courier is shown until the delivery ends, the last stops included (owner's decision).
-    // Positions stay in memory and in this ephemeral message, never in the outbox; a timeline
-    // entry keeps the position of each change of stops (owner's decision 2026-12-02).
+    // Events never carry positions, only this ephemeral message does; each new place is kept for
+    // the journey on the parcel's page (owner's decision 2026-12-03).
     const hasFix = onRoad(session) && reading.latitude !== null && reading.longitude !== null;
     if (hasFix) {
       const position: LivePosition = {
@@ -290,6 +291,11 @@ export class LiveTracker {
         positionAt: reading.positionAt,
       };
       this.#positions.set(parcelId, position);
+      await recordCourierPosition(this.deps.db, parcelId, {
+        at: position.positionAt ?? isoNow(this.deps.clock),
+        latitude: reading.latitude,
+        longitude: reading.longitude,
+      });
       this.deps.bus.publishEphemeral({
         type: "parcel.live_position",
         payload: {
@@ -356,7 +362,7 @@ export class LiveTracker {
           value: next.state,
           stops_away: next.stopsAway,
           message: reading?.message ?? null,
-          // Kept, unlike the live position itself (owner's decision 2026-12-02): how far the
+          // Kept here too (owner's decision 2026-12-02): how far the
           // courier still was is what predicts the last stops best.
           latitude: reading?.latitude ?? null,
           longitude: reading?.longitude ?? null,

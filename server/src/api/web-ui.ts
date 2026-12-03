@@ -8,6 +8,7 @@ import { routeNotFound } from "./errors.js";
 /** Paths the web UI never answers, so an unknown API route stays a JSON 404. */
 const SERVER_PREFIXES = ["/api/", "/ical/", "/img/", "/tiles/"] as const;
 const BASE_PLACEHOLDER = "%OPENPARCELS_BASE%";
+const TIME_ZONE_PLACEHOLDER = "%OPENPARCELS_TIMEZONE%";
 /** Home Assistant ingress prefixes look like `/api/hassio_ingress/<token>`. */
 const INGRESS_PATH = /^\/api\/hassio_ingress\/[\w-]{1,128}$/;
 
@@ -48,6 +49,8 @@ export interface WebUiOptions {
   readonly root: string;
   /** Only the ingress listener honours the `X-Ingress-Path` header. */
   readonly trustIngressPath: boolean;
+  /** The zone the UI shows times in. */
+  readonly timeZone: string;
 }
 
 export function isServerPath(url: string): boolean {
@@ -87,7 +90,10 @@ export async function registerWebUi(app: FastifyInstance, options: WebUiOptions)
   if (!existsSync(indexFile)) {
     return false;
   }
-  const template = readFileSync(indexFile, "utf8");
+  const template = readFileSync(indexFile, "utf8").replaceAll(
+    TIME_ZONE_PLACEHOLDER,
+    escapeHtml(options.timeZone),
+  );
   await app.register(fastifyStatic, {
     root: options.root,
     prefix: "/",

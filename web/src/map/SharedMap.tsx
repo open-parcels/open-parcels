@@ -1,6 +1,6 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import { LayerControl } from "./LayerControl";
 import { tileUrl, useMapStyle, type MapLayer } from "./layers";
@@ -15,7 +15,8 @@ import { useResolvedMode } from "../lib/theme";
  */
 /**
  * Keeps the map sized to its container and fitted to the given points, until the user pans or
- * zooms: after that, new points (a courier moving) no longer pull the view back.
+ * zooms: after that, new points (a courier moving) no longer pull the view back. The first fit is
+ * at once; later points move the view smoothly.
  */
 function MapResizer({
   bounds,
@@ -45,35 +46,51 @@ function MapResizer({
   }, [map]);
   // Callers often build a new array on every render; only a change in the points refits.
   const key = JSON.stringify(bounds ?? []);
-  useEffect(() => {
-    const points = JSON.parse(key) as LatLng[];
-    const fit = (): void => {
+  const fitted = useRef({ key, maxZoom });
+  const fit = useCallback(
+    (animate: boolean): void => {
       if (userMoved.current) return;
+      const points = JSON.parse(fitted.current.key) as LatLng[];
       const valid = points.filter(([lat, lng]) => !Number.isNaN(lat) && !Number.isNaN(lng));
-      if (valid.length > 0) {
-        map.fitBounds(L.latLngBounds(valid), { padding: [50, 50], maxZoom, animate: false });
-      }
-    };
+      if (valid.length === 0) return;
+      map.fitBounds(L.latLngBounds(valid), {
+        padding: [50, 50],
+        maxZoom: fitted.current.maxZoom,
+        animate,
+        duration: 1,
+      });
+    },
+    [map],
+  );
+  useEffect(() => {
+    if (fitted.current.key === key && fitted.current.maxZoom === maxZoom) return;
+    const first = fitted.current.key === "[]";
+    fitted.current = { key, maxZoom };
+    fit(!first);
+  }, [fit, key, maxZoom]);
+  useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const observer = new ResizeObserver(() => {
       map.invalidateSize();
       clearTimeout(timer);
-      timer = setTimeout(fit, 10);
+      timer = setTimeout(() => {
+        fit(false);
+      }, 10);
     });
     const container = map.getContainer();
     observer.observe(container);
-    fit();
+    fit(false);
     // The split panels settle their sizes after the first paint; fit again once they have.
     const settled = setTimeout(() => {
       map.invalidateSize();
-      fit();
+      fit(false);
     }, 300);
     return () => {
       clearTimeout(timer);
       clearTimeout(settled);
       observer.disconnect();
     };
-  }, [map, key, maxZoom]);
+  }, [map, fit]);
   return null;
 }
 

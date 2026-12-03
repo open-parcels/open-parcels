@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <!-- The server fills in the base path: "/" directly, the ingress prefix under Home Assistant. -->
     <base href="%OPENPARCELS_BASE%" />
+    <!-- The server's time zone, filled in too: browsers may hide their own (web/src/lib/zone.ts). -->
+    <meta name="open-parcels-time-zone" content="%OPENPARCELS_TIMEZONE%" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />

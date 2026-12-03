@@ -18,6 +18,7 @@ import { ErrorNotice, Spinner } from "../components/ui";
 import {
   describeLookup,
   formatDateTime,
+  formatStepTime,
   formatRelative,
   formatDuration,
   formatExpected,
@@ -255,7 +256,7 @@ function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
                     </span>
                   )}
                 </div>
-                <time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
+                <time dateTime={entry.at}>{formatStepTime(entry.at)}</time>
               </div>
               {entry.location === null ? null : (
                 <div className="timeline-location">

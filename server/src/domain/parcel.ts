@@ -266,9 +266,21 @@ const predictionSchema = z.object({
 });
 export type Prediction = z.infer<typeof predictionSchema>;
 
-/** One parcel as its page shows it: the parcel, its whole timeline and the learned arrival. */
+/** A place the courier map reported the parcel at. */
+const courierPositionSchema = z.object({
+  at: isoDateTime,
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+export type CourierPosition = z.infer<typeof courierPositionSchema>;
+
+/**
+ * One parcel as its page shows it: the parcel, its whole timeline, every place its courier was at
+ * (oldest first) and the learned arrival.
+ */
 export const parcelDetailSchema = parcelSchema.extend({
   timeline: z.array(timelineEntrySchema),
+  courier_track: z.array(courierPositionSchema),
   prediction: predictionSchema.nullable(),
 });
 

@@ -102,6 +102,11 @@ export async function foldParcel(
     .where("parcel_id", "=", duplicate.id)
     .execute();
   await trx
+    .updateTable("courier_positions")
+    .set({ parcel_id: target.id })
+    .where("parcel_id", "=", duplicate.id)
+    .execute();
+  await trx
     .insertInto("order_parcels")
     .columns(["order_id", "parcel_id"])
     .expression((eb) =>

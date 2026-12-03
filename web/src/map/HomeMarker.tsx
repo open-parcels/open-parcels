@@ -1,17 +1,18 @@
 import type { ReactNode } from "react";
 import { Marker, Popup } from "react-leaflet";
 import { t } from "../i18n";
-import { iconHome } from "./mapIcons";
+import { HOME_ICONS, type HomeState } from "./mapIcons";
 
 /** The home place on a map: below every other marker, its label in the popup. */
 export function HomeMarker(props: {
   readonly point: readonly [number, number];
   readonly label: string | null | undefined;
+  readonly state?: HomeState;
 }): ReactNode {
   return (
     <Marker
       position={[props.point[0], props.point[1]]}
-      icon={iconHome}
+      icon={HOME_ICONS[props.state ?? "waiting"]}
       title={t.map.home}
       zIndexOffset={-100}
     >

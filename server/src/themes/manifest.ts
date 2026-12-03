@@ -41,6 +41,8 @@ const COLOUR_TOKENS = [
   "map-route-reached",
   "map-marker-shadow",
   "map-home",
+  "map-home-delivered",
+  "map-home-failed",
   "map-parcel",
   "map-truck",
   "map-van",
