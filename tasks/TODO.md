@@ -60,11 +60,8 @@ Groups 1–24 are shipped (see `DONE.md`). Left, optional:
       app already leaves `backups/` out of Home Assistant's backups, and now `logos/` too; the new
       `delivery-photos/` stays in, as those photos cannot be fetched again
 
-- [ ] Provider logos by address (owner 2026-12-02): never bundled in our code or repos. A provider
-      manifest names `logo_url`, the carrier's own logo on its own site (SVG preferred); the server
-      fetches it through the image proxy (host allowed per manifest), turns SVG into PNG with sharp
-      (an SVG served from our origin could run scripts), caches it; no address or a failed fetch:
-      the name/monogram as now. Then find the address for each carrier.
+- [x] Provider logos by address (`0849031`, providers 1.0.9): 82 of 91 providers name one; Česká pošta,
+      GLS, Helthjem and Mondial Relay refuse the server's request and keep the monogram
 - [ ] Connection picker: look at it on a real phone (full-height dialog via `:has(.picker)`)
 
 ## 2b. Early groundwork for decision record 0004 (do soon: shapes the API and data model)
@@ -121,22 +118,13 @@ image are shipped (see `DONE.md`). Left:
     Post and Posti caches into the session store
   - OP-106: kit `reportKey(text)` (digits and text after a preposition or colon stripped, capped)
     in the 16 providers the audit lists
-  - OP-107: README privacy note that tracking links of bpost, Colis Privé, DHL NL, GLS NL/ES, Paack
-    and Trunkrs carry the recipient's postcode
-  - OP-109: one contract test over every built-in provider: history newest first, `pickupPoint`
-    only with `pickup`, `z.null()` secret for keyless providers, no interactive default flow for a
-    tracking connection (InPost)
-  - OP-110, OP-111, OP-112, OP-113, OP-114, OP-115: kit `oauthToken`/`BoundSession`,
+  - OP-110, OP-111, OP-112, OP-113, OP-114: kit `oauthToken`/`BoundSession`,
     `trackEach`/`trackBatches` everywhere, `readTables` options, `readObject`/`mergeSnapshots`,
     time and unit helpers, `postcodeSchema` (with a config migration `postcode` → `postalCode`);
     best done while moving the providers into the official providers repository
   - OP-117: stop exporting provider internals; let knip check `carriers/`
   - OP-118: a `#provider` subpath import (or flat `dhl/de-*.ts` files) for the eight DHL files
-  - OP-119: an Amazon test that serves an order line linking to another host and expects
-    `UnexpectedResponseError`
-  - OP-120: table-driven `kit-time`, `kit-html` and `kit-track` suites (clock changes in
-    Europe/Berlin and America/New_York, 31 February, `24:00`, fractions, epoch seconds versus
-    milliseconds)
+  - OP-119: the tests that pin OP-080 and OP-087 (the Amazon off-storefront link test is done)
 
 - [x] Consumers (decision record 0005, [`docs/consumers.md`](../docs/consumers.md)): `consumers:`
       in the repo manifest, notification rules in the core (events, direction, connections,
@@ -183,14 +171,13 @@ image are shipped (see `DONE.md`). Left:
 
 - [x] Source actions as buttons/services once the server has them (HA integration 0.9.0)
 - [x] HA-032 (fixed in open-parcels-ha 966da56, released with 0.5.0)
-- [ ] Buttons for the inbox's "Read old emails again": the integration builds buttons from
-      `GET /api/v1/carriers`, inbox actions come from `GET /api/v1/inbox-form` (the service
-      `open_parcels.run_action` already works)
+- [x] Buttons for the inbox's "Read old emails again" (HA integration 0.12.0)
 
 ## 7. Home Assistant app (open-parcels-ha-apps)
 
 - [ ] AP-017: run as non-root; needs testing on a real Home Assistant install
-- [ ] Bump to every server release automatically (script)
+- [ ] Bump to every server release automatically: `op-publish.sh --ha-app` does it, but only when
+      asked; the app is still on 2.0.0.1
 
 ## 8. Browser extension (open-parcels-extension)
 
