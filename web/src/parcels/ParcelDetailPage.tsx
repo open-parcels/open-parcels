@@ -1,3 +1,5 @@
+import { timeMark } from "../lib/time-mark";
+import { Time, Timed } from "../components/Time";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -17,10 +19,7 @@ import { SplitContainer } from "../components/SplitContainer";
 import { ErrorNotice, Spinner } from "../components/ui";
 import {
   describeLookup,
-  formatDateTime,
-  formatStepTime,
   formatUntilExpected,
-  formatRelative,
   formatDuration,
   formatExpected,
   formatWindow,
@@ -50,7 +49,9 @@ function Facts({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
       t.parcels.columnLookup,
       <>
         <LookupBadge state={parcel.lookup.state} />{" "}
-        <span className="muted">{describeLookup(parcel.lookup)}</span>
+        <span className="muted">
+          <Timed text={describeLookup(parcel.lookup)} />
+        </span>
       </>,
     ],
     [t.parcels.pickupPoint, parcel.pickup_point ?? (parcel.pickup ? t.common.yes : null)],
@@ -73,7 +74,7 @@ function Facts({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
         </ul>
       ),
     ],
-    [t.parcels.columnUpdated, formatDateTime(parcel.updated_at)],
+    [t.parcels.columnUpdated, <Time at={parcel.updated_at} />],
   ];
   const rows = all.filter(([, value]) => value !== null && value !== "");
   return (
@@ -109,7 +110,9 @@ function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const planned = parcel.expected_from !== null || parcel.expected_to !== null;
   const details = [formatUntilExpected(parcel), away].filter((part) => part !== null);
   const when = done
-    ? `${formatDateTime(parcel.delivered_at)} (${formatRelative(parcel.delivered_at)})`
+    ? parcel.delivered_at === null
+      ? "—"
+      : timeMark(parcel.delivered_at)
     : planned
       ? `${formatExpected(parcel)}${details.length === 0 ? "" : ` (${details.join("; ")})`}`
       : away === null
@@ -126,7 +129,9 @@ function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
         <div className="eta-label">
           {done ? t.parcels.deliveryDate : t.parcels.expectedDelivery}
         </div>
-        <div className="eta-value">{when}</div>
+        <div className="eta-value">
+          <Timed text={when} />
+        </div>
       </div>
       {done && parcel.delivery_photo !== null ? (
         <a
@@ -175,7 +180,8 @@ function PredictionCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNod
       <div>
         <div className="eta-label">{t.parcels.usuallyArrives}</div>
         <div className="eta-value">
-          {formatWindow(prediction.from, prediction.to)} ({formatRelative(prediction.at)})
+          {formatWindow(prediction.from, prediction.to)} (
+          <Time at={prediction.at} />)
         </div>
         <div className="eta-basis">
           {t.parcels.usuallyBasis(
@@ -255,7 +261,7 @@ function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
                     </span>
                   )}
                 </div>
-                <time dateTime={entry.at}>{formatStepTime(entry.at)}</time>
+                <Time at={entry.at} />
               </div>
               {entry.location === null ? null : (
                 <div className="timeline-location">
@@ -336,7 +342,7 @@ function Connections({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
                 )}
                 )
               </span>
-              {t.parcels.seen(formatRelative(connection.last_seen_at))}
+              <Timed text={t.parcels.seen(timeMark(connection.last_seen_at))} />
             </li>
           ))}
         </ul>

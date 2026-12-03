@@ -1,9 +1,10 @@
+import { timeMark } from "../lib/time-mark";
+import { Timed } from "../components/Time";
 import type { ReactNode } from "react";
 import type { GetApiV1Status200, GetApiV1Status200ConnectionsItem } from "../api/generated";
 import { useDiagnostics, useStatus } from "../api/queries";
 import { useIsAdmin } from "../auth/session";
 import { ErrorNotice, ReadOnlyHint, Spinner } from "../components/ui";
-import { formatDateTime, formatRelative } from "../lib/format";
 import { t } from "../i18n";
 import { ConnectionStateBadge } from "../parcels/badges";
 import { StateCause } from "../connections/StateCause";
@@ -40,14 +41,16 @@ function ConnectionLine(props: {
       <ConnectionStateBadge state={connection.state} lastOkAt={connection.last_ok_at} />{" "}
       <strong>{connection.label}</strong>{" "}
       <span className="muted">
-        {t.admin.status.connectionLine(
-          props.extra,
-          formatRelative(connection.last_run_at),
-          formatRelative(connection.last_ok_at),
+        <Timed
+          text={t.admin.status.connectionLine(
+            props.extra,
+            timeMark(connection.last_run_at),
+            timeMark(connection.last_ok_at),
+          )}
+        />
+        {connection.backoff_until === null ? null : (
+          <Timed text={t.admin.status.pausedUntil(timeMark(connection.backoff_until))} />
         )}
-        {connection.backoff_until === null
-          ? null
-          : t.admin.status.pausedUntil(formatDateTime(connection.backoff_until))}
       </span>
       <StateCause
         reason={connection.state_reason}
@@ -65,7 +68,13 @@ function Overview({ status }: { readonly status: GetApiV1Status200 }): ReactNode
       <p role="status">
         <CheckBadge state={status.status} />{" "}
         <span className="muted">
-          {t.admin.status.version(status.version, status.commit, formatDateTime(status.started_at))}
+          <Timed
+            text={t.admin.status.version(
+              status.version,
+              status.commit,
+              timeMark(status.started_at),
+            )}
+          />
         </span>
       </p>
       <ul className="plain-list">
@@ -92,12 +101,14 @@ function Background({ status }: { readonly status: GetApiV1Status200 }): ReactNo
           <CheckBadge state={status.checks.scheduler} />{" "}
           <strong>{t.admin.status.checks.scheduler}</strong>{" "}
           <span className="muted">
-            {t.admin.status.scheduler(
-              scheduler.running,
-              scheduler.in_flight,
-              formatRelative(scheduler.last_cycle_at),
-              formatRelative(scheduler.next_run_at),
-            )}
+            <Timed
+              text={t.admin.status.scheduler(
+                scheduler.running,
+                scheduler.in_flight,
+                timeMark(scheduler.last_cycle_at),
+                timeMark(scheduler.next_run_at),
+              )}
+            />
           </span>
           {scheduler.last_error === null ? null : (
             <div className="muted">{t.admin.status.schedulerErrors[scheduler.last_error]}</div>
@@ -114,15 +125,20 @@ function Background({ status }: { readonly status: GetApiV1Status200 }): ReactNo
           <CheckBadge state={status.checks.backups} />{" "}
           <strong>{t.admin.status.checks.backups}</strong>{" "}
           <span className="muted">
-            {backups.enabled
-              ? t.admin.status.backupsNext(formatRelative(backups.next_at))
-              : t.admin.status.backupsOff}
-            {backups.last_at === null
-              ? t.admin.status.backupsNone
-              : t.admin.status.backupsLast(
-                  formatRelative(backups.last_at),
-                  backups.last_ok === true,
-                )}
+            <Timed
+              text={
+                backups.enabled
+                  ? t.admin.status.backupsNext(timeMark(backups.next_at))
+                  : t.admin.status.backupsOff
+              }
+            />
+            <Timed
+              text={
+                backups.last_at === null
+                  ? t.admin.status.backupsNone
+                  : t.admin.status.backupsLast(timeMark(backups.last_at), backups.last_ok === true)
+              }
+            />
           </span>
           {backups.last_error === null ? null : (
             <div className="muted">{t.admin.backupErrors[backups.last_error]}</div>
@@ -173,7 +189,7 @@ export function StatusPage(): ReactNode {
                       ? t.admin.status.watching
                       : inbox.reconnect_at === null
                         ? t.admin.status.notConnected
-                        : t.admin.status.reconnecting(formatRelative(inbox.reconnect_at))
+                        : t.admin.status.reconnecting(timeMark(inbox.reconnect_at))
                   }
                 />
               ))}
@@ -190,7 +206,7 @@ export function StatusPage(): ReactNode {
                   />{" "}
                   <strong>{consumer.label}</strong>{" "}
                   <span className="muted">
-                    {consumer.enabled ? lastDelivery(consumer) : t.consumers.off}
+                    <Timed text={consumer.enabled ? lastDelivery(consumer) : t.consumers.off} />
                     {t.admin.status.consumerQueue(consumer.pending, consumer.failed)}
                   </span>
                 </li>

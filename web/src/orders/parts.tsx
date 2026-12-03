@@ -1,11 +1,13 @@
 /** Pieces shared by the orders list and an order's page. */
+import { timeMark } from "../lib/time-mark";
+import { Timed } from "../components/Time";
 import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Order, OrderStatus, OrderView, ParcelStatus } from "../api/types";
 import { ProviderName } from "../components/CarrierLogo";
 import { ParcelPicture } from "../components/EntityPicture";
-import { deliveryLine, formatMoney, formatRelative } from "../lib/format";
+import { deliveryLine, formatMoney } from "../lib/format";
 import { t } from "../i18n";
 import { ArchivedBadge, StatusBadge } from "../parcels/badges";
 
@@ -52,12 +54,12 @@ export function formatTotal(total: Order["total"]): string | null {
   return total.partial ? t.orders.totalFrom(amount) : amount;
 }
 
-/** "Placed 3 days ago · 2 items · 39,90 €" */
+/** "Placed 3 days ago · 2 items · 39,90 €", shown with `Timed`. */
 export function orderSummary(order: Order): string {
   const total = formatTotal(order.total);
   const count = order.items.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
   return [
-    order.placed_at === null ? null : t.orders.placed(formatRelative(order.placed_at)),
+    order.placed_at === null ? null : t.orders.placed(timeMark(order.placed_at)),
     count === 0 ? null : t.orders.itemCount(count),
     total,
   ]
@@ -115,7 +117,11 @@ export function OrderParcels({ order }: { readonly order: Order }): ReactNode {
                 <div className="parcel-card-meta">
                   <ProviderName id={parcel.carrier} /> · {parcel.tracking_number}
                 </div>
-                {line === null ? null : <div className="parcel-card-eta">{line}</div>}
+                {line === null ? null : (
+                  <div className="parcel-card-eta">
+                    <Timed text={line} />
+                  </div>
+                )}
                 {place === null || parcel.delivered ? null : (
                   <div className="parcel-card-meta">
                     <MapPin size={12} aria-hidden="true" /> {place}

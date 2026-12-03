@@ -1,10 +1,10 @@
+import { Time } from "../components/Time";
 import { useRef, useState, type SyntheticEvent, type ReactNode } from "react";
 import { useCreateToken, useEndLogin, useLogins, useRevokeToken, useTokens } from "../api/queries";
 import type { ApiToken } from "../api/types";
 import { useIsAdmin } from "../auth/session";
 import { ErrorNotice, Field, ReadOnlyHint, Spinner } from "../components/ui";
 import { t } from "../i18n";
-import { formatDateTime, formatRelative } from "../lib/format";
 
 type Scope = ApiToken["scopes"][number];
 const SCOPES: readonly Scope[] = ["read", "write", "admin"];
@@ -193,8 +193,12 @@ function TokenList(): ReactNode {
                   <td>
                     {token.scopes.map((scope) => t.admin.tokens.scopeNames[scope]).join(", ")}
                   </td>
-                  <td>{formatDateTime(token.created_at)}</td>
-                  <td>{formatRelative(token.last_used_at)}</td>
+                  <td>
+                    <Time at={token.created_at} />
+                  </td>
+                  <td>
+                    <Time at={token.last_used_at} />
+                  </td>
                   <td>
                     <button
                       type="button"
@@ -256,9 +260,15 @@ function LoginList(): ReactNode {
                 <tr key={login.id}>
                   <td>{login.name}</td>
                   <td>{t.admin.tokens.roleNames[login.role]}</td>
-                  <td>{formatDateTime(login.created_at)}</td>
-                  <td>{formatRelative(login.last_used_at)}</td>
-                  <td>{formatDateTime(login.expires_at)}</td>
+                  <td>
+                    <Time at={login.created_at} />
+                  </td>
+                  <td>
+                    <Time at={login.last_used_at} />
+                  </td>
+                  <td>
+                    <Time at={login.expires_at} />
+                  </td>
                   <td>
                     <button
                       type="button"

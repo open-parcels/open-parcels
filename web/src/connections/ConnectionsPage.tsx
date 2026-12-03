@@ -1,3 +1,4 @@
+import { Time } from "../components/Time";
 import { Eraser, Mail, Pause, Pencil, Play, Trash2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import {
@@ -16,7 +17,6 @@ import type { Carrier, CarrierAction, Connection, Job } from "../api/types";
 import { CarrierLogo } from "../components/CarrierLogo";
 import { useIsAdmin } from "../auth/session";
 import { ErrorNotice, ReadOnlyHint, Spinner } from "../components/ui";
-import { formatRelative } from "../lib/format";
 import { ConnectionStateBadge } from "../parcels/badges";
 import { INBOX_PROVIDER } from "./inbox";
 import { InboxReaders } from "./InboxReaders";
@@ -112,11 +112,15 @@ function ConnectionRow(props: {
       </div>
       <dl className="connection-times">
         <dt>{t.connections.lastRun}</dt>
-        <dd>{formatRelative(connection.last_run_at)}</dd>
+        <dd>
+          <Time at={connection.last_run_at} />
+        </dd>
         <dt>{t.connections.lastSuccess}</dt>
-        <dd>{formatRelative(connection.last_ok_at)}</dd>
+        <dd>
+          <Time at={connection.last_ok_at} />
+        </dd>
         <dt>{t.connections.nextRun}</dt>
-        <dd>{connection.next_run_at === null ? "—" : formatRelative(connection.next_run_at)}</dd>
+        <dd>{connection.next_run_at === null ? "—" : <Time at={connection.next_run_at} />}</dd>
       </dl>
       {connection.provider === INBOX_PROVIDER ? (
         <InboxReaders connection={connection} admin={props.admin} />

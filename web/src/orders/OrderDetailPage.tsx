@@ -1,4 +1,6 @@
 /** One order: rename, archive or delete it, its items and its parcels. */
+import { timeMark } from "../lib/time-mark";
+import { Timed } from "../components/Time";
 import { ArchiveButton, DeleteButton } from "../components/RecordActions";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -10,7 +12,6 @@ import { keys, useDeleteOrder, useOrder, useUpdateOrder } from "../api/queries";
 import type { Order } from "../api/types";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
-import { formatDateTime } from "../lib/format";
 import { useIsAdmin } from "../auth/session";
 import { InlineTitle } from "../parcels/InlineEdit";
 import { ItemList } from "../parcels/ItemList";
@@ -170,13 +171,17 @@ export function OrderDetailPage({ orderId }: { readonly orderId: string }): Reac
       ) : (
         <div className="glass-panel panel">
           <Header order={order} />
-          {summary === "" ? null : <p className="muted">{summary}</p>}
+          {summary === "" ? null : (
+            <p className="muted">
+              <Timed text={summary} />
+            </p>
+          )}
           <OrderProgress order={order} />
           <p className="muted order-view-help">
             {archiveExplanation(order)}
-            {order.archived_at === null
-              ? null
-              : t.orders.archive.archivedAt(formatDateTime(order.archived_at))}
+            {order.archived_at === null ? null : (
+              <Timed text={t.orders.archive.archivedAt(timeMark(order.archived_at))} />
+            )}
           </p>
           <Items order={order} />
           <section className="detail-section" aria-labelledby="order-parcels-title">

@@ -1,3 +1,4 @@
+import { Time } from "../components/Time";
 import type { ReactNode } from "react";
 import { t } from "../i18n";
 import { distanceKm, formatDistance } from "../lib/geo";
@@ -14,7 +15,10 @@ function mapLink(point: LatLng): string {
  * The muted line under a map popup: when, then how far from home with a link to the place
  * ("2 minutes ago · 546 km away"). Without a home location only the link to the place shows.
  */
-export function PopupMeta(props: { readonly when: string; readonly point: LatLng }): ReactNode {
+export function PopupMeta(props: {
+  readonly at: string | null | undefined;
+  readonly point: LatLng;
+}): ReactNode {
   const { home } = useHome();
   const label =
     home === null
@@ -22,7 +26,7 @@ export function PopupMeta(props: { readonly when: string; readonly point: LatLng
       : t.map.away(formatDistance(distanceKm([home.point[0], home.point[1]], props.point)));
   return (
     <span className="muted">
-      {props.when} ·{" "}
+      <Time at={props.at} /> ·{" "}
       <a href={mapLink(props.point)} target="_blank" rel="noreferrer noopener">
         {label}
       </a>

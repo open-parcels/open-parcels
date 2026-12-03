@@ -1,4 +1,5 @@
 /** Orders from shop connections and mails, sorted into open, delivered and archived. */
+import { Timed } from "../components/Time";
 import { useProviderName } from "../components/CarrierLogo";
 import { OrderPicture } from "../components/EntityPicture";
 import { Segmented } from "../components/Segmented";
@@ -33,7 +34,11 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
         </div>
         <OrderBadges order={order} />
       </div>
-      {summary === "" ? null : <div className="muted">{summary}</div>}
+      {summary === "" ? null : (
+        <div className="muted">
+          <Timed text={summary} />
+        </div>
+      )}
       <OrderProgress order={order} />
       <OrderParcels order={order} />
     </section>

@@ -1,7 +1,7 @@
-import { formatRelative } from "../lib/format";
+import { timeMark } from "../lib/time-mark";
 import { t } from "../i18n";
 
-/** A consumer's last delivery, on its card and on the Status page. */
+/** A consumer's last delivery, on its card and on the Status page; shown with `Timed`. */
 export function lastDelivery(consumer: {
   readonly last_ok_at: string | null;
   readonly last_error: string | null;
@@ -9,5 +9,5 @@ export function lastDelivery(consumer: {
   if (consumer.last_error !== null) return t.consumers.lastError(consumer.last_error);
   return consumer.last_ok_at === null
     ? t.consumers.never
-    : t.consumers.lastOk(formatRelative(consumer.last_ok_at));
+    : t.consumers.lastOk(timeMark(consumer.last_ok_at));
 }

@@ -1,10 +1,11 @@
+import { timeMark } from "../lib/time-mark";
+import { Timed } from "../components/Time";
 import { ExternalLink } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useJobControl, useStartAction } from "../api/queries";
 import type { CarrierAction, Connection, Job, JobState } from "../api/types";
 import { Dialog, ErrorNotice } from "../components/ui";
 import { t } from "../i18n";
-import { formatRelative } from "../lib/format";
 import { formatNumber } from "../lib/locale";
 import { SchemaFields } from "./SchemaForm";
 import { asSchema, cleanValues, initialValues, type FormValues } from "./schema";
@@ -79,19 +80,21 @@ function JobPanel(props: {
         <progress value={done ?? 0} max={total} aria-label={t.jobs.state[job.state]} />
       ) : null}
       <p className="muted">
-        {[
-          total !== null && done !== null
-            ? t.jobs.progress(formatNumber(done), formatNumber(total))
-            : done === null
-              ? null
-              : t.jobs.progressDone(formatNumber(done)),
-          phase,
-          job.summary,
-          reason,
-          job.resume_at === null ? null : t.jobs.resumesAt(formatRelative(job.resume_at)),
-        ]
-          .filter((part) => part !== null && part !== undefined && part !== "")
-          .join(" · ")}
+        <Timed
+          text={[
+            total !== null && done !== null
+              ? t.jobs.progress(formatNumber(done), formatNumber(total))
+              : done === null
+                ? null
+                : t.jobs.progressDone(formatNumber(done)),
+            phase,
+            job.summary,
+            reason,
+            job.resume_at === null ? null : t.jobs.resumesAt(timeMark(job.resume_at)),
+          ]
+            .filter((part) => part !== null && part !== undefined && part !== "")
+            .join(" · ")}
+        />
       </p>
       <ErrorNotice error={control.error} />
       {props.admin ? (

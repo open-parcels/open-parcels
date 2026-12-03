@@ -1,5 +1,6 @@
 // Automated accessibility checks (axe-core) on every page, signed in as the admin. jsdom has no
 // layout or colours: contrast is checked on the design tokens instead (contrast.test.ts).
+import { TIME_MARK } from "../lib/time-mark";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -77,6 +78,8 @@ describe("accessibility", () => {
     await waitFor(() => {
       expect(screen.queryByText(t.common.loading)).toBeNull();
     });
+    // Every time in a text is shown through `Timed`.
+    expect(document.body.textContent).not.toContain(TIME_MARK);
     expect(await violations()).toEqual([]);
   });
 });

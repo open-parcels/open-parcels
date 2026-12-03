@@ -1,3 +1,4 @@
+import { Time } from "../components/Time";
 import { ParcelPicture } from "../components/EntityPicture";
 import { Segmented } from "../components/Segmented";
 import { Link } from "@tanstack/react-router";
@@ -6,7 +7,7 @@ import type { ReactNode } from "react";
 import type { Parcel } from "../api/types";
 import { ProviderName, useProviderNames } from "../components/CarrierLogo";
 import { DataTable, type TableSearch } from "../components/DataTable";
-import { formatRelative, formatExpected } from "../lib/format";
+import { formatExpected } from "../lib/format";
 import { ArchivedBadge, LookupBadge, StatusBadge } from "./badges";
 import { t } from "../i18n";
 
@@ -73,7 +74,7 @@ const COLUMNS = [
   column.accessor("updated_at", {
     id: "updated_at",
     header: t.parcels.columnUpdated,
-    cell: (info) => <time dateTime={info.getValue()}>{formatRelative(info.getValue())}</time>,
+    cell: (info) => <Time at={info.getValue()} />,
   }),
 ];
 

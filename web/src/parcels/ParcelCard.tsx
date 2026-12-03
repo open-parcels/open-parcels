@@ -1,4 +1,5 @@
 /** The original UI's parcel card: carrier tile, name, last carrier text, ETA and a status tag. */
+import { Timed } from "../components/Time";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { Parcel } from "../api/types";
@@ -28,7 +29,11 @@ export function ParcelCard({ parcel }: { readonly parcel: Parcel }): ReactNode {
         <div className="parcel-card-meta">
           {parcel.raw_status ?? `${carrierName} · ${parcel.tracking_number}`}
         </div>
-        {eta === null ? null : <div className="parcel-card-eta">{eta}</div>}
+        {eta === null ? null : (
+          <div className="parcel-card-eta">
+            <Timed text={eta} />
+          </div>
+        )}
       </div>
       {parcel.lookup.state === "not_found" ? (
         <LookupBadge state="not_found" />

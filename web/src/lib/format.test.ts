@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeLookup, formatExpected, formatUntilExpected } from "./format";
+import { describeLookup, formatExpected, formatRelative, formatUntilExpected } from "./format";
 
 const day = new Intl.DateTimeFormat(undefined, {
   weekday: "short",
@@ -49,11 +49,12 @@ it("says how far off a delivery is before and after its window, not during it", 
 
 describe("carrier lookup wording", () => {
   const now = Date.parse("2026-11-18T12:00:00.000Z");
+  const time = (at: string) => formatRelative(at, now);
 
   it("leaves out an unknown start instead of saying 'since never'", () => {
     const text = describeLookup(
       { state: "found", since: null, checked_at: "2026-11-18T11:00:00.000Z" },
-      now,
+      time,
     );
     expect(text).toBe("Found by the carrier, last asked 1 hour ago");
     expect(text).not.toContain("never");
@@ -63,14 +64,14 @@ describe("carrier lookup wording", () => {
     expect(
       describeLookup(
         { state: "not_found", since: "2026-11-16T12:00:00.000Z", checked_at: null },
-        now,
+        time,
       ),
     ).toBe("Not found by the carrier 2 days ago, not asked yet");
   });
 
   it("does not call a parcel its carrier's own shop lists 'not asked yet'", () => {
     expect(
-      describeLookup({ state: "found", since: "2026-11-17T12:00:00.000Z", checked_at: null }, now),
+      describeLookup({ state: "found", since: "2026-11-17T12:00:00.000Z", checked_at: null }, time),
     ).toBe("Found by the carrier yesterday");
   });
 });

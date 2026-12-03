@@ -1,6 +1,7 @@
 import type { LookupState, ParcelStatus, Connection, ConnectionState } from "../api/types";
 import { t } from "../i18n";
 import { formatNumber, UI_LOCALE } from "./locale";
+import { timeMark } from "./time-mark";
 import { UI_TIME_ZONE, wallTime } from "./zone";
 
 export const STATUS_LABELS: Readonly<Record<ParcelStatus, string>> = t.common.parcelStatus;
@@ -15,12 +16,17 @@ export const CONNECTION_KIND_LABELS: Readonly<Record<Connection["kind"], string>
 
 const locales = UI_LOCALE;
 const timeZone = UI_TIME_ZONE;
-const dateTime = new Intl.DateTimeFormat(locales, {
-  dateStyle: "medium",
-  timeStyle: "short",
+const mediumDate = new Intl.DateTimeFormat(locales, { dateStyle: "medium", timeZone });
+const exactTime = new Intl.DateTimeFormat(locales, {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  second: "2-digit",
+  timeZoneName: "short",
   timeZone,
 });
-const mediumDate = new Intl.DateTimeFormat(locales, { dateStyle: "medium", timeZone });
 const DAY = { weekday: "short", day: "numeric", month: "short" } as const;
 const dateOnly = new Intl.DateTimeFormat(locales, { ...DAY, timeZone });
 /** For calendar days, which have no zone: they are formatted as UTC days. */
@@ -45,22 +51,21 @@ export function formatDuration(minutes: number): string {
     .join(" ");
 }
 
-export function formatDateTime(value: string | null | undefined): string {
-  if (value === null || value === undefined) {
-    return "—";
-  }
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : dateTime.format(date);
-}
-
 /**
- * When a tracking step or order happened. Carriers give some steps only a day, stored as that day's
- * midnight; those show the day without a time nobody reported.
+ * A time relative to now ("5 minutes ago"; "yesterday" when only the day is known), and the exact
+ * time with its zone for a tooltip. Shown by `Time`.
  */
-export function formatStepTime(value: string): string {
+export function formatAge(value: string, now: number): { text: string; exact: string } {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return (wallTime(date).endsWith("T00:00:00") ? mediumDate : dateTime).format(date);
+  if (Number.isNaN(date.getTime())) return { text: value, exact: value };
+  const wall = wallTime(date);
+  if (!wall.endsWith("T00:00:00")) {
+    return { text: formatRelative(value, now), exact: exactTime.format(date) };
+  }
+  const today = wallTime(new Date(now)).slice(0, 10);
+  const days = Math.round((Date.parse(wall.slice(0, 10)) - Date.parse(today)) / 86_400_000);
+  const text = Math.abs(days) < 2 ? relative.format(days, "day") : formatRelative(value, now);
+  return { text, exact: mediumDate.format(date) };
 }
 
 /** What a parcel says about its expected delivery, as the API sends it. */
@@ -80,7 +85,7 @@ function formatDay(day: string): string {
 export function deliveryLine(
   parcel: ExpectedDelivery & { readonly delivered: boolean; readonly delivered_at: string | null },
 ): string | null {
-  if (parcel.delivered) return t.parcels.deliveredAgo(formatRelative(parcel.delivered_at));
+  if (parcel.delivered) return t.parcels.deliveredAgo(timeMark(parcel.delivered_at));
   if (parcel.expected_from === null && parcel.expected_to === null) return null;
   return t.parcels.expected(formatExpected(parcel));
 }
@@ -131,10 +136,14 @@ export function formatWindow(from: string | null, to: string | null): string {
   return only === null ? "—" : dateOnly.format(only);
 }
 
-const UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
-  ["day", 86_400_000],
-  ["hour", 3_600_000],
-  ["minute", 60_000],
+/** Each unit, its length and from when on it is used. */
+const DAY_MS = 86_400_000;
+const UNITS: readonly (readonly [Intl.RelativeTimeFormatUnit, number, number])[] = [
+  ["year", 365 * DAY_MS, 2 * 365 * DAY_MS],
+  ["month", 30 * DAY_MS, 60 * DAY_MS],
+  ["day", DAY_MS, DAY_MS],
+  ["hour", 3_600_000, 3_600_000],
+  ["minute", 60_000, 60_000],
 ];
 
 export function formatRelative(value: string | null | undefined, now = Date.now()): string {
@@ -145,8 +154,8 @@ export function formatRelative(value: string | null | undefined, now = Date.now(
   if (Number.isNaN(diff)) {
     return value;
   }
-  for (const [unit, ms] of UNITS) {
-    if (Math.abs(diff) >= ms) {
+  for (const [unit, ms, from] of UNITS) {
+    if (Math.abs(diff) >= from) {
       return relative.format(Math.round(diff / ms), unit);
     }
   }
@@ -164,14 +173,14 @@ export function describeLookup(
     readonly since: string | null;
     readonly checked_at: string | null;
   },
-  now = Date.now(),
+  time: (at: string) => string = timeMark,
 ): string {
-  const since = lookup.since === null ? "" : ` ${formatRelative(lookup.since, now)}`;
+  const since = lookup.since === null ? "" : ` ${time(lookup.since)}`;
   const phrase = `${t.common.lookupPhrase[lookup.state]}${since}`;
   if (lookup.checked_at === null) {
     return lookup.state === "found" ? phrase : `${phrase}, ${t.common.notAskedYet}`;
   }
-  return `${phrase}, ${t.common.lastAsked(formatRelative(lookup.checked_at, now))}`;
+  return `${phrase}, ${t.common.lastAsked(time(lookup.checked_at))}`;
 }
 
 const plainMoney = new Intl.NumberFormat(UI_LOCALE, {

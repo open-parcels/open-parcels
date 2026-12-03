@@ -1,3 +1,4 @@
+import { Timed } from "../components/Time";
 import { useState, type ReactNode } from "react";
 import {
   useAvailableConsumers,
@@ -61,7 +62,9 @@ function ConsumerCard(props: {
         <span className="muted">{props.name}</span>{" "}
         {consumer.enabled ? null : <span className="badge">{t.consumers.off}</span>}
       </div>
-      <p className="muted">{lastDelivery(consumer)}</p>
+      <p className="muted">
+        <Timed text={lastDelivery(consumer)} />
+      </p>
       {props.admin ? (
         <div className="actions">
           <TestButton id={consumer.id} />

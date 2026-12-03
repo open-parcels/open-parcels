@@ -8,6 +8,10 @@ LibreWolf and others report UTC to every page, so all times in the web UI were a
 The UI now shows times in the server's zone (`OPENPARCELS_TIMEZONE`). A tracking step the carrier
 gives only a day for no longer shows a made-up midnight.
 
+### Changed: relative times
+
+Times show as "5 minutes ago" everywhere; pointing at one shows the exact time and its zone.
+
 ### New: "Check now" on a parcel's page
 
 Asks every connection that knows the parcel or its orders, and the courier map, for news at once.

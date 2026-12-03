@@ -10,7 +10,7 @@ import { SplitContainer } from "../components/SplitContainer";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
 import { boundsAround } from "../lib/geo";
-import { formatRelative, STATUS_LABELS } from "../lib/format";
+import { STATUS_LABELS } from "../lib/format";
 import { useHome } from "../settings/home";
 import { ParcelCard } from "../parcels/ParcelCard";
 import { determineTransportMethod, getTransportMarkerIcon } from "./mapIcons";
@@ -35,7 +35,7 @@ function PinMarker({ pin }: { readonly pin: Pin }): ReactNode {
             ? t.map.stopsAway(pin.parcel.live.stops_away)
             : null}
         </span>
-        <PopupMeta when={formatRelative(pin.at)} point={pin.point} />
+        <PopupMeta at={pin.at} point={pin.point} />
         {pin.approximate ? <span className="muted">{t.map.approximateTown}</span> : null}
       </div>
     </Popup>

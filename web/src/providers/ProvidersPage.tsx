@@ -1,3 +1,5 @@
+import { timeMark } from "../lib/time-mark";
+import { Timed } from "../components/Time";
 import { useState, type ReactNode } from "react";
 import {
   useAvailableItems,
@@ -14,7 +16,6 @@ import { useIsAdmin } from "../auth/session";
 import { Segmented } from "../components/Segmented";
 import { ErrorNotice, ReadOnlyHint, Spinner } from "../components/ui";
 import { t } from "../i18n";
-import { formatRelative } from "../lib/format";
 import { InstallDialog } from "./InstallDialog";
 
 type Tab = "installed" | "available";
@@ -276,9 +277,13 @@ function AvailableTab(props: {
       )}
       {checked === null ? null : (
         <p className="muted">
-          {source === "community"
-            ? t.providers.communityChecked(formatRelative(checked))
-            : t.providers.registryChecked(formatRelative(checked))}
+          <Timed
+            text={
+              source === "community"
+                ? t.providers.communityChecked(timeMark(checked))
+                : t.providers.registryChecked(timeMark(checked))
+            }
+          />
         </p>
       )}
     </div>

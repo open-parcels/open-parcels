@@ -1,8 +1,10 @@
+import { timeMark } from "../lib/time-mark";
+import { Time, Timed } from "../components/Time";
 import type { ReactNode } from "react";
 import { useBackupNow, useBackups } from "../api/queries";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
-import { formatBytes, formatDateTime, formatRelative } from "../lib/format";
+import { formatBytes } from "../lib/format";
 
 /** How many kept backups the card lists; the rest are only counted. */
 const LISTED = 5;
@@ -26,9 +28,13 @@ export function BackupCard(): ReactNode {
       ) : (
         <>
           <p className="muted">
-            {data.interval_hours === 0
-              ? t.settings.backups.off
-              : t.settings.backups.schedule(data.interval_hours, formatRelative(data.next_at))}{" "}
+            <Timed
+              text={
+                data.interval_hours === 0
+                  ? t.settings.backups.off
+                  : t.settings.backups.schedule(data.interval_hours, timeMark(data.next_at))
+              }
+            />{" "}
             {t.settings.backups.keptIn(data.keep)} <code>{data.directory}</code>
             {t.settings.backups.keyNote}
           </p>
@@ -40,7 +46,7 @@ export function BackupCard(): ReactNode {
                 {last.ok ? t.settings.backups.lastOk : t.settings.backups.lastFailed}
               </span>{" "}
               <span className="muted">
-                {formatDateTime(last.at)}
+                <Time at={last.at} />
                 {last.ok && last.bytes !== null ? `, ${formatBytes(last.bytes)}` : ""}
               </span>
               {last.error === null ? null : (
@@ -57,7 +63,9 @@ export function BackupCard(): ReactNode {
                       <th scope="row">
                         <code>{file.name}</code>
                       </th>
-                      <td>{formatDateTime(file.created_at)}</td>
+                      <td>
+                        <Time at={file.created_at} />
+                      </td>
                       <td>{formatBytes(file.bytes)}</td>
                     </tr>
                   ))}

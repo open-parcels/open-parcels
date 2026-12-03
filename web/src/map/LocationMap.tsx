@@ -4,7 +4,6 @@ import { useMemo, type ReactNode } from "react";
 import { CircleMarker, Marker, Popup } from "react-leaflet";
 import type { ParcelDetail } from "../api/types";
 import { t } from "../i18n";
-import { formatDateTime, formatStepTime } from "../lib/format";
 import { useTokenValue } from "../lib/theme";
 import { useHome } from "../settings/home";
 import { AnimatedRoute } from "./AnimatedRoute";
@@ -109,7 +108,7 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
             <Popup>
               <div className="popup-content">
                 <strong>{t.map.courier}</strong>
-                <PopupMeta when={formatDateTime(stop.at)} point={stop.point} />
+                <PopupMeta at={stop.at} point={stop.point} />
               </div>
             </Popup>
           </CircleMarker>
@@ -134,7 +133,7 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
               <Popup>
                 <div className="popup-content">
                   <strong>{stop.label}</strong>
-                  <PopupMeta when={formatStepTime(stop.at)} point={stop.point} />
+                  <PopupMeta at={stop.at} point={stop.point} />
                   {stop.approximate ? (
                     <span className="muted">{t.map.approximatePlace}</span>
                   ) : null}
@@ -148,10 +147,7 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
             <Popup>
               <div className="popup-content">
                 <strong>{t.map.courier}</strong>
-                <PopupMeta
-                  when={formatDateTime(live?.position_at ?? driven.at(-1)?.at)}
-                  point={van}
-                />
+                <PopupMeta at={live?.position_at ?? driven.at(-1)?.at} point={van} />
               </div>
             </Popup>
           </CourierMarker>
