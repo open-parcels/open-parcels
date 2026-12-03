@@ -18,6 +18,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "bundle": "node dist/tools/bundle.js",
+    "sdk": "tsc -p tsconfig.build.json && node dist/tools/sdk.js",
     "openapi": "tsc -p tsconfig.build.json && node dist/tools/export-openapi.js ../docs/openapi.json"
   },
   "dependencies": {
