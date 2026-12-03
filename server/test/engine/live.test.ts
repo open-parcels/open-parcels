@@ -184,6 +184,17 @@ describe("live courier tracking", () => {
     expect(track).toMatchObject([COURIER, moved]);
   });
 
+  it("keeps the courier's last place while the map leaves it out", async () => {
+    const parcelId = await poll("out_for_delivery", true);
+    shop.liveScript = [reading("en_route", 4, COURIER), reading("en_route", 3)];
+    await context.services.live.pass();
+    await context.services.live.pass();
+    const parcel = await context.services.parcels.repository.get(parcelId);
+    expect(parcel?.live).toMatchObject({ ...COURIER, stops_away: 3 });
+    expect(parcel?.live?.position_at).not.toBeNull();
+    expect(parcel?.location?.source).toBe("courier");
+  });
+
   it("asks for an immediate full poll when the session reports delivered", async () => {
     await poll("out_for_delivery", true);
     shop.liveScript = [reading("en_route", 1, COURIER), reading("delivered", 0)];

@@ -8,6 +8,11 @@ LibreWolf and others report UTC to every page, so all times in the web UI were a
 The UI now shows times in the server's zone (`OPENPARCELS_TIMEZONE`). A tracking step the carrier
 gives only a day for no longer shows a made-up midnight.
 
+### Fixed: distance while the courier map leaves out the position
+
+Amazon stops sending the van's position at times; the parcel then counted as still at the depot
+("25 km away"). Its last place now holds.
+
 ### Changed: relative times
 
 Times show as "5 minutes ago" everywhere; pointing at one shows the exact time and its zone.

@@ -352,7 +352,8 @@ export class LiveTracker {
           stops_away: reading.stopsAway,
         },
       });
-    } else {
+    } else if (!onRoad(session)) {
+      // On the road without a position (Amazon leaves it out at times), the last one still holds.
       this.#positions.delete(parcelId);
     }
     const changed = previous?.state !== session.state || previous.stopsAway !== session.stopsAway;
@@ -372,7 +373,7 @@ export class LiveTracker {
       state: reading.state,
       stops_away: reading.stopsAway,
       message: reading.message,
-      position_at: reading.positionAt,
+      position_at: reading.positionAt ?? this.#positions.get(parcelId)?.positionAt ?? null,
       updated_at: now,
     };
     await this.deps.db
