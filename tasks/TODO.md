@@ -89,8 +89,9 @@ image are shipped (see `DONE.md`). Left:
 - [x] One repo with a folder per provider for the official providers; repo manifest lists them
       (`open-parcels/open-parcels-providers`, release 1.0.0 vendored and pinned;
       `docs/official-providers-repo.md`)
-- [ ] Providers repo, rest: the provider SDK package, the repo's own gate, bundles instead of
-      sources (`docs/official-providers-repo.md` steps 2–3)
+- [x] Provider kit for third parties (`docs/provider-kit.md`, `npm run sdk`): types, a local copy to
+      test against and `open-parcels build`. The official providers stay sources in the server's
+      gate: built files would gain them nothing, as they ship inside the image either way
 - [x] Registry repo (`open-parcels/open-parcels-registry`: verified entries, SSH-signed index,
       blocklist), custom git URLs (GitHub, GitLab, Gitea), community discovery via the
       `open-parcels-provider` topic (on by default, yellow warning, review-prompt copy button);

@@ -62,6 +62,11 @@ changes only the tarball and the layout step. A git submodule was the other opti
 taken because every clone, worktree and gate copy would need `git submodule update`, while the
 tarball travels with the files like the rules package.
 
+**Decided 2026-12-03: the official providers stay sources.** Third-party providers are built files
+with a kit of their own ([`provider-kit.md`](provider-kit.md)); the official ones ship inside the
+image either way, so building them would add a step and a second gate and change nothing for users.
+What follows is kept as the record of that plan.
+
 ## Preconditions left for bundles (in this order)
 
 1. **Providers import only the provider API.** Done for the code (ESLint); their tests still reach
