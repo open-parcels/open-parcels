@@ -57,6 +57,28 @@ export function ProviderName({ id }: { readonly id: string }): ReactNode {
   return useProviderName(id);
 }
 
+/** Whether a logo is so light that it would vanish on white: the mean of its visible pixels. */
+function isLight(image: HTMLImageElement): boolean {
+  const canvas = document.createElement("canvas");
+  const size = 24;
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (context === null) return false;
+  context.drawImage(image, 0, 0, size, size);
+  const { data } = context.getImageData(0, 0, size, size);
+  let light = 0;
+  let weight = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3] ?? 0;
+    light +=
+      alpha * (0.2126 * (data[i] ?? 0) + 0.7152 * (data[i + 1] ?? 0) + 0.0722 * (data[i + 2] ?? 0));
+    weight += alpha;
+  }
+  // An opaque picture brings its own background.
+  return weight > 0 && weight < 255 * size * size * 0.95 && light / weight > 205;
+}
+
 /** A carrier's tile from what the carrier list says: its logo, or else a monogram. */
 export function LogoTile(props: {
   readonly carrier: string;
@@ -78,6 +100,9 @@ export function LogoTile(props: {
         width={size}
         height={size}
         loading="lazy"
+        onLoad={(event) => {
+          event.currentTarget.classList.toggle("logo-light", isLight(event.currentTarget));
+        }}
         onError={() => {
           setFailed(logo);
         }}

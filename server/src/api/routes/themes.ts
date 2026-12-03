@@ -21,6 +21,7 @@ const themeSchema = z.object({
   fonts: z.array(
     z.object({ family: z.string(), url: z.string(), weight: z.string(), style: z.string() }),
   ),
+  css: z.string().nullable().describe("URL of the theme's own stylesheet, if it has one."),
   logo: z.string().nullable().describe("URL of the header logo; null: the web UI's own."),
   icon: z.string().nullable().describe("URL of the browser tab icon; null: the web UI's own."),
 });
@@ -44,6 +45,7 @@ function view(theme: Theme): z.infer<typeof themeSchema> {
       weight: font.weight,
       style: font.style,
     })),
+    css: theme.css === null ? null : fileUrl(theme, theme.css),
     logo: theme.logo === null ? null : fileUrl(theme, theme.logo),
     icon: theme.icon === null ? null : fileUrl(theme, theme.icon),
   };
@@ -59,12 +61,21 @@ export function registerThemeRoutes(app: TypedApp, services: Services): void {
     {
       schema: {
         tags: ["settings"],
-        summary: "The installed themes, the default theme first.",
+        summary:
+          "The default theme first, then the other built-in ones, those of the carriers in use, and the installed ones.",
         security: [],
         response: { 200: z.array(themeSchema) },
       },
     },
-    () => services.themes.all().map(view),
+    async () => {
+      const inUse = await services.db
+        .selectFrom("connections")
+        .select("provider")
+        .distinct()
+        .where("state", "!=", "disabled")
+        .execute();
+      return services.themes.available(new Set(inUse.map((row) => row.provider))).map(view);
+    },
   );
 
   app.get(
@@ -79,7 +90,7 @@ export function registerThemeRoutes(app: TypedApp, services: Services): void {
       },
     },
     (request, reply) => {
-      const theme = services.themes.all().find((candidate) => candidate.id === request.params.id);
+      const theme = services.themes.find(request.params.id);
       const file = theme?.files.get(request.params.file);
       if (file === undefined) {
         throw notFound("route");

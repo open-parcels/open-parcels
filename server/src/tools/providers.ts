@@ -92,9 +92,11 @@ function layOutThemes(serverDir: string, root: string): void {
   const library = path.join(serverDir, LIBRARY);
   mkdirSync(library, { recursive: true });
   for (const { id, folder } of themes) {
-    const manifest = "open-parcels-theme.json";
-    mkdirSync(path.join(library, id));
-    cpSync(path.join(root, folder, manifest), path.join(library, id, manifest));
+    // Everything but the notes on the carrier's look.
+    cpSync(path.join(root, folder), path.join(library, id), {
+      recursive: true,
+      filter: (file) => !file.endsWith(".md"),
+    });
   }
   const listed = themes.map(({ id }) => ({ id, folder: id }));
   writeFileSync(

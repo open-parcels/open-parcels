@@ -471,11 +471,9 @@
     "installed": "Installato",
     "details": "Verifica",
     "source": {
-      "official": "Temi dei corrieri",
       "verified": "Verificati",
       "community": "Community"
     },
-    "officialHint": "Colori ispirati al sito di ogni corriere, chiari e scuri. Quello installato compare nel menu dei temi.",
     "sourceLegend": "Provenienza",
     "stars": "★ {count, number}",
     "similarTo": "Simile a “{id}”",

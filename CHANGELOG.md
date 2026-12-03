@@ -13,6 +13,13 @@ gives only a day for no longer shows a made-up midnight.
 Amazon stops sending the van's position at times; the parcel then counted as still at the depot
 ("25 km away"). Its last place now holds.
 
+### New: themes with their own CSS
+
+A theme can bring a stylesheet and change the layout too ([`docs/themes.md`](docs/themes.md)). The 87
+carrier themes use it: each has its carrier's header, colours and shapes. They need no installing any
+more: a carrier's theme is in the menu while you have a connection of it. More carriers show their
+logo (Amazon and GLS among them), each on a background it is visible on.
+
 ### New: more languages
 
 Spanish, French, Italian, Dutch and Polish, chosen with the flag beside the theme. All texts are now

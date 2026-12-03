@@ -43,7 +43,10 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
 }
 ```
 
-- **Declarative only.** Design tokens, font stacks, bundled fonts (WOFF2), a bundled logo and
+- **Its own stylesheet (`css`).** A theme may bring one plain CSS file (nesting and variables included;
+  no build step), applied after the web UI's own: it can restyle anything and change the layout.
+  Pictures in `images` are used by file name (`url(pattern.svg)`); other addresses are refused.
+- **Otherwise declarative.** Design tokens, font stacks, bundled fonts (WOFF2), a bundled logo and
   icon (SVG or PNG). No code, no URLs: file names have no path, token values are plain colours
   (`#rrggbb`, `rgb()`, `rgba()`), single box shadows, or the map filter's functions; nothing that
   could close a rule, `url(…)`, `var(…)` or `@import`. The web UI's CSP stays as it is: fonts and
@@ -71,9 +74,9 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
   test keeps both equal; the stylesheet paints the page before the theme list arrives.
 - **`paper`:** an example with one light variant, its own font stack, radius, spacing and logo.
 - **Carrier themes** (`server/theme-library/`, laid out by `npm run providers` from the providers
-  release): one per carrier, after its website. They come with the server but are offered only once
-  installed (Providers → Available → Carrier themes), so the theme menu stays short; installing one
-  downloads nothing, and it updates with the server.
+  release): one per carrier, after its website. They come with the server and are in the theme menu while a
+  connection of that carrier is switched on, so the menu stays short. They are built by
+  `tools/themes.mjs` in the providers repository.
 - `GET /api/v1/themes` lists the loaded themes (public, like the web UI's files) with complete
   token sets; the web UI puts the chosen variant's tokens on the root element.
 

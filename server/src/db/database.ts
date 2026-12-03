@@ -41,6 +41,7 @@ import * as m0037 from "./migrations/0037-email-readers.js";
 import * as m0038 from "./migrations/0038-installed-code.js";
 import * as m0039 from "./migrations/0039-order-parcels.js";
 import * as m0040 from "./migrations/0040-courier-positions.js";
+import * as m0041 from "./migrations/0041-carrier-themes.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -88,6 +89,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0038-installed-code": m0038,
   "0039-order-parcels": m0039,
   "0040-courier-positions": m0040,
+  "0041-carrier-themes": m0041,
 };
 
 const staticProvider: MigrationProvider = {

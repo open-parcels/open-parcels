@@ -148,6 +148,12 @@ const themeManifestSchema = z.strictObject({
     )
     .max(8)
     .default([]),
+  /**
+   * The theme's own stylesheet, applied after the web UI's: it may change anything on the page, its
+   * layout too. Plain CSS (nesting and variables included); `images` may be used by file name.
+   */
+  css: fileName("css").optional(),
+  images: z.array(fileName("svg|png")).max(32).default([]),
   /** Shown in the header next to the name. */
   logo: fileName("svg|png").optional(),
   /** The browser tab's icon. */

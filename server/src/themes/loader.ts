@@ -46,6 +46,8 @@ export interface Theme {
   /** Complete token sets: what the manifest leaves out is the default theme's. */
   readonly variants: Readonly<Partial<Record<ThemeMode, VariantTokens>>>;
   readonly fonts: readonly { family: string; file: string; weight: string; style: string }[];
+  /** Its own stylesheet, if any. */
+  readonly css: string | null;
   readonly logo: string | null;
   readonly icon: string | null;
   /** The bundled files the manifest names, by file name. */
@@ -64,6 +66,11 @@ const KINDS: Readonly<
   Record<string, { type: string; max: number; valid: (b: Buffer) => boolean }>
 > = {
   svg: { type: "image/svg+xml", max: 256 * KIB, valid: (body) => safeSvg(body.toString("utf8")) },
+  css: {
+    type: "text/css; charset=utf-8",
+    max: 128 * KIB,
+    valid: (body) => !UNSAFE_CSS.test(body.toString("utf8")),
+  },
   png: {
     type: "image/png",
     max: 256 * KIB,
@@ -75,6 +82,9 @@ const KINDS: Readonly<
     valid: (body) => body.subarray(0, 4).toString("latin1") === "wOF2",
   },
 };
+
+/** No imports, and `url()` only of a file beside it: a theme never depends on another site. */
+const UNSAFE_CSS = /@import|<\/|url\(\s*["']?(?![a-z0-9][a-z0-9_-]*\.(?:svg|png|woff2)["']?\s*\))/i;
 
 /**
  * An SVG that cannot run code or reach anything: no scripts, event handlers, foreign content,
@@ -150,7 +160,8 @@ export function loadTheme(dir: string, base: Theme | null): Theme {
   }
   const names = [
     ...manifest.fonts.map((font) => font.file),
-    ...[manifest.logo, manifest.icon].filter((file) => file !== undefined),
+    ...manifest.images,
+    ...[manifest.css, manifest.logo, manifest.icon].filter((file) => file !== undefined),
   ];
   const files = new Map(names.map((file) => [file, readFile(dir, file)]));
   return {
@@ -160,6 +171,7 @@ export function loadTheme(dir: string, base: Theme | null): Theme {
     shared: sharedTokens(manifest, base),
     variants,
     fonts: manifest.fonts,
+    css: manifest.css ?? null,
     logo: manifest.logo ?? null,
     icon: manifest.icon ?? null,
     files,

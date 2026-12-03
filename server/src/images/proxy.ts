@@ -17,6 +17,12 @@ const FETCH_TIMEOUT_MS = 15_000;
 const DEFAULT_CACHE_BYTES = 200 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 
+const LOGO_TYPES: ReadonlySet<string> = new Set([
+  "image/svg+xml",
+  "image/x-icon",
+  "image/vnd.microsoft.icon",
+]);
+
 export class ImageProxyError extends Error {
   override readonly name = "ImageProxyError";
 
@@ -59,7 +65,7 @@ export interface ImageProxyOptions {
    */
   readonly allowedHosts?: () => Iterable<string>;
   /**
-   * Also accept SVG (carrier logos). Only for a proxy whose answers are served with a
+   * Also accept SVG and ICO (carrier logos; some carriers publish only a tab icon). Only for a proxy whose answers are served with a
    * `default-src 'none'` content security policy, which keeps an SVG's scripts from running.
    */
   readonly svg?: boolean;
@@ -200,7 +206,7 @@ export class ImageProxy {
       }
       const type =
         (response.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
-      if (!ALLOWED_TYPES.has(type) && !(this.options.svg === true && type === "image/svg+xml")) {
+      if (!ALLOWED_TYPES.has(type) && !(this.options.svg === true && LOGO_TYPES.has(type))) {
         throw new ImageProxyError(502, "The remote file is not a supported image.");
       }
       const body = await readCapped(

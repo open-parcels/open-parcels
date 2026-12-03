@@ -11469,6 +11469,11 @@ export type GetApiV1Themes200Item = {
   dark: GetApiV1Themes200ItemDark;
   fonts: GetApiV1Themes200ItemFontsItem[];
   /**
+   * URL of the theme's own stylesheet, if it has one.
+   * @nullable
+   */
+  css: string | null;
+  /**
    * URL of the header logo; null: the web UI's own.
    * @nullable
    */
@@ -11559,7 +11564,7 @@ export type GetApiV1ProvidersAvailableParams = {
   refresh?: string;
 };
 
-export type GetApiV1ProvidersAvailableSource = "verified" | "community" | "official";
+export type GetApiV1ProvidersAvailableSource = "verified" | "community";
 /**
  * Null for community hits: their manifest is read on checking.
  * @nullable
@@ -11777,9 +11782,9 @@ export type PostApiV1ProvidersCheck404 = {
 
 export type PostApiV1ProvidersInstallBodyKind = "provider" | "theme" | "consumer";
 /**
- * Where the user found it: the URL dialog, the community list, the registry, or the official themes.
+ * Where the user found it: the URL dialog, the community list, or the registry.
  */
-export type PostApiV1ProvidersInstallBodySource = "url" | "community" | "verified" | "official";
+export type PostApiV1ProvidersInstallBodySource = "url" | "community" | "verified";
 export type PostApiV1ProvidersInstallBody = {
   /** @maxLength 300 */
   url: string;
@@ -11788,7 +11793,7 @@ export type PostApiV1ProvidersInstallBody = {
   kind: PostApiV1ProvidersInstallBodyKind;
   /** @maxLength 40 */
   id: string;
-  /** Where the user found it: the URL dialog, the community list, the registry, or the official themes. */
+  /** Where the user found it: the URL dialog, the community list, or the registry. */
   source: PostApiV1ProvidersInstallBodySource;
 };
 
@@ -14264,7 +14269,7 @@ export const getGetApiV1ThemesUrl = () => {
 };
 
 /**
- * @summary The installed themes, the default theme first.
+ * @summary The default theme first, then the other built-in ones, those of the carriers in use, and the installed ones.
  */
 export const getApiV1Themes = async (
   options?: Parameters<typeof apiFetch>[1],
@@ -14343,7 +14348,7 @@ export const getGetApiV1ProvidersAvailableUrl = (params?: GetApiV1ProvidersAvail
 };
 
 /**
- * @summary What can be installed: the registry's verified items, community repositories, or the official themes.
+ * @summary What can be installed: the registry's verified items, or community repositories.
  */
 export const getApiV1ProvidersAvailable = async (
   params?: GetApiV1ProvidersAvailableParams,

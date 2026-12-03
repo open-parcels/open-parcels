@@ -5,8 +5,8 @@ import { loadBuiltInThemes, loadThemeLibrary } from "../builtin-themes.js";
 import { loadTheme, type Theme } from "../themes/loader.js";
 
 /**
- * The themes the web UI can wear: the built-in ones, then those installed into
- * `<data>/installs/themes/<id>/` (`docs/themes.md`). Installed themes are checked again on every
+ * The themes the web UI can wear: the built-in ones, those of the carriers in use, then those
+ * installed into `<data>/installs/themes/<id>/` (`docs/themes.md`). Installed themes are checked again on every
  * load; one that fails is skipped with a warning.
  */
 export class ThemeCatalog {
@@ -14,8 +14,8 @@ export class ThemeCatalog {
   readonly defaultTheme: Theme;
   /** The default theme first. */
   readonly builtin: readonly Theme[];
-  /** Themes that come with the server and can be installed without a download, by id. */
-  readonly library: ReadonlyMap<string, Theme>;
+  /** The carriers' themes, by provider id. */
+  private readonly carriers: ReadonlyMap<string, Theme>;
   private readonly logger: Logger;
   private installed: readonly Theme[] = [];
 
@@ -30,21 +30,23 @@ export class ThemeCatalog {
     const first = loaded.themes[0];
     if (first === undefined) throw new Error("no default theme");
     this.defaultTheme = first;
-    this.library = new Map(loadThemeLibrary(first).themes.map((theme) => [theme.id, theme]));
+    this.carriers = new Map(
+      loadThemeLibrary(first).themes.map((theme) => [theme.id.replace(/^carrier_/u, ""), theme]),
+    );
     this.reload();
   }
 
   /** Reads the installed themes again (after an install, update or uninstall). */
   reload(): void {
     mkdirSync(this.installDir, { recursive: true });
-    const taken = new Set(this.builtin.map((theme) => theme.id));
+    const own = [...this.builtin, ...this.carriers.values()];
+    const taken = new Set(own.map((theme) => theme.id));
     const themes: Theme[] = [];
     for (const entry of readdirSync(this.installDir, { withFileTypes: true })) {
       if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
       const dir = path.join(this.installDir, entry.name);
       try {
-        // The server's own copy wins, so a library theme is updated with the server.
-        const theme = this.library.get(entry.name) ?? loadTheme(dir, this.defaultTheme);
+        const theme = loadTheme(dir, this.defaultTheme);
         if (theme.id !== entry.name || taken.has(theme.id)) throw new Error("its id does not fit");
         themes.push(theme);
       } catch (error) {
@@ -57,9 +59,19 @@ export class ThemeCatalog {
     this.installed = themes;
   }
 
-  /** The default theme first, then the other built-in ones, then the installed ones. */
-  all(): readonly Theme[] {
-    return [...this.builtin, ...this.installed];
+  /** The default theme first; `providers` are the ids of those in use. */
+  available(providers: ReadonlySet<string>): readonly Theme[] {
+    const carriers = [...this.carriers].filter(([id]) => providers.has(id));
+    const themes = carriers.map(([, theme]) => theme);
+    themes.sort((a, b) => a.name.localeCompare(b.name));
+    return [...this.builtin, ...themes, ...this.installed];
+  }
+
+  /** Any theme, also of a carrier not in use. */
+  find(id: string): Theme | undefined {
+    return [...this.builtin, ...this.carriers.values(), ...this.installed].find(
+      (theme) => theme.id === id,
+    );
   }
 
   builtinIds(): ReadonlySet<string> {

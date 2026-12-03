@@ -1,4 +1,3 @@
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadThemeRepo, type LoadedThemes, type Theme } from "./themes/loader.js";
 
@@ -17,11 +16,6 @@ const LIBRARY_DIR = fileURLToPath(new URL("../theme-library/", import.meta.url))
 
 export function loadThemeLibrary(base: Theme): LoadedThemes {
   return loadThemeRepo(LIBRARY_DIR, base);
-}
-
-/** The folder of one theme of the library. */
-export function libraryFolder(id: string): string {
-  return path.join(LIBRARY_DIR, id);
 }
 
 /** Loads them once at start-up; a broken default theme stops the start. */

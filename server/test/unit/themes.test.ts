@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { loadBuiltInThemes } from "../../src/builtin-themes.js";
+import { loadBuiltInThemes, loadThemeLibrary } from "../../src/builtin-themes.js";
 import { loadTheme, loadThemeRepo, type Theme } from "../../src/themes/loader.js";
 
 const STYLES = readFileSync(new URL("../../../web/src/styles/tokens.css", import.meta.url), "utf8");
@@ -35,9 +35,19 @@ describe("the built-in themes", () => {
     expect(paper?.files.get("logo.svg")?.contentType).toBe("image/svg+xml");
   });
 
+  it("load every carrier's theme", () => {
+    const { themes, rejected } = loadThemeLibrary(builtIn());
+    expect(rejected).toEqual([]);
+    expect(themes.length).toBeGreaterThan(80);
+  });
+
   it("has a default theme equal to the web UI's stylesheet", () => {
     const dark = cssTokens(":root");
-    const { font, mono, radius, space, ...darkVariant } = dark;
+    const { font, mono, radius, space, ...rest } = dark;
+    // The tiles logos are shown on are the same in every theme.
+    const darkVariant = Object.fromEntries(
+      Object.entries(rest).filter(([name]) => !name.startsWith("logo-tile")),
+    );
     const theme = builtIn();
     expect(theme.shared).toEqual({ font, mono, radius, space });
     expect(theme.variants.dark).toEqual(darkVariant);
@@ -131,6 +141,14 @@ describe("theme checks", () => {
         { "sample.woff2": Buffer.from("wOF2rest") },
       ),
     ).toBeNull();
+  });
+
+  it("takes a stylesheet that depends on nothing outside the theme", () => {
+    const styled = { ...valid, css: "theme.css" };
+    const css = (text: string) => check(styled, { "theme.css": text });
+    expect(css(".topbar { background: url(logo.svg); .brand { color: red; } }")).toBeNull();
+    expect(css('@import "https://example.com/x.css";')).toMatch(/not a safe/);
+    expect(css("body { background: url(https://example.com/x.png); }")).toMatch(/not a safe/);
   });
 
   it("loads a standalone theme folder the same way", () => {

@@ -22104,7 +22104,7 @@
     },
     "/api/v1/themes": {
       "get": {
-        "summary": "The installed themes, the default theme first.",
+        "summary": "The default theme first, then the other built-in ones, those of the carriers in use, and the installed ones.",
         "tags": [
           "settings"
         ],
@@ -22585,6 +22585,11 @@
                           "additionalProperties": false
                         }
                       },
+                      "css": {
+                        "nullable": true,
+                        "description": "URL of the theme's own stylesheet, if it has one.",
+                        "type": "string"
+                      },
                       "logo": {
                         "nullable": true,
                         "description": "URL of the header logo; null: the web UI's own.",
@@ -22604,6 +22609,7 @@
                       "light",
                       "dark",
                       "fonts",
+                      "css",
                       "logo",
                       "icon"
                     ],
@@ -22821,7 +22827,7 @@
     },
     "/api/v1/providers/available": {
       "get": {
-        "summary": "What can be installed: the registry's verified items, community repositories, or the official themes.",
+        "summary": "What can be installed: the registry's verified items, or community repositories.",
         "tags": [
           "providers"
         ],
@@ -22832,8 +22838,7 @@
               "type": "string",
               "enum": [
                 "verified",
-                "community",
-                "official"
+                "community"
               ]
             },
             "in": "query",
@@ -23303,10 +23308,9 @@
                     "enum": [
                       "url",
                       "community",
-                      "verified",
-                      "official"
+                      "verified"
                     ],
-                    "description": "Where the user found it: the URL dialog, the community list, the registry, or the official themes."
+                    "description": "Where the user found it: the URL dialog, the community list, or the registry."
                   }
                 },
                 "required": [

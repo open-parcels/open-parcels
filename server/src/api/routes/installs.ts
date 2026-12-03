@@ -1,11 +1,6 @@
 import { z } from "zod";
 import { editDistance } from "../../installs/community.js";
-import {
-  InstallError,
-  OFFICIAL_REPOSITORY,
-  type InstalledRecord,
-  type WaitingUpdate,
-} from "../../installs/service.js";
+import { InstallError, type InstalledRecord, type WaitingUpdate } from "../../installs/service.js";
 import { blocked, INSTALL_KINDS, type InstallKind } from "../../installs/registry.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
@@ -93,7 +88,7 @@ const offerSchema = z.object({
   ),
 });
 
-const sourceSchema = z.enum(["url", "community", "verified", "official"]);
+const sourceSchema = z.enum(["url", "community", "verified"]);
 const itemParams = z.object({ kind, id: z.string() });
 const errors = { 400: errorBodySchema, 404: errorBodySchema };
 
@@ -161,35 +156,13 @@ function knownIds(services: Services, verified: readonly string[]): readonly str
   return [...services.registry.list().map((provider) => provider.info.id), ...verified];
 }
 
-/** The themes that come with the server: one per carrier, offered in the menu once installed. */
-async function officialThemes(services: Services) {
-  const installed = new Set((await services.installs.list()).map((record) => record.id));
-  const items = [...services.themes.library.values()].map((theme) => ({
-    kind: "theme" as const,
-    id: theme.id,
-    name: theme.name,
-    description: theme.description,
-    tier: "verified" as const,
-    repository: OFFICIAL_REPOSITORY,
-    version: null,
-    commit: null,
-    stars: null,
-    updated_at: null,
-    installed: installed.has(theme.id),
-    similar_to: null,
-  }));
-  items.sort((a, b) => a.name.localeCompare(b.name));
-  return { items, checked_at: null, error: null };
-}
-
 /** The Available tab: the registry's verified items, or community repositories from GitHub. */
 async function availableItems(
   services: Services,
-  source: "verified" | "community" | "official",
+  source: "verified" | "community",
   refresh: boolean,
 ) {
   const installs = services.installs;
-  if (source === "official") return officialThemes(services);
   const state = await installs.registry.read(refresh);
   const index = state.index;
   const installed = await installs.list();
@@ -297,10 +270,9 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
       preHandler: read,
       schema: {
         tags: ["providers"],
-        summary:
-          "What can be installed: the registry's verified items, community repositories, or the official themes.",
+        summary: "What can be installed: the registry's verified items, or community repositories.",
         querystring: z.object({
-          source: z.enum(["verified", "community", "official"]).default("verified"),
+          source: z.enum(["verified", "community"]).default("verified"),
           refresh: z.stringbool().default(false).describe("Search again (at most once a minute)."),
         }),
         response: {
@@ -358,7 +330,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
           kind,
           id: z.string().max(40),
           source: sourceSchema.describe(
-            "Where the user found it: the URL dialog, the community list, the registry, or the official themes.",
+            "Where the user found it: the URL dialog, the community list, or the registry.",
           ),
         }),
         response: { 200: installedSchema, ...errors },

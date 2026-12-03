@@ -23,7 +23,11 @@ it("links each parcel to its order and to every order with a line in it (0039)",
     await sql`insert into order_items (order_id, position, title, parcel_id)
       values ('o-1', 0, 'Lamps', 'p-1')`.execute(db);
 
-    expect(await migrateToLatest(db)).toEqual(["0039-order-parcels", "0040-courier-positions"]);
+    expect(await migrateToLatest(db)).toEqual([
+      "0039-order-parcels",
+      "0040-courier-positions",
+      "0041-carrier-themes",
+    ]);
 
     const links = await db.selectFrom("order_parcels").selectAll().orderBy("order_id").execute();
     expect(links).toEqual([

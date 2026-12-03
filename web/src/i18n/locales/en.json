@@ -471,11 +471,9 @@
     "installed": "Installed",
     "details": "Check",
     "source": {
-      "official": "Carrier themes",
       "verified": "Verified",
       "community": "Community"
     },
-    "officialHint": "Colours after each carrier's website, light and dark. An installed one appears in the theme menu.",
     "sourceLegend": "Where from",
     "stars": "★ {count, number}",
     "similarTo": "Looks similar to \"{id}\"",

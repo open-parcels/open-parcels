@@ -21,7 +21,7 @@ import { t } from "../i18n";
 import { InstallDialog } from "./InstallDialog";
 
 type Tab = "installed" | "available";
-type Source = "official" | "verified" | "community";
+type Source = "verified" | "community";
 type Tier = InstalledItem["tier"];
 
 function TierBadge({ tier }: { readonly tier: Tier }): ReactNode {
@@ -179,11 +179,10 @@ function InstalledTab(props: { readonly admin: boolean; readonly query: string }
 function AvailableRow(props: {
   readonly item: AvailableItem;
   readonly admin: boolean;
-  /** Opens the repository's check; null: an official theme, installed right away. */
-  readonly onCheck: ((item: AvailableItem) => void) | null;
+  /** Opens the repository's check. */
+  readonly onCheck: (item: AvailableItem) => void;
 }): ReactNode {
   const { item, onCheck } = props;
-  const install = useInstallItem();
   return (
     <li className={`card stack install-${item.tier}`}>
       <ItemHead id={item.id} name={item.name}>
@@ -206,25 +205,15 @@ function AvailableRow(props: {
           <button
             type="button"
             className="button"
-            disabled={item.installed || install.isPending}
+            disabled={item.installed}
             onClick={() => {
-              if (onCheck !== null) {
-                onCheck(item);
-              } else if (item.kind !== null && item.id !== null) {
-                const { kind, id, repository } = item;
-                install.mutate({ url: repository, kind, id, source: "official" });
-              }
+              onCheck(item);
             }}
           >
-            {item.installed
-              ? t.providers.installed
-              : onCheck === null
-                ? t.providers.install
-                : t.providers.details}
+            {item.installed ? t.providers.installed : t.providers.details}
           </button>
         </div>
       ) : null}
-      <ErrorNotice error={install.error} />
     </li>
   );
 }
@@ -234,7 +223,7 @@ function AvailableTab(props: {
   readonly query: string;
   readonly onCheck: (item: AvailableItem) => void;
 }): ReactNode {
-  const [source, setSource] = useState<Source>("official");
+  const [source, setSource] = useState<Source>("verified");
   const available = useAvailableItems(source, true);
   const refresh = useRefreshAvailable();
   const data = available.data;
@@ -250,29 +239,24 @@ function AvailableTab(props: {
           legend={t.providers.sourceLegend}
           name="install-source"
           options={[
-            { value: "official", label: t.providers.source.official },
             { value: "verified", label: t.providers.source.verified },
             { value: "community", label: t.providers.source.community },
           ]}
           value={source}
           onChange={setSource}
         />
-        {source === "official" ? null : (
-          <button
-            type="button"
-            className="button"
-            disabled={refresh.isPending}
-            onClick={() => {
-              refresh.mutate(source);
-            }}
-          >
-            {t.providers.refresh}
-          </button>
-        )}
+        <button
+          type="button"
+          className="button"
+          disabled={refresh.isPending}
+          onClick={() => {
+            refresh.mutate(source);
+          }}
+        >
+          {t.providers.refresh}
+        </button>
       </div>
-      <p className="muted">
-        {source === "official" ? t.providers.officialHint : t.providers.tierHint[source]}
-      </p>
+      <p className="muted">{t.providers.tierHint[source]}</p>
       <ErrorNotice error={available.error ?? refresh.error} />
       {data?.error === null || data === undefined ? null : (
         <p className="notice notice-warning">
@@ -296,7 +280,7 @@ function AvailableTab(props: {
               key={item.repository + (item.id ?? "")}
               item={item}
               admin={props.admin}
-              onCheck={source === "official" ? null : props.onCheck}
+              onCheck={props.onCheck}
             />
           ))}
         </ul>

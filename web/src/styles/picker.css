@@ -88,7 +88,15 @@
   line-height: 1;
 }
 
+/* Logos are made for white paper; one that is white itself gets a dark tile. */
 .carrier-logo-image {
+  box-sizing: border-box;
+  padding: 3px;
   object-fit: contain;
-  box-shadow: none;
+  background: var(--logo-tile);
+  box-shadow: 0 0 0 1px var(--panel-border);
+}
+
+.carrier-logo-image.logo-light {
+  background: var(--logo-tile-dark);
 }

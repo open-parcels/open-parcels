@@ -105,7 +105,12 @@ describe("useLiveUpdates (OP-163)", () => {
     // Archived by retention: the lists drop it (OP-052).
     ["parcel.archived", { parcel: { id: ID } }, [...LISTS, keys.parcel(ID)], []],
     ["connection.run_finished", { id: "c1" }, [keys.connections, keys.status, keys.parcels], []],
-    ["connection.removed", { id: "c1" }, [keys.connections, keys.status, keys.parcels], []],
+    [
+      "connection.removed",
+      { id: "c1" },
+      [keys.themes, keys.connections, keys.status, keys.parcels],
+      [],
+    ],
     ["backup.finished", { ok: false }, [keys.backups, keys.status], []],
     ["settings.updated", {}, [["settings"], keys.parcels], []],
     // An order started by an email shows up without a reload (OP-052).

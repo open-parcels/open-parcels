@@ -33,6 +33,20 @@ function loadFonts(theme: ThemeView): void {
   }
 }
 
+/** Puts the theme's own stylesheet last on the page, or takes the previous one off. */
+function setStylesheet(url: string | null): void {
+  const current = document.querySelector<HTMLLinkElement>("link[data-theme]");
+  const href = url === null ? null : apiUrl(url);
+  if ((current?.href ?? null) === href) return;
+  current?.remove();
+  if (href === null) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  link.dataset["theme"] = "";
+  document.head.append(link);
+}
+
 /** Points the tab icons at the theme's icon, or back at the web UI's own. */
 function setIcon(icon: string | null): void {
   for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')) {
@@ -58,6 +72,7 @@ export function useThemeApplier(): void {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset["mode"] = resolved;
+    setStylesheet(theme?.css ?? null);
     if (theme === undefined) {
       settleAppearance(null, null, false);
       return;

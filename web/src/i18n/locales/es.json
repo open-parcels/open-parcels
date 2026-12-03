@@ -471,11 +471,9 @@
     "installed": "Instalado",
     "details": "Revisar",
     "source": {
-      "official": "Temas de transportistas",
       "verified": "Verificados",
       "community": "Comunidad"
     },
-    "officialHint": "Colores según la web de cada transportista, claros y oscuros. Uno instalado aparece en el menú de temas.",
     "sourceLegend": "Origen",
     "stars": "★ {count, number}",
     "similarTo": "Se parece a \"{id}\"",

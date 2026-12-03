@@ -1,11 +1,10 @@
 import { createHash, randomBytes } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Kysely } from "kysely";
 import type { Logger } from "pino";
 import type { Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
-import { libraryFolder } from "../builtin-themes.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
 import { parseConsumerManifest } from "../consumers/manifest.js";
 import { parseManifest } from "../provider/manifest.js";
@@ -42,7 +41,7 @@ import type { ThemeCatalog } from "./themes.js";
  */
 
 /** Where an install was started; decides the tier unless the registry lists that commit. */
-export type InstallSource = "url" | "community" | "verified" | "official";
+export type InstallSource = "url" | "community" | "verified";
 
 export interface InstalledRecord {
   readonly kind: InstallKind;
@@ -87,7 +86,6 @@ export class InstallError extends Error {
   }
 }
 
-export const OFFICIAL_REPOSITORY = "https://github.com/open-parcels/open-parcels-providers";
 const FILE_CAP = 1_000_000;
 /** Auto-update looks for new versions this often (with up to an hour of jitter). */
 const UPDATE_EVERY_MS = 12 * 60 * 60 * 1000;
@@ -240,7 +238,6 @@ export class InstallService {
     /** An update nobody looks at: refused when it asks for more than the installed version. */
     unattended?: boolean;
   }): Promise<InstalledRecord> {
-    if (input.source === "official") return this.installFromLibrary(input.kind, input.id);
     const offer = await this.check(input.url, input.ref);
     const item = offer.items.find((entry) => entry.kind === input.kind && entry.id === input.id);
     if (item === undefined) {
@@ -267,25 +264,6 @@ export class InstallService {
     const { kind, id, name, folder } = item;
     const { repository, version, commit } = offer;
     return this.record({ kind, id, name, tier, repository, folder, version, commit, digest });
-  }
-
-  /** Installs a theme that came with the server: nothing is downloaded, and it updates with it. */
-  private async installFromLibrary(kind: InstallKind, id: string): Promise<InstalledRecord> {
-    const theme = kind === "theme" ? this.deps.themes.library.get(id) : undefined;
-    if (theme === undefined) {
-      throw new InstallError("not_listed", `open-parcels does not come with ${kind} ${id}`);
-    }
-    cpSync(libraryFolder(id), path.join(this.deps.themes.installDir, id), { recursive: true });
-    const unversioned = { folder: "", version: "", commit: "" };
-    const repository = OFFICIAL_REPOSITORY;
-    return this.record({
-      kind,
-      id,
-      name: theme.name,
-      tier: "verified",
-      repository,
-      ...unversioned,
-    });
   }
 
   /** Stores an install (or its new version) and offers it. */
@@ -451,7 +429,13 @@ export class InstallService {
       );
       const manifest = parseThemeManifest(raw, item.folder);
       writeFileSync(path.join(staging, "open-parcels-theme.json"), JSON.stringify(raw));
-      const files = [...manifest.fonts.map((font) => font.file), manifest.logo, manifest.icon];
+      const files = [
+        ...manifest.fonts.map((font) => font.file),
+        ...manifest.images,
+        manifest.css,
+        manifest.logo,
+        manifest.icon,
+      ];
       for (const file of files) {
         if (file === undefined) continue;
         const body = await getBytes(

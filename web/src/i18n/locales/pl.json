@@ -471,11 +471,9 @@
     "installed": "Zainstalowano",
     "details": "Sprawdź",
     "source": {
-      "official": "Motywy przewoźników",
       "verified": "Zweryfikowane",
       "community": "Społeczność"
     },
-    "officialHint": "Kolory ze stron przewoźników, jasne i ciemne. Zainstalowany motyw pojawia się w menu motywów.",
     "sourceLegend": "Źródło",
     "stars": "★ {count, number}",
     "similarTo": "Wygląda podobnie do „{id}”",

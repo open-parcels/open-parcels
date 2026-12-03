@@ -216,22 +216,27 @@ describe("the Providers page's routes", () => {
     expect(verified.json<{ items: unknown[] }>().items).toEqual([]);
   });
 
-  it("installs a carrier theme that came with the server, without a download", async () => {
-    const available = await call("GET", "/api/v1/providers/available?source=official");
-    const { items } = available.json<{ items: { id: string; repository: string }[] }>();
-    expect(items.length).toBeGreaterThan(80);
-    const dhl = items.find((item) => item.id === "carrier_dhl");
-    const body = { url: dhl?.repository, kind: "theme", id: "carrier_dhl", source: "official" };
-    const installed = await call("POST", "/api/v1/providers/install", body);
-    expect(installed.statusCode, installed.body).toBe(200);
-    expect(installed.json()).toMatchObject({ name: "DHL", auto_update_fixed: true, version: null });
+  it("offers a carrier's theme while a connection of it is switched on", async () => {
     const themes = async () =>
       (await call("GET", "/api/v1/themes")).json<{ id: string }[]>().map((theme) => theme.id);
-    expect(await themes()).toEqual(["default", "paper", "carrier_dhl"]);
-    await call("DELETE", "/api/v1/providers/theme/carrier_dhl");
     expect(await themes()).toEqual(["default", "paper"]);
-    const unknown = await call("POST", "/api/v1/providers/install", { ...body, id: "nothing" });
-    expect(unknown.statusCode).toBe(400);
+    const now = context.clock.now().toISOString();
+    await context.services.db
+      .insertInto("connections")
+      .values({
+        id: "c1",
+        provider: "dhl",
+        kind: "tracking",
+        label: "DHL",
+        config: "{}",
+        state: "ok",
+        created_at: now,
+        updated_at: now,
+      })
+      .execute();
+    expect(await themes()).toEqual(["default", "paper", "carrier_dhl"]);
+    await context.services.db.updateTable("connections").set({ state: "disabled" }).execute();
+    expect(await themes()).toEqual(["default", "paper"]);
   });
 
   it("is admin-only for changes", async () => {

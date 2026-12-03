@@ -471,11 +471,9 @@
     "installed": "Geïnstalleerd",
     "details": "Bekijken",
     "source": {
-      "official": "Vervoerdersthema’s",
       "verified": "Geverifieerd",
       "community": "Community"
     },
-    "officialHint": "Kleuren naar de website van elke vervoerder, licht en donker. Een geïnstalleerd thema verschijnt in het themamenu.",
     "sourceLegend": "Herkomst",
     "stars": "★ {count, number}",
     "similarTo": "Lijkt op \"{id}\"",

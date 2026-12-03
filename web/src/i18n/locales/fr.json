@@ -471,11 +471,9 @@
     "installed": "Installé",
     "details": "Examiner",
     "source": {
-      "official": "Thèmes de transporteurs",
       "verified": "Vérifiés",
       "community": "Communauté"
     },
-    "officialHint": "Couleurs d’après le site de chaque transporteur, en clair et en sombre. Un thème installé apparaît dans le menu des thèmes.",
     "sourceLegend": "Provenance",
     "stars": "★ {count, number}",
     "similarTo": "Ressemble à « {id} »",

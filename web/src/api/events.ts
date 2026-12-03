@@ -261,7 +261,11 @@ export function useLiveUpdates(enabled: boolean): LiveState {
         void client.invalidateQueries({ queryKey: keys.parcel(id) });
       }
     };
-    const onConnection = (): void => {
+    const onConnection = (event: MessageEvent<string>): void => {
+      // A carrier's theme comes and goes with its connections.
+      if (event.type !== "connection.run_finished") {
+        void client.invalidateQueries({ queryKey: keys.themes });
+      }
       void client.invalidateQueries({ queryKey: keys.connections });
       void client.invalidateQueries({ queryKey: keys.status });
       // A run may have changed parcels without a parcel event (lookup state, last seen), and a
