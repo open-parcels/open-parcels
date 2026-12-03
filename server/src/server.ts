@@ -184,6 +184,7 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
       services.places.stop();
       services.notifications.stop();
       services.providerPool?.stop();
+      services.installs.stop();
       health.stop();
       await services.mail.stop();
       await Promise.all(servers.map((server) => server.close()));

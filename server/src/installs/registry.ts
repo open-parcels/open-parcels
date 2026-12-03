@@ -81,7 +81,7 @@ function blockedRepo(repo: string): string {
 /** The worst blocklist entry for a repository, id, version or commit, or null. */
 export function blocked(
   list: readonly BlockEntry[],
-  what: { repository?: string; id?: string; version?: string },
+  what: { repository?: string; id?: string; version?: string; digest?: string },
 ): BlockEntry | null {
   const repo = what.repository === undefined ? undefined : repoKey(what.repository);
   const order = { hidden: 0, block: 1, critical: 2 } as const;
@@ -89,7 +89,8 @@ export function blocked(
   for (const entry of list) {
     const target =
       (entry.repo !== undefined && blockedRepo(entry.repo) === repo) ||
-      (entry.id !== undefined && entry.id === what.id);
+      (entry.id !== undefined && entry.id === what.id) ||
+      (entry.digest !== undefined && entry.digest === what.digest);
     const version =
       entry.versions === "*" ||
       (what.version !== undefined && entry.versions.includes(what.version));

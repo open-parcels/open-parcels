@@ -190,7 +190,7 @@ async function asConnectionConfigError<T>(work: Promise<T>): Promise<T> {
   }
 }
 
-function parseWith<T>(schema: z.ZodType<T>, raw: unknown, what: string, providerId: string): T {
+export function parseWith<T>(schema: z.ZodType<T>, raw: unknown, what: string, providerId: string): T {
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     const paths = parsed.error.issues.map((issue) => issue.path.join(".") || "(root)").join(", ");
@@ -508,6 +508,16 @@ export class ProviderRegistry {
       }
       this.#providers.set(provider.info.id, provider);
     }
+  }
+
+  /** Adds or replaces an installed provider. */
+  set(provider: RegisteredProvider): void {
+    this.#providers.set(provider.info.id, provider);
+  }
+
+  /** Forgets an uninstalled provider; its connections then say so. */
+  remove(id: string): void {
+    this.#providers.delete(id);
   }
 
   get(id: string): RegisteredProvider | undefined {

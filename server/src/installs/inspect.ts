@@ -5,7 +5,8 @@ import { parseRepoManifest } from "../provider/repo-manifest.js";
 import { parseThemeManifest, type ThemeManifest } from "../themes/manifest.js";
 import { rawFileUrl, resolveRef, type Repository } from "./forge.js";
 import { blocked, type BlockEntry, type InstallKind } from "./registry.js";
-import { getJson } from "./remote.js";
+import { CODE_CAP, CODE_FILE } from "./code.js";
+import { getBytes, getJson, RemoteError } from "./remote.js";
 
 /**
  * Reads what a repository offers at one commit (decision record 0002 §2.8 "Resolve" and "Verify"):
@@ -101,6 +102,22 @@ function describe(kind: InstallKind, raw: unknown, where: string) {
   }
 }
 
+/** Whether the item's built code lies next to its manifest. */
+async function hasCode(
+  context: Context,
+  kind: "provider" | "consumer",
+  folder: string,
+): Promise<boolean> {
+  const url = rawFileUrl(context.repo, context.commit, `${folder}/${CODE_FILE[kind]}`);
+  try {
+    await getBytes(context.fetch, url, CODE_CAP);
+    return true;
+  } catch (error) {
+    if (error instanceof RemoteError) return false;
+    throw error;
+  }
+}
+
 async function offerOne(
   context: Context,
   kind: InstallKind,
@@ -128,7 +145,7 @@ async function offerOne(
   }
   const refusal: Refusal | null = context.reserved(kind, entry.id)
     ? "reserved"
-    : kind === "theme"
+    : kind === "theme" || (await hasCode(context, kind, entry.folder))
       ? null
       : "needs_bundles";
   return { ...base, ...described, refusal, detail: null };

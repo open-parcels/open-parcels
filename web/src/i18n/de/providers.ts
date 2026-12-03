@@ -8,6 +8,14 @@ export const providers: Messages["providers"] = {
   tabs: { installed: "Installiert", available: "Verfügbar" },
   tabsLegend: "Anzeigen",
   installFromUrl: "Von URL installieren",
+  upload: "Von Datei installieren",
+  uploadQuestion: (file: string) =>
+    `${file} installieren? open-parcels hat sie nicht geprüft. Installiere nur Dateien von Leuten, denen du vertraust.`,
+  rollback: (version: string) => `Zurück zu ${version}`,
+  blocked: (reason: string) => `Von der open-parcels-Sperrliste abgeschaltet: ${reason}`,
+  updateAsks: (version: string, adds: string) =>
+    `Version ${version} wartet, weil sie mehr verlangt: ${adds}`,
+  updateAnyway: "Erlauben und aktualisieren",
   refresh: "Aktualisieren",
   search: "Suchen",
   empty: "Hier ist nichts.",
@@ -64,7 +72,7 @@ export const providers: Messages["providers"] = {
     noHosts: "Kein Netzwerkzugriff",
     refusal: {
       needs_bundles:
-        "Dieser Server kann installierten Code noch nicht ausführen; vorerst lassen sich nur Themes installieren.",
+        "Es bringt keinen gebauten Code mit (provider.mjs oder consumer.mjs) und kann nicht laufen.",
       invalid: "Nicht gültig",
       reserved: "Ein eingebauter Eintrag hat diese ID.",
       blocked: "Von der Registry gesperrt",

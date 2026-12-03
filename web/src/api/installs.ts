@@ -6,6 +6,8 @@ import {
   patchApiV1ProvidersKindId,
   postApiV1ProvidersCheck,
   postApiV1ProvidersInstall,
+  postApiV1ProvidersKindIdRollback,
+  postApiV1ProvidersUpload,
   type GetApiV1ProvidersAvailableSource,
   type PostApiV1ProvidersCheckBody,
   type PostApiV1ProvidersInstallBody,
@@ -63,6 +65,31 @@ export function useInstallItem() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: PostApiV1ProvidersInstallBody) => postApiV1ProvidersInstall(body),
+    onSuccess: () => invalidate(client),
+  });
+}
+
+/** The file's bytes as base64, for the JSON body. */
+async function base64(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+export function useUploadItem() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (file: File) => postApiV1ProvidersUpload({ file: await base64(file) }),
+    onSuccess: () => invalidate(client),
+  });
+}
+
+export function useRollbackItem() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { kind: InstallKind; id: string }) =>
+      postApiV1ProvidersKindIdRollback(input.kind, input.id),
     onSuccess: () => invalidate(client),
   });
 }

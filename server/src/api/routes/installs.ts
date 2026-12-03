@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { editDistance } from "../../installs/community.js";
-import { InstallError, OFFICIAL_REPOSITORY, type InstalledRecord } from "../../installs/service.js";
+import { InstallError, OFFICIAL_REPOSITORY, type InstalledRecord, type WaitingUpdate } from "../../installs/service.js";
 import { blocked, INSTALL_KINDS, type InstallKind } from "../../installs/registry.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
@@ -28,6 +28,18 @@ const installedSchema = z.object({
   auto_update_fixed: z
     .boolean()
     .describe("True for built-in items: always updated with open-parcels itself."),
+  previous_version: z
+    .string()
+    .nullable()
+    .describe("The version before this one; `POST …/rollback` goes back to it."),
+  blocked: z
+    .string()
+    .nullable()
+    .describe("Why the registry's blocklist switched it off; null while it runs."),
+  update: z
+    .object({ version: z.string(), commit: z.string(), adds: z.array(z.string()) })
+    .nullable()
+    .describe("An update that waits for consent, with the permissions it adds."),
 });
 
 const registrySchema = z.object({
@@ -90,7 +102,7 @@ function refused(error: unknown): never {
   throw error;
 }
 
-function installedView(record: InstalledRecord): z.infer<typeof installedSchema> {
+function installedView(record: InstalledRecord, waiting: WaitingUpdate | null = null): z.infer<typeof installedSchema> {
   return {
     kind: record.kind,
     id: record.id,
@@ -102,6 +114,9 @@ function installedView(record: InstalledRecord): z.infer<typeof installedSchema>
     auto_update: record.autoUpdate,
     // A theme that came with the server (no commit of its own) updates with it.
     auto_update_fixed: record.commit === "",
+    previous_version: record.previous?.version ?? null,
+    blocked: record.blocked,
+    update: waiting === null ? null : { ...waiting, adds: [...waiting.adds] },
   };
 }
 
@@ -116,16 +131,20 @@ function builtinItems(services: Services): z.infer<typeof installedSchema>[] {
     commit: null,
     auto_update: true,
     auto_update_fixed: true,
+    previous_version: null,
+    blocked: null,
+    update: null,
   });
   return [
     ...services.registry
       .list()
+      .filter((provider) => services.installs.isBuiltin("provider", provider.info.id))
       .map((provider) => item("provider", provider.info.id, provider.info.name)),
     ...services.themes.builtin.map((theme) => item("theme", theme.id, theme.name)),
-    ...[...services.consumerCatalog.values()].map((consumer) => {
-      const { manifest } = consumer.describe();
-      return item("consumer", manifest.id, manifest.name);
-    }),
+    ...[...services.consumerCatalog.values()]
+      .map((consumer) => consumer.describe().manifest)
+      .filter((manifest) => services.installs.isBuiltin("consumer", manifest.id))
+      .map((manifest) => item("consumer", manifest.id, manifest.name)),
   ];
 }
 
@@ -253,7 +272,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
       const state = await installs.registry.read();
       const list = await installs.list();
       return {
-        items: [...builtinItems(services), ...list.map(installedView)],
+        items: [...builtinItems(services), ...list.map((record) => installedView(record, installs.waiting(record.kind, record.id)))],
         registry: { checked_at: state.checkedAt, stale_days: state.staleDays, error: state.error },
         remote: installs.remote,
         community: installs.community,
@@ -335,6 +354,43 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
       },
     },
     async (request) => installedView(await installs.install(request.body).catch(refused)),
+  );
+
+  app.post(
+    "/api/v1/providers/upload",
+    {
+      preHandler: admin,
+      bodyLimit: 6 * 1024 * 1024,
+      schema: {
+        tags: ["providers"],
+        summary: "Installs a provider or consumer from an uploaded `.opp` file (a gzipped tar).",
+        body: z.object({ file: z.base64().describe("The file's bytes as base64.") }),
+        response: { 200: installedSchema, ...errors },
+      },
+    },
+    async (request) =>
+      installedView(
+        await installs.upload(Buffer.from(request.body.file, "base64")).catch(refused),
+      ),
+  );
+
+  app.post(
+    "/api/v1/providers/:kind/:id/rollback",
+    {
+      preHandler: admin,
+      schema: {
+        tags: ["providers"],
+        summary: "Goes back to the version installed before; auto-update is then off.",
+        params: itemParams,
+        response: { 200: installedSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const { kind: itemKind, id } = request.params;
+      const record = await installs.rollback(itemKind, id).catch(refused);
+      if (record === undefined) throw notFound("route");
+      return installedView(record);
+    },
   );
 
   app.patch(

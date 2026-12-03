@@ -28,6 +28,8 @@ export interface SandboxOptions {
   readonly guest: URL;
   /** Further files or folders the guest needs to read (its own package). */
   readonly readable?: readonly string[];
+  /** Arguments for the guest (`process.argv` from index 3 on). */
+  readonly args?: readonly string[];
   /** Heap limit of the child, in MB. */
   readonly memoryMb: number;
   readonly clock: Clock;
@@ -131,7 +133,8 @@ export class Sandbox {
       fileURLToPath(this.options.guest),
       ...(this.options.readable ?? []).map((entry) => path.resolve(entry)),
     ];
-    const child = fork(fileURLToPath(this.options.child), [fileURLToPath(this.options.guest)], {
+    const args = [fileURLToPath(this.options.guest), ...(this.options.args ?? [])];
+    const child = fork(fileURLToPath(this.options.child), args, {
       execArgv: [
         "--permission",
         ...readable.map((entry) => `--allow-fs-read=${entry}`),

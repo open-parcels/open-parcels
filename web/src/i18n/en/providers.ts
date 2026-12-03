@@ -6,6 +6,14 @@ export const providers = {
   tabs: { installed: "Installed", available: "Available" },
   tabsLegend: "Show",
   installFromUrl: "Install from URL",
+  upload: "Install from file",
+  uploadQuestion: (file: string) =>
+    `Install ${file}? open-parcels has not reviewed it. Install only files from people you trust.`,
+  rollback: (version: string) => `Back to ${version}`,
+  blocked: (reason: string) => `Switched off by the open-parcels blocklist: ${reason}`,
+  updateAsks: (version: string, adds: string) =>
+    `Version ${version} is waiting because it asks for more: ${adds}`,
+  updateAnyway: "Allow and update",
   refresh: "Refresh",
   search: "Search",
   empty: "Nothing here.",
@@ -62,7 +70,7 @@ export const providers = {
     noHosts: "No network access",
     refusal: {
       needs_bundles:
-        "This server cannot run installed code yet; only themes can be installed for now.",
+        "It brings no built code (provider.mjs or consumer.mjs), so it cannot run.",
       invalid: "Not valid",
       reserved: "A built-in item has this id.",
       blocked: "Blocked by the registry",

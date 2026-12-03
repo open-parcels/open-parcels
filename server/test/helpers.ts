@@ -14,6 +14,7 @@ import type { Database } from "../src/db/schema.js";
 import type { RegisteredProvider } from "../src/engine/registry.js";
 import type { MailboxClientFactory, MailInterpreter } from "../src/mail/types.js";
 import type { FetchLike } from "../src/net/guarded-fetch.js";
+import type { SandboxFiles } from "../src/sandbox/providers.js";
 import { createServices, repairOnStart, type Services } from "../src/services.js";
 
 /**
@@ -64,6 +65,8 @@ export interface TestOptions {
   readonly fetchImpl?: FetchLike;
   readonly mailClientFactory?: MailboxClientFactory;
   readonly mailInterpreter?: MailInterpreter;
+  /** The built sandbox runtime, for tests that run installed code. */
+  readonly sandboxFiles?: SandboxFiles;
   /** Extra OPENPARCELS_* environment variables. */
   readonly env?: Readonly<Record<string, string>>;
   /** An existing data folder, e.g. one holding an older database; removed on close. */
@@ -96,6 +99,7 @@ export async function createTestContext(options: TestOptions = {}): Promise<Test
     ...(options.mailClientFactory === undefined
       ? {}
       : { mailClientFactory: options.mailClientFactory }),
+    ...(options.sandboxFiles === undefined ? {} : { sandboxFiles: options.sandboxFiles }),
     ...(options.mailInterpreter === undefined ? {} : { mailInterpreter: options.mailInterpreter }),
   });
   // As `main` does before it listens.
@@ -112,6 +116,7 @@ export async function createTestContext(options: TestOptions = {}): Promise<Test
     },
     async close() {
       await Promise.all(apps.map((app) => app.close()));
+      services.installs.stop();
       await db.destroy();
       rmSync(dataDir, { recursive: true, force: true });
     },

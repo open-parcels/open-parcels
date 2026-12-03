@@ -22,6 +22,9 @@ const INSTALLED = {
       commit: null,
       auto_update: true,
       auto_update_fixed: true,
+      previous_version: null,
+      blocked: null,
+      update: null,
     },
     {
       kind: "theme",
@@ -33,6 +36,9 @@ const INSTALLED = {
       commit: COMMIT,
       auto_update: false,
       auto_update_fixed: false,
+      previous_version: null,
+      blocked: null,
+      update: null,
     },
   ],
   registry: { checked_at: "2026-11-18T12:00:00.000Z", stale_days: 0, error: null },
@@ -130,7 +136,7 @@ describe("providers page", () => {
     await user.click(screen.getByRole("button", { name: "Check" }));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Check repository" }));
-    expect(await within(dialog).findByText(/cannot run installed code yet/)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/brings no built code/)).toBeInTheDocument();
     const install = within(dialog).getByRole("button", { name: "Install" });
     expect(install).toBeDisabled();
     await user.click(within(dialog).getByRole("button", { name: "Copy review prompt" }));

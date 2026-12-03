@@ -46,6 +46,7 @@ const ENTRIES = [
   "tools/import-legacy",
   "tools/import-ha",
   "sandbox/provider-guest",
+  "sandbox/installed-guest",
 ];
 /**
  * The sandbox's child runtime, built on its own: the host imports its types and helpers, and

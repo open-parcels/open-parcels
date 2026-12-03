@@ -78,8 +78,35 @@ from URL" (URL, optional version, check, then install per item, with hosts and r
 auto-update switches and uninstall. Texts in English and German; "Provider" and "Consumer" stay
 untranslated in German.
 
+## Running installed code
+
+A provider or consumer is installable when its built code lies next to its manifest: one ES module,
+`provider.mjs` or `consumer.mjs` (2 MB at most). Without it, it is refused as `needs_bundles`.
+
+- **A provider** exports its definition as default (`defineCarrier`, as a built-in one). It imports
+  `open-parcels/provider` (the provider API) and `zod`, both served by the server's own copies, and
+  Node's built-in modules; anything else is bundled in. Email is read with `parseEmail`: email rules
+  run in the core, so they stay with the built-in providers.
+- **A consumer** exports `describe()` (its settings and secret forms as JSON Schema: `config`,
+  `secret`), `deliver(args, broker)` and `test(args, broker)`; requests go through
+  `broker.request("http", { url, method, headers, body })`.
+- **Each runs in a sandbox process of its own** (`sandbox/installed.ts`): it may read only its own
+  folder and the server's code, has no network, no writes and no environment. The core makes every
+  request, holds it to the manifest's hosts and at most one a second per host, checks the
+  description it gives of itself, and files its answers only under the parcels it was asked about.
+- **New code is tried before it replaces the old:** it must start and fit its manifest, else the
+  running version stays.
+- **Updates that ask for more wait.** Auto-update never adds a host, a secret, a sender domain or
+  another permission; the Providers page names what a waiting update adds and has the button.
+- **Back to the previous version** switches auto-update off for that item.
+- **From a file:** an `.opp` file is a gzipped tar of the item's folder
+  (`tar -czf my.opp -C providers my_provider`); it needs no network and never updates by itself.
+- **The blocklist's `critical`** entries (by repository, id or SHA-256 of the code) switch installed
+  items off at the next update check, and on again when the entry is gone.
+
+Files: `<data>/installs/providers|consumers/<id>/`. Needs the built server; from the sources (`tsx`)
+installed code stays off.
+
 ## Not built yet
 
-Running installed code providers and consumers, the consent diff when an update asks for more,
-rollback, `.opp` uploads, disabling installed `critical` items, the offline second key, the HA
-app options and the `provider.*` live events.
+The offline second registry key (the owner makes and keeps it) and the `provider.*` live events.

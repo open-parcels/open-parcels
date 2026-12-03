@@ -207,6 +207,7 @@ describe("migrations", () => {
         "0035-timeline-entries",
         "0036-delivery-photos",
         "0037-email-readers",
+        "0038-installed-code",
       ]);
       expect(await migrateToLatest(db)).toEqual([]);
       // Every table rebuild kept its references whole (OP-025).

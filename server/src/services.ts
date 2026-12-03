@@ -21,7 +21,7 @@ import { ProviderRegistry, type RegisteredProvider } from "./engine/registry.js"
 import { ConnectionRunner } from "./engine/runner.js";
 import { JobService, type JobDeps } from "./jobs/service.js";
 import type { Sandbox } from "./sandbox/host.js";
-import { builtinProviders, sandboxFilesIn } from "./sandbox/providers.js";
+import { builtinProviders, sandboxFilesIn, type SandboxFiles } from "./sandbox/providers.js";
 import { SignInService } from "./engine/sign-in.js";
 import { Scheduler } from "./engine/scheduler.js";
 import { repairOrderShops } from "./engine/order-repair.js";
@@ -55,6 +55,7 @@ import { PlaceResolver } from "./geo/resolver.js";
 import { ConfigSettings } from "./settings/config-settings.js";
 import { SettingsStore, type Home } from "./settings/store.js";
 import type { HomePostcode } from "./provider/api.js";
+import { InstalledCode } from "./installs/code.js";
 import { CollageMaker } from "./images/collage.js";
 import { BackupService } from "./data/backup.js";
 import type { Consumer } from "./consumers/api.js";
@@ -115,7 +116,7 @@ export interface Services {
   readonly access: AccessControl;
   readonly backups: BackupService;
   /** The installed consumers, by id (the built-ins for now). */
-  readonly consumerCatalog: ReadonlyMap<string, Consumer>;
+  readonly consumerCatalog: Map<string, Consumer>;
   /** Configured consumers. */
   readonly consumers: ConsumerStore;
   /** Live events to notifications to deliveries; loaded and started by main. */
@@ -138,6 +139,7 @@ export interface ServiceDeps {
   readonly providers?: readonly RegisteredProvider[];
   readonly fetchImpl?: FetchLike;
   readonly sleep?: Sleep;
+  readonly sandboxFiles?: SandboxFiles;
   readonly mailClientFactory?: MailboxClientFactory;
   readonly mailInterpreter?: MailInterpreter;
 }
@@ -208,6 +210,7 @@ function mailInterpreters(timeZone: string, interpret: MailInterpreter | undefin
  */
 export async function repairOnStart(services: Services): Promise<void> {
   const { db, clock, logger, bus, connections, registry } = services;
+  await services.installs.start();
   const mergedConnections = await mergeDuplicateTrackingConnections(db, clock);
   if (mergedConnections > 0) {
     await bus.notify();
@@ -251,7 +254,7 @@ async function consumerServices(
   providerName: (id: string) => string,
 ): Promise<Pick<Services, "consumerCatalog" | "consumers" | "notifications">> {
   const { db, clock, logger } = deps;
-  const consumerCatalog = builtinConsumers(clock);
+  const consumerCatalog = new Map(builtinConsumers(clock));
   const consumers = new ConsumerStore(db, deps.secrets, clock, consumerCatalog);
   const notifications = new ConsumerDispatcher({
     db,
@@ -272,14 +275,21 @@ async function consumerServices(
 function installServices(
   deps: ServiceDeps,
   registry: ProviderRegistry,
-  consumerCatalog: ReadonlyMap<string, Consumer>,
+  consumers: Map<string, Consumer>,
 ): Pick<Services, "themes" | "installs"> {
-  const themes = new ThemeCatalog(deps.config.dataDir, deps.logger);
+  const { clock, logger } = deps;
+  const { dataDir } = deps.config;
+  const themes = new ThemeCatalog(dataDir, logger);
+  // Taken now: installed items join both lists later and must not count as built in.
+  const providerIds = new Set(registry.list().map((provider) => provider.info.id));
+  const consumerIds = new Set(consumers.keys());
   const builtin = {
-    provider: () => new Set(registry.list().map((provider) => provider.info.id)),
+    provider: () => providerIds,
     theme: () => themes.builtinIds(),
-    consumer: () => new Set(consumerCatalog.keys()),
+    consumer: () => consumerIds,
   };
+  const files = deps.sandboxFiles ?? sandboxFilesIn(path.dirname(fileURLToPath(import.meta.url)));
+  const code = new InstalledCode({ dataDir, files, clock, logger, registry, consumers });
   const installs = new InstallService({
     db: deps.db,
     clock: deps.clock,
@@ -289,6 +299,8 @@ function installServices(
     remote: deps.config.installs.remote,
     community: deps.config.installs.community,
     themes,
+    code,
+    logger,
     builtinIds: (kind) => builtin[kind](),
   });
   return { themes, installs };

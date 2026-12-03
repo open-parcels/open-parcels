@@ -2,6 +2,12 @@
 
 ## Unreleased (2.0.1-dev)
 
+### New: installed providers and consumers run
+
+A provider or consumer from a git repository (or an uploaded `.opp` file) now runs, each in a
+sandbox process of its own without network or file access. An update that asks for more waits for
+your consent, and an item can go back to its previous version. Migration 0038.
+
 ### New: a theme for every carrier
 
 87 themes, light and dark, made from each carrier's own website. They come with the server: choose

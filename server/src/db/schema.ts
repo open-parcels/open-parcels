@@ -396,6 +396,12 @@ interface InstallTable {
   auto_update: number;
   installed_at: Timestamp;
   updated_at: Timestamp;
+  /** SHA-256 of its code. See 0038 for this and the next three. */
+  digest: string | null;
+  previous_version: string | null;
+  previous_commit: string | null;
+  /** Why the registry's blocklist switched it off; null while it runs. */
+  blocked: string | null;
 }
 
 interface ConsumerTable {

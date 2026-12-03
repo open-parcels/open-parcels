@@ -48,6 +48,7 @@ describe("migration 0032-ha-marker-fingerprints", () => {
         "0035-timeline-entries",
         "0036-delivery-photos",
         "0037-email-readers",
+        "0038-installed-code",
       ]);
 
       const stored = await db.selectFrom("settings").select(["key", "value"]).execute();

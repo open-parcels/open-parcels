@@ -97,10 +97,10 @@ image are shipped (see `DONE.md`). Left:
       `docs/registry-and-installs.md`
 - [x] Providers page: installed / available tabs, tier badges, install from URL, auto-update
       (on for built-in and verified, opt-in for custom and community)
-- [ ] Installs, rest: running installed code providers and consumers (needs bundles and the
-      sandbox per tier, `docs/official-providers-repo.md`), the consent diff for new permissions on
-      update, rollback, uploads (`.opp`), the blocklist's `critical` disabling of installed items,
-      a second (offline) registry key, the HA app options for the new settings
+- [x] Installs: installed providers and consumers run in a sandbox each, consent for new
+      permissions on update, rollback, `.opp` uploads, the blocklist's `critical`, HA app options
+      (`docs/registry-and-installs.md`)
+- [ ] Owner: make a second registry key and keep it offline; its public half then ships here
 - [ ] Audit rewrite items, rest (item → test → status in `docs/audit-rewrite-items.md`):
   - OP-093: record one real answer per carrier (BRT history with `eventDateAndTimeZoneId`, GOFO's
     European routes, CTT, CTT Express, GLS DE/NA, Better Trucks, Poste Italiane, Pošta Slovenije,
@@ -118,8 +118,7 @@ image are shipped (see `DONE.md`). Left:
       quiet hours, digest, language, no duplicates), delivery from the outbox with backoff per
       consumer, built-in ntfy, email (SMTP), webhook (HMAC-signed) and Apprise consumers, "Send
       test notification", last delivery on the Status page, the Consumers page
-- [ ] Consumers, rest: installable consumers through the registry (they run in the sandbox,
-      `sandboxedConsumer`), the return-by reminder (needs a schedule)
+- [x] Consumers, rest: installable consumers, the return-by reminder
 
 ## 4. Returns follow-ups
 

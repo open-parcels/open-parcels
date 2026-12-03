@@ -4,8 +4,10 @@ import {
   useInstallItem,
   useInstalledItems,
   useRefreshAvailable,
+  useRollbackItem,
   useSetAutoUpdate,
   useUninstallItem,
+  useUploadItem,
 } from "../api/installs";
 import type { AvailableItem, InstalledItem, InstallSource } from "../api/types";
 import { useIsAdmin } from "../auth/session";
@@ -32,6 +34,8 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
   const { item } = props;
   const autoUpdate = useSetAutoUpdate();
   const uninstall = useUninstallItem();
+  const install = useInstallItem();
+  const rollback = useRollbackItem();
   return (
     <li className={`card stack install-${item.tier}`}>
       <div>
@@ -42,6 +46,14 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
         <p className="muted">
           {item.repository}
           {item.version === null ? null : ` · ${t.providers.version(item.version)}`}
+        </p>
+      )}
+      {item.blocked === null ? null : (
+        <p className="notice notice-warning">{t.providers.blocked(item.blocked)}</p>
+      )}
+      {item.update === null ? null : (
+        <p className="notice notice-warning">
+          {t.providers.updateAsks(item.update.version, item.update.adds.join(", "))}
         </p>
       )}
       <div className="actions">
@@ -56,6 +68,33 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
           />
           {item.auto_update_fixed ? t.providers.autoUpdateFixed : t.providers.autoUpdate}
         </label>
+        {props.admin && item.update !== null && item.repository !== null ? (
+          <button
+            type="button"
+            className="button primary"
+            disabled={install.isPending}
+            onClick={() => {
+              if (item.update === null || item.repository === null) return;
+              const { kind, id, repository, tier, update } = item;
+              const source = tier === "verified" || tier === "community" ? tier : "url";
+              install.mutate({ url: repository, ref: update.commit, kind, id, source });
+            }}
+          >
+            {t.providers.updateAnyway}
+          </button>
+        ) : null}
+        {props.admin && item.previous_version !== null ? (
+          <button
+            type="button"
+            className="button"
+            disabled={rollback.isPending}
+            onClick={() => {
+              rollback.mutate({ kind: item.kind, id: item.id });
+            }}
+          >
+            {t.providers.rollback(item.previous_version)}
+          </button>
+        ) : null}
         {props.admin && item.tier !== "builtin" ? (
           <button
             type="button"
@@ -71,7 +110,9 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
           </button>
         ) : null}
       </div>
-      <ErrorNotice error={autoUpdate.error ?? uninstall.error} />
+      <ErrorNotice
+        error={autoUpdate.error ?? uninstall.error ?? install.error ?? rollback.error}
+      />
     </li>
   );
 }
@@ -246,6 +287,32 @@ function AvailableTab(props: {
   );
 }
 
+/** Installs from an `.opp` file, for servers without internet access. */
+function UploadButton(): ReactNode {
+  const upload = useUploadItem();
+  return (
+    <>
+      <label className="button">
+        {t.providers.upload}
+        <input
+          type="file"
+          accept=".opp,.tgz"
+          className="visually-hidden"
+          disabled={upload.isPending}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file !== undefined && window.confirm(t.providers.uploadQuestion(file.name))) {
+              upload.mutate(file);
+            }
+          }}
+        />
+      </label>
+      <ErrorNotice error={upload.error} />
+    </>
+  );
+}
+
 /** Providers, themes and consumers: installed and available, tiers, install and auto-update. */
 export function ProvidersPage(): ReactNode {
   const admin = useIsAdmin();
@@ -261,15 +328,18 @@ export function ProvidersPage(): ReactNode {
       <div className="page-header">
         <h1 id="providers-title">{t.providers.title}</h1>
         {admin ? (
-          <button
-            type="button"
-            className="button primary"
-            onClick={() => {
-              setDialog({ source: "url" });
-            }}
-          >
-            {t.providers.installFromUrl}
-          </button>
+          <div className="actions">
+            <UploadButton />
+            <button
+              type="button"
+              className="button primary"
+              onClick={() => {
+                setDialog({ source: "url" });
+              }}
+            >
+              {t.providers.installFromUrl}
+            </button>
+          </div>
         ) : null}
       </div>
       <p className="muted">{t.providers.intro}</p>

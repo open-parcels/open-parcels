@@ -24,6 +24,8 @@ const optionsSchema = z
     log_level: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).optional(),
     public_url: z.string().optional(),
     quiet_window: z.boolean().optional(),
+    providers_remote: z.boolean().optional(),
+    providers_community: z.boolean().optional(),
   })
   .loose();
 
@@ -32,6 +34,8 @@ const APP_OPTION_KEYS = [
   "OPENPARCELS_LOG_LEVEL",
   "OPENPARCELS_PUBLIC_URL",
   "OPENPARCELS_QUIET_WINDOW",
+  "OPENPARCELS_PROVIDERS_REMOTE",
+  "OPENPARCELS_PROVIDERS_COMMUNITY",
 ] as const;
 
 /** The app's options that apply: set in the app and not overridden by an explicit variable. */
@@ -65,6 +69,8 @@ export function supervisedEnvironment(
     OPENPARCELS_LOG_LEVEL: options.log_level,
     OPENPARCELS_PUBLIC_URL: options.public_url,
     OPENPARCELS_QUIET_WINDOW: options.quiet_window?.toString(),
+    OPENPARCELS_PROVIDERS_REMOTE: options.providers_remote?.toString(),
+    OPENPARCELS_PROVIDERS_COMMUNITY: options.providers_community?.toString(),
     OPENPARCELS_INGRESS_PORT: String(APP_INGRESS_PORT),
     // The same folder the app's image sets; the server's default must not differ from it.
     OPENPARCELS_DATA_DIR: "/data/open-parcels",

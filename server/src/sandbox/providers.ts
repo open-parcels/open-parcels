@@ -43,9 +43,11 @@ const ACTION_TIMEOUT_MS = 12 * 60 * 60_000 + 60_000;
 const POOL_MEMORY_MB = 256;
 
 /** The compiled runtime and guest: `dist/sandbox/` in the image, next to `package.json`'s `dist/`. */
-interface SandboxFiles {
+export interface SandboxFiles {
   readonly child: URL;
   readonly guest: URL;
+  /** The guest of one installed provider (`installed-guest.ts`). */
+  readonly installedGuest: URL;
   /** Everything else the guest reads: its chunks and the rules' bundle (`dist/`), `package.json`. */
   readonly readable: readonly string[];
 }
@@ -56,6 +58,7 @@ export function sandboxFilesIn(dist: string): SandboxFiles {
   return {
     child: pathToFileURL(path.join(root, "sandbox", "child.js")),
     guest: pathToFileURL(path.join(root, "sandbox", "provider-guest.js")),
+    installedGuest: pathToFileURL(path.join(root, "sandbox", "installed-guest.js")),
     readable: [root, path.join(path.dirname(root), "package.json")],
   };
 }
@@ -128,7 +131,7 @@ function reporting(
 
 /** What a connection call may use: the network, its session (if allowed), the log, reporting. */
 function connectionCapabilities(
-  provider: RegisteredProvider,
+  provider: ProviderFacts,
   base: BaseContext,
   timeoutMs: number,
 ): CallOptions {
@@ -146,7 +149,7 @@ function connectionCapabilities(
 }
 
 function connectionCall(
-  provider: RegisteredProvider,
+  provider: ProviderFacts,
   base: BaseContext,
   rawConfig: unknown,
   rawSecret: unknown,
@@ -162,12 +165,18 @@ function connectionCall(
   };
 }
 
+/** What a provider is, without what it does: the part the core answers without a call. */
+export type ProviderFacts = Omit<
+  RegisteredProvider,
+  "fetchAccount" | "track" | "readLive" | "parseEmail" | "runAction" | "signInTurn"
+>;
+
 /**
  * `provider` with its behaviour served from `sandbox`: connection runs, live reads and sign-in
  * turns go to the guest's copy of the same provider; what it is (info, manifest, schemas, flows)
  * is answered here, without a call.
  */
-export function isolated(provider: RegisteredProvider, sandbox: Sandbox): RegisteredProvider {
+export function isolated(provider: ProviderFacts, sandbox: Sandbox): RegisteredProvider {
   return {
     ...provider,
     async fetchAccount(base, rawConfig, rawSecret) {
