@@ -1,8 +1,8 @@
 /**
- * A carrier's tile: the provider's bundled logo when it has one (the carrier list gives its URL),
+ * A carrier's tile: the provider's logo when its manifest names one (the carrier list gives its URL),
  * otherwise a monogram in the carrier's brand colour or a stable colour from its id.
  */
-import { useCallback, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useState, type CSSProperties, type ReactNode } from "react";
 import { apiUrl } from "../api/fetcher";
 import { useCarriers } from "../api/queries";
 
@@ -65,7 +65,10 @@ export function LogoTile(props: {
   readonly size?: number;
 }): ReactNode {
   const size = props.size ?? 40;
-  if (props.logo !== null) {
+  // A logo is fetched from the carrier's own address; one that cannot be had shows the monogram.
+  const [failed, setFailed] = useState<string | null>(null);
+  if (props.logo !== null && failed !== props.logo) {
+    const logo = props.logo;
     // Decoration: the carrier name is always written out next to it.
     return (
       <img
@@ -75,6 +78,9 @@ export function LogoTile(props: {
         width={size}
         height={size}
         loading="lazy"
+        onError={() => {
+          setFailed(logo);
+        }}
       />
     );
   }

@@ -77,6 +77,14 @@ set `OPENPARCELS_PASSWORD` (or set it on the Security card right after upgrading
 Open Parcels talks to the carriers and shops you add (and the hosts of their item pictures), and
 otherwise only to these:
 
+- **Tracking links with your postcode:** some carriers only show a parcel together with the
+  recipient's postcode, so the link to their tracking page that open-parcels stores and shows
+  ("Open on the carrier's site") carries it: bpost, Colis Privé, DHL Netherlands, GLS Netherlands
+  and Spain, Paack and Trunkrs. Anyone you share such a link with sees the postcode.
+- **Home postcode** (Settings → Home): carriers that look parcels up by the recipient's postcode
+  (GLS, Mondial Relay, bpost, Evri, Colis Privé, Dynalogic, Paack, TIPSA, Trunkrs) send it to that
+  carrier with each lookup, when their connection has no postcode of its own. Other providers
+  never get it.
 - **Address search** (Settings → Home location): the text you search for goes to the place search
   service, [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org) unless
   `OPENPARCELS_GEOCODING_URL` names another Nominatim-compatible one, only when you press *Find*.

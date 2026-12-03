@@ -19,6 +19,7 @@ export function recipientPostcode(
   if (home === undefined) {
     throw new InvalidConfigError(
       `${carrier}'s tracking needs the recipient's postcode: set it on the connection, or Home's in Settings.`,
+      "postcode_missing",
     );
   }
   if (format === undefined) return home;
@@ -26,6 +27,7 @@ export function recipientPostcode(
   if (!parsed.success) {
     throw new InvalidConfigError(
       `Home's postcode does not fit ${carrier}: set the recipient's postcode on the connection.`,
+      "postcode_unsuitable",
     );
   }
   return parsed.data;

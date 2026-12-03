@@ -1,12 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { App } from "../../src/api/app.js";
-import { BUILTIN_CARRIERS } from "../../src/engine/builtin-carriers.js";
-import { loadLogos } from "../../src/logos.js";
+import { ImageProxy, ImageProxyError } from "../../src/images/proxy.js";
 import { FakeWorld, fakePost, fakeShop } from "../fakes/carriers.js";
 import { createTestContext, signIn, type TestContext } from "../helpers.js";
-
-const LOGO_DIR = new URL("../../logos/", import.meta.url);
 
 let context: TestContext;
 let app: App;
@@ -17,7 +13,14 @@ beforeEach(async () => {
   const post = fakePost(world);
   context = await createTestContext({
     providers: [
-      { ...post, info: { ...post.info, logo: "dhl.svg", aliases: ["Fake Mail"] } },
+      {
+        ...post,
+        info: {
+          ...post.info,
+          logoUrl: "https://logos.example.test/post.svg",
+          aliases: ["Fake Mail"],
+        },
+      },
       fakeShop(world),
     ],
   });
@@ -36,7 +39,7 @@ interface ListedCarrier {
 }
 
 describe("provider logos", () => {
-  it("lists aliases and a content-hashed logo path, null without a logo", async () => {
+  it("lists aliases and a logo path hashed from its address, null without one", async () => {
     const carriers = (await app.inject({ url: "/api/v1/carriers", headers })).json<
       ListedCarrier[]
     >();
@@ -47,22 +50,6 @@ describe("provider logos", () => {
     expect(shop).toMatchObject({ aliases: [], logo: null });
   });
 
-  it("serves the logo without a login, cached for good under its hash", async () => {
-    const carriers = (await app.inject({ url: "/api/v1/carriers", headers })).json<
-      ListedCarrier[]
-    >();
-    const path = carriers.find((carrier) => carrier.id === "fakepost")?.logo ?? "";
-    const response = await app.inject({ url: path });
-    expect(response.statusCode).toBe(200);
-    expect(response.headers["content-type"]).toBe("image/svg+xml");
-    expect(response.headers["cache-control"]).toContain("immutable");
-    expect(response.headers["content-security-policy"]).toContain("default-src 'none'");
-    expect(response.body).toContain("<svg");
-
-    const stale = await app.inject({ url: "/api/v1/carriers/fakepost/logo?v=old" });
-    expect(stale.headers["cache-control"]).toBe("no-cache");
-  });
-
   it("answers 404 for a provider without a logo or an unknown one", async () => {
     for (const id of ["fakeshop", "nosuch"]) {
       const response = await app.inject({ url: `/api/v1/carriers/${id}/logo` });
@@ -71,35 +58,23 @@ describe("provider logos", () => {
   });
 });
 
-describe("the bundled logos", () => {
-  const manifest = JSON.parse(readFileSync(new URL("manifest.json", LOGO_DIR), "utf8")) as Record<
-    string,
-    { file: string; source: string; license: string }
-  >;
-  const files = readdirSync(LOGO_DIR).filter((file) => file !== "manifest.json");
-
-  it("exist for every built-in provider that names one", () => {
-    const logos = loadLogos();
-    for (const provider of BUILTIN_CARRIERS) {
-      if (provider.info.logo !== null) {
-        expect(logos.has(provider.info.logo), provider.info.id).toBe(true);
-      }
-    }
+describe("the logo proxy", () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4"/></svg>';
+  const options = (svgAllowed: boolean) => ({
+    secretKey: Buffer.alloc(32, 1),
+    cacheDir: context.dataDir + `/logos-${String(svgAllowed)}`,
+    logger: context.services.logger,
+    svg: svgAllowed,
+    resolve: () => Promise.resolve(["93.184.216.34"]),
+    fetchImpl: () =>
+      Promise.resolve(new Response(svg, { headers: { "content-type": "image/svg+xml" } })),
   });
 
-  it("each have a source and licence in the manifest", () => {
-    const listed = Object.values(manifest).map((entry) => entry.file);
-    expect([...listed].sort()).toEqual([...files].sort());
-    for (const entry of Object.values(manifest)) {
-      expect(entry.source).not.toBe("");
-      expect(entry.license).not.toBe("");
-    }
-  });
-
-  it("load nothing from elsewhere (no external references, no scripts)", () => {
-    for (const file of files.filter((name) => name.endsWith(".svg"))) {
-      const svg = readFileSync(new URL(file, LOGO_DIR), "utf8");
-      expect(svg, file).not.toMatch(/<script|href=|url\(|on[a-z]+=/i);
-    }
+  it("keeps an SVG logo only where SVG is allowed (served under a no-script policy)", async () => {
+    const url = "https://logos.example.test/post.svg";
+    const logos = new ImageProxy(options(true));
+    await logos.keep(url);
+    expect((await logos.cached(url))?.type).toBe("image/svg+xml");
+    await expect(new ImageProxy(options(false)).keep(url)).rejects.toBeInstanceOf(ImageProxyError);
   });
 });

@@ -19,6 +19,12 @@ export const STATE_REASONS = [
   "captcha",
   /** The connection's settings are invalid; `carrier_message` says what the provider found. */
   "invalid_config",
+  /** A postcode-keyed carrier has no postcode: none on the connection, none for Home. */
+  "postcode_missing",
+  /** Home's postcode does not fit the carrier, and the connection names none. */
+  "postcode_unsuitable",
+  /** The carrier needs the delivery country: none on the connection, none for Home. */
+  "country_missing",
   /** The connection's provider is not installed. */
   "provider_missing",
   /** The last update failed and is retried; `carrier_message` may say what broke. */

@@ -16,6 +16,7 @@ import {
   type ProviderLogger,
   type SessionStore,
 } from "../provider/api.js";
+import { CONFIG_REASONS } from "../provider/errors.js";
 import { coreHttp, type HostLimiter, type ProviderHttp } from "../provider/http.js";
 import { redactText } from "../log/redact.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
@@ -97,7 +98,9 @@ function classify(error: unknown): {
     return { kind: "captcha", why: cause("captcha") };
   }
   if (error instanceof InvalidConnectionConfigError) {
-    return { kind: "invalid_config", why: cause("invalid_config", error.message) };
+    // A settings problem many providers share is shown by its code, in the client's language.
+    const shared = CONFIG_REASONS.find((reason) => reason === error.values["config_reason"]);
+    return { kind: "invalid_config", why: cause(shared ?? "invalid_config", error.message) };
   }
   if (error instanceof DecryptionError) {
     return { kind: "sign_in_rejected", why: cause("sign_in_unreadable") };

@@ -103,8 +103,8 @@ interface ProviderInfo {
   readonly connectionKinds: readonly ProviderConnectionKind[];
   /** Other names to search for (see `CarrierProvider`). */
   readonly aliases: readonly string[];
-  /** Logo file name in `logos/`, or null (see `CarrierProvider`). */
-  readonly logo: string | null;
+  /** Address of the carrier's logo (manifest `logo_url`), or null. */
+  readonly logoUrl: string | null;
   /** Type of the default flow (`none`, `credentials`, `api_key` or `interactive`). */
   readonly signIn: string;
   readonly signInFlows: readonly SignInFlowInfo[];
@@ -181,7 +181,10 @@ async function asConnectionConfigError<T>(work: Promise<T>): Promise<T> {
     return await work;
   } catch (error) {
     if (error instanceof InvalidConfigError) {
-      throw new InvalidConnectionConfigError(error.message, "provider", { detail: error.message });
+      throw new InvalidConnectionConfigError(error.message, "provider", {
+        detail: error.message,
+        ...(error.reason === undefined ? {} : { config_reason: error.reason }),
+      });
     }
     throw error;
   }
@@ -394,7 +397,7 @@ export function register<Config, Secret>(
       countries: manifest.countries,
       connectionKinds: manifest.provides.connections,
       aliases: manifest.aliases ?? [],
-      logo: manifest.logo ?? null,
+      logoUrl: manifest.logo_url ?? null,
       signIn: flows[0]?.type ?? "none",
       signInFlows: flows.map((flow) => flowInfo(manifest, flow)),
       configSchema: provider.configSchema,

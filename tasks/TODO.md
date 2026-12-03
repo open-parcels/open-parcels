@@ -24,11 +24,10 @@ Groups 1–24 are shipped (see `DONE.md`). Left, optional:
 
 ## 2. Production readiness
 
-- [ ] Internationalisation leftovers (web UI EN/DE, error codes, settings, provider texts, map
-      layers, connection state reasons, scheduler, backup and database error codes, calendar and
-      ICS texts, the HA integration's return sensor attributes done, see `DONE.md`). Still
-      English: texts written by providers or carriers (`carrier_message`), part of the provider
-      rewrite (§3)
+- [x] Internationalisation leftovers: settings problems many providers share (postcode missing or
+      not fitting, country missing) are state reasons the clients translate (`InvalidConfigError`
+      with a reason); other provider and carrier words stay as written, shown inside a translated
+      frame ("The carrier said: …"): a carrier's own text is not ours to translate
 - [ ] Accessibility pass: axe on every page and in every add dialog, token contrast, and the
       dialogs from the keyboard (opened with Enter, modal, named, Escape closes, focus returns to
       the opener) are tested (see `DONE.md`). Still to do by hand, in a real browser: Tab order
@@ -56,23 +55,16 @@ Groups 1–24 are shipped (see `DONE.md`). Left, optional:
 - [x] GHCR: `ghcr.io/open-parcels/open-parcels` is public; owner decision 2026-11-26: Docker Hub
       stays the main registry everywhere, GHCR is named only as the mirror (server README and
       Compose file, HA app README/DOCS, website)
-- [ ] Backups: the Status page was looked at in the NAS browser (2026-11-26, read-only view: all
-      parts, backups "next in 18 hours, last 6 hours ago (succeeded)"); the Backups card on
-      Settings is for the admin only and still needs a look while signed in. The HA app's
-      `backup_exclude` may want `backups/` once backups are on by default
+- [ ] Backups: the Status page was looked at in the NAS browser (2026-11-26); the Backups card on
+      Settings is admin-only and still needs one look while signed in (owner's manual check). The HA
+      app already leaves `backups/` out of Home Assistant's backups, and now `logos/` too; the new
+      `delivery-photos/` stays in, as those photos cannot be fetched again
 
-- [ ] Provider logos beyond the eight from simple-icons (`server/logos/manifest.json`): add
-      carriers' official logos only where terms clearly permit, recording the source per file;
-      until then the picker shows monograms. Checked official USPS, UPS, Canada Post, DHL and FedEx
-      policy/brand pages on 2026-11-29: none clearly grants general use in this app (USPS and
-      Canada Post require review/limited use; UPS and FedEx portal pages do not grant permission;
-      DHL guidance was inconclusive). No new logos added. Sources: USPS
-      <https://about.usps.com/what/business-services/rights-permissions/logo-trademark-usage.htm>,
-      Canada Post <https://origin-www.canadapost.ca/cpc/en/our-company/media-centre/canada-post-logos.page>,
-      UPS <https://brand.ups.com/us/en/register.html>, FedEx
-      <https://brandfolder.com/portals/fedex-external>, DHL
-      <https://www.brandhub.dhl/dhl/en/guides/design-basics/logo-and-claim.html>. Continue carrier
-      by carrier; where use requires permission, the owner must obtain it.
+- [ ] Provider logos by address (owner 2026-12-02): never bundled in our code or repos. A provider
+      manifest names `logo_url`, the carrier's own logo on its own site (SVG preferred); the server
+      fetches it through the image proxy (host allowed per manifest), turns SVG into PNG with sharp
+      (an SVG served from our origin could run scripts), caches it; no address or a failed fetch:
+      the name/monogram as now. Then find the address for each carrier.
 - [ ] Connection picker: look at it on a real phone (full-height dialog via `:has(.picker)`)
 
 ## 2b. Early groundwork for decision record 0004 (do soon: shapes the API and data model)

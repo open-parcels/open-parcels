@@ -9,7 +9,7 @@ import type { TypedApp } from "../app.js";
 import { requireScope } from "../auth-plugin.js";
 import { ApiError, errorBodySchema, notFound } from "../errors.js";
 import { connectionKindSchema } from "../../domain/parcel.js";
-import { loadLogos, logoPath } from "../../logos.js";
+import { logoPath } from "../../logos.js";
 import { registerLogoRoutes } from "./logos.js";
 import { actionBody, actionSchema } from "./jobs.js";
 import { MAIL_PROVIDER, mailConfigSchema, mailSecretSchema } from "../../mail/types.js";
@@ -128,8 +128,7 @@ function asBadRequest(error: unknown): never {
 /** The installed carrier providers, as the "Add a connection" form needs them. */
 function registerCarrierRoutes(app: TypedApp, services: Services): void {
   const read = requireScope("read");
-  const logos = loadLogos();
-  registerLogoRoutes(app, services, logos);
+  registerLogoRoutes(app, services);
   app.get(
     "/api/v1/carriers",
     {
@@ -149,7 +148,7 @@ function registerCarrierRoutes(app: TypedApp, services: Services): void {
         name: provider.info.name,
         countries: [...provider.info.countries],
         aliases: [...provider.info.aliases],
-        logo: logoPath(logos, provider.info.id, provider.info.logo),
+        logo: logoPath(provider.info.id, provider.info.logoUrl),
         connection_kinds: [...provider.info.connectionKinds],
         fallback: provider.info.fallback,
         sign_in: provider.info.signIn,

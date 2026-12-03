@@ -58,6 +58,11 @@ export interface ImageProxyOptions {
    * included, must match. Unset allows any public host (tests only).
    */
   readonly allowedHosts?: () => Iterable<string>;
+  /**
+   * Also accept SVG (carrier logos). Only for a proxy whose answers are served with a
+   * `default-src 'none'` content security policy, which keeps an SVG's scripts from running.
+   */
+  readonly svg?: boolean;
 }
 
 /**
@@ -195,7 +200,7 @@ export class ImageProxy {
       }
       const type =
         (response.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
-      if (!ALLOWED_TYPES.has(type)) {
+      if (!ALLOWED_TYPES.has(type) && !(this.options.svg === true && type === "image/svg+xml")) {
         throw new ImageProxyError(502, "The remote file is not a supported image.");
       }
       const body = await readCapped(

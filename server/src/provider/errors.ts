@@ -42,7 +42,26 @@ export class CaptchaError extends ProviderError {
  */
 export class InvalidConfigError extends ProviderError {
   override readonly name = "InvalidConfigError";
+
+  constructor(
+    message: string,
+    /**
+     * What is missing, as a code clients translate (the connection's state reason); without one
+     * the connection shows `invalid_config` and the message as the provider wrote it.
+     */
+    readonly reason?: ConfigReason,
+  ) {
+    super(message);
+  }
 }
+
+/** Codes for settings problems many providers share, so clients show them in their language. */
+export const CONFIG_REASONS = [
+  "postcode_missing",
+  "postcode_unsuitable",
+  "country_missing",
+] as const;
+export type ConfigReason = (typeof CONFIG_REASONS)[number];
 
 /**
  * A page the provider reads no longer has the shape it knows, even when read once more: the

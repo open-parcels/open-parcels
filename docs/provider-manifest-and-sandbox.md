@@ -19,7 +19,7 @@ parsed into the same schema then. The schema moves to the engine package with th
   "name": "Hermes",
   "countries": ["DE"],
   "aliases": ["myHermes"],
-  "logo": "hermes.svg",
+  "logo_url": "https://www.myhermes.de/logo.svg",
   "provides": { "connections": ["account", "tracking"], "live": false, "fallback": false },
   "permissions": {
     "network": [
@@ -63,6 +63,11 @@ parsed into the same schema then. The schema moves to the engine package with th
   - `secrets`: the secret kinds its sign-in flows produce: `credentials`, `api_key`, `token`
     (interactive).
   - `session`: whether it keeps a per-connection session store.
+  - (top level) `logo_url`: the address of the carrier's own logo (SVG or PNG over https). The
+    server fetches it through a logo proxy that allows only the hosts these addresses name,
+    caches it in `<data>/logos` and serves it under a no-script policy; logos are never bundled in
+    our code or repositories (owner 2026-12-02). Without one, or when it cannot be fetched, the
+    UI draws a monogram.
   - `user_agent`: whether it overrides the honest User-Agent (the reason stays next to the value
     in the code).
   - `home_postcode` (optional, off by default): it gets the owner's Home postcode and country

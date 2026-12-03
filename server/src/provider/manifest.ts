@@ -110,11 +110,11 @@ const providerManifestSchema = z.strictObject({
   countries: z.array(z.string().regex(/^(?:[A-Z]{2}|\*)$/)).min(1),
   /** Other names people search for (former names, sub-brands, local names). */
   aliases: z.array(z.string().trim().min(1)).optional(),
-  /** File name of the logo in the server's `logos/` folder. Unset: the UI draws a monogram. */
-  logo: z
-    .string()
-    .regex(/^[a-z0-9_.-]+\.(?:svg|png)$/)
-    .optional(),
+  /**
+   * Address of the carrier's logo (SVG or PNG over https), fetched and cached by the server; never
+   * bundled. Unset: the UI draws a monogram.
+   */
+  logo_url: z.url({ protocol: /^https$/ }).optional(),
   provides: z.strictObject({
     connections: z.array(z.enum(CONNECTION_KINDS)).min(1),
     /** Reads the courier map (`readLive`). */

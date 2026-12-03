@@ -2,6 +2,13 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: provider logos come from the carrier's own address
+
+No logo is bundled any more (the eight from simple-icons are gone). A provider's manifest names
+its carrier's logo address (`logo_url`); the server fetches it through a logo proxy (only those
+hosts, cached in `<data>/logos`, SVG served under a no-script policy). A logo that cannot be had
+shows the monogram, as for carriers without one.
+
 ### New: the parcel timeline
 
 "Tracking history" is now "Timeline" and tells the parcel's whole story, newest on top (the API

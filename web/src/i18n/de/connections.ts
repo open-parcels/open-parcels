@@ -137,6 +137,12 @@ export const connections: Messages["connections"] = {
     rate_limited: "Der Paketdienst hat uns gebeten, langsamer zu machen.",
     captcha: "Der Paketdienst hat ein Captcha gezeigt; sechs Stunden Pause.",
     invalid_config: "Die Einstellungen der Verbindung können nicht funktionieren.",
+    postcode_missing:
+      "Dieser Paketdienst findet Sendungen nur mit der Postleitzahl des Empfängers: bei der Verbindung eintragen oder die von Zuhause unter Einstellungen.",
+    postcode_unsuitable:
+      "Die Postleitzahl von Zuhause passt nicht zu diesem Paketdienst: die Postleitzahl des Empfängers bei der Verbindung eintragen.",
+    country_missing:
+      "Dieser Paketdienst braucht das Zustellland: bei der Verbindung eintragen oder das von Zuhause unter Einstellungen.",
     provider_missing: "Der Provider dieser Verbindung ist nicht installiert.",
     update_failed: "Die letzte Aktualisierung ist fehlgeschlagen; neuer Versuch später.",
     provider_idle: "Nichts nachzuschlagen.",

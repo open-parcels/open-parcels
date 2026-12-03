@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { InvalidConfigError } from "../../src/provider/errors.js";
 import { FakeWorld, fakePost } from "../fakes/carriers.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
@@ -126,5 +127,22 @@ describe("a run the provider skips on purpose", () => {
       carrierMessage: null,
     });
     expect((await context.services.connections.get(connectionId))?.lastOkAt).not.toBeNull();
+  });
+
+  it("shows a settings problem many providers share by its code, with the provider's words", async () => {
+    const parcel = await context.services.parcels.create({
+      carrier: "fakepost",
+      trackingNumber: "FPPC0001",
+      direction: "receiving",
+      label: null,
+    });
+    const connectionId = parcel.connections[0]?.connection_id ?? "";
+    post.failWith = new InvalidConfigError("Fake Post needs the postcode.", "postcode_missing");
+    await context.services.connections.requestRun(connectionId);
+    await context.services.scheduler.runDue();
+    expect(await context.services.connections.get(connectionId)).toMatchObject({
+      stateReason: "postcode_missing",
+      carrierMessage: "Fake Post needs the postcode.",
+    });
   });
 });

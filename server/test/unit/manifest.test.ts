@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { BUILTIN_CARRIERS } from "../../src/engine/builtin-carriers.js";
@@ -128,18 +127,14 @@ describe("provider manifests", () => {
     expect(saved).toEqual([{ seen: true }]);
   });
 
-  it("describes every built-in provider: hosts with reasons, and logos that exist", () => {
+  it("describes every built-in provider: hosts with reasons, and logos only by address", () => {
     expect(BUILTIN_CARRIERS.length).toBeGreaterThan(80);
     for (const { manifest } of BUILTIN_CARRIERS) {
       for (const entry of manifest.permissions.network) {
         expect(entry.reason, manifest.id).toMatch(/\w/);
       }
-      if (manifest.logo !== undefined) {
-        expect(
-          existsSync(new URL(`../../logos/${manifest.logo}`, import.meta.url)),
-          manifest.id,
-        ).toBe(true);
-      }
+      // Logos are addresses, never files of ours (owner 2026-12-02).
+      expect(manifest.logo_url ?? "https://", manifest.id).toMatch(/^https:\/\//);
     }
   });
 });

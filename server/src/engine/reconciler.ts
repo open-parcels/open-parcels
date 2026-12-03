@@ -146,6 +146,18 @@ function unmappedMail(snapshot: ParcelSnapshot): UnknownValue | null {
 }
 
 /** The snapshot's codes in their stored spelling, so an echoed `1Z999…` finds `1z 999…`. */
+/**
+ * The snapshot contract, whatever a provider sends (OP-109): history newest first, and a pickup
+ * point only for a parcel waiting at one.
+ */
+export function contractSnapshot(snapshot: ParcelSnapshot): ParcelSnapshot {
+  return {
+    ...snapshot,
+    history: [...snapshot.history].sort((a, b) => b.at.localeCompare(a.at)),
+    pickupPoint: snapshot.pickup ? snapshot.pickupPoint : null,
+  };
+}
+
 function normalisedCodes(snapshot: ParcelSnapshot): ParcelSnapshot {
   return {
     ...snapshot,
@@ -312,7 +324,7 @@ export class Reconciler {
       // Orders first, so an order an email starts is announced as created before its parcels.
       summary.events += await applyOrders(trx, env, connection.id, result.orders ?? []);
       for (const reported of result.snapshots) {
-        const snapshot = withSafeLinks(normalisedCodes(utcSnapshot(reported)));
+        const snapshot = withSafeLinks(normalisedCodes(contractSnapshot(utcSnapshot(reported))));
         const value = connection.kind === "mail" ? unmappedMail(snapshot) : null;
         if (value !== null) {
           unknown.push(value);

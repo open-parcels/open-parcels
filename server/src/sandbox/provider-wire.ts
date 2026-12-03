@@ -1,6 +1,7 @@
 import { InvalidConnectionConfigError, type InvalidConnectionReason } from "../engine/registry.js";
 import {
   CaptchaError,
+  CONFIG_REASONS,
   InvalidConfigError,
   PageChangedError,
   ProviderError,
@@ -149,6 +150,10 @@ export function withKind(error: unknown): unknown {
 function rebuilt(wire: WireError, name: string): Error | undefined {
   if (name === "RateLimitedError") {
     return new RateLimitedError(wire.message, wire.retryAfterSeconds);
+  }
+  if (name === "InvalidConfigError") {
+    const reason = CONFIG_REASONS.find((known) => known === wire.reason);
+    return new InvalidConfigError(wire.message, reason);
   }
   if (name === "InvalidConnectionConfigError") {
     return new InvalidConnectionConfigError(

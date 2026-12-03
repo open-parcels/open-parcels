@@ -129,6 +129,12 @@ export const connections = {
     rate_limited: "The carrier asked us to slow down.",
     captcha: "The carrier showed a captcha; paused for six hours.",
     invalid_config: "The connection's settings cannot work.",
+    postcode_missing:
+      "This carrier finds parcels only with the recipient's postcode: set it on the connection, or Home's under Settings.",
+    postcode_unsuitable:
+      "Home's postcode does not fit this carrier: set the recipient's postcode on the connection.",
+    country_missing:
+      "This carrier needs the delivery country: set it on the connection, or Home's under Settings.",
     provider_missing: "The connection's provider is not installed.",
     update_failed: "The last update failed; retrying later.",
     provider_idle: "Nothing to look up.",
