@@ -2,6 +2,11 @@
 
 ## Unreleased (2.0.1-dev)
 
+### New: `parcel.updated` and `order.updated` for every change
+
+Every change to a parcel or order (each new tracking step too, which fired nothing before when the
+status stayed the same) is announced once per run, with what changed (`changes`).
+
 ### Breaking: a parcel can carry items of several orders
 
 Amazon ships several orders in one parcel ("2 orders in this shipment"); open-parcels kept one order

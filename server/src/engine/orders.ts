@@ -9,6 +9,7 @@ import {
 } from "../domain/order.js";
 import type { Order } from "../domain/order-lifecycle.js";
 import { appendEvent } from "../events/bus.js";
+import type { UpdateLog } from "../events/changes.js";
 import type { OrderSnapshot } from "../provider/snapshot.js";
 import { createOrder, findOrder, type OrderRow } from "./order-rows.js";
 import { recordTimeline } from "./timeline.js";
@@ -21,6 +22,8 @@ export interface OrderEnv {
   readonly orderView: (trx: Trx, id: string) => Promise<Order | undefined>;
   /** Set while an import job's results are stored: the orders they start are imported. */
   readonly importedAt?: string | null;
+  /** Remembers the order as it is before the first change, for `order.updated` (`changes.ts`). */
+  readonly updates: Pick<UpdateLog, "order" | "started">;
 }
 
 /** A digital shop's order is delivered once it is placed: there is no parcel to wait for. */
@@ -109,22 +112,19 @@ function changes(row: OrderRow | undefined, shop: string, report: OrderSnapshot)
   return { status, placed_at: dated, ...totalAfter(row, report) };
 }
 
-async function fire(
-  trx: Trx,
-  env: OrderEnv,
-  id: string,
-  type: "order.created" | "order.updated",
-): Promise<number> {
+async function fireCreated(trx: Trx, env: OrderEnv, id: string): Promise<number> {
   const order = await env.orderView(trx, id);
   if (order === undefined) return 0;
-  await appendEvent(trx, env.clock, { type, parcelId: null, payload: { ...order, parcels: [] } });
+  const payload = { ...order, parcels: [] };
+  await appendEvent(trx, env.clock, { type: "order.created", parcelId: null, payload });
   return 1;
 }
 
 /**
  * Stores one order report: finds the order by shop and order number (a payment receipt by the
  * shop's reference, see `findOrder`) or starts it, moves its reported status on, adds new items
- * and links the connection. Fires `order.created` or `order.updated` when anything changed.
+ * and links the connection. Fires `order.created`; what changed about a known order is announced
+ * once the run is stored.
  * A deleted order stays deleted.
  */
 async function applyOrder(
@@ -136,6 +136,7 @@ async function applyOrder(
   const now = isoNow(env.clock);
   const row = await findOrder(trx, report.order);
   if (row !== undefined && row.deleted_at !== null) return 0;
+  if (row !== undefined) await env.updates.order(row.id);
   const shop = row?.shop ?? report.order.shop;
   const next = changes(row, shop, report);
   const id =
@@ -160,12 +161,14 @@ async function applyOrder(
     .values({ order_id: id, connection_id: connectionId })
     .onConflict((oc) => oc.columns(["order_id", "connection_id"]).doNothing())
     .execute();
-  if (row === undefined) return fire(trx, env, id, "order.created");
-  if (!changed && added === 0) return 0;
-  if (!changed) {
+  if (row === undefined) {
+    env.updates.started(id);
+    return fireCreated(trx, env, id);
+  }
+  if (!changed && added > 0) {
     await trx.updateTable("orders").set({ updated_at: now }).where("id", "=", id).execute();
   }
-  return fire(trx, env, id, "order.updated");
+  return 0;
 }
 
 /**
@@ -207,22 +210,22 @@ export async function applyOrders(
 
 /**
  * Marks an order refunded when the money came back without a return to file it under (a
- * cancelled order, a digital purchase). Fires `order.updated` when that changed anything.
+ * cancelled order, a digital purchase).
  */
-export async function markRefunded(trx: Trx, env: OrderEnv, orderId: string): Promise<number> {
+export async function markRefunded(trx: Trx, env: OrderEnv, orderId: string): Promise<void> {
   const row = await trx
     .selectFrom("orders")
     .selectAll()
     .where("id", "=", orderId)
     .executeTakeFirst();
-  if (row?.deleted_at !== null) return 0;
+  if (row?.deleted_at !== null) return;
   const status = nextReportedStatus(asReportedOrderStatus(row.status), "refunded");
-  if (status === row.status) return 0;
+  if (status === row.status) return;
+  await env.updates.order(orderId);
   await recordStatus(trx, env, orderId, row.status, status);
   await trx
     .updateTable("orders")
     .set({ status, updated_at: isoNow(env.clock) })
     .where("id", "=", orderId)
     .execute();
-  return fire(trx, env, orderId, "order.updated");
 }

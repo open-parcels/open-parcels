@@ -4,6 +4,7 @@ import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import type { LiveState } from "../domain/parcel.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
+import { announceParcelUpdate } from "../events/changes.js";
 import { parcelEventPayload } from "../events/payload.js";
 import { ParcelRepository, type LivePosition, type Presentation } from "../parcels/repository.js";
 import { RateLimitedError, type LiveReading, type LiveTarget } from "../provider/api.js";
@@ -370,6 +371,10 @@ export class LiveTracker {
           old_stops_away: previous?.stopsAway ?? null,
           new_stops_away: next?.stopsAway ?? null,
         }),
+      });
+      await announceParcelUpdate(trx, this.deps.clock, parcel, {
+        live_state: { old: previous?.state ?? null, new: next?.state ?? null },
+        stops_away: { old: previous?.stopsAway ?? null, new: next?.stopsAway ?? null },
       });
     });
     await this.deps.bus.notify();

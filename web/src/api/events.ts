@@ -35,6 +35,7 @@ const REACTIONS = {
   "parcel.delivery_time_changed": "parcel",
   "parcel.sending_registered": "parcel",
   "parcel.sending_delivered": "parcel",
+  "parcel.updated": "parcel",
   "parcel.live_updated": "parcel",
   "parcel.location_changed": "parcel",
   "parcel.removed": "parcel",

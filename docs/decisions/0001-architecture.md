@@ -393,6 +393,7 @@ Everything is under `/api/v1`. The OpenAPI document is at `/api/v1/openapi.json`
 | Type | Fires when |
 |---|---|
 | `parcel.registered` | A new receiving parcel appears |
+| `parcel.updated` | Anything about a parcel changed (status, scan, expected delivery, pickup point, photo, courier, items): one event per run with `changes: { <what>: { old, new } }`. Listen to this one to hear of everything; `order.updated` does the same for orders |
 | `parcel.status_changed` | The canonical status changes, except a change *to* delivered |
 | `parcel.delivered` | The only event for the hop to delivered |
 | `parcel.delivery_time_changed` | `expected_from` or `expected_to` changes |

@@ -12,6 +12,7 @@ import {
   type ParcelStatus,
 } from "../domain/parcel.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
+import { announceParcelUpdate, UpdateLog } from "../events/changes.js";
 import { parcelEventPayload } from "../events/payload.js";
 import { ParcelRepository, RAW_PRESENTATION, type Presentation } from "../parcels/repository.js";
 import type { FetchResult, LiveTarget } from "../provider/api.js";
@@ -245,12 +246,7 @@ export class Reconciler {
       if (known.has(parcelId)) continue;
       try {
         await keepPhoto(url);
-        await this.db
-          .updateTable("parcels")
-          .set({ delivery_photo_ref: url })
-          .where("id", "=", parcelId)
-          .where("delivery_photo_ref", "is", null)
-          .execute();
+        await this.#storePhoto(parcelId, url);
         known.add(parcelId);
       } catch (error) {
         this.logger.warn(
@@ -259,6 +255,21 @@ export class Reconciler {
         );
       }
     }
+  }
+
+  async #storePhoto(parcelId: string, url: string): Promise<void> {
+    await this.db.transaction().execute(async (trx) => {
+      await trx
+        .updateTable("parcels")
+        .set({ delivery_photo_ref: url })
+        .where("id", "=", parcelId)
+        .execute();
+      const parcel = await new ParcelRepository(trx, this.presentation).get(parcelId);
+      if (parcel === undefined) return;
+      const change = { old: null, new: parcel.delivery_photo };
+      await announceParcelUpdate(trx, this.clock, parcel, { delivery_photo: change });
+    });
+    await this.bus.notify();
   }
 
   #twinEnv(): TwinEnv {
@@ -301,8 +312,25 @@ export class Reconciler {
       const importedAt = options.imported === true ? isoNow(this.clock) : null;
       const since = importedAt === null ? 0 : await lastSeq(trx);
       let archived = 0;
+      const orderView = (inner: Trx, id: string) =>
+        new OrderService(
+          inner,
+          this.bus,
+          this.clock,
+          this.presentation,
+          new ReturnService(inner, this.clock, this.timeZone),
+        ).get(id);
+      const updates = new UpdateLog(trx, {
+        news: importedAt === null,
+        clock: this.clock,
+        parcel: (id) => new ParcelRepository(trx, this.presentation).get(id),
+        order: (id) => orderView(trx, id),
+      });
       const apply = async (parcel: ParcelSnapshot) => {
-        const outcome = await this.#applySnapshot(trx, connection, parcel, importedAt);
+        const outcome = await this.#applySnapshot(trx, connection, parcel, {
+          importedAt,
+          updates,
+        });
         archived += outcome.archived ? 1 : 0;
         return outcome;
       };
@@ -313,14 +341,8 @@ export class Reconciler {
         importedAt,
         timeZone: this.timeZone,
         trackParcel,
-        orderView: (inner: Trx, id: string) =>
-          new OrderService(
-            inner,
-            this.bus,
-            this.clock,
-            this.presentation,
-            new ReturnService(inner, this.clock, this.timeZone),
-          ).get(id),
+        orderView,
+        updates,
       };
       // Orders first, so an order an email starts is announced as created before its parcels.
       summary.events += await applyOrders(trx, env, connection.id, result.orders ?? []);
@@ -351,6 +373,7 @@ export class Reconciler {
       }
       summary.found = await this.#recordLookup(trx, asked, seen);
       summary.events += await applyReturns(trx, env, connection.id, result.returns ?? []);
+      summary.events += await updates.announce();
       if (importedAt !== null) {
         const { created, updated } = summary;
         const orders = result.orders?.length ?? 0;
@@ -449,7 +472,7 @@ export class Reconciler {
     trx: Trx,
     connection: ConnectionRow,
     reported: ParcelSnapshot,
-    importedAt: string | null,
+    { importedAt, updates }: { readonly importedAt: string | null; readonly updates: UpdateLog },
   ): Promise<{ parcelId: string; created: boolean; events: number; archived: boolean }> {
     const snapshot = await withInferredHandoff(trx, connection, reported);
     if (snapshot.handoff === null && connection.kind !== "shop" && connection.kind !== "mail") {
@@ -472,6 +495,9 @@ export class Reconciler {
     if (snapshot.handoff !== null) {
       existing = await foldShopDuplicate(trx, this.#twinEnv(), snapshot, existing);
     }
+    if (existing !== undefined) await updates.parcel(existing.id);
+    const known = snapshot.order === null ? undefined : await findOrder(trx, snapshot.order);
+    if (known !== undefined) await updates.order(known.id);
     const before = existing === undefined ? null : rowToState(existing);
     const manual = existing === undefined ? null : parseStatus(existing.manual_status);
     const merged = mergeParcel(
@@ -485,6 +511,7 @@ export class Reconciler {
     const after =
       merged.delivered && merged.deliveredAt === null ? { ...merged, deliveredAt: now } : merged;
     const parcelId = existing?.id ?? crypto.randomUUID();
+    if (existing === undefined) updates.started(parcelId);
     const orderId = await this.#upsertOrder(trx, snapshot, now, importedAt);
     // Imported and delivered long ago: history, stored archived and announced by nobody.
     const archived =

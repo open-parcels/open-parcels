@@ -142,6 +142,53 @@ describe("an order's lines that ship", () => {
   });
 });
 
+describe("news about a parcel and its orders", () => {
+  const scans = (steps: readonly string[]) =>
+    snapshot({
+      carrier: "fakeshop",
+      trackingNumber: "NEWS000001",
+      status: "in_transit",
+      rawStatus: steps.at(-1) ?? null,
+      history: steps.map((rawStatus, hour) => ({
+        at: `2026-11-18T0${String(hour)}:00:00.000Z`,
+        status: "in_transit" as const,
+        rawStatus,
+        location: null,
+      })),
+      order: { shop: "fakeshop", orderNumber: "ORDER-9", placedAt: null },
+    });
+  const news = async () => {
+    const rows = await context.services.db
+      .selectFrom("outbox")
+      .select(["type", "payload"])
+      .where("type", "in", ["parcel.updated", "order.updated"])
+      .orderBy("seq")
+      .execute();
+    return rows.map((row) => [
+      row.type,
+      Object.keys((JSON.parse(row.payload) as { changes: object }).changes),
+    ]);
+  };
+
+  it("announces every new tracking step once, also when the status stays the same", async () => {
+    shop.listing = [scans(["Left the courier facility"])];
+    await run();
+    expect(await news()).toEqual([]);
+    shop.listing = [scans(["Left the courier facility", "Arrived at the final station"])];
+    await run();
+    expect(await news()).toEqual([["parcel.updated", ["raw_status", "scan", "scan_at"]]]);
+    await run();
+    expect(await news()).toHaveLength(1);
+    shop.listing = [
+      { ...scans(["Left the courier facility", "Delivered"]), status: "delivered", delivered: true },
+    ];
+    await run();
+    const [, parcel, order] = await news();
+    expect(parcel?.[1]).toContain("status");
+    expect(order).toEqual(["order.updated", ["status", "delivered_parcels"]]);
+  });
+});
+
 describe("several orders shipped in one parcel", () => {
   const shipment = (orderNumber: string, titles: readonly string[]) =>
     snapshot({

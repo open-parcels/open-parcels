@@ -9,6 +9,7 @@ export const EVENT_TYPES = [
   "parcel.delivery_time_changed",
   "parcel.sending_registered",
   "parcel.sending_delivered",
+  "parcel.updated",
   "parcel.live_updated",
   "parcel.location_changed",
   "parcel.removed",

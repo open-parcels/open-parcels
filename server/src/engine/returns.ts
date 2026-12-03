@@ -156,12 +156,13 @@ async function applyReturn(
   const now = isoNow(env.clock);
   const order = await orderFor(trx, report, now);
   if (order === null) return null;
+  await env.updates.order(order.id);
   const row = await findReturn(trx, order.id, report);
   if (row === undefined && !report.mayCreate) {
     // Money back with no return to file it under: the order itself is refunded.
-    return report.refund?.status === "issued"
-      ? { id: null, events: await markRefunded(trx, env, order.id) }
-      : null;
+    if (report.refund?.status !== "issued") return null;
+    await markRefunded(trx, env, order.id);
+    return { id: null, events: 0 };
   }
   await trx
     .insertInto("order_connections")
