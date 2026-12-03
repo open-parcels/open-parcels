@@ -180,7 +180,11 @@ describe("news about a parcel and its orders", () => {
     await run();
     expect(await news()).toHaveLength(1);
     shop.listing = [
-      { ...scans(["Left the courier facility", "Delivered"]), status: "delivered", delivered: true },
+      {
+        ...scans(["Left the courier facility", "Delivered"]),
+        status: "delivered",
+        delivered: true,
+      },
     ];
     await run();
     const [, parcel, order] = await news();

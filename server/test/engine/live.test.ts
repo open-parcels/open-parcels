@@ -199,7 +199,7 @@ describe("live courier tracking", () => {
         .orderBy("seq")
         .execute()
     ).map((row) => row.type);
-    expect(types.slice(-1)).toEqual(["parcel.delivered"]);
+    expect(types.slice(-2)).toEqual(["parcel.delivered", "parcel.updated"]);
     expect(await context.services.live.pass()).toBeNull();
   });
 

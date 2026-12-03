@@ -32,7 +32,8 @@ beforeAll(async () => {
   context = await createTestContext({ dataDir });
   app = await context.app();
   ({ token } = await context.services.auth.createToken("scale", ["read"], null));
-}, 120_000);
+  // Seeding takes about a minute on an idle machine, several on a busy one.
+}, 300_000);
 
 afterAll(async () => {
   await context.close();

@@ -146,7 +146,9 @@ describe("event rules", () => {
       "parcel.registered",
       "parcel.status_changed",
       "parcel.delivery_time_changed",
+      "parcel.updated",
       "parcel.delivered",
+      "parcel.updated",
     ]);
     const parcel = (await context.services.parcels.repository.list({}, false))[0];
     expect(parcel).toMatchObject({
@@ -188,7 +190,7 @@ describe("event rules", () => {
       carrier_status: "out_for_delivery",
       carrier_delivered: false,
     });
-    expect(await eventTypes()).toEqual(["parcel.registered", "parcel.delivered"]);
+    expect(await eventTypes()).toEqual(["parcel.registered", "parcel.delivered", "parcel.updated"]);
     expect(await context.services.parcels.repository.list({ active: true }, false)).toEqual([]);
   });
 
