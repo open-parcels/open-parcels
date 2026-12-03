@@ -17,7 +17,9 @@ it("links each parcel to its order and to every order with a line in it (0039)",
       values ('p-1', 'amazon', 'SHARED1', 'receiving', 'in_transit', 'Kept', 'o-2', ${at}, ${at}, ${at})`.execute(
       db,
     );
-    await sql`insert into items (parcel_id, position, title) values ('p-1', 0, 'Shaver')`.execute(db);
+    await sql`insert into items (parcel_id, position, title) values ('p-1', 0, 'Shaver')`.execute(
+      db,
+    );
     await sql`insert into order_items (order_id, position, title, parcel_id)
       values ('o-1', 0, 'Lamps', 'p-1')`.execute(db);
 

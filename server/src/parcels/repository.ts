@@ -186,14 +186,8 @@ function linesIn(parcelId: string, order: OrderInfo): Item[] {
 }
 
 /** What is in a parcel, order by order; items no order is known for come last. */
-function itemsOf(
-  parcelId: string,
-  own: readonly OwnItem[],
-  orders: readonly OrderInfo[],
-): Item[] {
-  const unfiled = own.filter(
-    (entry) => !orders.some((order) => order.id === entry.orderId),
-  );
+function itemsOf(parcelId: string, own: readonly OwnItem[], orders: readonly OrderInfo[]): Item[] {
+  const unfiled = own.filter((entry) => !orders.some((order) => order.id === entry.orderId));
   const perOrder = orders.flatMap((order) => {
     const listed = own.filter((entry) => entry.orderId === order.id);
     if (listed.length > 0) return listed.map((entry) => entry.item);

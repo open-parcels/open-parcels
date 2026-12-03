@@ -134,7 +134,7 @@ describe("email routing", () => {
     expect(parcels).toHaveLength(1);
     expect(parcels[0]).toMatchObject({
       tracking_number: "DEMO0000000001",
-      order: { order_number: "DEMO-1001" },
+      orders: [{ order_number: "DEMO-1001" }],
     });
   });
 
@@ -154,7 +154,7 @@ describe("email routing", () => {
 
     expect(ruled).toEqual([]);
     expect(parcels).toHaveLength(1);
-    expect(parcels[0]).toMatchObject({ order: { order_number: "DEMO-1001" } });
+    expect(parcels[0]).toMatchObject({ orders: [{ order_number: "DEMO-1001" }] });
   });
 
   it("leaves every email to the rules while the switch is off", async () => {

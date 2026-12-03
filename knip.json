@@ -2,7 +2,11 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     "server": {
-      "entry": ["src/tools/*.ts", "src/sandbox/provider-guest.ts", "src/sandbox/installed-guest.ts"],
+      "entry": [
+        "src/tools/*.ts",
+        "src/sandbox/provider-guest.ts",
+        "src/sandbox/installed-guest.ts"
+      ],
       "project": ["src/**/*.ts", "test/**/*.ts"],
       "ignore": ["src/db/migrations/*.ts"],
       "ignoreDependencies": ["@types/mailparser"]
