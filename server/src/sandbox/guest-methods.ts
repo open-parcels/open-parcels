@@ -113,88 +113,88 @@ export function guestMethods(served: readonly RegisteredProvider[]): GuestMethod
     return provider;
   };
   return {
-  providers: () => Promise.resolve([...providers.keys()]),
+    providers: () => Promise.resolve([...providers.keys()]),
 
-  fetchAccount: guarded((call: ConnectionCall, broker) =>
-    providerOf(call.provider).fetchAccount(baseFor(call, broker), call.rawConfig, call.rawSecret),
-  ),
-
-  track: guarded((call: TrackCall, broker) =>
-    providerOf(call.provider).track(
-      baseFor(call, broker),
-      call.rawConfig,
-      call.rawSecret,
-      call.trackingNumbers,
+    fetchAccount: guarded((call: ConnectionCall, broker) =>
+      providerOf(call.provider).fetchAccount(baseFor(call, broker), call.rawConfig, call.rawSecret),
     ),
-  ),
 
-  readLive: guarded((call: LiveCall, broker) =>
-    providerOf(call.provider).readLive(
-      baseFor(call, broker),
-      call.rawConfig,
-      call.rawSecret,
-      call.target,
+    track: guarded((call: TrackCall, broker) =>
+      providerOf(call.provider).track(
+        baseFor(call, broker),
+        call.rawConfig,
+        call.rawSecret,
+        call.trackingNumbers,
+      ),
     ),
-  ),
 
-  // No `http`: the clock stays at the core's time when the call started.
-  parseEmail: guarded((call: EmailCall, broker) =>
-    providerOf(call.provider).parseEmail(
-      {
-        clock: { now: () => new Date(call.now) },
-        logger: loggerFor(broker),
-        reportUnknown: (kind, key) => {
-          tell(broker, CAPABILITY.reportUnknown, { kind, key } satisfies UnknownRequest);
-        },
-      },
-      call.email,
+    readLive: guarded((call: LiveCall, broker) =>
+      providerOf(call.provider).readLive(
+        baseFor(call, broker),
+        call.rawConfig,
+        call.rawSecret,
+        call.target,
+      ),
     ),
-  ),
 
-  runAction: guarded((call: ActionWireCall, broker) => {
-    const controller = new AbortController();
-    // Every job capability's answer says whether the job was cancelled: that aborts the signal.
-    const ask = async (capability: string, args: unknown): Promise<void> => {
-      const answer = (await broker.request(capability, args)) as JobAnswer;
-      if (answer.cancelled) controller.abort();
-    };
-    let checkpoint = call.checkpoint;
-    return providerOf(call.provider).runAction(
-      baseFor(call, broker),
-      call.rawConfig,
-      call.rawSecret,
-      {
-        actionId: call.actionId,
-        input: call.input,
-        signal: controller.signal,
-        checkpoint: {
-          load: () => checkpoint,
-          async save(value) {
-            await ask(CAPABILITY.jobCheckpoint, value);
-            checkpoint = value;
+    // No `http`: the clock stays at the core's time when the call started.
+    parseEmail: guarded((call: EmailCall, broker) =>
+      providerOf(call.provider).parseEmail(
+        {
+          clock: { now: () => new Date(call.now) },
+          logger: loggerFor(broker),
+          reportUnknown: (kind, key) => {
+            tell(broker, CAPABILITY.reportUnknown, { kind, key } satisfies UnknownRequest);
           },
         },
-        progress(update) {
-          ask(CAPABILITY.jobProgress, update).catch(() => undefined);
-        },
-        emit: (batch) => ask(CAPABILITY.jobEmit, batch),
-        wait: (ms) => ask(CAPABILITY.jobWait, ms),
-      },
-    );
-  }),
+        call.email,
+      ),
+    ),
 
-  signInTurn: guarded((call: SignInTurnCall, broker) => {
-    const { clock, http } = connect(call, broker);
-    return providerOf(call.provider).signInTurn({
-      action: call.action,
-      flowId: call.flowId,
-      kind: call.kind,
-      rawConfig: call.rawConfig,
-      http,
-      clock,
-      ...(call.state === undefined ? {} : { state: call.state }),
-      ...(call.input === undefined ? {} : { input: call.input }),
-    });
-  }),
-};
+    runAction: guarded((call: ActionWireCall, broker) => {
+      const controller = new AbortController();
+      // Every job capability's answer says whether the job was cancelled: that aborts the signal.
+      const ask = async (capability: string, args: unknown): Promise<void> => {
+        const answer = (await broker.request(capability, args)) as JobAnswer;
+        if (answer.cancelled) controller.abort();
+      };
+      let checkpoint = call.checkpoint;
+      return providerOf(call.provider).runAction(
+        baseFor(call, broker),
+        call.rawConfig,
+        call.rawSecret,
+        {
+          actionId: call.actionId,
+          input: call.input,
+          signal: controller.signal,
+          checkpoint: {
+            load: () => checkpoint,
+            async save(value) {
+              await ask(CAPABILITY.jobCheckpoint, value);
+              checkpoint = value;
+            },
+          },
+          progress(update) {
+            ask(CAPABILITY.jobProgress, update).catch(() => undefined);
+          },
+          emit: (batch) => ask(CAPABILITY.jobEmit, batch),
+          wait: (ms) => ask(CAPABILITY.jobWait, ms),
+        },
+      );
+    }),
+
+    signInTurn: guarded((call: SignInTurnCall, broker) => {
+      const { clock, http } = connect(call, broker);
+      return providerOf(call.provider).signInTurn({
+        action: call.action,
+        flowId: call.flowId,
+        kind: call.kind,
+        rawConfig: call.rawConfig,
+        http,
+        clock,
+        ...(call.state === undefined ? {} : { state: call.state }),
+        ...(call.input === undefined ? {} : { input: call.input }),
+      });
+    }),
+  };
 }

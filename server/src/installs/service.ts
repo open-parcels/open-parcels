@@ -400,7 +400,7 @@ export class InstallService {
   /** Back to the version installed before this one, which then stays until updated by hand. */
   async rollback(kind: InstallKind, id: string): Promise<InstalledRecord | undefined> {
     const record = (await this.list()).find((entry) => entry.kind === kind && entry.id === id);
-    if (record?.previous == null) return undefined;
+    if (record === undefined || record.previous === null) return undefined;
     const { repository: url, tier } = record;
     const source = tier === "custom" ? "url" : tier;
     const restored = await this.install({ url, ref: record.previous.commit, kind, id, source });

@@ -110,9 +110,7 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
           </button>
         ) : null}
       </div>
-      <ErrorNotice
-        error={autoUpdate.error ?? uninstall.error ?? install.error ?? rollback.error}
-      />
+      <ErrorNotice error={autoUpdate.error ?? uninstall.error ?? install.error ?? rollback.error} />
     </li>
   );
 }

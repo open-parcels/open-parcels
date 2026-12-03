@@ -190,7 +190,12 @@ async function asConnectionConfigError<T>(work: Promise<T>): Promise<T> {
   }
 }
 
-export function parseWith<T>(schema: z.ZodType<T>, raw: unknown, what: string, providerId: string): T {
+export function parseWith<T>(
+  schema: z.ZodType<T>,
+  raw: unknown,
+  what: string,
+  providerId: string,
+): T {
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     const paths = parsed.error.issues.map((issue) => issue.path.join(".") || "(root)").join(", ");

@@ -69,8 +69,7 @@ export const providers = {
     emails: "Will receive emails from",
     noHosts: "No network access",
     refusal: {
-      needs_bundles:
-        "It brings no built code (provider.mjs or consumer.mjs), so it cannot run.",
+      needs_bundles: "It brings no built code (provider.mjs or consumer.mjs), so it cannot run.",
       invalid: "Not valid",
       reserved: "A built-in item has this id.",
       blocked: "Blocked by the registry",

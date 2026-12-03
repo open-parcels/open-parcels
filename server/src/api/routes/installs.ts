@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { editDistance } from "../../installs/community.js";
-import { InstallError, OFFICIAL_REPOSITORY, type InstalledRecord, type WaitingUpdate } from "../../installs/service.js";
+import {
+  InstallError,
+  OFFICIAL_REPOSITORY,
+  type InstalledRecord,
+  type WaitingUpdate,
+} from "../../installs/service.js";
 import { blocked, INSTALL_KINDS, type InstallKind } from "../../installs/registry.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
@@ -102,7 +107,10 @@ function refused(error: unknown): never {
   throw error;
 }
 
-function installedView(record: InstalledRecord, waiting: WaitingUpdate | null = null): z.infer<typeof installedSchema> {
+function installedView(
+  record: InstalledRecord,
+  waiting: WaitingUpdate | null = null,
+): z.infer<typeof installedSchema> {
   return {
     kind: record.kind,
     id: record.id,
@@ -272,7 +280,10 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
       const state = await installs.registry.read();
       const list = await installs.list();
       return {
-        items: [...builtinItems(services), ...list.map((record) => installedView(record, installs.waiting(record.kind, record.id)))],
+        items: [
+          ...builtinItems(services),
+          ...list.map((record) => installedView(record, installs.waiting(record.kind, record.id))),
+        ],
         registry: { checked_at: state.checkedAt, stale_days: state.staleDays, error: state.error },
         remote: installs.remote,
         community: installs.community,
@@ -369,9 +380,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
       },
     },
     async (request) =>
-      installedView(
-        await installs.upload(Buffer.from(request.body.file, "base64")).catch(refused),
-      ),
+      installedView(await installs.upload(Buffer.from(request.body.file, "base64")).catch(refused)),
   );
 
   app.post(

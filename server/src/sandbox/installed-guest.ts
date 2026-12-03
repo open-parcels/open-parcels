@@ -27,7 +27,9 @@ const KEY = Symbol.for("open-parcels.shared");
 
 /** An ES module that re-exports a shared module's exports, whatever they are called. */
 function sourceOf(name: string): string {
-  const lines = [`const m = globalThis[Symbol.for("open-parcels.shared")][${JSON.stringify(name)}];`];
+  const lines = [
+    `const m = globalThis[Symbol.for("open-parcels.shared")][${JSON.stringify(name)}];`,
+  ];
   for (const [index, key] of Object.keys(SHARED[name] ?? {}).entries()) {
     const local = `_${String(index)}`;
     lines.push(`const ${local} = m[${JSON.stringify(key)}]; export { ${local} as ${key} };`);
@@ -51,7 +53,7 @@ const folder = process.argv[3] ?? "";
 const manifestFile = path.join(folder, "open-parcels-provider.json");
 const manifest = parseManifest(JSON.parse(readFileSync(manifestFile, "utf8")), manifestFile);
 const loaded = (await import(pathToFileURL(path.join(folder, "provider.mjs")).href)) as {
-  readonly default?: CarrierProvider<unknown, unknown>;
+  readonly default?: CarrierProvider;
 };
 if (loaded.default === undefined) throw new Error("provider.mjs has no default export.");
 const provider = register(loaded.default, manifest);

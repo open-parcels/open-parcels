@@ -11408,6 +11408,16 @@ export type GetApiV1ThemesIdFilesFileParams = {
 export type GetApiV1ProvidersInstalled200ItemsItemKind = "provider" | "theme" | "consumer";
 export type GetApiV1ProvidersInstalled200ItemsItemTier =
   "builtin" | "verified" | "custom" | "community";
+/**
+ * An update that waits for consent, with the permissions it adds.
+ * @nullable
+ */
+export type GetApiV1ProvidersInstalled200ItemsItemUpdate = {
+  version: string;
+  commit: string;
+  adds: string[];
+} | null;
+
 export type GetApiV1ProvidersInstalled200ItemsItem = {
   kind: GetApiV1ProvidersInstalled200ItemsItemKind;
   id: string;
@@ -11425,6 +11435,21 @@ export type GetApiV1ProvidersInstalled200ItemsItem = {
   auto_update: boolean;
   /** True for built-in items: always updated with open-parcels itself. */
   auto_update_fixed: boolean;
+  /**
+   * The version before this one; `POST …/rollback` goes back to it.
+   * @nullable
+   */
+  previous_version: string | null;
+  /**
+   * Why the registry's blocklist switched it off; null while it runs.
+   * @nullable
+   */
+  blocked: string | null;
+  /**
+   * An update that waits for consent, with the permissions it adds.
+   * @nullable
+   */
+  update: GetApiV1ProvidersInstalled200ItemsItemUpdate;
 };
 
 export type GetApiV1ProvidersInstalled200Registry = {
@@ -11690,6 +11715,16 @@ export type PostApiV1ProvidersInstallBody = {
 
 export type PostApiV1ProvidersInstall200Kind = "provider" | "theme" | "consumer";
 export type PostApiV1ProvidersInstall200Tier = "builtin" | "verified" | "custom" | "community";
+/**
+ * An update that waits for consent, with the permissions it adds.
+ * @nullable
+ */
+export type PostApiV1ProvidersInstall200Update = {
+  version: string;
+  commit: string;
+  adds: string[];
+} | null;
+
 export type PostApiV1ProvidersInstall200 = {
   kind: PostApiV1ProvidersInstall200Kind;
   id: string;
@@ -11707,6 +11742,21 @@ export type PostApiV1ProvidersInstall200 = {
   auto_update: boolean;
   /** True for built-in items: always updated with open-parcels itself. */
   auto_update_fixed: boolean;
+  /**
+   * The version before this one; `POST …/rollback` goes back to it.
+   * @nullable
+   */
+  previous_version: string | null;
+  /**
+   * Why the registry's blocklist switched it off; null while it runs.
+   * @nullable
+   */
+  blocked: string | null;
+  /**
+   * An update that waits for consent, with the permissions it adds.
+   * @nullable
+   */
+  update: PostApiV1ProvidersInstall200Update;
 };
 
 /**
@@ -11833,6 +11883,359 @@ export type PostApiV1ProvidersInstall404 = {
   message: string;
   /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
   params: PostApiV1ProvidersInstall404Params;
+};
+
+export type PostApiV1ProvidersUploadBody = {
+  /**
+   * The file's bytes as base64.
+   * @pattern ^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$
+   */
+  file: string;
+};
+
+export type PostApiV1ProvidersUpload200Kind = "provider" | "theme" | "consumer";
+export type PostApiV1ProvidersUpload200Tier = "builtin" | "verified" | "custom" | "community";
+/**
+ * An update that waits for consent, with the permissions it adds.
+ * @nullable
+ */
+export type PostApiV1ProvidersUpload200Update = {
+  version: string;
+  commit: string;
+  adds: string[];
+} | null;
+
+export type PostApiV1ProvidersUpload200 = {
+  kind: PostApiV1ProvidersUpload200Kind;
+  id: string;
+  name: string;
+  tier: PostApiV1ProvidersUpload200Tier;
+  /**
+   * Null for built-in items: they update with the server.
+   * @nullable
+   */
+  version: string | null;
+  /** @nullable */
+  repository: string | null;
+  /** @nullable */
+  commit: string | null;
+  auto_update: boolean;
+  /** True for built-in items: always updated with open-parcels itself. */
+  auto_update_fixed: boolean;
+  /**
+   * The version before this one; `POST …/rollback` goes back to it.
+   * @nullable
+   */
+  previous_version: string | null;
+  /**
+   * Why the registry's blocklist switched it off; null while it runs.
+   * @nullable
+   */
+  blocked: string | null;
+  /**
+   * An update that waits for consent, with the permissions it adds.
+   * @nullable
+   */
+  update: PostApiV1ProvidersUpload200Update;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1ProvidersUpload400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1ProvidersUpload400Params = { [key: string]: string | number };
+
+export type PostApiV1ProvidersUpload400 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1ProvidersUpload400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1ProvidersUpload400Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1ProvidersUpload404Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1ProvidersUpload404Params = { [key: string]: string | number };
+
+export type PostApiV1ProvidersUpload404 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1ProvidersUpload404Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1ProvidersUpload404Params;
+};
+
+export type PostApiV1ProvidersKindIdRollback200Kind = "provider" | "theme" | "consumer";
+export type PostApiV1ProvidersKindIdRollback200Tier =
+  "builtin" | "verified" | "custom" | "community";
+/**
+ * An update that waits for consent, with the permissions it adds.
+ * @nullable
+ */
+export type PostApiV1ProvidersKindIdRollback200Update = {
+  version: string;
+  commit: string;
+  adds: string[];
+} | null;
+
+export type PostApiV1ProvidersKindIdRollback200 = {
+  kind: PostApiV1ProvidersKindIdRollback200Kind;
+  id: string;
+  name: string;
+  tier: PostApiV1ProvidersKindIdRollback200Tier;
+  /**
+   * Null for built-in items: they update with the server.
+   * @nullable
+   */
+  version: string | null;
+  /** @nullable */
+  repository: string | null;
+  /** @nullable */
+  commit: string | null;
+  auto_update: boolean;
+  /** True for built-in items: always updated with open-parcels itself. */
+  auto_update_fixed: boolean;
+  /**
+   * The version before this one; `POST …/rollback` goes back to it.
+   * @nullable
+   */
+  previous_version: string | null;
+  /**
+   * Why the registry's blocklist switched it off; null while it runs.
+   * @nullable
+   */
+  blocked: string | null;
+  /**
+   * An update that waits for consent, with the permissions it adds.
+   * @nullable
+   */
+  update: PostApiV1ProvidersKindIdRollback200Update;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1ProvidersKindIdRollback400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1ProvidersKindIdRollback400Params = { [key: string]: string | number };
+
+export type PostApiV1ProvidersKindIdRollback400 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1ProvidersKindIdRollback400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1ProvidersKindIdRollback400Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1ProvidersKindIdRollback404Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1ProvidersKindIdRollback404Params = { [key: string]: string | number };
+
+export type PostApiV1ProvidersKindIdRollback404 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1ProvidersKindIdRollback404Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1ProvidersKindIdRollback404Params;
 };
 
 export type PatchApiV1ProvidersKindIdBody = {
@@ -13891,6 +14294,49 @@ export const postApiV1ProvidersInstall = async (
     headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(postApiV1ProvidersInstallBody),
   });
+};
+
+export const getPostApiV1ProvidersUploadUrl = () => {
+  return `/api/v1/providers/upload`;
+};
+
+/**
+ * @summary Installs a provider or consumer from an uploaded `.opp` file (a gzipped tar).
+ */
+export const postApiV1ProvidersUpload = async (
+  postApiV1ProvidersUploadBody: PostApiV1ProvidersUploadBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostApiV1ProvidersUpload200> => {
+  return apiFetch<PostApiV1ProvidersUpload200>(getPostApiV1ProvidersUploadUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(postApiV1ProvidersUploadBody),
+  });
+};
+
+export const getPostApiV1ProvidersKindIdRollbackUrl = (
+  kind: "provider" | "theme" | "consumer",
+  id: string,
+) => {
+  return `/api/v1/providers/${kind}/${id}/rollback`;
+};
+
+/**
+ * @summary Goes back to the version installed before; auto-update is then off.
+ */
+export const postApiV1ProvidersKindIdRollback = async (
+  kind: "provider" | "theme" | "consumer",
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostApiV1ProvidersKindIdRollback200> => {
+  return apiFetch<PostApiV1ProvidersKindIdRollback200>(
+    getPostApiV1ProvidersKindIdRollbackUrl(kind, id),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
 };
 
 export const getPatchApiV1ProvidersKindIdUrl = (
