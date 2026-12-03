@@ -54,7 +54,8 @@ on a service for anything beyond a household install.
 - **What is sent:** the text you search for on **Settings → Home location** (only when you press
   *Find*; there is no search-as-you-type), and, only if you turn on the background place lookup
   (`OPENPARCELS_GEOCODING`), the place names carrier scans contain ("Leipzig hub"), never tracking
-  numbers, names or addresses of yours.
+  numbers, names or addresses of yours. The courier's positions are sent for the street names in a
+  parcel's timeline.
 - **Terms:** [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/):
   at most one request per second for the whole application, an identifying User-Agent, cache the
   results, credit OpenStreetMap (ODbL) where results are shown, no autocomplete, and periodic or

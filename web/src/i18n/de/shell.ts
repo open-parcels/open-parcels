@@ -57,4 +57,16 @@ export const shell: Messages["shell"] = {
   readerNoticeLink: "Einstellungen → Sicherheit",
   readerNoticeAfter: " eines setzen, um das Lesen privat zu halten.",
   dismiss: "Ausblenden",
+  toasts: {
+    label: "Neuigkeiten",
+    newParcel: "Neues Paket",
+    newOrder: "Neue Bestellung",
+    returnOf: (order) => `Rücksendung zu ${order}`,
+    updated: "Aktualisiert",
+    failed: (name) => `${name}: fehlgeschlagen`,
+    seeStatus: "Siehe Statusseite.",
+    streamLost: "Keine Live-Aktualisierung",
+    streamLostText: "Die Verbindung zum Server ist unterbrochen. Neuer Versuch läuft.",
+    problem: "Das hat nicht geklappt",
+  },
 };

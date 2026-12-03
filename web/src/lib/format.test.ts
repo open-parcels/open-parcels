@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeLookup, formatExpected } from "./format";
+import { describeLookup, formatExpected, formatUntilExpected } from "./format";
 
 const day = new Intl.DateTimeFormat(undefined, {
   weekday: "short",
@@ -34,6 +34,17 @@ describe("formatExpected (OP-044)", () => {
       "—",
     );
   });
+});
+
+it("says how far off a delivery is before and after its window, not during it", () => {
+  const window = {
+    expected_from: "2026-12-03T14:00:00.000Z",
+    expected_to: "2026-12-03T17:00:00.000Z",
+  };
+  const at = (time: string) => formatUntilExpected(window, Date.parse(`2026-12-03T${time}:00Z`));
+  expect(at("12:00")).toBe("in 2 hours");
+  expect(at("14:35")).toBeNull();
+  expect(at("18:00")).toBe("1 hour ago");
 });
 
 describe("carrier lookup wording", () => {

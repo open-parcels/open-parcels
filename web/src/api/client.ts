@@ -1,6 +1,20 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { SESSION_KEY } from "../auth/session";
+import { errorMessage } from "../components/ui";
+import { t } from "../i18n";
+import { showToast } from "../toasts/store";
 import { ApiError } from "./fetcher";
+
+/** Every failed read and change shows a toast, wherever on the page its own notice is. */
+function toastError(error: unknown): void {
+  const text = errorMessage(error);
+  showToast({
+    subject: { kind: "app", id: text },
+    title: t.shell.toasts.problem,
+    text,
+    error: true,
+  });
+}
 
 /**
  * The web UI's query client. A 401 anywhere, from a read or from a change, means the session ended:
@@ -15,12 +29,17 @@ export function createQueryClient(): QueryClient {
         if (signedOut(error) && scope !== SESSION_KEY[0]) {
           void client.invalidateQueries({ queryKey: SESSION_KEY });
         }
+        // Something that is gone (a deleted parcel's page) is no failure.
+        const gone = error instanceof ApiError && error.status === 404;
+        if (!signedOut(error) && !gone) toastError(error);
       },
     }),
     mutationCache: new MutationCache({
       onError: (error) => {
         if (signedOut(error)) {
           void client.invalidateQueries({ queryKey: SESSION_KEY });
+        } else {
+          toastError(error);
         }
       },
     }),

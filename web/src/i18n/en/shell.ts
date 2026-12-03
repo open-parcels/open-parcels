@@ -55,4 +55,16 @@ export const shell = {
   readerNoticeLink: "Settings → Security",
   readerNoticeAfter: " to keep reading private.",
   dismiss: "Dismiss",
+  toasts: {
+    label: "News",
+    newParcel: "New parcel",
+    newOrder: "New order",
+    returnOf: (order: string) => `Return of ${order}`,
+    updated: "Updated",
+    failed: (name: string) => `${name} failed`,
+    seeStatus: "See the Status page.",
+    streamLost: "No live updates",
+    streamLostText: "The connection to the server is lost. Trying again.",
+    problem: "That did not work",
+  },
 };

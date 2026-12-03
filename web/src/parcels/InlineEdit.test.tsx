@@ -70,7 +70,11 @@ describe("editing a parcel in place", () => {
     await user.click(screen.getByRole("button", { name: "Save status" }));
     // The refused save goes through a server round trip; allow a slow machine some time.
     expect(
-      await screen.findByText(t.errors.byCode.internal({}), {}, { timeout: 5000 }),
+      await screen.findByText(
+        t.errors.byCode.internal({}),
+        { selector: ".notice" },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByText("Delivered", { selector: ".badge" })).toBeNull();
     expect(screen.getByText("At pickup point", { selector: ".badge" })).toBeInTheDocument();
@@ -82,7 +86,11 @@ describe("editing a parcel in place", () => {
     renderApp(`/parcels/${ID}`);
     await user.click(await screen.findByRole("button", { name: "Mark delivered" }));
     expect(
-      await screen.findByText(t.errors.byCode.internal({}), {}, { timeout: 5000 }),
+      await screen.findByText(
+        t.errors.byCode.internal({}),
+        { selector: ".notice" },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Mark delivered" })).toHaveAttribute(
       "aria-pressed",

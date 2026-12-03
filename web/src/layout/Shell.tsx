@@ -20,6 +20,7 @@ import { Suspense, useState, type ReactNode } from "react";
 import { useLiveUpdates, type LiveState } from "../api/events";
 import { SetupPage, SignInPage } from "../auth/AuthPages";
 import { useSession, useSignOut } from "../auth/session";
+import { Toasts } from "../toasts/Toasts";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { apiUrl } from "../api/fetcher";
 import { useThemes } from "../api/queries";
@@ -201,6 +202,7 @@ export function Shell(): ReactNode {
           <Outlet />
         </Suspense>
       </main>
+      <Toasts />
       <AddParcelDialog
         open={adding && admin}
         onClose={() => {

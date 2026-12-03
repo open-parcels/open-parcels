@@ -6,7 +6,10 @@ import type { TypedApp } from "../app.js";
 import { credentialCheck, requireScope } from "../auth-plugin.js";
 import { accountNames, maskerFor, type Masker } from "../privacy.js";
 
-/** Comment lines keep proxies (and Home Assistant ingress) from closing an idle stream. */
+/**
+ * `ping` messages keep proxies (and Home Assistant ingress) from closing an idle stream, and let
+ * clients notice a connection that died without a word.
+ */
 const HEARTBEAT_MS = 25_000;
 
 /**
@@ -14,7 +17,7 @@ const HEARTBEAT_MS = 25_000;
  * control messages. Documented as an enum so the web client's generated types name them all.
  */
 const streamMessageSchema = z.object({
-  event: z.enum([...EVENT_TYPES, "parcel.live_position", "ready", "resync"]),
+  event: z.enum([...EVENT_TYPES, "parcel.live_position", "ping", "ready", "resync"]),
   id: z.number().int().optional(),
   data: z.unknown(),
 });
@@ -54,7 +57,8 @@ export function registerEventRoutes(app: TypedApp, services: Services): void {
           "current sequence as `id`) tells the client to reload everything over REST. " +
           "`parcel.live_position` messages carry the courier's position while on the road until " +
           "the delivery ends: `parcel_id`, `latitude`, `longitude`, `accuracy`, `position_at` and " +
-          "`stops_away`; they have no `id` and are never replayed.",
+          "`stops_away`; they have no `id` and are never replayed. A `ping` comes every 25 seconds: " +
+          "a client that hears nothing for a minute should reconnect.",
         querystring: z.object({
           last_event_id: z.coerce.number().int().nonnegative().optional(),
           access_token: z
@@ -164,7 +168,7 @@ export function registerEventRoutes(app: TypedApp, services: Services): void {
         stillAllowed().then(
           (allowed) => {
             if (allowed) {
-              write(": keep-alive\n\n");
+              write("event: ping\ndata: {}\n\n");
             } else {
               close();
             }

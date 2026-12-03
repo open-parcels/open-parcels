@@ -72,6 +72,22 @@ const answerSchema = z.array(
   }),
 );
 
+const named = z.string().optional();
+/** A reverse lookup; `address` is missing where nothing is near (the middle of the sea). */
+const addressSchema = z.object({
+  address: z
+    .object({
+      road: named,
+      house_number: named,
+      city: named,
+      town: named,
+      village: named,
+      municipality: named,
+      country_code: named,
+    })
+    .optional(),
+});
+
 /**
  * Turns an address or place name into coordinates through a Nominatim-compatible service (the
  * public OpenStreetMap one unless configured), for the settings page's home search and the
@@ -102,9 +118,7 @@ export class Geocoder {
     if (cached !== undefined) {
       return cached;
     }
-    const run = this.#queue.then(() => this.#fetch(endpoint, text, language));
-    this.#queue = run.catch(() => undefined);
-    const places = await run;
+    const places = await this.#queued(() => this.#search(endpoint, text, language));
     this.#cache.set(key, places);
     if (this.#cache.size > CACHE_SIZE) {
       const oldest = this.#cache.keys().next().value;
@@ -113,23 +127,45 @@ export class Geocoder {
     return places;
   }
 
-  async #fetch(
-    endpoint: string,
-    text: string,
-    language: string | undefined,
-  ): Promise<readonly Place[]> {
+  /** The address at a point, short: "Teststraße 1, Testtown, DE". Null when there is none. */
+  async addressAt(point: {
+    readonly latitude: number;
+    readonly longitude: number;
+  }): Promise<string | null> {
+    // Nominatim's reverse lookup is beside its search.
+    const url = new URL("reverse", this.options.endpoint?.() ?? NOMINATIM_SEARCH);
+    url.searchParams.set("lat", String(point.latitude));
+    url.searchParams.set("lon", String(point.longitude));
+    url.searchParams.set("format", "jsonv2");
+    url.searchParams.set("addressdetails", "1");
+    const parsed = addressSchema.safeParse(await this.#queued(() => this.#fetch(url, undefined)));
+    if (!parsed.success) {
+      throw new GeocodeError("The place search answered something unexpected.");
+    }
+    const { address } = parsed.data;
+    if (address === undefined) return null;
+    const parts = [
+      [address.road, address.house_number].filter((part) => part !== undefined).join(" "),
+      address.city ?? address.town ?? address.village ?? address.municipality ?? "",
+      address.country_code?.toUpperCase() ?? "",
+    ].filter((part) => part !== "");
+    return parts.length === 0 ? null : parts.join(", ");
+  }
+
+  #queued<T>(request: () => Promise<T>): Promise<T> {
+    const run = this.#queue.then(request);
+    this.#queue = run.catch(() => undefined);
+    return run;
+  }
+
+  /** The JSON answer (null when it is none), at most one request a second. */
+  async #fetch(url: URL, language: string | undefined): Promise<unknown> {
     const now = this.options.now ?? Date.now;
     const sleep = this.options.sleep ?? realSleep;
     const wait = this.#last + MIN_INTERVAL_MS - now();
     if (wait > 0) await sleep(wait);
     this.#last = now();
 
-    const url = new URL(endpoint);
-    url.searchParams.set("q", text);
-    url.searchParams.set("format", "jsonv2");
-    url.searchParams.set("limit", String(RESULTS));
-    // For the postcode and country of a home address (providers that look parcels up by them).
-    url.searchParams.set("addressdetails", "1");
     const fetchImpl = this.options.fetchImpl ?? fetch;
     let response: Response;
     try {
@@ -148,7 +184,21 @@ export class Geocoder {
     if (!response.ok) {
       throw new GeocodeError(`The place search answered HTTP ${String(response.status)}.`);
     }
-    const parsed = answerSchema.safeParse(await response.json().catch(() => null));
+    return response.json().catch(() => null);
+  }
+
+  async #search(
+    endpoint: string,
+    text: string,
+    language: string | undefined,
+  ): Promise<readonly Place[]> {
+    const url = new URL(endpoint);
+    url.searchParams.set("q", text);
+    url.searchParams.set("format", "jsonv2");
+    url.searchParams.set("limit", String(RESULTS));
+    // For the postcode and country of a home address (providers that look parcels up by them).
+    url.searchParams.set("addressdetails", "1");
+    const parsed = answerSchema.safeParse(await this.#fetch(url, language));
     if (!parsed.success) {
       throw new GeocodeError("The place search answered something unexpected.");
     }

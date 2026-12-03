@@ -15,6 +15,7 @@ import { useIsAdmin } from "../auth/session";
 import { ErrorNotice } from "../components/ui";
 import { STATUS_LABELS } from "../lib/format";
 import { StatusBadge } from "./badges";
+import { CheckButton } from "./CheckButton";
 import { t } from "../i18n";
 
 function PencilButton(props: { readonly label: string; readonly onClick: () => void }): ReactNode {
@@ -245,6 +246,7 @@ export function ParcelActions({ parcel }: { readonly parcel: ParcelDetail }): Re
   const archived = parcel.archived_at !== null;
   return (
     <>
+      <CheckButton parcelId={parcel.id} />
       <ArchiveButton
         archived={archived}
         pending={update.isPending}

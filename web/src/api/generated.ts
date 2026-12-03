@@ -3931,6 +3931,78 @@ export type DeleteApiV1ParcelsId404 = {
   params: DeleteApiV1ParcelsId404Params;
 };
 
+export type PostApiV1ParcelsIdCheck202 = {
+  /** Asked now. */
+  checking: string[];
+  /** Asked less than a minute ago, so not again. */
+  recent: string[];
+  /** The carrier asked us to wait; asked as soon as it allows. */
+  waiting: string[];
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1ParcelsIdCheck404Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1ParcelsIdCheck404Params = { [key: string]: string | number };
+
+export type PostApiV1ParcelsIdCheck404 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1ParcelsIdCheck404Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1ParcelsIdCheck404Params;
+};
+
 export type GetApiV1OrdersParams = {
   view?: GetApiV1OrdersView;
   /**
@@ -10400,6 +10472,7 @@ export type GetApiV1Events200Event =
   | "token.used"
   | "vocab.unknown"
   | "parcel.live_position"
+  | "ping"
   | "ready"
   | "resync";
 export type GetApiV1Events200 = {
@@ -13128,6 +13201,24 @@ export const deleteApiV1ParcelsId = async (
   });
 };
 
+export const getPostApiV1ParcelsIdCheckUrl = (id: string) => {
+  return `/api/v1/parcels/${id}/check`;
+};
+
+/**
+ * Runs every connection that reports the parcel or one of its orders, then reads the courier map again. Answers at once, with the connections' names; news arrives as live events.
+ * @summary Ask everything that knows about a parcel again, now.
+ */
+export const postApiV1ParcelsIdCheck = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostApiV1ParcelsIdCheck202> => {
+  return apiFetch<PostApiV1ParcelsIdCheck202>(getPostApiV1ParcelsIdCheckUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
 export const getGetApiV1OrdersUrl = (params?: GetApiV1OrdersParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -14127,7 +14218,7 @@ export const getGetApiV1EventsUrl = (params?: GetApiV1EventsParams) => {
 };
 
 /**
- * Each message carries `id` (the outbox sequence), `event` (the live event type) and JSON `data`. Reconnect with `Last-Event-ID` (or `?last_event_id=`) to replay up to 24 hours of missed live events. A stream without one starts with `ready` (its `id` is the current sequence). When the given id is newer than any event or older than what is kept, `resync` (also carrying the current sequence as `id`) tells the client to reload everything over REST. `parcel.live_position` messages carry the courier's position while on the road until the delivery ends: `parcel_id`, `latitude`, `longitude`, `accuracy`, `position_at` and `stops_away`; they have no `id` and are never replayed.
+ * Each message carries `id` (the outbox sequence), `event` (the live event type) and JSON `data`. Reconnect with `Last-Event-ID` (or `?last_event_id=`) to replay up to 24 hours of missed live events. A stream without one starts with `ready` (its `id` is the current sequence). When the given id is newer than any event or older than what is kept, `resync` (also carrying the current sequence as `id`) tells the client to reload everything over REST. `parcel.live_position` messages carry the courier's position while on the road until the delivery ends: `parcel_id`, `latitude`, `longitude`, `accuracy`, `position_at` and `stops_away`; they have no `id` and are never replayed. A `ping` comes every 25 seconds: a client that hears nothing for a minute should reconnect.
  * @summary Server-Sent Events stream of live events about parcels, orders and connections.
  */
 export const getApiV1Events = async (

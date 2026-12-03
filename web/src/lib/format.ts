@@ -99,6 +99,20 @@ export function formatExpected(parcel: ExpectedDelivery): string {
   return formatWindow(parcel.expected_from, parcel.expected_to);
 }
 
+/**
+ * How far off an expected delivery is: until its window opens, or since it closed. Null while the
+ * window is open.
+ */
+export function formatUntilExpected(
+  parcel: Pick<ExpectedDelivery, "expected_from" | "expected_to">,
+  now = Date.now(),
+): string | null {
+  const { expected_from: from, expected_to: to } = parcel;
+  if (from === null || to === null) return formatRelative(from ?? to, now);
+  if (Date.parse(from) > now) return formatRelative(from, now);
+  return Date.parse(to) < now ? formatRelative(to, now) : null;
+}
+
 /** "Mon 3 Nov, 10:00–12:00", or one side only when the other is missing. */
 export function formatWindow(from: string | null, to: string | null): string {
   if (from === null && to === null) {

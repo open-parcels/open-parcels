@@ -8,6 +8,20 @@ LibreWolf and others report UTC to every page, so all times in the web UI were a
 The UI now shows times in the server's zone (`OPENPARCELS_TIMEZONE`). A tracking step the carrier
 gives only a day for no longer shows a made-up midnight.
 
+### New: "Check now" on a parcel's page
+
+Asks every connection that knows the parcel or its orders, and the courier map, for news at once.
+
+### New: the street where the courier was
+
+The timeline names the address of every courier position, looked up on the place search service.
+
+### New: toasts for news
+
+New parcels, orders and returns, and every change to them, show for a few seconds in the corner of
+the open web UI, with a sound. Failures show too: of connections, inboxes, jobs, backups and
+the server itself, of anything done on the page, and a lost connection to the server.
+
 ### Changed: the Live Map shows only where a parcel is now
 
 With the parcel in the courier's van, the depot it came from and the line from there are gone, and the

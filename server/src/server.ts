@@ -126,6 +126,7 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
   await services.jobs.start();
   services.live.start();
   services.places.start();
+  services.courierAddresses.start();
   await services.mail.start();
   services.notifications.start();
   const health = new HealthWatch(services);
@@ -182,6 +183,7 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
       services.jobs.stop();
       services.live.stop();
       services.places.stop();
+      services.courierAddresses.stop();
       services.notifications.stop();
       services.providerPool?.stop();
       services.installs.stop();

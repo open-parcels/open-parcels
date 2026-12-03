@@ -3,12 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import { SESSION_KEY } from "../auth/session";
 import { apiUrl } from "./fetcher";
 import type { GetApiV1Events200Event } from "./generated";
+import { t } from "../i18n";
+import { newsOf } from "../toasts/news";
+import { showToast } from "../toasts/store";
 import type { Parcel, ParcelDetail } from "./types";
 import { settingsKey } from "../settings/home";
 import { keys } from "./queries";
 
 /** First wait before a stream the server closed is opened again; it doubles up to the maximum. */
 const STREAM_RETRY_MS = 5_000;
+/** The server sends a `ping` every 25 s; a stream silent for this long is dead. */
+export const STREAM_SILENCE_MS = 60_000;
+/** Shorter interruptions (a restart, a changed network) show only in the header. */
+const STREAM_LOST_MS = 15_000;
 const STREAM_RETRY_MAX_MS = 5 * 60_000;
 
 type Reaction =
@@ -72,6 +79,7 @@ const REACTIONS = {
   "token.used": "token",
   resync: "resync",
   // Nothing on screen depends on these.
+  ping: null,
   "vocab.unknown": null,
   ready: null,
 } as const satisfies Record<GetApiV1Events200Event, Reaction | null>;
@@ -203,12 +211,35 @@ export function useLiveUpdates(enabled: boolean): LiveState {
   // Bumped to open a new stream after the server closed one for good (OP-043).
   const [generation, setGeneration] = useState(0);
   const closedRuns = useRef(0);
+  /** Where a new stream continues, so nothing is missed in between. */
+  const lastEventId = useRef("");
+
+  useEffect(() => {
+    if (!enabled || state === "live") return undefined;
+    const timer = setTimeout(() => {
+      const { streamLost: title, streamLostText: text } = t.shell.toasts;
+      showToast({ subject: { kind: "app", id: "stream" }, title, text, error: true });
+    }, STREAM_LOST_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [enabled, state]);
 
   useEffect(() => {
     if (!enabled || typeof EventSource === "undefined") {
       return undefined;
     }
-    const stream = new EventSource(apiUrl("/api/v1/events"), { withCredentials: true });
+    const since = lastEventId.current === "" ? "" : `?last_event_id=${lastEventId.current}`;
+    const stream = new EventSource(apiUrl(`/api/v1/events${since}`), { withCredentials: true });
+    let silence: ReturnType<typeof setTimeout> | undefined;
+    const heard = (): void => {
+      clearTimeout(silence);
+      silence = setTimeout(() => {
+        // The browser still calls a connection open that died without a word (sleep, Wi-Fi).
+        setState("connecting");
+        setGeneration((value) => value + 1);
+      }, STREAM_SILENCE_MS);
+    };
     const refreshLists = (): void => {
       void client.invalidateQueries({ queryKey: keys.parcels });
       void client.invalidateQueries({ queryKey: ["calendar"] });
@@ -240,9 +271,11 @@ export function useLiveUpdates(enabled: boolean): LiveState {
     let reopen: ReturnType<typeof setTimeout> | undefined;
     stream.onopen = () => {
       closedRuns.current = 0;
+      heard();
       setState("live");
     };
     stream.onerror = () => {
+      clearTimeout(silence);
       if (stream.readyState !== EventSource.CLOSED) {
         setState("connecting");
         return;
@@ -322,10 +355,17 @@ export function useLiveUpdates(enabled: boolean): LiveState {
     };
     for (const [type, reaction] of Object.entries(REACTIONS)) {
       if (reaction !== null) stream.addEventListener(type, handlers[reaction]);
+      stream.addEventListener(type, (event: MessageEvent<string>) => {
+        heard();
+        if (event.lastEventId !== "") lastEventId.current = event.lastEventId;
+        const news = newsOf(type, event.data);
+        if (news !== null) showToast(news);
+      });
     }
     return () => {
       liveLists.cancel();
       clearTimeout(reopen);
+      clearTimeout(silence);
       stream.close();
     };
   }, [client, enabled, generation]);

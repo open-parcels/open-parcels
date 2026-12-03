@@ -18,7 +18,7 @@ import { cause, NO_CAUSE } from "./state-reason.js";
 const MAX_SLEEP_MS = 5 * 60_000;
 const DEFAULT_CONCURRENCY = 3;
 /** An idle connection keeps running: the reason it had nothing to do may go away (a setting changed). */
-const RUNNABLE_STATES: readonly ConnectionRow["state"][] = ["ok", "idle", "error"];
+export const RUNNABLE_STATES: readonly ConnectionRow["state"][] = ["ok", "idle", "error"];
 /** A scheduler whose last cycle is older than this has stopped looking at its connections. */
 export const SCHEDULER_STALL_MS = 3 * MAX_SLEEP_MS;
 

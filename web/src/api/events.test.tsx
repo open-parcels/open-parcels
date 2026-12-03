@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parcelDetail } from "../test/helpers";
 import type { ParcelDetail } from "./types";
-import { LIVE_LIST_REFRESH_MS, useLiveUpdates } from "./events";
+import { LIVE_LIST_REFRESH_MS, STREAM_SILENCE_MS, useLiveUpdates } from "./events";
 import { keys } from "./queries";
 
 /** Stands in for the browser's EventSource, which jsdom lacks: tests push events by hand. */
@@ -218,6 +218,22 @@ describe("useLiveUpdates (OP-163)", () => {
       vi.advanceTimersByTime(1);
     });
     expect(FakeEventSource.opened).toHaveLength(3);
+  });
+
+  it("replaces a stream that went silent, continuing where it was", () => {
+    const { hook, stream } = start();
+    act(() => {
+      stream().open();
+      stream().dispatchEvent(new MessageEvent("ping", { data: "{}", lastEventId: "7" }));
+      vi.advanceTimersByTime(STREAM_SILENCE_MS - 1);
+    });
+    expect(hook.result.current).toBe("live");
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(hook.result.current).toBe("connecting");
+    expect(FakeEventSource.opened).toHaveLength(2);
+    expect(stream().url).toMatch(/\?last_event_id=7$/u);
   });
 
   it("closes its stream on unmount", () => {

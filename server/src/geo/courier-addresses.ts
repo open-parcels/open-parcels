@@ -1,0 +1,146 @@
+import type { Kysely } from "kysely";
+import type { Logger } from "pino";
+import { z } from "zod";
+import { isoNow, type Clock } from "../clock.js";
+import type { Database } from "../db/schema.js";
+import { appendEvent, type EventBus } from "../events/bus.js";
+import { parcelEventPayload } from "../events/payload.js";
+import { ParcelRepository, type Presentation } from "../parcels/repository.js";
+import { GeocodeError } from "./geocoder.js";
+
+interface Point {
+  readonly latitude: number;
+  readonly longitude: number;
+}
+
+export interface CourierAddressDeps {
+  readonly db: Kysely<Database>;
+  readonly geocoder: { addressAt(point: Point): Promise<string | null> };
+  readonly bus: EventBus;
+  readonly clock: Clock;
+  readonly logger: Logger;
+  readonly presentation: Presentation;
+}
+
+/** A stop of a courier usually takes a minute or more; a new one is looked up this soon. */
+const RUN_INTERVAL_MS = 15_000;
+/** The geocoder spaces lookups a second apart, so a run takes a few seconds. */
+const LOOKUPS_PER_RUN = 5;
+/** Newest positions considered per run: more than a whole tour. */
+const POSITIONS_PER_RUN = 300;
+
+/** The `places` key of a position, to about ten metres: the same doorstep is asked for once. */
+function positionKey({ latitude, longitude }: Point): string {
+  return `@${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+}
+
+const storedSchema = z.array(z.object({ label: z.string() }));
+
+/** The known addresses of these positions; `null` for a position without one, unknown ones left out. */
+export async function knownAddresses(
+  db: Kysely<Database>,
+  points: readonly Point[],
+): Promise<(point: Point) => string | null | undefined> {
+  const keys = [...new Set(points.map(positionKey))];
+  const rows =
+    keys.length === 0
+      ? []
+      : await db
+          .selectFrom("places")
+          .select(["key", "candidates"])
+          .where("key", "in", keys)
+          .execute();
+  const known = new Map(
+    rows.map((row) => [row.key, storedSchema.parse(JSON.parse(row.candidates))[0]?.label ?? null]),
+  );
+  return (point) => known.get(positionKey(point));
+}
+
+/** Looks up the street address of each place in the timeline where a courier was. */
+export class CourierAddresses {
+  #timer: ReturnType<typeof setInterval> | undefined;
+  #running = false;
+
+  constructor(private readonly deps: CourierAddressDeps) {}
+
+  start(): void {
+    this.#timer ??= setInterval(() => {
+      this.runOnce().catch((error: unknown) => {
+        this.deps.logger.warn({ err: error }, "Looking up courier addresses failed.");
+      });
+    }, RUN_INTERVAL_MS);
+  }
+
+  stop(): void {
+    clearInterval(this.#timer);
+    this.#timer = undefined;
+  }
+
+  /** One pass, newest positions first; returns how many addresses were looked up. */
+  async runOnce(): Promise<number> {
+    if (this.#running) return 0;
+    this.#running = true;
+    try {
+      return await this.#run();
+    } finally {
+      this.#running = false;
+    }
+  }
+
+  async #run(): Promise<number> {
+    const { db, clock, geocoder } = this.deps;
+    const rows = await db
+      .selectFrom("timeline_entries")
+      .innerJoin("parcels", "parcels.id", "timeline_entries.parcel_id")
+      .select(["parcels.id as parcel", "timeline_entries.latitude", "timeline_entries.longitude"])
+      .where("timeline_entries.kind", "=", "live")
+      .where("parcels.archived_at", "is", null)
+      .where("timeline_entries.latitude", "is not", null)
+      .orderBy("timeline_entries.at", "desc")
+      .limit(POSITIONS_PER_RUN)
+      .execute();
+    const positions = rows.flatMap(({ parcel, latitude, longitude }) =>
+      latitude === null || longitude === null ? [] : [{ parcel, latitude, longitude }],
+    );
+    const known = await knownAddresses(db, positions);
+    const open = new Map<string, (typeof positions)[number]>();
+    for (const position of positions) {
+      if (known(position) === undefined) open.set(positionKey(position), position);
+    }
+    const touched = new Set<string>();
+    let looked = 0;
+    for (const [key, { parcel, latitude, longitude }] of [...open].slice(0, LOOKUPS_PER_RUN)) {
+      let label: string | null;
+      try {
+        label = await geocoder.addressAt({ latitude, longitude });
+      } catch (error) {
+        if (!(error instanceof GeocodeError)) throw error;
+        this.deps.logger.debug({ err: error }, "Address lookup failed; retrying later.");
+        break;
+      }
+      const found = label === null ? [] : [{ label, latitude, longitude, importance: null }];
+      await db
+        .insertInto("places")
+        .values({ key, candidates: JSON.stringify(found), looked_at: isoNow(clock) })
+        .onConflict((oc) => oc.doNothing())
+        .execute();
+      looked += 1;
+      if (label !== null) touched.add(parcel);
+    }
+    await this.#announce(touched);
+    return looked;
+  }
+
+  async #announce(parcels: ReadonlySet<string>): Promise<void> {
+    if (parcels.size === 0) return;
+    const { db, clock, presentation, bus } = this.deps;
+    const repository = new ParcelRepository(db, presentation);
+    for (const parcelId of parcels) {
+      const parcel = await repository.get(parcelId);
+      if (parcel === undefined) continue;
+      const payload = parcelEventPayload(parcel);
+      await appendEvent(db, clock, { type: "parcel.location_changed", parcelId, payload });
+    }
+    await bus.notify();
+  }
+}

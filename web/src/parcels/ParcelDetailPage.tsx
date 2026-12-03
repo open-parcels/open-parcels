@@ -19,6 +19,7 @@ import {
   describeLookup,
   formatDateTime,
   formatStepTime,
+  formatUntilExpected,
   formatRelative,
   formatDuration,
   formatExpected,
@@ -106,13 +107,11 @@ function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const km = kmToHome(parcel, home?.point ?? null);
   const away = km === null ? null : t.parcels.away(formatDistance(km));
   const planned = parcel.expected_from !== null || parcel.expected_to !== null;
+  const details = [formatUntilExpected(parcel), away].filter((part) => part !== null);
   const when = done
     ? `${formatDateTime(parcel.delivered_at)} (${formatRelative(parcel.delivered_at)})`
     : planned
-      ? `${formatExpected(parcel)} (${[
-          formatRelative(parcel.expected_from ?? parcel.expected_to),
-          ...(away === null ? [] : [away]),
-        ].join("; ")})`
+      ? `${formatExpected(parcel)}${details.length === 0 ? "" : ` (${details.join("; ")})`}`
       : away === null
         ? t.parcels.pending
         : t.parcels.pendingAway(away);

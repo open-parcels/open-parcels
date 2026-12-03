@@ -51,6 +51,7 @@ import type { FetchLike } from "./net/guarded-fetch.js";
 import { availableLayers } from "./tiles/layers.js";
 import { TileProxy } from "./tiles/proxy.js";
 import { Geocoder } from "./geo/geocoder.js";
+import { CourierAddresses } from "./geo/courier-addresses.js";
 import { PlaceResolver } from "./geo/resolver.js";
 import { ConfigSettings } from "./settings/config-settings.js";
 import { SettingsStore, type Home } from "./settings/store.js";
@@ -97,6 +98,8 @@ export interface Services {
   readonly geocoder: Geocoder;
   /** Background job placing scans that only name a place; started by main. */
   readonly places: PlaceResolver;
+  /** Background job naming the streets where couriers were; started by main. */
+  readonly courierAddresses: CourierAddresses;
   readonly settings: SettingsStore;
   readonly configSettings: ConfigSettings;
   readonly collages: CollageMaker;
@@ -508,6 +511,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     tiles,
     geocoder,
     places,
+    courierAddresses: new CourierAddresses({ db, geocoder, bus, clock, logger, presentation }),
     settings,
     configSettings,
     collages: new CollageMaker(path.join(deps.config.dataDir, "collages")),

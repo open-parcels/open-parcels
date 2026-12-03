@@ -1,5 +1,6 @@
 import type { Kysely } from "kysely";
 import type { Database } from "../db/schema.js";
+import { knownAddresses } from "../geo/courier-addresses.js";
 import type { Parcel, TimelineEntry } from "../domain/parcel.js";
 
 const EMPTY = {
@@ -56,7 +57,12 @@ export async function buildTimeline(
     if (placedAt === null) continue;
     entries.push({ ...EMPTY, at: placedAt, kind: "order", value: "ordered" });
   }
+  const positions = stored.flatMap(({ latitude, longitude }) =>
+    latitude === null || longitude === null ? [] : [{ latitude, longitude }],
+  );
+  const addressOf = await knownAddresses(db, positions);
   for (const row of stored) {
+    const { latitude, longitude } = row;
     entries.push({
       ...EMPTY,
       at: row.at,
@@ -64,8 +70,12 @@ export async function buildTimeline(
       value: row.value,
       text: row.message,
       stops_away: row.stops_away,
-      latitude: row.latitude,
-      longitude: row.longitude,
+      location:
+        latitude === null || longitude === null
+          ? null
+          : (addressOf({ latitude, longitude }) ?? null),
+      latitude,
+      longitude,
     });
   }
   for (const event of parcel.history) {

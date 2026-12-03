@@ -88,6 +88,8 @@ otherwise only to these:
 - **Address search** (Settings → Home location): the text you search for goes to the place search
   service, [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org) unless
   `OPENPARCELS_GEOCODING_URL` names another Nominatim-compatible one, only when you press *Find*.
+- **Courier addresses**: the courier's positions are looked up there too, for the street names in a
+  parcel's timeline.
 - **Background place lookup** (`OPENPARCELS_GEOCODING`, **off** by default): carrier events that
   name only a place ("Leipzig hub") are looked up on that service, so they can show on the map.
   Only those place names are sent, at most one a second, and each answer is cached. Turn it on

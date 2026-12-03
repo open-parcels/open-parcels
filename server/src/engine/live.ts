@@ -116,7 +116,52 @@ export class LiveTracker {
 
   start(): void {
     this.#stopped = false;
+    void this.restore().catch((error: unknown) => {
+      this.deps.logger.error({ err: error }, "Restoring courier positions failed.");
+    });
     this.wake();
+  }
+
+  /**
+   * After a restart, couriers on the road are shown where they were last, and their connections
+   * are polled at once: only a full poll brings what reading the courier map needs.
+   */
+  async restore(): Promise<void> {
+    const rows = await this.deps.db
+      .selectFrom("live_state")
+      .leftJoin("courier_positions", "courier_positions.parcel_id", "live_state.parcel_id")
+      .where("live_state.state", "in", ["en_route", "next_stop"])
+      .select([
+        "live_state.parcel_id",
+        "live_state.connection_id",
+        "live_state.position_at",
+        "courier_positions.latitude",
+        "courier_positions.longitude",
+      ])
+      .orderBy("courier_positions.id")
+      .execute();
+    const last = new Map(rows.map((row) => [row.parcel_id, row]));
+    for (const [parcelId, row] of last) {
+      const { latitude, longitude } = row;
+      if (latitude === null || longitude === null || this.#positions.has(parcelId)) continue;
+      this.#positions.set(parcelId, {
+        latitude,
+        longitude,
+        accuracy: null,
+        positionAt: row.position_at,
+      });
+    }
+    for (const connectionId of new Set(rows.map((row) => row.connection_id))) {
+      await this.deps.refreshConnection(connectionId);
+    }
+  }
+
+  /** Reads a parcel's courier map again although its session ended (asked for by hand). */
+  recheck(parcelId: string): void {
+    if (!onRoad(this.#sessions.get(parcelId))) this.#sessions.delete(parcelId);
+    const connectionId = this.#targets.get(parcelId)?.connectionId;
+    if (connectionId !== undefined) this.#failures.delete(connectionId);
+    if (this.#timer !== undefined && connectionId !== undefined) this.#schedule(0);
   }
 
   stop(): void {

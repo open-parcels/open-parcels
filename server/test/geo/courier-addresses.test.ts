@@ -1,0 +1,76 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { CourierAddresses } from "../../src/geo/courier-addresses.js";
+import { Geocoder, GeocodeError } from "../../src/geo/geocoder.js";
+import { RAW_PRESENTATION } from "../../src/parcels/repository.js";
+import { buildTimeline } from "../../src/parcels/timeline.js";
+import { createTestContext, type TestContext } from "../helpers.js";
+
+/* Made-up coordinates far from anywhere real. */
+const PLACE = { latitude: 10.5, longitude: 20.25 };
+
+let context: TestContext;
+beforeEach(async () => {
+  context = await createTestContext();
+});
+afterEach(async () => {
+  await context.close();
+});
+
+it("names the street where the courier was, asking once per place", async () => {
+  const { services, clock } = context;
+  const parcel = await services.parcels.create({
+    carrier: "dhl",
+    trackingNumber: "TEST0000000009",
+    direction: "receiving",
+    label: null,
+  });
+  const live = { parcel_id: parcel.id, kind: "live", value: "en_route", ...PLACE } as const;
+  const at = clock.now().toISOString();
+  await services.db
+    .insertInto("timeline_entries")
+    .values([
+      { ...live, at, stops_away: 5 },
+      { ...live, at, stops_away: 4 },
+    ])
+    .execute();
+  const addressAt = vi.fn(() => Promise.resolve<string | null>("Teststraße 1, Testtown, DE"));
+  const addresses = new CourierAddresses({
+    db: services.db,
+    geocoder: { addressAt },
+    bus: services.bus,
+    clock,
+    logger: services.logger,
+    presentation: RAW_PRESENTATION,
+  });
+
+  addressAt.mockRejectedValueOnce(new GeocodeError("away"));
+  expect(await addresses.runOnce()).toBe(0);
+  expect(await addresses.runOnce()).toBe(1);
+  expect(await addresses.runOnce()).toBe(0);
+  expect(addressAt).toHaveBeenCalledTimes(2);
+  const timeline = await buildTimeline(services.db, parcel);
+  expect(timeline.filter((entry) => entry.kind === "live").map((entry) => entry.location)).toEqual([
+    "Teststraße 1, Testtown, DE",
+    "Teststraße 1, Testtown, DE",
+  ]);
+});
+
+it("asks the reverse endpoint beside the search and writes the address short", async () => {
+  const asked: string[] = [];
+  const answers: unknown[] = [
+    { address: { road: "Teststraße", house_number: "1", town: "Testtown", country_code: "de" } },
+    { error: "Unable to geocode" },
+  ];
+  const geocoder = new Geocoder({
+    userAgent: () => "test",
+    endpoint: () => "https://geo.example.test/search",
+    sleep: () => Promise.resolve(),
+    fetchImpl: (url) => {
+      asked.push(String(url));
+      return Promise.resolve(Response.json(answers.shift()));
+    },
+  });
+  expect(await geocoder.addressAt(PLACE)).toBe("Teststraße 1, Testtown, DE");
+  expect(await geocoder.addressAt(PLACE)).toBeNull();
+  expect(asked[0]).toMatch(/^https:\/\/geo\.example\.test\/reverse\?lat=10\.5&lon=20\.25&/u);
+});

@@ -267,13 +267,14 @@ describe("live courier tracking", () => {
       .execute();
     // A tracker that starts empty, as after a restart.
     const { services } = context;
+    const refresh = vi.fn(() => Promise.resolve());
     const restarted = new LiveTracker({
       db: services.db,
       runner: services.runner,
       bus: services.bus,
       clock: services.clock,
       logger: services.logger,
-      refreshConnection: () => Promise.resolve(),
+      refreshConnection: refresh,
       presentation: {
         position: () => undefined,
         imagePath: () => null,
@@ -282,6 +283,10 @@ describe("live courier tracking", () => {
         providerName: (id) => id,
       },
     });
+    // The courier is shown where it was last until its map is read again.
+    await restarted.restore();
+    expect(restarted.position(parcelId)).toMatchObject(COURIER);
+    expect(refresh.mock.calls).toEqual([[connectionId]]);
     restarted.setTargets(other.id, []);
     // Ending a session takes a few local database calls; give the other connection's run time.
     await new Promise((resolve) => setTimeout(resolve, 50));
