@@ -26,33 +26,34 @@ export async function buildTimeline(
   db: Kysely<Database>,
   parcel: Parcel,
 ): Promise<TimelineEntry[]> {
-  const orderId = parcel.order?.id ?? null;
-  const [stored, order, returns] = await Promise.all([
+  const orderIds = parcel.orders.map((order) => order.id);
+  const [stored, orders, returns] = await Promise.all([
     db
       .selectFrom("timeline_entries")
       .selectAll()
       .where((eb) =>
-        orderId === null
+        orderIds.length === 0
           ? eb("parcel_id", "=", parcel.id)
-          : eb.or([eb("parcel_id", "=", parcel.id), eb("order_id", "=", orderId)]),
+          : eb.or([eb("parcel_id", "=", parcel.id), eb("order_id", "in", orderIds)]),
       )
       .orderBy("at")
       .orderBy("id")
       .execute(),
-    orderId === null
-      ? Promise.resolve(undefined)
-      : db.selectFrom("orders").select("placed_at").where("id", "=", orderId).executeTakeFirst(),
-    orderId === null
+    orderIds.length === 0
+      ? Promise.resolve([])
+      : db.selectFrom("orders").select("placed_at").where("id", "in", orderIds).execute(),
+    orderIds.length === 0
       ? Promise.resolve([])
       : db
           .selectFrom("returns")
           .select(["id", "status", "refund_status", "created_at", "updated_at"])
-          .where("order_id", "=", orderId)
+          .where("order_id", "in", orderIds)
           .execute(),
   ]);
   const entries: TimelineEntry[] = [];
-  const placedAt = order?.placed_at ?? null;
-  if (placedAt !== null) {
+  // Orders placed at the same time are one line.
+  for (const placedAt of new Set(orders.map((order) => order.placed_at))) {
+    if (placedAt === null) continue;
     entries.push({ ...EMPTY, at: placedAt, kind: "order", value: "ordered" });
   }
   for (const row of stored) {

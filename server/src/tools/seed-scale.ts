@@ -65,6 +65,7 @@ interface Writers {
   readonly orderItem: SQLite.Statement;
   readonly parcel: SQLite.Statement;
   readonly parcelConnection: SQLite.Statement;
+  readonly orderParcel: SQLite.Statement;
   readonly event: SQLite.Statement;
   readonly item: SQLite.Statement;
   readonly returnRow: SQLite.Statement;
@@ -86,7 +87,10 @@ function writers(sqlite: SQLite.Database): Writers {
       "insert into order_items (order_id, position, title, image_ref, quantity, price, currency, parcel_id) values (?, ?, ?, ?, 1, ?, 'EUR', ?)",
     ),
     parcel: sqlite.prepare(
-      "insert into parcels (id, carrier, tracking_number, direction, status, raw_status, delivered, delivered_at, expected_from, expected_to, pickup, label, order_id, first_seen_at, last_seen_at, updated_at, archived_at, status_at, lookup_state) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, 'found')",
+      "insert into parcels (id, carrier, tracking_number, direction, status, raw_status, delivered, delivered_at, expected_from, expected_to, pickup, label, first_seen_at, last_seen_at, updated_at, archived_at, status_at, lookup_state) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, 'found')",
+    ),
+    orderParcel: sqlite.prepare(
+      "insert into order_parcels (order_id, parcel_id) values (?, ?)",
     ),
     parcelConnection: sqlite.prepare(
       "insert into parcel_connections (parcel_id, connection_id, role, last_seen_at) values (?, ?, 'primary', ?)",
@@ -193,7 +197,6 @@ export function seedScale(sqlite: SQLite.Database, options: ScaleOptions): Scale
         expected,
         expected,
         next() < 0.3 ? `Scale parcel ${String(n)}` : null,
-        orderId,
         iso(first),
         iso(last),
         iso(last),
@@ -230,7 +233,10 @@ export function seedScale(sqlite: SQLite.Database, options: ScaleOptions): Scale
         );
       }
       counts.items += items;
-      if (orderId !== null) orderParcels.set(orderId, [...(orderParcels.get(orderId) ?? []), id]);
+      if (orderId !== null) {
+        w.orderParcel.run(orderId, id);
+        orderParcels.set(orderId, [...(orderParcels.get(orderId) ?? []), id]);
+      }
       counts.parcels += 1;
     }
     for (const [o, orderId] of orderIds.entries()) {

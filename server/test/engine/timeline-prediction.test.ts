@@ -81,9 +81,8 @@ describe("the parcel timeline", () => {
       })
       .execute();
     await context.services.db
-      .updateTable("parcels")
-      .set({ order_id: order })
-      .where("id", "=", id)
+      .insertInto("order_parcels")
+      .values({ order_id: order, parcel_id: id })
       .execute();
     await context.services.db
       .insertInto("timeline_entries")

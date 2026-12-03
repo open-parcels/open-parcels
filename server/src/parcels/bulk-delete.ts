@@ -2,6 +2,7 @@ import type { Kysely } from "kysely";
 import type { Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import { removeOrphanedAutoConnections } from "../engine/connections.js";
+import { parcelsOfOrder } from "../engine/order-parcels.js";
 import { appendEvent } from "../events/bus.js";
 import { parcelEventPayload } from "../events/payload.js";
 import { ParcelRepository, type Presentation } from "./repository.js";
@@ -48,16 +49,12 @@ export async function deleteOrders(
   ids: readonly string[],
 ): Promise<number> {
   for (const id of ids) {
-    const parcels = await trx
-      .selectFrom("parcels")
-      .select("id")
-      .where("order_id", "=", id)
-      .execute();
+    const parcelIds = await parcelsOfOrder(trx, id);
     await trx.deleteFrom("orders").where("id", "=", id).execute();
     await appendEvent(trx, clock, {
       type: "order.deleted",
       parcelId: null,
-      payload: { id, parcel_ids: parcels.map((row) => row.id) },
+      payload: { id, parcel_ids: parcelIds },
     });
   }
   return ids.length;

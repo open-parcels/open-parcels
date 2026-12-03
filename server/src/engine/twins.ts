@@ -311,18 +311,28 @@ export async function foldShippedLines(
     .where("parcel_connections.missing_since", "is not", null)
     .where("parcels.removed_at", "is", null)
     .where("parcels.delivered", "=", 0)
-    .where("parcels.order_id", "is not", null)
     .where("parcels.id", "not in", [...seen])
     .execute();
   if (gone.length === 0) return 0;
+  const links = await trx
+    .selectFrom("order_parcels as line")
+    .innerJoin("order_parcels as other", "other.order_id", "line.order_id")
+    .select(["line.parcel_id as line_id", "other.parcel_id as shipment_id"])
+    .where(
+      "line.parcel_id",
+      "in",
+      gone.map((row) => row.id),
+    )
+    .where("other.parcel_id", "in", [...seen])
+    .execute();
+  if (links.length === 0) return 0;
   const listed = await trx
     .selectFrom("parcels")
     .selectAll()
-    .where("id", "in", [...seen])
     .where(
-      "order_id",
+      "id",
       "in",
-      gone.map((row) => row.order_id ?? ""),
+      links.map((link) => link.shipment_id),
     )
     .execute();
   const titles = await titlesOf(
@@ -342,7 +352,7 @@ export async function foldShippedLines(
     if (others !== undefined) continue;
     const shipments = listed.filter(
       (parcel) =>
-        parcel.order_id === line.order_id &&
+        links.some((link) => link.line_id === line.id && link.shipment_id === parcel.id) &&
         [...own].every((title) => titles.get(parcel.id)?.has(title) === true),
     );
     const [target] = shipments;

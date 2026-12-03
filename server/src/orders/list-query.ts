@@ -26,17 +26,17 @@ export function orderPageQuery(
     else parcels.manual_status = 'delivered' end)`;
   const parcels = db
     .selectFrom("parcels")
-    .where("parcels.order_id", "is not", null)
+    .innerJoin("order_parcels", "order_parcels.parcel_id", "parcels.id")
     .where(parcelVisible)
     .select([
-      "parcels.order_id",
+      "order_parcels.order_id",
       sql<number>`count(*)`.as("total"),
       sql<number>`sum(${delivered})`.as("delivered"),
       sql<number>`sum(${status} not in ('registered', 'unknown'))`.as("shipped"),
       sql<number>`sum(not ${delivered} and ${status} in ('problem', 'returning'))`.as("trouble"),
       sql<number>`sum(parcels.archived_at is null)`.as("unarchived"),
     ])
-    .groupBy("parcels.order_id");
+    .groupBy("order_parcels.order_id");
 
   const total = sql<number>`coalesce(p.total, 0)`;
   const derived: RawBuilder<string> = sql`case

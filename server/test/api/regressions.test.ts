@@ -5,6 +5,7 @@ import { isPlausibleOrder } from "../../src/domain/order.js";
 import { repairOrderShops } from "../../src/engine/order-repair.js";
 import { orderOf } from "../../src/mail/interpret.js";
 import { FakeWorld, fakePost } from "../fakes/carriers.js";
+import { linkOrderParcel } from "../../src/engine/order-parcels.js";
 import { createTestContext, signIn, type TestContext } from "../helpers.js";
 
 /* Regressions found by a live end-to-end run. Every code, label and order number is made up. */
@@ -38,6 +39,11 @@ async function parcel(trackingNumber: string, columns: Record<string, string | n
       .execute();
   }
   return created.id;
+}
+
+/** Puts a parcel into an order. */
+async function link(orderId: string, parcelId: string): Promise<void> {
+  await linkOrderParcel(context.services.db, orderId, parcelId);
 }
 
 interface Entry {
@@ -209,7 +215,7 @@ describe("shop attribution", () => {
         updated_at: now,
       })
       .execute();
-    await parcel("00340434000000000207", { order_id: orderId, label: "example-shop.de" });
+    await link(orderId, await parcel("00340434000000000207", { label: "example-shop.de" }));
     expect(await repairOrderShops(context.services.db, context.clock)).toBe(1);
     expect(await repairOrderShops(context.services.db, context.clock)).toBe(0);
     const order = await context.services.db
@@ -263,10 +269,8 @@ describe("shop attribution", () => {
     const misfiled = await order("amazon", "1234567");
     await item(misfiled, 0, "Made-up kettle");
     await item(misfiled, 1, "Made-up mug");
-    const parcelId = await parcel("00340434000000000208", {
-      order_id: misfiled,
-      label: "example-shop.de",
-    });
+    const parcelId = await parcel("00340434000000000208", { label: "example-shop.de" });
+    await link(misfiled, parcelId);
     const now = context.clock.now().toISOString();
     const connectionId = crypto.randomUUID();
     await context.services.db
@@ -310,12 +314,8 @@ describe("shop attribution", () => {
     ]);
     const links = await db.selectFrom("order_connections").select("order_id").execute();
     expect(links).toEqual([{ order_id: twin }]);
-    const moved = await db
-      .selectFrom("parcels")
-      .select("order_id")
-      .where("id", "=", parcelId)
-      .executeTakeFirstOrThrow();
-    expect(moved.order_id).toBe(twin);
+    const moved = await db.selectFrom("order_parcels").selectAll().execute();
+    expect(moved).toEqual([{ order_id: twin, parcel_id: parcelId }]);
     const events = await db.selectFrom("outbox").select(["type", "payload"]).execute();
     const deleted = events.find((event) => event.type === "order.deleted");
     expect(JSON.parse(deleted?.payload ?? "{}")).toEqual({
@@ -329,17 +329,13 @@ describe("shop attribution", () => {
     await order("example-shop.de", "7654321", context.clock.now().toISOString());
     const misfiled = await order("amazon", "7654321");
     await item(misfiled, 0, "Made-up kettle");
-    const parcelId = await parcel("00340434000000000209", {
-      order_id: misfiled,
-      label: "example-shop.de",
-    });
+    const parcelId = await parcel("00340434000000000209", { label: "example-shop.de" });
+    await link(misfiled, parcelId);
     expect(await repairOrderShops(context.services.db, context.clock)).toBe(1);
-    const kept = await context.services.db
-      .selectFrom("parcels")
-      .select("order_id")
-      .where("id", "=", parcelId)
-      .executeTakeFirstOrThrow();
-    expect(kept.order_id).toBeNull();
+    const { db } = context.services;
+    expect(await db.selectFrom("order_parcels").selectAll().execute()).toEqual([]);
+    const kept = await db.selectFrom("parcels").select("id").where("id", "=", parcelId).execute();
+    expect(kept).toHaveLength(1);
     const types = await context.services.db.selectFrom("outbox").select("type").execute();
     expect(types.map((row) => row.type)).toContain("order.deleted");
   });

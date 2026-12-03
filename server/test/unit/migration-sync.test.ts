@@ -40,8 +40,9 @@ describe("migration 0027-sync-changes", () => {
       `.execute(db);
       expect(listed.rows).toEqual([
         { entity: "connection", entity_id: "c1", deleted: 0 },
-        { entity: "parcel", entity_id: "p1", deleted: 0 },
         { entity: "event", entity_id: "1", deleted: 0 },
+        // Listed again by 0039, which changed how parcels read.
+        { entity: "parcel", entity_id: "p1", deleted: 0 },
       ]);
       const event = await sql<{ updated_at: string }>`select updated_at from parcel_events`.execute(
         db,

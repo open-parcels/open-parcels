@@ -58,11 +58,17 @@ function Facts({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
       parcel.direction === "receiving" ? t.parcels.receiving : t.parcels.sending,
     ],
     [
-      t.parcels.order,
-      parcel.order === null ? null : (
-        <Link to="/orders/$orderId" params={{ orderId: parcel.order.id }}>
-          <ProviderName id={parcel.order.shop} /> {parcel.order.order_number}
-        </Link>
+      t.parcels.orders(parcel.orders.length),
+      parcel.orders.length === 0 ? null : (
+        <ul className="plain-list">
+          {parcel.orders.map((order) => (
+            <li key={order.id}>
+              <Link to="/orders/$orderId" params={{ orderId: order.id }}>
+                <ProviderName id={order.shop} /> {order.order_number}
+              </Link>
+            </li>
+          ))}
+        </ul>
       ),
     ],
     [t.parcels.columnUpdated, formatDateTime(parcel.updated_at)],
@@ -272,12 +278,14 @@ function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
 export function otherOrderItems<Line extends { title: string; parcel_id: string | null }>(parcel: {
   readonly id: string;
   readonly items: readonly { title: string }[];
-  readonly order: { readonly items: readonly Line[] } | null;
+  readonly orders: readonly { readonly items: readonly Line[] }[];
 }): Line[] {
   const own = new Set(parcel.items.map((item) => item.title));
-  return (parcel.order?.items ?? []).filter((line) =>
-    line.parcel_id === null ? !own.has(line.title) : line.parcel_id !== parcel.id,
-  );
+  return parcel.orders
+    .flatMap((order) => order.items)
+    .filter((line) =>
+      line.parcel_id === null ? !own.has(line.title) : line.parcel_id !== parcel.id,
+    );
 }
 
 function Items({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {

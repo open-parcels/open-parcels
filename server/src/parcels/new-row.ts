@@ -27,7 +27,6 @@ export function newParcelRow(parcel: NewParcel, columns: Partial<Columns> = {}):
     delivered: 0,
     pickup: 0,
     label: null,
-    order_id: null,
     manual_status: null,
     first_seen_at: parcel.now,
     last_seen_at: parcel.now,

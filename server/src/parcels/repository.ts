@@ -30,12 +30,19 @@ export function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<str
   return groups;
 }
 
+/** An item of a parcel's own list, with the order it came from. */
+interface OwnItem {
+  readonly orderId: string | null;
+  readonly item: Item;
+}
+
 interface Related {
   history: Map<string, HistoryEntry[]>;
-  items: Map<string, Item[]>;
+  items: Map<string, OwnItem[]>;
   live: Map<string, Live>;
   connections: Map<string, Parcel["connections"]>;
-  orders: Map<string, OrderInfo>;
+  /** Each parcel's orders, oldest first. */
+  orders: Map<string, OrderInfo[]>;
   listedBy: Map<string, Set<string>>;
   places: Map<string, Parcel["location"]>;
 }
@@ -134,7 +141,7 @@ function currentLocation(live: Live | null, lastScan: Parcel["location"]): Parce
 function buildOrders(
   orders: readonly { id: string; shop: string; order_number: string }[],
   lines: readonly OrderItemRow[],
-  sizes: readonly { order_id: string | null; count: number }[],
+  sizes: readonly { order_id: string; count: number }[],
   imagePath: (ref: string | null) => string | null,
 ): Map<string, OrderInfo> {
   const linesByOrder = groupBy(lines, (line) => line.order_id);
@@ -162,22 +169,38 @@ function buildOrders(
 }
 
 /**
- * What is in a parcel: its own item list; else the order lines linked to it; else, for an order
- * with only this parcel, every order line.
+ * What one order has in a parcel, when the parcel's own list has nothing from it: the order's lines
+ * linked to the parcel; else, for an order with only this parcel, every line.
  */
-function itemsOf(parcelId: string, own: Item[], order: OrderInfo | undefined): Item[] {
-  if (own.length > 0 || order === undefined) return own;
-  const strip = (line: OrderItem): Item => ({
+function linesIn(parcelId: string, order: OrderInfo): Item[] {
+  const linked = order.items.filter((line) => line.parcel_id === parcelId);
+  const lines = linked.length > 0 || order.parcels !== 1 ? linked : order.items;
+  return lines.map((line) => ({
     title: line.title,
     image_url: line.image_url,
     url: line.url,
     quantity: line.quantity,
     price: line.price,
     currency: line.currency,
+  }));
+}
+
+/** What is in a parcel, order by order; items no order is known for come last. */
+function itemsOf(
+  parcelId: string,
+  own: readonly OwnItem[],
+  orders: readonly OrderInfo[],
+): Item[] {
+  const unfiled = own.filter(
+    (entry) => !orders.some((order) => order.id === entry.orderId),
+  );
+  const perOrder = orders.flatMap((order) => {
+    const listed = own.filter((entry) => entry.orderId === order.id);
+    if (listed.length > 0) return listed.map((entry) => entry.item);
+    // One order and a plain list of titles (an email's): the list is that order's.
+    return orders.length === 1 && unfiled.length > 0 ? [] : linesIn(parcelId, order);
   });
-  const linked = order.items.filter((line) => line.parcel_id === parcelId);
-  if (linked.length > 0) return linked.map(strip);
-  return order.parcels === 1 ? order.items.map(strip) : [];
+  return [...perOrder, ...unfiled.map((entry) => entry.item)];
 }
 
 /** Reads parcels in the normalised shape, loading related rows in one query per table. */
@@ -244,17 +267,16 @@ export class ParcelRepository {
     if (orderIds.length === 0) return [];
     const rows = await this.db
       .selectFrom("parcels")
-      .selectAll()
-      .where("order_id", "in", orderIds)
+      .innerJoin("order_parcels", "order_parcels.parcel_id", "parcels.id")
+      .selectAll("parcels")
+      .select("order_parcels.order_id")
+      .where("order_parcels.order_id", "in", orderIds)
       .where(parcelVisible)
-      .orderBy("first_seen_at")
-      .orderBy("id")
+      .orderBy("parcels.first_seen_at")
+      .orderBy("parcels.id")
       .execute();
     const related = await this.#loadRelated(rows, false);
-    return rows.map((row) => ({
-      orderId: row.order_id ?? "",
-      parcel: this.#toParcel(row, related),
-    }));
+    return rows.map((row) => ({ orderId: row.order_id, parcel: this.#toParcel(row, related) }));
   }
 
   async findIdByTrackingNumber(
@@ -270,9 +292,21 @@ export class ParcelRepository {
     return row?.id;
   }
 
+  /** The parcels' orders, oldest first; deleted ones are left out. */
+  #orderLinks(ids: readonly string[]): Promise<{ parcel_id: string; order_id: string }[]> {
+    return this.db
+      .selectFrom("order_parcels")
+      .innerJoin("orders", "orders.id", "order_parcels.order_id")
+      .select(["order_parcels.parcel_id", "order_parcels.order_id"])
+      .where("order_parcels.parcel_id", "in", ids)
+      .where("orders.deleted_at", "is", null)
+      .orderBy("orders.placed_at")
+      .orderBy("orders.order_number")
+      .execute();
+  }
+
   async #loadRelated(rows: readonly ParcelRow[], withHistory: boolean): Promise<Related> {
     const ids = rows.map((row) => row.id);
-    const orderIds = rows.map((row) => row.order_id).filter((id): id is string => id !== null);
     if (ids.length === 0) {
       return {
         history: new Map(),
@@ -284,6 +318,8 @@ export class ParcelRepository {
         places: new Map(),
       };
     }
+    const links = await this.#orderLinks(ids);
+    const orderIds = [...new Set(links.map((link) => link.order_id))];
     const [events, placed, items, live, connections, orders, orderItems, orderSizes] =
       await Promise.all([
         withHistory
@@ -346,7 +382,7 @@ export class ParcelRepository {
         orderIds.length === 0
           ? Promise.resolve([])
           : this.db
-              .selectFrom("parcels")
+              .selectFrom("order_parcels")
               .select((eb) => ["order_id", eb.fn.countAll<number>().as("count")])
               .where("order_id", "in", orderIds)
               .groupBy("order_id")
@@ -383,17 +419,20 @@ export class ParcelRepository {
         });
       }
     }
-    const itemMap = new Map<string, Item[]>();
+    const itemMap = new Map<string, OwnItem[]>();
     for (const [parcelId, list] of groupBy(items, (item) => item.parcel_id)) {
       itemMap.set(
         parcelId,
         list.map((item) => ({
-          title: item.title,
-          image_url: this.presentation.imagePath(item.image_ref),
-          url: item.url,
-          quantity: item.quantity,
-          price: item.price,
-          currency: item.currency,
+          orderId: item.order_id,
+          item: {
+            title: item.title,
+            image_url: this.presentation.imagePath(item.image_ref),
+            url: item.url,
+            quantity: item.quantity,
+            price: item.price,
+            currency: item.currency,
+          },
         })),
       );
     }
@@ -455,15 +494,20 @@ export class ParcelRepository {
       items: itemMap,
       live: liveMap,
       connections: connectionMap,
-      orders: orderMap,
+      orders: new Map(
+        [...groupBy(links, (link) => link.parcel_id)].map(([id, list]) => [
+          id,
+          list.flatMap((link) => orderMap.get(link.order_id) ?? []),
+        ]),
+      ),
       listedBy,
       places,
     };
   }
 
   #toParcel(row: ParcelRow, related: Related): Parcel {
-    const order = row.order_id === null ? undefined : related.orders.get(row.order_id);
-    const items = itemsOf(row.id, related.items.get(row.id) ?? [], order);
+    const orders = related.orders.get(row.id) ?? [];
+    const items = itemsOf(row.id, related.items.get(row.id) ?? [], orders);
     const carrierStatus = statusOrUnknown(row.status);
     const manual = parseStatus(row.manual_status);
     const carrierDelivered = row.delivered === 1;
@@ -506,15 +550,12 @@ export class ParcelRepository {
         related.places.get(row.id) ?? null,
       ),
       last_scan: related.places.get(row.id) ?? null,
-      order:
-        order === undefined
-          ? null
-          : {
-              shop: order.shop,
-              order_number: order.order_number,
-              items: order.items,
-              id: order.id,
-            },
+      orders: orders.map((order) => ({
+        shop: order.shop,
+        order_number: order.order_number,
+        items: order.items,
+        id: order.id,
+      })),
       connections: related.connections.get(row.id) ?? [],
       // Another connection of the same carrier (an account, or the shop that is also the carrier,
       // as Amazon) listing the parcel means the carrier found it, whatever its public tracking

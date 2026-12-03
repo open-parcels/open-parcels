@@ -2,6 +2,7 @@ import type { Kysely, Selectable } from "kysely";
 import { isoNow, type Clock } from "../clock.js";
 import type { Database, OrderTable } from "../db/schema.js";
 import { orderVisible } from "../db/visibility.js";
+import { parcelsOfOrder } from "../engine/order-parcels.js";
 import {
   orderArchivedAt,
   orderStatus,
@@ -230,11 +231,16 @@ export class OrderService {
     const now = isoNow(this.clock);
     await this.db.transaction().execute(async (trx) => {
       await trx.deleteFrom("order_items").where("order_id", "=", id).execute();
-      await trx
-        .updateTable("parcels")
-        .set({ order_id: null, updated_at: now })
-        .where("order_id", "=", id)
-        .execute();
+      const parcelIds = await parcelsOfOrder(trx, id);
+      if (parcelIds.length > 0) {
+        await trx
+          .updateTable("parcels")
+          .set({ updated_at: now })
+          .where("id", "in", parcelIds)
+          .execute();
+      }
+      await trx.deleteFrom("order_parcels").where("order_id", "=", id).execute();
+      await trx.updateTable("items").set({ order_id: null }).where("order_id", "=", id).execute();
       await trx
         .updateTable("orders")
         .set({ deleted_at: now, updated_at: now })

@@ -9,6 +9,7 @@ import { isPlausibleOrder, shopFromDomain } from "../domain/order.js";
 import type { ParcelStatus } from "../domain/parcel.js";
 import { normaliseTrackingNumber } from "../engine/tracking-number.js";
 import { BUILTIN_CARRIERS } from "../engine/builtin-carriers.js";
+import { linkOrderParcel } from "../engine/order-parcels.js";
 import { linkUntrackedParcels, trackingConnectionIn } from "../engine/linking.js";
 import { ProviderRegistry } from "../engine/registry.js";
 import { secretAad } from "../engine/connections.js";
@@ -269,7 +270,6 @@ async function importParcels(
             expected_to: delivered ? null : toIso(row["estimated_delivery_end"]),
             pickup: status === "at_pickup_point" ? 1 : 0,
             label: text(row["name"]),
-            order_id: order?.id ?? null,
             // A status the user set by hand stays theirs.
             manual_status: row["is_manual_status"] === 1 ? status : null,
             first_seen_at: toIso(row["added_at"]) ?? now,
@@ -277,6 +277,8 @@ async function importParcels(
         ),
       )
       .execute();
+    const orderId = order?.id ?? null;
+    if (orderId !== null) await linkOrderParcel(trx, orderId, id);
     ids.set(String(row["id"]), id);
     counters.parcels += 1;
   }

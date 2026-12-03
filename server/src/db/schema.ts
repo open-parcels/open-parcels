@@ -138,7 +138,6 @@ interface ParcelTable {
   receiver: string | null;
   weight_kg: number | null;
   label: string | null;
-  order_id: string | null;
   manual_status: string | null;
   /** When the owner set `manual_status`. See migration 0016. */
   manual_at: ColumnType<Timestamp | null, Timestamp | null | undefined>;
@@ -164,6 +163,12 @@ interface ParcelTable {
   lookup_since: ColumnType<Timestamp | null, Timestamp | null | undefined>;
   /** When a carrier was last asked about the code. */
   lookup_checked_at: ColumnType<Timestamp | null, Timestamp | null | undefined>;
+}
+
+/** Which orders a parcel carries items of. See 0039. */
+interface OrderParcelTable {
+  order_id: string;
+  parcel_id: string;
 }
 
 interface ParcelConnectionTable {
@@ -260,6 +265,8 @@ interface ParcelRawTable {
 interface ItemTable {
   id: Generated<number>;
   parcel_id: string;
+  /** The order the item came from; null when none is known. See 0039. */
+  order_id: ColumnType<string | null, string | null | undefined>;
   position: number;
   title: string;
   image_ref: string | null;
@@ -456,6 +463,7 @@ export interface Database {
   connections: ConnectionTable;
   orders: OrderTable;
   parcels: ParcelTable;
+  order_parcels: OrderParcelTable;
   parcel_connections: ParcelConnectionTable;
   order_connections: OrderConnectionTable;
   returns: ReturnTable;

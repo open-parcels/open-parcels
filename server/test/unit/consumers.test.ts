@@ -39,7 +39,7 @@ function parcelEvent(type: OutboxEvent["type"], status: string, seq = 1): Outbox
         tracking_number: "ABC123",
         carrier: "dhl",
         items: [{ title: "Desk lamp" }],
-        order: { shop: "Example Shop" },
+        orders: [{ shop: "Example Shop" }],
         pickup_point: null,
         expected_from: null,
         expected_to: null,

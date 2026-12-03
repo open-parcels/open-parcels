@@ -141,3 +141,42 @@ describe("an order's lines that ship", () => {
     expect(lines).toEqual([{ title: "Socks", external_id: "line-1", parcel_id: shipment?.id }]);
   });
 });
+
+describe("several orders shipped in one parcel", () => {
+  const shipment = (orderNumber: string, titles: readonly string[]) =>
+    snapshot({
+      carrier: "fakeshop",
+      trackingNumber: "SHARED0001",
+      status: "in_transit",
+      rawStatus: "Shipped",
+      externalRef: `${orderNumber}/SHARED`,
+      items: titles.map(item),
+      orderItems: titles.map(item),
+      order: { shop: "fakeshop", orderNumber, placedAt: null },
+    });
+
+  it("keeps every order's items in the parcel, and the parcel in every order", async () => {
+    const lamps = shipment("ORDER-7", ["Lamps", "Siren"]);
+    const shaver = shipment("ORDER-8", ["Shaver head"]);
+    shop.listing = [lamps, shaver];
+    await run();
+    // Reported again in another order: nothing moves.
+    shop.listing = [shaver, lamps];
+    const [row, ...others] = await run();
+    expect(others).toEqual([]);
+    const parcel = await context.services.parcels.repository.get(row?.id ?? "");
+    expect(parcel?.orders.map((order) => order.order_number)).toEqual(["ORDER-7", "ORDER-8"]);
+    expect(parcel?.items.map((entry) => entry.title)).toEqual(["Lamps", "Siren", "Shaver head"]);
+    const { orders } = await context.services.orders.list({ view: "all", limit: 10, offset: 0 });
+    expect(orders.map((order) => order.parcels.map((entry) => entry.id))).toEqual([
+      [parcel?.id],
+      [parcel?.id],
+    ]);
+    expect(new Set(orders.map((order) => order.status))).toEqual(new Set(["shipped"]));
+
+    const first = orders.find((order) => order.order_number === "ORDER-7");
+    await context.services.orders.delete(first?.id ?? "");
+    const left = await context.services.parcels.repository.get(row?.id ?? "");
+    expect(left?.orders.map((order) => order.order_number)).toEqual(["ORDER-8"]);
+  });
+});

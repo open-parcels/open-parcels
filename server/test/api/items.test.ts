@@ -55,7 +55,7 @@ interface ParcelBody {
   tracking_number: string;
   display_name: string;
   items: { title: string }[];
-  order: { order_number: string; items: { title: string; parcel_id: string | null }[] } | null;
+  orders: { order_number: string; items: { title: string; parcel_id: string | null }[] }[];
 }
 
 async function parcel(trackingNumber: string): Promise<ParcelBody> {
@@ -73,8 +73,8 @@ describe("items on orders and parcels", () => {
   it("lists the whole order, links lines to their parcel and keeps unplaced ones on the order", async () => {
     const lamp = await parcel("DEMO0000000002");
     expect(lamp.items.map((item) => item.title)).toEqual(["Desk lamp"]);
-    expect(lamp.order?.order_number).toBe("DEMO-1001");
-    const lines = lamp.order?.items ?? [];
+    expect(lamp.orders[0]?.order_number).toBe("DEMO-1001");
+    const lines = lamp.orders[0]?.items ?? [];
     expect(lines.map((line) => line.title)).toEqual([
       "Coffee mug, blue",
       "Tea towel",
@@ -105,7 +105,7 @@ describe("items on orders and parcels", () => {
 
   it("gives an order line without a picture its parcel's picture, for the order's picture", async () => {
     const lamp = await parcel("DEMO0000000002");
-    const orderId = (lamp.order as { id?: string } | null)?.id ?? "";
+    const orderId = (lamp.orders[0] as { id?: string } | undefined)?.id ?? "";
     // An order mail names the items without pictures; the shop's parcel has them.
     await context.services.db.updateTable("order_items").set({ image_ref: null }).execute();
     const order = (await app.inject({ url: `/api/v1/orders/${orderId}`, headers })).json<{

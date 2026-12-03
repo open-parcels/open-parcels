@@ -101,23 +101,42 @@ export async function foldParcel(
     .set({ parcel_id: target.id })
     .where("parcel_id", "=", duplicate.id)
     .execute();
-  const targetItems = await trx
+  await trx
+    .insertInto("order_parcels")
+    .columns(["order_id", "parcel_id"])
+    .expression((eb) =>
+      eb
+        .selectFrom("order_parcels")
+        .select(["order_id", eb.val(target.id).as("parcel_id")])
+        .where("parcel_id", "=", duplicate.id),
+    )
+    .onConflict((oc) => oc.doNothing())
+    .execute();
+  // The target's own lists win, order by order; what only the duplicate knew moves over.
+  const known = await trx
     .selectFrom("items")
-    .select("id")
+    .select("order_id")
+    .distinct()
     .where("parcel_id", "=", target.id)
-    .executeTakeFirst();
-  if (targetItems === undefined) {
-    await trx
-      .updateTable("items")
-      .set({ parcel_id: target.id })
-      .where("parcel_id", "=", duplicate.id)
-      .execute();
-  }
+    .execute();
+  const orders = known.flatMap((row) => row.order_id ?? []);
+  await trx
+    .updateTable("items")
+    .set({ parcel_id: target.id })
+    .where("parcel_id", "=", duplicate.id)
+    .where((eb) =>
+      known.length === 0
+        ? eb.lit(true)
+        : eb.and([
+            eb("order_id", "is not", null),
+            ...(orders.length === 0 ? [] : [eb("order_id", "not in", orders)]),
+          ]),
+    )
+    .execute();
   const manualFromTarget = target.manual_status !== null;
   await trx
     .updateTable("parcels")
     .set({
-      order_id: target.order_id ?? duplicate.order_id,
       label: target.label ?? duplicate.label,
       delivery_photo_ref: target.delivery_photo_ref ?? duplicate.delivery_photo_ref,
       manual_status: manualFromTarget ? target.manual_status : duplicate.manual_status,

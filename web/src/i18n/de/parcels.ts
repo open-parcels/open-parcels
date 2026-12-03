@@ -54,7 +54,7 @@ export const parcels: Messages["parcels"] = {
   direction: "Richtung",
   receiving: "Empfang",
   sending: "Versand",
-  order: "Bestellung",
+  orders: (count) => (count > 1 ? "Bestellungen" : "Bestellung"),
   details: "Details",
   carrierPage: "Seite des Paketdiensts",
   openOnCarrierSite: "Beim Paketdienst öffnen",

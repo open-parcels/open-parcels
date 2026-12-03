@@ -77,7 +77,7 @@ describe("orders API", () => {
       url: `/api/v1/parcels/${order.parcels[0]?.id ?? ""}`,
       headers,
     });
-    expect(parcel.json<{ order: { id: string } }>().order.id).toBe(order.id);
+    expect(parcel.json<{ orders: { id: string }[] }>().orders[0]?.id).toBe(order.id);
   });
 
   it("archives automatically once every parcel is archived", async () => {
@@ -133,12 +133,12 @@ describe("orders API", () => {
     const parcelId = order.parcels[0]?.id ?? "";
     const parcel = await app.inject({ url: `/api/v1/parcels/${parcelId}`, headers });
     expect(parcel.statusCode).toBe(200);
-    expect(parcel.json<{ order: unknown }>().order).toBeNull();
+    expect(parcel.json<{ orders: unknown }>().orders).toEqual([]);
 
     await context.services.runner.run(shopConnection);
     expect((await list("all")).map((entry) => entry.order_number)).not.toContain("DEMO-1001");
     const again = await app.inject({ url: `/api/v1/parcels/${parcelId}`, headers });
-    expect(again.json<{ order: unknown }>().order).toBeNull();
+    expect(again.json<{ orders: unknown }>().orders).toEqual([]);
   });
 
   it("pages a view one order at a time, built and sorted as the whole list (OP-063)", async () => {

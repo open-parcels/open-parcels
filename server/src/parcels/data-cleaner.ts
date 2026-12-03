@@ -55,9 +55,9 @@ export class DataCleaner {
           eb.not(
             eb.exists(
               eb
-                .selectFrom("parcels")
-                .select("parcels.id")
-                .whereRef("parcels.order_id", "=", "orders.id"),
+                .selectFrom("order_parcels")
+                .select("order_parcels.parcel_id")
+                .whereRef("order_parcels.order_id", "=", "orders.id"),
             ),
           ),
         ),

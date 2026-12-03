@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ORDER_VIEWS, inView, type Order } from "../../src/domain/order-lifecycle.js";
+import { linkOrderParcel } from "../../src/engine/order-parcels.js";
 import { newParcelRow } from "../../src/parcels/new-row.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
@@ -63,12 +64,13 @@ describe("the order list's SQL page", () => {
       for (let p = 0; p < parcels; p += 1) {
         const status = pick(PARCEL_STATUSES);
         const manual = next() < 0.15 ? pick(PARCEL_STATUSES) : null;
+        const parcelId = crypto.randomUUID();
         await db
           .insertInto("parcels")
           .values(
             newParcelRow(
               {
-                id: crypto.randomUUID(),
+                id: parcelId,
                 carrier: "example",
                 trackingNumber: `T${String(n)}X${String(p)}`,
                 direction: "receiving",
@@ -78,12 +80,12 @@ describe("the order list's SQL page", () => {
                 status,
                 delivered: status === "delivered" ? 1 : 0,
                 manual_status: manual,
-                order_id: id,
                 archived_at: next() < 0.4 ? day(-Math.floor(next() * 10)) : null,
               },
             ),
           )
           .execute();
+        await linkOrderParcel(db, id, parcelId);
       }
     }
     const all: Order[] = [];

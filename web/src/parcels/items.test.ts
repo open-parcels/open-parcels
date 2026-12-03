@@ -15,7 +15,7 @@ describe("the order's other items on a parcel (OP-151)", () => {
     const parcel = {
       id: OWN,
       items: [cable],
-      order: { items: [cable, item("Test cable", OTHER)] },
+      orders: [{ items: [cable, item("Test cable", OTHER)] }],
     };
     expect(otherOrderItems(parcel)).toEqual([item("Test cable", OTHER)]);
   });
@@ -24,7 +24,7 @@ describe("the order's other items on a parcel (OP-151)", () => {
     const parcel = {
       id: OWN,
       items: [item("Test lamp", OWN)],
-      order: { items: [item("Test lamp", null), item("Test plug", null)] },
+      orders: [{ items: [item("Test lamp", null), item("Test plug", null)] }],
     };
     expect(otherOrderItems(parcel)).toEqual([item("Test plug", null)]);
   });

@@ -2,6 +2,14 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Breaking: a parcel can carry items of several orders
+
+Amazon ships several orders in one parcel ("2 orders in this shipment"); open-parcels kept one order
+per parcel, so the others' items were missing from it. Orders and parcels are now linked
+many-to-many (`order_parcels`, migration 0039), each item in a parcel names its order, and both order
+pages show the parcel. API: a parcel's `order` is now the list `orders`. The Home Assistant
+integration needs 0.13.0.
+
 ### New: installed providers and consumers run
 
 A provider or consumer from a git repository (or an uploaded `.opp` file) now runs, each in a

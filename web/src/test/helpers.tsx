@@ -106,7 +106,7 @@ export function parcel(overrides: Partial<Parcel> = {}): Parcel {
     live: null,
     location: null,
     last_scan: null,
-    order: null,
+    orders: [],
     connections: [],
     lookup: { state: "found", since: null, checked_at: null },
     first_seen_at: "2026-11-01T10:00:00.000Z",

@@ -54,7 +54,7 @@ describe("demo courier and demo shop", () => {
     expect(new Set([...now.values()].map((parcel) => parcel.status))).toEqual(
       new Set(["registered"]),
     );
-    expect(new Set([...now.values()].map((parcel) => parcel.order?.order_number))).toEqual(
+    expect(new Set([...now.values()].map((parcel) => parcel.orders[0]?.order_number))).toEqual(
       new Set(["DEMO-1001", "DEMO-1002"]),
     );
     expect(now.get("DEMO0000000001")?.items).toHaveLength(2);

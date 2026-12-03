@@ -279,7 +279,7 @@ describe("hand-off between a shop and a carrier", () => {
       carrier: "fakepost",
       tracking_number: "FP0009",
       status: "out_for_delivery",
-      order: { shop: "fakeshop" },
+      orders: [{ shop: "fakeshop" }],
       items: [{ title: "Example widget" }],
     });
     // Pictures are served through the image proxy; the remote address never reaches clients or events.

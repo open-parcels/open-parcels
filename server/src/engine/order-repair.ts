@@ -3,6 +3,7 @@ import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import { isPlausibleOrder, shopFromDomain } from "../domain/order.js";
 import { appendEvent } from "../events/bus.js";
+import { linkOrderParcel, parcelsOfOrder } from "./order-parcels.js";
 
 /**
  * Removes the misfiled order `id`, firing `order.deleted` with `merged_into`. With a twin
@@ -16,13 +17,17 @@ async function mergeOrderInto(
   into: string | null,
 ): Promise<void> {
   const now = isoNow(clock);
-  const parcels = await trx.selectFrom("parcels").select("id").where("order_id", "=", id).execute();
-  await trx
-    .updateTable("parcels")
-    .set({ order_id: into, updated_at: now })
-    .where("order_id", "=", id)
-    .execute();
+  const parcelIds = await parcelsOfOrder(trx, id);
+  if (parcelIds.length > 0) {
+    await trx
+      .updateTable("parcels")
+      .set({ updated_at: now })
+      .where("id", "in", parcelIds)
+      .execute();
+  }
   if (into !== null) {
+    for (const parcelId of parcelIds) await linkOrderParcel(trx, into, parcelId);
+    await trx.updateTable("items").set({ order_id: into }).where("order_id", "=", id).execute();
     const last = await trx
       .selectFrom("order_items")
       .select((eb) => eb.fn.max("position").as("position"))
@@ -56,7 +61,7 @@ async function mergeOrderInto(
   await appendEvent(trx, clock, {
     type: "order.deleted",
     parcelId: null,
-    payload: { id, parcel_ids: parcels.map((row) => row.id), merged_into: into },
+    payload: { id, parcel_ids: parcelIds, merged_into: into },
   });
 }
 
@@ -82,8 +87,9 @@ export async function repairOrderShops(db: Kysely<Database>, clock: Clock): Prom
       }
       const labels = await trx
         .selectFrom("parcels")
-        .select("label")
-        .where("order_id", "=", order.id)
+        .innerJoin("order_parcels", "order_parcels.parcel_id", "parcels.id")
+        .select("parcels.label")
+        .where("order_parcels.order_id", "=", order.id)
         .execute();
       const named = new Set(
         labels.map((row) => shopFromDomain(row.label)).filter((shop) => shop !== null),

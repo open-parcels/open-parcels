@@ -61,10 +61,13 @@ function withSearch(query: ParcelQuery, search: string): ParcelQuery {
         or ${like(EFFECTIVE_STATUS)}
         or exists (select 1 from items where items.parcel_id = parcels.id
           and ${like(sql`items.title`)})
-        or exists (select 1 from orders where orders.id = parcels.order_id
+        or exists (select 1 from order_parcels join orders on orders.id = order_parcels.order_id
+          where order_parcels.parcel_id = parcels.id
           and (${like(sql`orders.order_number`)} or ${like(sql`orders.shop`)}
             or ${like(sql`orders.label`)}))
-        or exists (select 1 from order_items where order_items.order_id = parcels.order_id
+        or exists (select 1 from order_parcels
+          join order_items on order_items.order_id = order_parcels.order_id
+          where order_parcels.parcel_id = parcels.id
           and ${like(sql`order_items.title`)}))`,
     );
   }

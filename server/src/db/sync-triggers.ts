@@ -38,12 +38,17 @@ const EMBEDDED: readonly { table: string; entity: string; key: string }[] = [
   { table: "parcel_connections", entity: "parcel", key: "parcel_id" },
   { table: "live_state", entity: "parcel", key: "parcel_id" },
   { table: "order_items", entity: "order", key: "order_id" },
+  // An order's lines are shown inside the parcels that carry them.
+  { table: "order_items", entity: "parcel", key: "parcel_id" },
+  { table: "order_parcels", entity: "order", key: "order_id" },
+  { table: "order_parcels", entity: "parcel", key: "parcel_id" },
   { table: "order_connections", entity: "order", key: "order_id" },
   { table: "return_items", entity: "return", key: "return_id" },
   { table: "return_connections", entity: "return", key: "return_id" },
-  // An order's status follows its parcels.
-  { table: "parcels", entity: "order", key: "order_id" },
 ];
+
+/** An order's status follows its parcels. */
+const PARCELS_OF_ORDER = "select order_id as id from order_parcels where parcel_id = new.id";
 
 /** Marks the entities whose ids `select` returns (one column, `id`) as changed or deleted. */
 function mark(entity: string, select: string, deleted: 0 | 1): string {
@@ -87,6 +92,8 @@ async function triggersFor(db: Kysely<unknown>): Promise<string[]> {
   }
   for (const { table, entity, key } of EMBEDDED) {
     const cols = await columns(db, table);
+    // An older migration creates the triggers before a newer one creates this table.
+    if (!cols.includes(key)) continue;
     const prefix = `sync_${table}_${entity}`;
     statements.push(
       `create trigger ${prefix}_insert after insert on ${table} begin
@@ -97,6 +104,14 @@ async function triggersFor(db: Kysely<unknown>): Promise<string[]> {
       end`,
       `create trigger ${prefix}_delete after delete on ${table} begin
         ${mark(entity, `select old.${key} as id`, 0)}
+      end`,
+    );
+  }
+  if ((await columns(db, "order_parcels")).length > 0) {
+    const cols = await columns(db, "parcels");
+    statements.push(
+      `create trigger sync_parcels_order_update after update on parcels when ${changed(cols)} begin
+        ${mark("order", PARCELS_OF_ORDER, 0)}
       end`,
     );
   }

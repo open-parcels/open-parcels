@@ -213,7 +213,7 @@ describe("orders page", () => {
       [`GET /api/v1/parcels/${PARCEL_ID}`]: () => ({
         body: parcelDetail({
           id: PARCEL_ID,
-          order: { id: ORDER_ID, shop: "demo_shop", order_number: "DEMO-1001", items: [] },
+          orders: [{ id: ORDER_ID, shop: "demo_shop", order_number: "DEMO-1001", items: [] }],
         }),
       }),
     });

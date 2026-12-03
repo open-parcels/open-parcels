@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { newParcelRow } from "../parcels/new-row.js";
-import type { Kysely, Transaction } from "kysely";
+import type { ExpressionBuilder, Kysely, Transaction } from "kysely";
+import { linkOrderParcel } from "./order-parcels.js";
 import type { Logger } from "pino";
 import { addMs, isoNow, type Clock } from "../clock.js";
 import type { Database, ParcelRow, ConnectionRow } from "../db/schema.js";
@@ -510,7 +511,6 @@ export class Reconciler {
             },
             {
               ...stateColumns(after),
-              order_id: orderId,
               imported_at: importedAt,
               archived_at: archived ? now : null,
             },
@@ -524,7 +524,6 @@ export class Reconciler {
           ...stateColumns(after),
           // Found by its listing under a new number: the parcel takes the number it has now.
           tracking_number: key.trackingNumber,
-          order_id: orderId ?? existing.order_id,
           last_seen_at: now,
           updated_at: now,
           removed_at: null,
@@ -537,10 +536,12 @@ export class Reconciler {
       connectionId: connection.id,
       connectionKind: connection.kind,
       role,
+      orderId,
       snapshot,
       now,
     });
     if (orderId !== null) {
+      await linkOrderParcel(trx, orderId, parcelId);
       await writeOrderItems(trx, orderId, parcelId, snapshot);
     }
 
@@ -615,11 +616,13 @@ export class Reconciler {
       connectionId: string;
       connectionKind: ConnectionRow["kind"];
       role: "primary" | "handoff" | "mail";
+      /** The order this report is about: its items are kept apart from other orders' items. */
+      orderId: string | null;
       snapshot: ParcelSnapshot;
       now: string;
     },
   ): Promise<void> {
-    const { parcelId, connectionId, connectionKind, role, snapshot, now } = input;
+    const { parcelId, connectionId, connectionKind, role, orderId, snapshot, now } = input;
     // A later email only the shared rules read keeps the provider that read an earlier one.
     const readBy = snapshot.readBy === undefined ? {} : { read_by: snapshot.readBy };
     await trx
@@ -687,6 +690,7 @@ export class Reconciler {
     if (snapshot.items.length > 0 && (await this.#mayWriteItems(trx, parcelId, connectionKind))) {
       const next = snapshot.items.map((item, position) => ({
         parcel_id: parcelId,
+        order_id: orderId,
         position,
         title: item.title,
         image_ref: item.imageUrl,
@@ -696,15 +700,21 @@ export class Reconciler {
         price: item.price,
         currency: item.currency,
       }));
+      // Only this order's items are replaced, and those no order was known for.
+      const replaced = (eb: ExpressionBuilder<Database, "items">) =>
+        eb.and([
+          eb("parcel_id", "=", parcelId),
+          eb.or([eb("order_id", "is", orderId), eb("order_id", "is", null)]),
+        ]);
       const stored = await trx
         .selectFrom("items")
         .selectAll()
-        .where("parcel_id", "=", parcelId)
+        .where(replaced)
         .orderBy("position")
         .execute();
       // Unchanged items are left alone: rewriting them would count as a change for delta sync.
       if (!sameRows(stored, next)) {
-        await trx.deleteFrom("items").where("parcel_id", "=", parcelId).execute();
+        await trx.deleteFrom("items").where(replaced).execute();
         await trx.insertInto("items").values(next).execute();
       }
     }

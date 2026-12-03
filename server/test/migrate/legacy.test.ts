@@ -239,7 +239,7 @@ describe("legacy import", () => {
       carrier: "dhl",
       status: "in_transit",
       label: "Socks",
-      order: { shop: "amazon", order_number: "000-0000000-0000001" },
+      orders: [{ shop: "amazon", order_number: "000-0000000-0000001" }],
       expected_from: new Date((T + 86_400) * 1000).toISOString(),
     });
     expect(
@@ -451,7 +451,8 @@ describe("legacy import", () => {
     expect(await run(false)).toMatchObject({ orders: 0, parcels: 3 });
     const socks = await context.services.db
       .selectFrom("parcels")
-      .select("order_id")
+      .leftJoin("order_parcels", "order_parcels.parcel_id", "parcels.id")
+      .select("order_parcels.order_id")
       .where("tracking_number", "=", "00340434000000000001")
       .executeTakeFirstOrThrow();
     expect(socks.order_id).toBeNull();

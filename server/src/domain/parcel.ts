@@ -180,15 +180,19 @@ export const parcelSchema = z.object({
   location: locationSchema.nullable(),
   /** The newest scan that came with coordinates, also while a courier is shown. */
   last_scan: locationSchema.nullable(),
-  /** The order the parcel belongs to; `id` addresses it under /api/v1/orders. */
-  order: z
-    .object({
-      shop: z.string(),
-      order_number: z.string(),
-      items: z.array(orderItemSchema),
-      id: z.uuid(),
-    })
-    .nullable(),
+  orders: z
+    .array(
+      z.object({
+        shop: z.string(),
+        order_number: z.string(),
+        items: z.array(orderItemSchema),
+        id: z.uuid(),
+      }),
+    )
+    .describe(
+      "The orders whose items the parcel carries, oldest first: none, one, or several that a shop " +
+        "shipped together. `id` addresses one under /api/v1/orders.",
+    ),
   connections: z.array(parcelConnectionRefSchema),
   lookup: lookupSchema,
   first_seen_at: isoDateTime,

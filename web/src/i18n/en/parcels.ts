@@ -56,7 +56,7 @@ export const parcels = {
   direction: "Direction",
   receiving: "Receiving",
   sending: "Sending",
-  order: "Order",
+  orders: (count: number): string => (count > 1 ? "Orders" : "Order"),
   details: "Details",
   carrierPage: "Carrier page",
   openOnCarrierSite: "Open on the carrier’s site",
