@@ -31,7 +31,9 @@ export const providers = {
   install: "Install",
   installed: "Installed",
   details: "Check",
-  source: { verified: "Verified", community: "Community" },
+  source: { official: "Carrier themes", verified: "Verified", community: "Community" },
+  officialHint:
+    "Colours after each carrier's website, light and dark. An installed one appears in the theme menu.",
   sourceLegend: "Where from",
   stars: (count: number) => `★ ${String(count)}`,
   similarTo: (id: string) => `Looks similar to "${id}"`,
@@ -56,6 +58,7 @@ export const providers = {
       "Custom items are not reviewed by open-parcels. Install only from people you trust.",
     offered: (version: string, commit: string) => `${version} · commit ${commit}`,
     hosts: "May reach",
+    emails: "Will receive emails from",
     noHosts: "No network access",
     refusal: {
       needs_bundles:

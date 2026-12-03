@@ -91,6 +91,8 @@ export interface ParcelSnapshot {
   readonly raw: unknown;
   /** Set when the carrier can show the courier on a map for this parcel. Kept in memory only. */
   readonly live: LiveTarget | null;
+  /** The provider that read this in an inbox's email. Set by the core, never by a provider. */
+  readonly readBy?: string;
 }
 
 /**

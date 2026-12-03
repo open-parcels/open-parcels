@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { recordUnknown } from "../../src/engine/vocab.js";
+import { recordUnknown, reportKey } from "../../src/engine/vocab.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
 let context: TestContext;
@@ -9,6 +9,17 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await context.close();
+});
+
+describe("reportKey", () => {
+  it("keeps codes and drops what may be personal from free text (OP-106)", () => {
+    expect(reportKey("express:AB-123456")).toBe("express:AB-123456");
+    expect(reportKey("Delivered to Jane Example")).toBe("Delivered to");
+    expect(reportKey("Ready for pickup")).toBe("Ready for pickup");
+    expect(reportKey("Signed: J. Example")).toBe("Signed");
+    expect(reportKey("Parcel 00340434000000000017 sorted")).toBe("Parcel # sorted");
+    expect(reportKey("ARRIVED AT FACILITY")).toBe("ARRIVED AT FACILITY");
+  });
 });
 
 describe("recordUnknown", () => {

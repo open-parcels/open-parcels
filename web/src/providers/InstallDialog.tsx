@@ -27,6 +27,12 @@ function OfferedRow(props: {
         {t.providers.dialog.hosts}:{" "}
         {item.hosts.length === 0 ? t.providers.dialog.noHosts : item.hosts.join(", ")}
       </p>
+      {item.email_domains.length === 0 ? null : (
+        <p className="muted">
+          {t.providers.dialog.emails}:{" "}
+          {item.email_domains.map((domain) => domain.replace(/^\./, "")).join(", ")}
+        </p>
+      )}
       {refusal === null ? (
         <>
           {props.source === "community" ? (

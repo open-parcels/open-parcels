@@ -178,6 +178,18 @@ Narrows decision record 0002 §2.14 to what is built now.
   rules' results are.
 - **The switch:** `OPENPARCELS_EMAIL_ROUTING` (live, on by default). Off: the rules read every
   email, as before routing existed.
-- **Not built yet (0002 §2.14):** subject, local-part, header and body filters, `priority`,
-  per-route switches on the inbox card, attribution to the provider (`found in email by …`), backfill, and the consent
-  screen's list of sender domains for installed providers.
+- **Filters** (optional, all must fit): `email.from_local` (the part before the `@`), `subject` and
+  `body_contains` (one of the texts, without case; no patterns, so a manifest cannot slow the inbox
+  down). An email they leave out goes to the shared rules.
+- **`email.priority`** (0–100, default 50): where several providers read one email, the highest
+  number's values win.
+- **Per inbox:** the inbox's card lists the providers that read emails with their sender domains and
+  a switch each (config `mutedProviders`); `GET /api/v1/inbox-form` has them as `readers`. A
+  provider that is switched off leaves its emails to the shared rules.
+- **Attribution:** `parcel_connections.read_by` (migration 0037) keeps the provider that read the
+  email; the parcel page says "found in an email by Amazon" (API: `connections[].read_by`).
+- **Backfill:** "Read old emails again" can be limited to one provider; the mail server then only
+  searches that provider's senders, and the shared rules are left out.
+- **Consent:** the install dialog lists the sender domains a provider would get emails from.
+- **Left out (0002 §2.14):** header filters and offering the backfill when a provider is installed or
+  updated (installed providers do not run yet).

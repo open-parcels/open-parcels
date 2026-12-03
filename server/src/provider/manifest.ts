@@ -102,6 +102,9 @@ const senderDomain = z
     message: "a webmail domain sends for anyone, not for one shop or carrier",
   });
 
+/** Compared without case, as plain text: a manifest brings no patterns of its own. */
+const filterText = z.string().trim().min(2).max(200);
+
 const providerManifestSchema = z.strictObject({
   schema: z.literal(1),
   id: z.string().regex(/^[a-z0-9_]{2,40}$/),
@@ -145,7 +148,19 @@ const providerManifestSchema = z.strictObject({
    * The emails it reads (`parseEmail`): inboxes hand it the emails from these sender domains that
    * the receiving server authenticated (DKIM or DMARC). Unset: it never receives email.
    */
-  email: z.strictObject({ from_domains: z.array(senderDomain).min(1) }).optional(),
+  email: z
+    .strictObject({
+      from_domains: z.array(senderDomain).min(1),
+      /** Only these senders' part before the `@` (`shipment-tracking`). */
+      from_local: z.array(filterText).min(1).optional(),
+      /** Only subjects containing one of these texts. */
+      subject: z.array(filterText).min(1).optional(),
+      /** Only emails whose text or HTML contains one of these texts. */
+      body_contains: z.array(filterText).min(1).optional(),
+      /** Where several providers read one email, the highest number's values win (default 50). */
+      priority: z.number().int().min(0).max(100).optional(),
+    })
+    .optional(),
   /** Buttons on its connection cards: links, and tasks that run as jobs. */
   actions: z
     .array(actionSchema)

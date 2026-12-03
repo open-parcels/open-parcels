@@ -620,6 +620,8 @@ export class Reconciler {
     },
   ): Promise<void> {
     const { parcelId, connectionId, connectionKind, role, snapshot, now } = input;
+    // A later email only the shared rules read keeps the provider that read an earlier one.
+    const readBy = snapshot.readBy === undefined ? {} : { read_by: snapshot.readBy };
     await trx
       .insertInto("parcel_connections")
       .values({
@@ -629,6 +631,7 @@ export class Reconciler {
         role,
         last_seen_at: now,
         missing_since: null,
+        ...readBy,
       })
       .onConflict((oc) =>
         oc.columns(["parcel_id", "connection_id"]).doUpdateSet({
@@ -636,6 +639,7 @@ export class Reconciler {
           role,
           last_seen_at: now,
           missing_since: null,
+          ...readBy,
         }),
       )
       .execute();

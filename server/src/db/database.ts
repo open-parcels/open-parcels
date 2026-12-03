@@ -37,6 +37,7 @@ import * as m0033 from "./migrations/0033-installs.js";
 import * as m0034 from "./migrations/0034-scale-list-indexes.js";
 import * as m0035 from "./migrations/0035-timeline-entries.js";
 import * as m0036 from "./migrations/0036-delivery-photos.js";
+import * as m0037 from "./migrations/0037-email-readers.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -80,6 +81,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0034-scale-list-indexes": m0034,
   "0035-timeline-entries": m0035,
   "0036-delivery-photos": m0036,
+  "0037-email-readers": m0037,
 };
 
 const staticProvider: MigrationProvider = {

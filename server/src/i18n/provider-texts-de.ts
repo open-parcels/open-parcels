@@ -23,6 +23,11 @@ export const PROVIDER_TEXTS_DE: Readonly<Record<string, string>> = Object.fromEn
   ],
   ["Days to read again", "Tage, die erneut gelesen werden"],
   ["How far back emails are read again.", "Wie weit zurück E-Mails erneut gelesen werden."],
+  ["Only emails of", "Nur E-Mails von"],
+  [
+    "Empty: every email. With a provider: only emails from its senders.",
+    "Leer: jede E-Mail. Mit Anbieter: nur E-Mails seiner Absender.",
+  ],
   [
     "Reads the demo parcels again, one page at a time.",
     "Liest die Demo-Pakete erneut, Seite für Seite.",

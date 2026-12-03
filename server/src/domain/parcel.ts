@@ -114,6 +114,10 @@ const parcelConnectionRefSchema = z.object({
   label: z.string(),
   kind: connectionKindSchema,
   role: z.enum(["primary", "handoff", "mail"]),
+  read_by: z
+    .string()
+    .nullable()
+    .describe("Inboxes: id of the provider that read the email; null when the shared rules did."),
   last_seen_at: isoDateTime,
 });
 

@@ -12,7 +12,7 @@ import { connectionKindSchema } from "../../domain/parcel.js";
 import { logoPath } from "../../logos.js";
 import { registerLogoRoutes } from "./logos.js";
 import { actionBody, actionSchema } from "./jobs.js";
-import { MAIL_PROVIDER, mailConfigSchema, mailSecretSchema } from "../../mail/types.js";
+import { MAIL_PROVIDER, mailFormSchema, mailSecretSchema } from "../../mail/types.js";
 import {
   carrierMessageSchema,
   idParams,
@@ -175,6 +175,12 @@ function registerCarrierRoutes(app: TypedApp, services: Services): void {
             actions: z
               .array(actionSchema)
               .describe('The inbox\'s actions ("Read old emails again").'),
+            readers: z
+              .array(z.object({ id: z.string(), name: z.string(), domains: z.array(z.string()) }))
+              .describe(
+                "Providers that read emails from these sender domains; an inbox's config " +
+                  "`mutedProviders` switches them off.",
+              ),
           }),
         },
       },
@@ -186,12 +192,16 @@ function registerCarrierRoutes(app: TypedApp, services: Services): void {
       const inbox = services.jobs.sourceOf(MAIL_PROVIDER);
       return {
         provider: MAIL_PROVIDER,
-        config_schema: schema(mailConfigSchema),
+        config_schema: schema(mailFormSchema),
         secret_schema: schema(mailSecretSchema),
         actions:
           inbox === undefined
             ? []
             : inbox.actions.map((action) => actionBody(language, inbox, action)),
+        readers: services.mail.readers().map((reader) => ({
+          ...reader,
+          domains: [...reader.domains],
+        })),
       };
     },
   );
@@ -227,7 +237,7 @@ export function registerConnectionRoutes(app: TypedApp, services: Services): voi
           kind: z
             .enum(["account", "tracking", "shop", "mail"])
             .describe(
-              'Inboxes use the provider "imap" with config {host, port, secure, allowPlaintext, folders, initialDays, checkSenders}.',
+              'Inboxes use the provider "imap" with config {host, port, secure, allowPlaintext, folders, initialDays, checkSenders, mutedProviders}.',
             ),
           label: z.string().min(1).max(80),
           config: z.unknown().default({}),

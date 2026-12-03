@@ -9,7 +9,7 @@ import type { Reconciler } from "../engine/reconciler.js";
 import { secretAad, sessionAad, type ConnectionService } from "../engine/connections.js";
 import { cause, NO_CAUSE } from "../engine/state-reason.js";
 import type { OrderSnapshot, ParcelSnapshot, ReturnSnapshot } from "../provider/snapshot.js";
-import type { EmailRouter } from "./routing.js";
+import type { EmailReader, EmailRouter, RouteOptions } from "./routing.js";
 import {
   MAIL_PROVIDER,
   mailConfigSchema,
@@ -379,7 +379,7 @@ export class MailWatcher {
           message.receivedAt ?? null,
           this.deps.clock.now(),
         );
-        const read = await this.read(connectionId, mail, connection.config.checkSenders);
+        const read = await this.read(connectionId, mail, connection.config);
         snapshots.push(...read.snapshots);
         returns.push(...read.returns);
         orders.push(...read.orders);
@@ -411,14 +411,21 @@ export class MailWatcher {
     await this.deps.connections.setState(connectionId, "ok", NO_CAUSE);
   }
 
+  /** The providers that read emails, for the inbox's card and its job form. */
+  readers(): readonly EmailReader[] {
+    return this.deps.router.readers();
+  }
+
   /**
    * What one email says: read by the providers of its sender's domain, else by the shared rules
    * (never both, so no parcel twice). Parcels of carriers no rule knows are still unresolved
-   * (`withFallbackCarrier`).
+   * (`withFallbackCarrier`). Read for one provider only (`options.only`), the shared rules are left
+   * out.
    */
-  async read(connectionId: string, mail: MailInput, checkSenders: boolean): Promise<MailReading> {
-    const routed = await this.deps.router.read(connectionId, mail, checkSenders);
+  async read(connectionId: string, mail: MailInput, options: RouteOptions): Promise<MailReading> {
+    const routed = await this.deps.router.read(connectionId, mail, options);
     if (routed !== null) return routed;
+    if (options.only !== undefined) return { snapshots: [], returns: [], orders: [] };
     return {
       snapshots: this.#interpret(connectionId, mail, this.deps.interpret),
       returns: this.#interpret(connectionId, mail, this.deps.interpretReturns),

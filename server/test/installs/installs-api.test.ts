@@ -216,6 +216,24 @@ describe("the Providers page's routes", () => {
     expect(verified.json<{ items: unknown[] }>().items).toEqual([]);
   });
 
+  it("installs a carrier theme that came with the server, without a download", async () => {
+    const available = await call("GET", "/api/v1/providers/available?source=official");
+    const { items } = available.json<{ items: { id: string; repository: string }[] }>();
+    expect(items.length).toBeGreaterThan(80);
+    const dhl = items.find((item) => item.id === "carrier_dhl");
+    const body = { url: dhl?.repository, kind: "theme", id: "carrier_dhl", source: "official" };
+    const installed = await call("POST", "/api/v1/providers/install", body);
+    expect(installed.statusCode, installed.body).toBe(200);
+    expect(installed.json()).toMatchObject({ name: "DHL", auto_update_fixed: true, version: null });
+    const themes = async () =>
+      (await call("GET", "/api/v1/themes")).json<{ id: string }[]>().map((theme) => theme.id);
+    expect(await themes()).toEqual(["default", "paper", "carrier_dhl"]);
+    await call("DELETE", "/api/v1/providers/theme/carrier_dhl");
+    expect(await themes()).toEqual(["default", "paper"]);
+    const unknown = await call("POST", "/api/v1/providers/install", { ...body, id: "nothing" });
+    expect(unknown.statusCode).toBe(400);
+  });
+
   it("is admin-only for changes", async () => {
     const response = await app.inject({
       method: "POST",

@@ -8,6 +8,7 @@
  *   providers/<name>/          -> server/src/carriers/<name>/        (code, manifest, email rules)
  *   providers/<name>/test/     -> server/test/carriers/<name>/       (its tests)
  *   providers/<name>/fixtures/ -> server/test/fixtures/<kind>/<name>/ (made-up fixtures)
+ *   themes/<name>/             -> server/theme-library/<id>/          (themes to choose from)
  * These paths are git-ignored: the providers repo is the only source. `npm ci` runs this
  * (root `postinstall`); `OPENPARCELS_PROVIDERS_DIR=<checkout>` lays out a local checkout of the
  * providers repo instead, to work on providers against this server.
@@ -31,6 +32,8 @@ import path from "node:path";
 
 /** Server folders that stay in this repo: the demo providers (made-up data, used by tests). */
 const KEPT_CARRIERS = new Set(["demo", "demo_shop"]);
+/** Themes that come with the server but are only offered once installed (`builtin-themes.ts`). */
+const LIBRARY = "theme-library";
 const STAMP = ".providers-release";
 
 interface Pin {
@@ -52,14 +55,14 @@ function readPin(serverDir: string): Pin {
   return { version: pin.version, sha256: pin.sha256 };
 }
 
-function readEntries(root: string): readonly Entry[] {
+function readEntries(root: string, kind: "providers" | "themes" = "providers"): readonly Entry[] {
   const raw: unknown = JSON.parse(readFileSync(path.join(root, "open-parcels-repo.json"), "utf8"));
-  const providers = (raw as { providers?: unknown }).providers;
-  if (!Array.isArray(providers)) throw new Error("the repo manifest lists no providers");
-  return providers.map((entry: unknown) => {
+  const listed = (raw as Record<string, unknown>)[kind] ?? (kind === "themes" ? [] : undefined);
+  if (!Array.isArray(listed)) throw new Error(`the repo manifest lists no ${kind}`);
+  return listed.map((entry: unknown) => {
     const { id, folder } = entry as Partial<Entry>;
     if (typeof id !== "string" || !/^[a-z0-9_]{2,40}$/.test(id)) {
-      throw new Error(`bad provider id ${String(id)}`);
+      throw new Error(`bad id ${String(id)}`);
     }
     if (typeof folder !== "string" || !/^[a-z0-9][a-z0-9_/-]{0,120}$/.test(folder)) {
       throw new Error(`bad folder for ${id}`);
@@ -80,6 +83,24 @@ function clean(serverDir: string): void {
     if (entry.isDirectory()) rmSync(path.join(tests, entry.name), { recursive: true });
   }
   rmSync(path.join(serverDir, "test", "fixtures"), { recursive: true, force: true });
+  rmSync(path.join(serverDir, LIBRARY), { recursive: true, force: true });
+}
+
+/** The release's themes, one folder per id, with a repo manifest of their own. */
+function layOutThemes(serverDir: string, root: string): void {
+  const themes = readEntries(root, "themes");
+  const library = path.join(serverDir, LIBRARY);
+  mkdirSync(library, { recursive: true });
+  for (const { id, folder } of themes) {
+    const manifest = "open-parcels-theme.json";
+    mkdirSync(path.join(library, id));
+    cpSync(path.join(root, folder, manifest), path.join(library, id, manifest));
+  }
+  const listed = themes.map(({ id }) => ({ id, folder: id }));
+  writeFileSync(
+    path.join(library, "open-parcels-repo.json"),
+    `${JSON.stringify({ schema: 1, themes: listed }, null, 2)}\n`,
+  );
 }
 
 function layOut(serverDir: string, root: string, stamp: string): number {
@@ -110,6 +131,7 @@ function layOut(serverDir: string, root: string, stamp: string): number {
       });
     }
   }
+  layOutThemes(serverDir, root);
   const carriers = path.join(serverDir, "src", "carriers");
   cpSync(path.join(root, "open-parcels-repo.json"), path.join(carriers, "open-parcels-repo.json"));
   writeFileSync(path.join(carriers, STAMP), `${stamp}\n`);
@@ -136,7 +158,8 @@ function fromRelease(serverDir: string): string {
   if (
     existsSync(stampFile) &&
     readFileSync(stampFile, "utf8").trim() === stamp &&
-    complete(path.join(serverDir, "src", "carriers"))
+    complete(path.join(serverDir, "src", "carriers")) &&
+    existsSync(path.join(serverDir, LIBRARY, "open-parcels-repo.json"))
   ) {
     return `providers ${pin.version} already laid out`;
   }

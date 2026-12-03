@@ -19,6 +19,7 @@ async function moveLinks(trx: Trx, from: string, into: string): Promise<void> {
       "role",
       "last_seen_at",
       "missing_since",
+      "read_by",
     ])
     .expression((eb) =>
       eb
@@ -30,6 +31,7 @@ async function moveLinks(trx: Trx, from: string, into: string): Promise<void> {
           "role",
           "last_seen_at",
           "missing_since",
+          "read_by",
         ])
         .where("connection_id", "=", from),
     )

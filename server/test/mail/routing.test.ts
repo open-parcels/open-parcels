@@ -5,7 +5,7 @@ import { z } from "zod";
 import { systemClock } from "../../src/clock.js";
 import { register } from "../../src/engine/registry.js";
 import { EmailRuleReader } from "../../src/mail/rule-reader.js";
-import { authenticatedSender, EmailRouter } from "../../src/mail/routing.js";
+import { authenticatedSender, EmailRouter, type RouteOptions } from "../../src/mail/routing.js";
 import type { MailInput } from "../../src/mail/types.js";
 import { defineCarrier } from "../../src/provider/api.js";
 import { parseManifest } from "../../src/provider/manifest.js";
@@ -14,6 +14,8 @@ import { testManifest } from "../manifests.js";
 /* Made-up domains and headers only. */
 
 const DOMAIN = "shop.example.org";
+const CHECKED = { checkSenders: true, mutedProviders: [] };
+const UNCHECKED = { checkSenders: false, mutedProviders: [] };
 const ruleReader = new EmailRuleReader(loadRules(), "UTC");
 
 describe("authenticatedSender", () => {
@@ -100,16 +102,18 @@ describe("email in provider manifests", () => {
     const passed = `mx.example.net; dkim=pass header.d=${DOMAIN}`;
     const from = `Shop <orders@news.${DOMAIN}>`;
 
-    expect(await router.read("inbox", mail(from, "Shipped", passed), true)).toEqual({
+    expect(await router.read("inbox", mail(from, "Shipped", passed), CHECKED)).toEqual({
       snapshots: [],
       orders: [],
       returns: [],
     });
-    expect(router.routes(mail(from), true)).toEqual([]);
-    expect(router.routes(mail("Shop <orders@other.example>", "Shipped", passed), true)).toEqual([]);
-    expect(await router.read("inbox", mail(from, "Ignore me", passed), true)).toBeNull();
+    expect(router.routes(mail(from), CHECKED)).toEqual([]);
+    expect(router.routes(mail("Shop <orders@other.example>", "Shipped", passed), CHECKED)).toEqual(
+      [],
+    );
+    expect(await router.read("inbox", mail(from, "Ignore me", passed), CHECKED)).toBeNull();
     enabled = false;
-    expect(router.routes(mail(from, "Shipped", passed), true)).toEqual([]);
+    expect(router.routes(mail(from, "Shipped", passed), CHECKED)).toEqual([]);
   });
 
   it("routes by the domain alone for an inbox that does not check senders", () => {
@@ -121,11 +125,39 @@ describe("email in provider manifests", () => {
       logger: pino({ level: "silent" }),
     });
     const from = `Shop <orders@news.${DOMAIN}>`;
-    expect(router.routes(mail(from), true)).toEqual([]);
-    expect(router.routes(mail(from), false).map((provider) => provider.info.id)).toEqual([
+    expect(router.routes(mail(from), CHECKED)).toEqual([]);
+    expect(router.routes(mail(from), UNCHECKED).map((provider) => provider.info.id)).toEqual([
       "reader",
     ]);
-    expect(router.routes(mail("Shop <orders@other.example>"), false)).toEqual([]);
+    expect(router.routes(mail("Shop <orders@other.example>"), UNCHECKED)).toEqual([]);
+  });
+
+  it("applies the manifest's filters, the inbox's switches and the priority", () => {
+    const provider = (id: string, email: Record<string, unknown>) =>
+      register(
+        { ...reader, id },
+        { ...testManifest(id), email: { from_domains: [DOMAIN], ...email } },
+      );
+    const router = new EmailRouter({
+      providers: () => [
+        provider("first", { priority: 90 }),
+        provider("second", { from_local: ["Orders"], subject: ["shipped"] }),
+        provider("third", { body_contains: ["/track/"], priority: 10 }),
+      ],
+      enabled: () => true,
+      ruleReader,
+      clock: systemClock,
+      logger: pino({ level: "silent" }),
+    });
+    const ids = (input: MailInput, options: RouteOptions = UNCHECKED) =>
+      router.routes(input, options).map((found) => found.info.id);
+    const shipped = { ...mail(`Shop <orders@${DOMAIN}>`), html: '<a href="/TRACK/1">' };
+    expect(ids(shipped)).toEqual(["third", "second", "first"]);
+    expect(ids({ ...shipped, subject: "Invoice", html: null })).toEqual(["first"]);
+    expect(ids({ ...shipped, from: `news@${DOMAIN}` })).toEqual(["third", "first"]);
+    expect(ids(shipped, { ...UNCHECKED, mutedProviders: ["first"] })).toEqual(["third", "second"]);
+    expect(ids(shipped, { ...UNCHECKED, only: "first" })).toEqual(["first"]);
+    expect(router.readers().map((found) => found.id)).toHaveLength(3);
   });
 
   it("reads with a provider's email rules in the core, and refuses rules next to parseEmail", async () => {
@@ -162,13 +194,13 @@ describe("email in provider manifests", () => {
     const found = await router.read(
       "inbox",
       { ...shipped, text: "Tracking number: 00340434000000000017" },
-      true,
+      CHECKED,
     );
     expect(found?.snapshots.map((parcel) => [parcel.carrier, parcel.trackingNumber])).toEqual([
       ["dhl", "00340434000000000017"],
     ]);
     // Read even when the rules find nothing: the shared rules never see it.
-    expect(await router.read("inbox", shipped, true)).toEqual({
+    expect(await router.read("inbox", shipped, CHECKED)).toEqual({
       snapshots: [],
       orders: [],
       returns: [],

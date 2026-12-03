@@ -13,7 +13,6 @@
     }
   },
   "ignoreIssues": {
-    "server/src/carriers/**": ["exports", "types"],
     "server/src/provider/api.ts": ["exports", "types"],
     "server/src/provider/kit/**": ["exports", "types"]
   }

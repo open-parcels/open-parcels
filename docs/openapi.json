@@ -4811,6 +4811,11 @@
                                 "mail"
                               ]
                             },
+                            "read_by": {
+                              "nullable": true,
+                              "description": "Inboxes: id of the provider that read the email; null when the shared rules did.",
+                              "type": "string"
+                            },
                             "last_seen_at": {
                               "type": "string",
                               "format": "date-time",
@@ -4823,6 +4828,7 @@
                             "label",
                             "kind",
                             "role",
+                            "read_by",
                             "last_seen_at"
                           ],
                           "additionalProperties": false
@@ -5489,6 +5495,11 @@
                               "mail"
                             ]
                           },
+                          "read_by": {
+                            "nullable": true,
+                            "description": "Inboxes: id of the provider that read the email; null when the shared rules did.",
+                            "type": "string"
+                          },
                           "last_seen_at": {
                             "type": "string",
                             "format": "date-time",
@@ -5501,6 +5512,7 @@
                           "label",
                           "kind",
                           "role",
+                          "read_by",
                           "last_seen_at"
                         ],
                         "additionalProperties": false
@@ -6416,6 +6428,11 @@
                               "mail"
                             ]
                           },
+                          "read_by": {
+                            "nullable": true,
+                            "description": "Inboxes: id of the provider that read the email; null when the shared rules did.",
+                            "type": "string"
+                          },
                           "last_seen_at": {
                             "type": "string",
                             "format": "date-time",
@@ -6428,6 +6445,7 @@
                           "label",
                           "kind",
                           "role",
+                          "read_by",
                           "last_seen_at"
                         ],
                         "additionalProperties": false
@@ -7380,6 +7398,11 @@
                               "mail"
                             ]
                           },
+                          "read_by": {
+                            "nullable": true,
+                            "description": "Inboxes: id of the provider that read the email; null when the shared rules did.",
+                            "type": "string"
+                          },
                           "last_seen_at": {
                             "type": "string",
                             "format": "date-time",
@@ -7392,6 +7415,7 @@
                           "label",
                           "kind",
                           "role",
+                          "read_by",
                           "last_seen_at"
                         ],
                         "additionalProperties": false
@@ -10685,13 +10709,41 @@
                         "additionalProperties": false
                       },
                       "description": "The inbox's actions (\"Read old emails again\")."
+                    },
+                    "readers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "domains": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "domains"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Providers that read emails from these sender domains; an inbox's config `mutedProviders` switches them off."
                     }
                   },
                   "required": [
                     "provider",
                     "config_schema",
                     "secret_schema",
-                    "actions"
+                    "actions",
+                    "readers"
                   ],
                   "additionalProperties": false
                 }
@@ -10841,7 +10893,7 @@
                       "shop",
                       "mail"
                     ],
-                    "description": "Inboxes use the provider \"imap\" with config {host, port, secure, allowPlaintext, folders, initialDays, checkSenders}."
+                    "description": "Inboxes use the provider \"imap\" with config {host, port, secure, allowPlaintext, folders, initialDays, checkSenders, mutedProviders}."
                   },
                   "label": {
                     "type": "string",
@@ -20671,6 +20723,11 @@
                                     "mail"
                                   ]
                                 },
+                                "read_by": {
+                                  "nullable": true,
+                                  "description": "Inboxes: id of the provider that read the email; null when the shared rules did.",
+                                  "type": "string"
+                                },
                                 "last_seen_at": {
                                   "type": "string",
                                   "format": "date-time",
@@ -20683,6 +20740,7 @@
                                 "label",
                                 "kind",
                                 "role",
+                                "read_by",
                                 "last_seen_at"
                               ],
                               "additionalProperties": false
@@ -22478,7 +22536,7 @@
     },
     "/api/v1/providers/available": {
       "get": {
-        "summary": "What can be installed: the registry's verified items, or community repositories.",
+        "summary": "What can be installed: the registry's verified items, community repositories, or the official themes.",
         "tags": [
           "providers"
         ],
@@ -22489,7 +22547,8 @@
               "type": "string",
               "enum": [
                 "verified",
-                "community"
+                "community",
+                "official"
               ]
             },
             "in": "query",
@@ -22696,6 +22755,13 @@
                               "type": "string"
                             }
                           },
+                          "email_domains": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Sender domains whose emails it would read."
+                          },
                           "refusal": {
                             "nullable": true,
                             "type": "string",
@@ -22718,6 +22784,7 @@
                           "name",
                           "description",
                           "hosts",
+                          "email_domains",
                           "refusal",
                           "detail"
                         ],
@@ -22951,9 +23018,10 @@
                     "enum": [
                       "url",
                       "community",
-                      "verified"
+                      "verified",
+                      "official"
                     ],
-                    "description": "Where the user found it: the URL dialog, the community list or the registry."
+                    "description": "Where the user found it: the URL dialog, the community list, the registry, or the official themes."
                   }
                 },
                 "required": [

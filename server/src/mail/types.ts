@@ -56,7 +56,11 @@ export const mailConfigSchema = z.object({
     description:
       "Off only if your mail server adds no Authentication-Results header: emails then reach a shop's or carrier's provider by the sender's domain alone, which a forged sender can fake.",
   }),
+  /** Providers this inbox hands no email to (the switches on its card); the shared rules read it. */
+  mutedProviders: z.array(z.string().max(40)).max(500).default([]),
 });
+/** The form's fields; `mutedProviders` has its own switches on the inbox's card. */
+export const mailFormSchema = mailConfigSchema.omit({ mutedProviders: true });
 export type MailConfig = z.infer<typeof mailConfigSchema>;
 
 export const mailSecretSchema = z.object({
@@ -125,8 +129,8 @@ export interface MailboxClient {
   connect(): Promise<void>;
   /** Opens a folder read-only and returns its UIDVALIDITY. */
   open(folder: string): Promise<{ uidValidity: string }>;
-  /** UIDs of messages received on or after `since`. */
-  searchSince(since: Date): Promise<number[]>;
+  /** UIDs of messages received on or after `since`, from one of `senders` (domains) when given. */
+  searchSince(since: Date, senders?: readonly string[]): Promise<number[]>;
   /** Messages with a UID above `afterUid`, oldest first. */
   fetchAfter(afterUid: number): AsyncIterable<FetchedMessage>;
   fetchUids(uids: readonly number[]): AsyncIterable<FetchedMessage>;

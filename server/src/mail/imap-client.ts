@@ -44,8 +44,12 @@ export const imapClientFactory: MailboxClientFactory = (config, secret) => {
       const mailbox = await client.mailboxOpen(folder, { readOnly: true });
       return { uidValidity: String(mailbox.uidValidity) };
     },
-    async searchSince(since) {
-      const result = await client.search({ since }, { uid: true });
+    async searchSince(since, senders = []) {
+      const from = senders.map((domain) => ({ from: domain }));
+      const [only] = from;
+      const query =
+        only === undefined ? { since } : { since, ...(from.length === 1 ? only : { or: from }) };
+      const result = await client.search(query, { uid: true });
       return Array.isArray(result) ? result : [];
     },
     fetchAfter: (afterUid) => toMessages(`${afterUid + 1}:*`),

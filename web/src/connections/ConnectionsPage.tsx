@@ -19,6 +19,7 @@ import { ErrorNotice, ReadOnlyHint, Spinner } from "../components/ui";
 import { formatRelative } from "../lib/format";
 import { ConnectionStateBadge } from "../parcels/badges";
 import { INBOX_PROVIDER } from "./inbox";
+import { InboxReaders } from "./InboxReaders";
 import { StateCause } from "./StateCause";
 import { SignInDialog } from "./SignInDialog";
 import { ConnectionDialog } from "./ConnectionDialog";
@@ -117,6 +118,9 @@ function ConnectionRow(props: {
         <dt>{t.connections.nextRun}</dt>
         <dd>{connection.next_run_at === null ? "—" : formatRelative(connection.next_run_at)}</dd>
       </dl>
+      {connection.provider === INBOX_PROVIDER ? (
+        <InboxReaders connection={connection} admin={props.admin} />
+      ) : null}
       <ConnectionJobs
         connection={connection}
         actions={props.actions}

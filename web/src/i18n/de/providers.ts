@@ -33,7 +33,9 @@ export const providers: Messages["providers"] = {
   install: "Installieren",
   installed: "Installiert",
   details: "Prüfen",
-  source: { verified: "Geprüft", community: "Community" },
+  source: { official: "Anbieter-Themes", verified: "Geprüft", community: "Community" },
+  officialHint:
+    "Farben nach der Website des jeweiligen Anbieters, hell und dunkel. Installierte erscheinen im Theme-Menü.",
   sourceLegend: "Herkunft",
   stars: (count: number) => `★ ${String(count)}`,
   similarTo: (id: string) => `Ähnelt „${id}“`,
@@ -58,6 +60,7 @@ export const providers: Messages["providers"] = {
       "Eigene Einträge prüft open-parcels nicht. Installiere nur von Leuten, denen du vertraust.",
     offered: (version: string, commit: string) => `${version} · Commit ${commit}`,
     hosts: "Darf erreichen",
+    emails: "Bekommt E-Mails von",
     noHosts: "Kein Netzwerkzugriff",
     refusal: {
       needs_bundles:

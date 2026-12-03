@@ -137,7 +137,9 @@ async function main(): Promise<void> {
   const resolver = createRequire(path.join(serverDir, "package.json"));
   cpSync(resolver.resolve("open-parcels-rules/bundle.json"), path.join(outDir, "bundle.json"));
   // The built-in themes, the same way (src/builtin-themes.ts reads ../themes).
-  cpSync(path.join(serverDir, "themes"), path.join(out, "server", "themes"), { recursive: true });
+  for (const folder of ["themes", "theme-library"]) {
+    cpSync(path.join(serverDir, folder), path.join(out, "server", folder), { recursive: true });
+  }
   for (const dir of runtimeClosure(root, NATIVE)) {
     cpSync(dir, path.join(out, path.relative(root, dir)), {
       recursive: true,

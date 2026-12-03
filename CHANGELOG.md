@@ -2,6 +2,25 @@
 
 ## Unreleased (2.0.1-dev)
 
+### New: a theme for every carrier
+
+87 themes, light and dark, made from each carrier's own website. They come with the server: choose
+one under Providers → Available → Carrier themes, and it appears in the theme menu.
+
+### Fixed: a blocked request is never "not found" (providers 1.0.10)
+
+Trunkrs, Paack, Colisweb, Hermes, DHL Iberia, GLS North America and BOX NOW no longer take a refused request
+for an unknown parcel. Accounts ask for at most 25 parcel details per run, and unrecognised texts
+are recorded without names, places and numbers.
+
+### New: choose which providers read an inbox's emails
+
+An inbox's card lists the providers that read emails, with their sender domains and a switch each.
+"Read old emails again" can be limited to one provider, the parcel page says which provider found a
+parcel in an email, and the install dialog lists the sender domains a provider would get emails
+from. Provider manifests may narrow their emails down (`from_local`, `subject`, `body_contains`)
+and set a `priority`. Migration 0037 (`parcel_connections.read_by`).
+
 ### Changed: provider logos come from the carrier's own address
 
 No logo is bundled any more (the eight from simple-icons are gone). A provider's manifest names

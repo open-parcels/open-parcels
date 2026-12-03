@@ -36,6 +36,9 @@ export const connections: Messages["connections"] = {
   kindAccount: "Konto (deine Pakete beim Paketdienst)",
   kindTracking: "Sendungsverfolgung (Sendungsnummern abfragen)",
   kindShop: "Shop (Bestellungen)",
+  readers: (on, all) => `E-Mails gelesen von ${String(on)} von ${String(all)} Anbietern`,
+  readersHint:
+    "Ein Anbieter bekommt nur E-Mails seiner eigenen Absender. Ausgeschaltet lesen die gemeinsamen Regeln sie.",
   kindMail: "Postfach",
   inboxName: "Postfach",
   editTitle: (label: string) => `${label} bearbeiten`,

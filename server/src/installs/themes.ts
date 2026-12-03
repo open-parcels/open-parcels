@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { Logger } from "pino";
-import { loadBuiltInThemes } from "../builtin-themes.js";
+import { loadBuiltInThemes, loadThemeLibrary } from "../builtin-themes.js";
 import { loadTheme, type Theme } from "../themes/loader.js";
 
 /**
@@ -14,6 +14,8 @@ export class ThemeCatalog {
   readonly defaultTheme: Theme;
   /** The default theme first. */
   readonly builtin: readonly Theme[];
+  /** Themes that come with the server and can be installed without a download, by id. */
+  readonly library: ReadonlyMap<string, Theme>;
   private readonly logger: Logger;
   private installed: readonly Theme[] = [];
 
@@ -28,6 +30,7 @@ export class ThemeCatalog {
     const first = loaded.themes[0];
     if (first === undefined) throw new Error("no default theme");
     this.defaultTheme = first;
+    this.library = new Map(loadThemeLibrary(first).themes.map((theme) => [theme.id, theme]));
     this.reload();
   }
 
@@ -40,7 +43,8 @@ export class ThemeCatalog {
       if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
       const dir = path.join(this.installDir, entry.name);
       try {
-        const theme = loadTheme(dir, this.defaultTheme);
+        // The server's own copy wins, so a library theme is updated with the server.
+        const theme = this.library.get(entry.name) ?? loadTheme(dir, this.defaultTheme);
         if (theme.id !== entry.name || taken.has(theme.id)) throw new Error("its id does not fit");
         themes.push(theme);
       } catch (error) {

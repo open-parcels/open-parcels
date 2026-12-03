@@ -99,6 +99,7 @@ export const parcels = {
   inAnotherParcel: "In another parcel",
   connections: "Connections",
   noConnections: "No connection follows this parcel.",
+  readBy: "found in an email by",
   seen: (relative: string) => `, seen ${relative}`,
   markNotDelivered: "Mark not delivered",
   markDelivered: "Mark delivered",

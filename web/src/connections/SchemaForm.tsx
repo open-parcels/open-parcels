@@ -27,6 +27,10 @@ function text(value: unknown): string {
 
 function EnumInput(props: FieldProps & { readonly id: string; readonly hint?: string }): ReactNode {
   const options = unwrap(props.schema).enum ?? [];
+  // Choices with a title of their own (`anyOf` constants) show it instead of their value.
+  const variants = props.schema.anyOf ?? props.schema.oneOf ?? [];
+  const titleOf = (option: unknown): string =>
+    variants.find((variant) => variant.const === option)?.title ?? String(option);
   return (
     <select
       id={props.id}
@@ -40,7 +44,7 @@ function EnumInput(props: FieldProps & { readonly id: string; readonly hint?: st
       {props.required ? null : <option value="">—</option>}
       {options.map((option) => (
         <option key={String(option)} value={String(option)}>
-          {String(option)}
+          {titleOf(option)}
         </option>
       ))}
     </select>

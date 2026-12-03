@@ -2,7 +2,6 @@ import type { Logger } from "pino";
 import { z } from "zod";
 import { DAY_MS, type Clock } from "../clock.js";
 import type { SecretBox } from "../crypto/secrets.js";
-import type { ConnectionRow } from "../db/schema.js";
 import type { ActionCall } from "../engine/registry.js";
 import { secretAad } from "../engine/connections.js";
 import { InvalidConnectionConfigError } from "../engine/registry.js";
@@ -16,6 +15,7 @@ import {
   type MailboxClientFactory,
   type MailConfig,
 } from "./types.js";
+import type { EmailReader } from "./routing.js";
 import { toMailInput, type MailWatcher } from "./watcher.js";
 
 /**
@@ -35,7 +35,7 @@ const REST_MS = 2_000;
 const LEG = 2_000;
 const LEG_REST_S = 300;
 
-const inputSchema = z.object({
+const REREAD_INPUT = {
   days: z
     .number()
     .int()
@@ -43,7 +43,23 @@ const inputSchema = z.object({
     .max(3650)
     .default(365)
     .meta({ title: "Days to read again", description: "How far back emails are read again." }),
-});
+};
+const storedInputSchema = z.object({ ...REREAD_INPUT, provider: z.string().optional() });
+
+/** The job's form: the days, and one of the providers that read emails. */
+function inputSchema(readers: readonly EmailReader[]): z.ZodType {
+  if (readers.length === 0) return z.object(REREAD_INPUT);
+  return z.object({
+    ...REREAD_INPUT,
+    provider: z
+      .union(readers.map((reader) => z.literal(reader.id).meta({ title: reader.name })))
+      .optional()
+      .meta({
+        title: "Only emails of",
+        description: "Empty: every email. With a provider: only emails from its senders.",
+      }),
+  });
+}
 
 const action: CoreAction = {
   id: REREAD_ACTION,
@@ -127,8 +143,12 @@ class Reread {
 
   constructor(
     private readonly deps: RereadDeps,
-    private readonly row: ConnectionRow,
-    private readonly config: MailConfig,
+    private readonly inbox: {
+      readonly id: string;
+      readonly config: MailConfig;
+      /** Read for this provider only, when chosen. */
+      readonly only: EmailReader | undefined;
+    },
     private readonly client: MailboxClient,
     private readonly call: ActionCall,
   ) {}
@@ -137,13 +157,15 @@ class Reread {
     const stored = checkpointSchema.safeParse(this.call.checkpoint.load());
     let at = stored.success ? stored.data : START;
     const since = new Date(this.deps.clock.now().getTime() - days * DAY_MS);
+    // The mail server does the sorting out: an email of anyone else is never downloaded.
+    const senders = this.inbox.only?.domains.map((domain) => domain.replace(/^\./, ""));
     let leg = 0;
-    while (at.folder < this.config.folders.length) {
-      const folder = this.config.folders[at.folder] ?? "INBOX";
+    while (at.folder < this.inbox.config.folders.length) {
+      const folder = this.inbox.config.folders[at.folder] ?? "INBOX";
       const { uidValidity } = await this.client.open(folder);
       // A folder whose UIDs were renumbered is read again from its start.
       const afterUid = at.uidValidity === uidValidity ? at.afterUid : 0;
-      const uids = (await this.client.searchSince(since))
+      const uids = (await this.client.searchSince(since, senders))
         .filter((uid) => uid > afterUid)
         .sort((a, b) => a - b);
       at = { ...at, uidValidity, afterUid };
@@ -176,7 +198,10 @@ class Reread {
         message.receivedAt ?? null,
         this.deps.clock.now(),
       );
-      const read = await this.deps.watcher.read(this.row.id, mail, this.config.checkSenders);
+      const read = await this.deps.watcher.read(this.inbox.id, mail, {
+        ...this.inbox.config,
+        only: this.inbox.only?.id,
+      });
       this.#batch.snapshots.push(...read.snapshots);
       this.#batch.orders.push(...read.orders);
       this.#batch.returns.push(...read.returns);
@@ -205,7 +230,8 @@ class Reread {
 export function inboxActions(deps: RereadDeps): CoreActions {
   return {
     actions: [action],
-    actionInput: (actionId) => (actionId === REREAD_ACTION ? inputSchema : undefined),
+    actionInput: (actionId) =>
+      actionId === REREAD_ACTION ? inputSchema(deps.watcher.readers()) : undefined,
     async run(row, call, log: Logger) {
       const parsedConfig = mailConfigSchema.safeParse(JSON.parse(row.config));
       if (!parsedConfig.success || row.secret_blob === null) {
@@ -217,12 +243,17 @@ export function inboxActions(deps: RereadDeps): CoreActions {
       const secret = mailSecretSchema.parse(
         deps.secrets.decryptJson(row.secret_blob, secretAad(row.id)),
       );
-      const { days } = inputSchema.parse(call.input);
+      const { days, provider } = storedInputSchema.parse(call.input);
+      const only = deps.watcher.readers().find((reader) => reader.id === provider);
+      if (provider !== undefined && only === undefined) {
+        return { status: "done", summary: `${provider} reads no emails.` };
+      }
+      const inbox = { id: row.id, config: parsedConfig.data, only };
       // A connection of its own: the watcher's stays in IDLE meanwhile.
       const client = deps.clientFactory(parsedConfig.data, secret);
       try {
         await client.connect();
-        return await new Reread(deps, row, parsedConfig.data, client, call).run(days);
+        return await new Reread(deps, inbox, client, call).run(days);
       } catch (error) {
         throw asJobError(error);
       } finally {

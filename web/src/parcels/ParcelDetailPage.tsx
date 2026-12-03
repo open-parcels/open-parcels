@@ -320,7 +320,13 @@ function Connections({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
             <li key={`${connection.connection_id}-${connection.role}`}>
               {connection.label}{" "}
               <span className="muted">
-                ({CONNECTION_KIND_LABELS[connection.kind]}, {connection.role})
+                ({CONNECTION_KIND_LABELS[connection.kind]}, {connection.role}
+                {connection.read_by === null ? null : (
+                  <>
+                    , {t.parcels.readBy} <ProviderName id={connection.read_by} />
+                  </>
+                )}
+                )
               </span>
               {t.parcels.seen(formatRelative(connection.last_seen_at))}
             </li>

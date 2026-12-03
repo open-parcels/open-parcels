@@ -291,6 +291,7 @@ describe("parcel detail", () => {
               label: "DHL account",
               kind: "account",
               role: "primary",
+              read_by: null,
               last_seen_at: "2026-11-18T09:00:00.000Z",
             },
             {
@@ -299,6 +300,7 @@ describe("parcel detail", () => {
               label: "DHL tracking",
               kind: "tracking",
               role: "primary",
+              read_by: null,
               last_seen_at: "2026-11-18T09:00:00.000Z",
             },
           ],

@@ -82,6 +82,11 @@ export class RequestTimeoutError extends TransientError {
   override readonly name = "RequestTimeoutError";
 }
 
+/** The carrier (or the firewall in front of it) cut the connection instead of answering. */
+export class ConnectionResetError extends TransientError {
+  override readonly name = "ConnectionResetError";
+}
+
 /** The response did not have the shape we expect. Logged with keys only, never values. */
 export class UnexpectedResponseError extends TransientError {
   override readonly name = "UnexpectedResponseError";

@@ -27,6 +27,20 @@ export function maskIdentifiers(text: string): string {
     .trim();
 }
 
+/** "Delivered to Jane Doe", "Arrived in Berlin": a preposition, then a name. */
+const NAMED =
+  /\s(?:an|at|bei|by|chez|da|di|for|from|für|in|nach|para|por|pour|to|von)\s+\p{Lu}.*$/u;
+
+/**
+ * Free text is recorded without what may be personal: numbers, names and places, and whatever
+ * follows a colon (OP-106). A code (no spaces) stays as it is.
+ */
+export function reportKey(key: string): string {
+  if (!/\s/.test(key.trim())) return key.slice(0, 120);
+  const plain = maskIdentifiers(key.replace(/:\s.*$/su, ""));
+  return plain.replace(NAMED, (tail) => ` ${tail.trim().split(/\s+/)[0] ?? ""}`).slice(0, 120);
+}
+
 /** Records an unmapped code or key; warns and fires `vocab.unknown` only the first time. */
 export async function recordUnknown(
   deps: VocabDeps,
@@ -35,7 +49,7 @@ export async function recordUnknown(
 ): Promise<void> {
   const { provider, kind } = value;
   const now = isoNow(deps.clock);
-  const key = value.key.slice(0, 120);
+  const key = reportKey(value.key);
   // One statement, so two writers reporting the same new value count it twice instead of failing.
   const first = await deps.db.transaction().execute(async (trx) => {
     const { count } = await trx

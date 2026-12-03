@@ -32,6 +32,8 @@ export interface OfferedItem {
   readonly description: string | null;
   /** Hosts it may reach (providers and consumers; a theme reaches none). */
   readonly hosts: readonly string[];
+  /** Sender domains whose emails it would read (providers). */
+  readonly emailDomains: readonly string[];
   readonly refusal: Refusal | null;
   /** What failed, for `invalid` and `blocked`. */
   readonly detail: string | null;
@@ -51,7 +53,7 @@ const MANIFEST_FILE: Record<InstallKind, string> = {
 };
 
 /** One repository is read in one go; more than this is not a provider repository. */
-const MAX_ITEMS = 120;
+const MAX_ITEMS = 250;
 
 interface Context {
   readonly fetch: FetchLike;
@@ -70,6 +72,7 @@ function describe(kind: InstallKind, raw: unknown, where: string) {
         id: manifest.id,
         name: manifest.name,
         description: null,
+        emailDomains: manifest.email?.from_domains ?? [],
         hosts: manifest.permissions.network.map((entry) =>
           "host" in entry ? entry.host : `config:${entry.config}`,
         ),
@@ -103,7 +106,14 @@ async function offerOne(
   kind: InstallKind,
   entry: { id: string; folder: string },
 ): Promise<OfferedItem> {
-  const base = { kind, id: entry.id, folder: entry.folder, name: entry.id, description: null };
+  const base = {
+    kind,
+    id: entry.id,
+    folder: entry.folder,
+    name: entry.id,
+    description: null,
+    emailDomains: [],
+  };
   const block = blocked(context.blocklist, { repository: context.repo.url, id: entry.id });
   if (block !== null && block.severity !== "hidden") {
     return { ...base, hosts: [], refusal: "blocked", detail: block.reason };

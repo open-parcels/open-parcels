@@ -4,7 +4,12 @@ import type { Clock, Sleep } from "../clock.js";
 import { isNonPublicHostLiteral } from "../net/address.js";
 import { guardedFetch, privateNetworkFetch, type FetchLike } from "../net/guarded-fetch.js";
 import { userAgent } from "../version.js";
-import { RateLimitedError, RequestTimeoutError, TransientError } from "./errors.js";
+import {
+  ConnectionResetError,
+  RateLimitedError,
+  RequestTimeoutError,
+  TransientError,
+} from "./errors.js";
 import type { HostAllowList } from "./manifest.js";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -192,6 +197,8 @@ export interface HttpResponse {
   json(): unknown;
 }
 
+const RESET_CAUSES: ReadonlySet<string> = new Set(["ECONNRESET", "EPIPE", "UND_ERR_SOCKET"]);
+
 const DEFAULT_LIMIT: HostLimit = { intervalMs: 2_000, burst: 3 };
 
 /**
@@ -347,9 +354,13 @@ export function coreTransport(
       }
       const cause = networkCause(error);
       const message = `Request to ${url.hostname} failed (${cause}).`;
-      throw cause === "timeout"
-        ? new RequestTimeoutError(message, { cause: error })
-        : new TransientError(message, { cause: error });
+      const Failure =
+        cause === "timeout"
+          ? RequestTimeoutError
+          : RESET_CAUSES.has(cause)
+            ? ConnectionResetError
+            : TransientError;
+      throw new Failure(message, { cause: error });
     }
     const retryAfter = parseRetryAfter(response.headers.get("retry-after"), clock.now());
     if (response.status === 429 || (response.status === 503 && retryAfter !== undefined)) {

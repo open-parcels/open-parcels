@@ -174,6 +174,8 @@ interface ParcelConnectionTable {
   last_seen_at: Timestamp;
   /** First time a complete listing of this connection lacked the parcel; null while it is listed. */
   missing_since: ColumnType<Timestamp | null, Timestamp | null | undefined>;
+  /** Inboxes: the provider that read the email naming the parcel. See 0037. */
+  read_by: ColumnType<string | null, string | null | undefined>;
 }
 
 /** Which connections reported an order. See migration 0015. */

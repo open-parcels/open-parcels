@@ -79,6 +79,15 @@
   color: var(--muted);
 }
 
+.inbox-readers summary {
+  cursor: pointer;
+}
+
+.inbox-readers ul {
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
 .connection-times {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

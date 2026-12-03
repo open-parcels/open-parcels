@@ -21,6 +21,7 @@ parsed_mails.json
 !/server/src/carriers/demo_shop/
 /server/test/carriers/*/
 /server/test/fixtures/
+/server/theme-library/
 
 # Local research material and scratch space
 .references/

@@ -17,7 +17,7 @@ import type {
 export const DEMO_CARRIER = "demo";
 export const DEMO_SHOP = "demo_shop";
 export const DEMO_SHOP_NAME = "Demo shop";
-export const IMAGE_HOST = "placehold.co";
+const IMAGE_HOST = "placehold.co";
 
 /** One run of the story, from announced to delivered. */
 export const LOOP_MS = 10 * 60_000;

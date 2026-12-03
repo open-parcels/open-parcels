@@ -67,6 +67,7 @@ export async function foldParcel(
       "role",
       "last_seen_at",
       "missing_since",
+      "read_by",
     ])
     .expression((eb) =>
       eb
@@ -78,6 +79,7 @@ export async function foldParcel(
           options.linkRole === undefined ? "role" : eb.val(options.linkRole).as("role"),
           "last_seen_at",
           "missing_since",
+          "read_by",
         ])
         .where("parcel_id", "=", duplicate.id),
     )

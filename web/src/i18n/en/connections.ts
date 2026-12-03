@@ -34,6 +34,9 @@ export const connections = {
   kindAccount: "Account (your parcels from the carrier)",
   kindTracking: "Tracking (look up tracking numbers)",
   kindShop: "Shop (orders)",
+  readers: (on: number, all: number) => `Emails read by ${String(on)} of ${String(all)} providers`,
+  readersHint:
+    "A provider only gets emails from its own senders. Switched off, the shared rules read them.",
   kindMail: "Inbox",
   inboxName: "Inbox",
   editTitle: (label: string) => `Edit ${label}`,

@@ -79,9 +79,9 @@ image are shipped (see `DONE.md`). Left:
       (`c3461db`; details in `docs/themes.md` and `DONE.md`).
 - [x] Email routing: inboxes dispatch matching emails to providers' `parseEmail` (sender domain +
       DKIM/DMARC check, `OPENPARCELS_EMAIL_ROUTING` on by default); design note §3
-- [ ] Email routing follow-ups (0002 §2.14): subject/body filters and priority, per-route switches
-      on the inbox card, "found in email by" attribution, backfill job, consent screen's sender
-      domains (per-inbox sender check switch shipped)
+- [x] Email routing follow-ups: filters and priority, switches per provider on the inbox card,
+      "found in an email by", backfill for one provider, sender domains in the install dialog
+      (`docs/provider-manifest-and-sandbox.md` §3)
 - [ ] Split `open-parcels-rules`: provider data into providers, slim shared core stays
       (`docs/rules-split.md`). Email rules of Amazon, DHL and Hermes (rules
       2.0.0-dev.15) and DPD Germany, UPS, FedEx, USPS, Evri, Canada Post (2.0.0-dev.16) moved;
@@ -102,28 +102,15 @@ image are shipped (see `DONE.md`). Left:
       update, rollback, uploads (`.opp`), the blocklist's `critical` disabling of installed items,
       a second (offline) registry key, the HA app options for the new settings
 - [ ] Audit rewrite items, rest (item → test → status in `docs/audit-rewrite-items.md`):
-  - OP-088: replace "401/403/400/422/409/redirect/missing list = not found" in Trunkrs, Paack,
-    Colisweb, Hermes, DHL Iberia, GLS NA and BOX NOW by each carrier's own not-found marker from a
-    recorded answer; one 403-page test per provider
   - OP-093: record one real answer per carrier (BRT history with `eventDateAndTimeZoneId`, GOFO's
     European routes, CTT, CTT Express, GLS DE/NA, Better Trucks, Poste Italiane, Pošta Slovenije,
     Posten Bring, Nova Post), decide the zone and write the evidence into the comment
-  - OP-098: tests for the myDPD session ending mid-run and Mój DHL's missing observed list; DPD's
-    reset-connection check by a code on `TransientError` that crosses the sandbox, not the message
+  - OP-098: tests for the myDPD session ending mid-run and Mój DHL's missing observed list
   - OP-099, OP-116: status literals and tracking-link templates into `open-parcels-rules`
-  - OP-101: `DETAIL_LIMIT` per account (active parcels first) for Canada Post, Cargus, PPL CZ,
-    Vinted Go; `MAX_PAGES` for Posti; save sessions only on change (ACS, An Post); USPS reads its
-    session once per run
-  - OP-102: drop CTT's screen script after reading the versions; bound or move the Budbee, Swiss
-    Post and Posti caches into the session store
-  - OP-106: kit `reportKey(text)` (digits and text after a preposition or colon stripped, capped)
-    in the 16 providers the audit lists
   - OP-110, OP-111, OP-112, OP-113, OP-114: kit `oauthToken`/`BoundSession`,
     `trackEach`/`trackBatches` everywhere, `readTables` options, `readObject`/`mergeSnapshots`,
     time and unit helpers, `postcodeSchema` (with a config migration `postcode` → `postalCode`);
     best done while moving the providers into the official providers repository
-  - OP-117: stop exporting provider internals; let knip check `carriers/`
-  - OP-118: a `#provider` subpath import (or flat `dhl/de-*.ts` files) for the eight DHL files
   - OP-119: the tests that pin OP-080 and OP-087 (the Amazon off-storefront link test is done)
 
 - [x] Consumers (decision record 0005, [`docs/consumers.md`](../docs/consumers.md)): `consumers:`
@@ -175,9 +162,8 @@ image are shipped (see `DONE.md`). Left:
 
 ## 7. Home Assistant app (open-parcels-ha-apps)
 
-- [ ] AP-017: run as non-root; needs testing on a real Home Assistant install
-- [ ] Bump to every server release automatically: `op-publish.sh --ha-app` does it, but only when
-      asked; the app is still on 2.0.0.1
+- [x] AP-017: runs as non-root (`1711583`), tested 2026-12-03 on the owner's Home Assistant
+- [x] The app is bumped with every server release (`op-publish.sh` with a version tag)
 
 ## 8. Browser extension (open-parcels-extension)
 

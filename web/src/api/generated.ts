@@ -2334,6 +2334,11 @@ export type GetApiV1Parcels200ItemConnectionsItem = {
   label: string;
   kind: GetApiV1Parcels200ItemConnectionsItemKind;
   role: GetApiV1Parcels200ItemConnectionsItemRole;
+  /**
+   * Inboxes: id of the provider that read the email; null when the shared rules did.
+   * @nullable
+   */
+  read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
 };
@@ -2677,6 +2682,11 @@ export type PostApiV1Parcels201ConnectionsItem = {
   label: string;
   kind: PostApiV1Parcels201ConnectionsItemKind;
   role: PostApiV1Parcels201ConnectionsItemRole;
+  /**
+   * Inboxes: id of the provider that read the email; null when the shared rules did.
+   * @nullable
+   */
+  read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
 };
@@ -3174,6 +3184,11 @@ export type GetApiV1ParcelsId200ConnectionsItem = {
   label: string;
   kind: GetApiV1ParcelsId200ConnectionsItemKind;
   role: GetApiV1ParcelsId200ConnectionsItemRole;
+  /**
+   * Inboxes: id of the provider that read the email; null when the shared rules did.
+   * @nullable
+   */
+  read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
 };
@@ -3694,6 +3709,11 @@ export type PatchApiV1ParcelsId200ConnectionsItem = {
   label: string;
   kind: PatchApiV1ParcelsId200ConnectionsItemKind;
   role: PatchApiV1ParcelsId200ConnectionsItemRole;
+  /**
+   * Inboxes: id of the provider that read the email; null when the shared rules did.
+   * @nullable
+   */
+  read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
 };
@@ -5312,6 +5332,12 @@ export type GetApiV1InboxForm200ActionsItem = {
   input_required: boolean;
 };
 
+export type GetApiV1InboxForm200ReadersItem = {
+  id: string;
+  name: string;
+  domains: string[];
+};
+
 export type GetApiV1InboxForm200 = {
   provider: GetApiV1InboxForm200Provider;
   /** JSON Schema of the inbox configuration form. */
@@ -5320,6 +5346,8 @@ export type GetApiV1InboxForm200 = {
   secret_schema: unknown;
   /** The inbox's actions ("Read old emails again"). */
   actions: GetApiV1InboxForm200ActionsItem[];
+  /** Providers that read emails from these sender domains; an inbox's config `mutedProviders` switches them off. */
+  readers: GetApiV1InboxForm200ReadersItem[];
 };
 
 export type GetApiV1Connections200ItemKind = "account" | "tracking" | "shop" | "mail";
@@ -5377,7 +5405,7 @@ export type GetApiV1Connections200Item = {
 };
 
 /**
- * Inboxes use the provider "imap" with config {host, port, secure, allowPlaintext, folders, initialDays, checkSenders}.
+ * Inboxes use the provider "imap" with config {host, port, secure, allowPlaintext, folders, initialDays, checkSenders, mutedProviders}.
  */
 export type PostApiV1ConnectionsBodyKind = "account" | "tracking" | "shop" | "mail";
 export type PostApiV1ConnectionsBody = {
@@ -5386,7 +5414,7 @@ export type PostApiV1ConnectionsBody = {
    * @maxLength 64
    */
   provider: string;
-  /** Inboxes use the provider "imap" with config {host, port, secure, allowPlaintext, folders, initialDays, checkSenders}. */
+  /** Inboxes use the provider "imap" with config {host, port, secure, allowPlaintext, folders, initialDays, checkSenders, mutedProviders}. */
   kind: PostApiV1ConnectionsBodyKind;
   /**
    * @minLength 1
@@ -10585,6 +10613,11 @@ export type GetApiV1Sync200ParcelsItemConnectionsItem = {
   label: string;
   kind: GetApiV1Sync200ParcelsItemConnectionsItemKind;
   role: GetApiV1Sync200ParcelsItemConnectionsItemRole;
+  /**
+   * Inboxes: id of the provider that read the email; null when the shared rules did.
+   * @nullable
+   */
+  read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
 };
@@ -11417,7 +11450,7 @@ export type GetApiV1ProvidersAvailableParams = {
   refresh?: string;
 };
 
-export type GetApiV1ProvidersAvailableSource = "verified" | "community";
+export type GetApiV1ProvidersAvailableSource = "verified" | "community" | "official";
 /**
  * Null for community hits: their manifest is read on checking.
  * @nullable
@@ -11492,6 +11525,8 @@ export type PostApiV1ProvidersCheck200ItemsItem = {
   /** @nullable */
   description: string | null;
   hosts: string[];
+  /** Sender domains whose emails it would read. */
+  email_domains: string[];
   /** @nullable */
   refusal: PostApiV1ProvidersCheck200ItemsItemRefusal;
   /** @nullable */
@@ -11633,9 +11668,9 @@ export type PostApiV1ProvidersCheck404 = {
 
 export type PostApiV1ProvidersInstallBodyKind = "provider" | "theme" | "consumer";
 /**
- * Where the user found it: the URL dialog, the community list or the registry.
+ * Where the user found it: the URL dialog, the community list, the registry, or the official themes.
  */
-export type PostApiV1ProvidersInstallBodySource = "url" | "community" | "verified";
+export type PostApiV1ProvidersInstallBodySource = "url" | "community" | "verified" | "official";
 export type PostApiV1ProvidersInstallBody = {
   /** @maxLength 300 */
   url: string;
@@ -11644,7 +11679,7 @@ export type PostApiV1ProvidersInstallBody = {
   kind: PostApiV1ProvidersInstallBodyKind;
   /** @maxLength 40 */
   id: string;
-  /** Where the user found it: the URL dialog, the community list or the registry. */
+  /** Where the user found it: the URL dialog, the community list, the registry, or the official themes. */
   source: PostApiV1ProvidersInstallBodySource;
 };
 
@@ -13803,7 +13838,7 @@ export const getGetApiV1ProvidersAvailableUrl = (params?: GetApiV1ProvidersAvail
 };
 
 /**
- * @summary What can be installed: the registry's verified items, or community repositories.
+ * @summary What can be installed: the registry's verified items, community repositories, or the official themes.
  */
 export const getApiV1ProvidersAvailable = async (
   params?: GetApiV1ProvidersAvailableParams,

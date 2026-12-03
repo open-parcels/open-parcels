@@ -1,6 +1,7 @@
 import { InvalidConnectionConfigError, type InvalidConnectionReason } from "../engine/registry.js";
 import {
   CaptchaError,
+  ConnectionResetError,
   CONFIG_REASONS,
   InvalidConfigError,
   PageChangedError,
@@ -115,6 +116,7 @@ const PLAIN: Readonly<Record<string, new (message: string) => Error>> = {
   TransientError,
   UnexpectedResponseError,
   RequestTimeoutError,
+  ConnectionResetError,
   HostNotAllowedError,
 };
 
@@ -127,6 +129,7 @@ const KNOWN: readonly (readonly [string, abstract new (...args: never[]) => Erro
   ["InvalidConnectionConfigError", InvalidConnectionConfigError],
   ["UnexpectedResponseError", UnexpectedResponseError],
   ["RequestTimeoutError", RequestTimeoutError],
+  ["ConnectionResetError", ConnectionResetError],
   ["SignInRejectedError", SignInRejectedError],
   ["CaptchaError", CaptchaError],
   ["InvalidConfigError", InvalidConfigError],

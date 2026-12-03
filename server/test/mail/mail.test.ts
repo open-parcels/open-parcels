@@ -303,6 +303,7 @@ describe("mail watcher", () => {
       secure: true,
       allowPlaintext: false,
       folders: ["INBOX"],
+      mutedProviders: [],
       initialDays: 30,
       checkSenders: true,
     });

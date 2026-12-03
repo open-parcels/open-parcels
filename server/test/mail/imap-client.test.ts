@@ -103,6 +103,11 @@ describe("the IMAP client (OP-070)", () => {
     flow.searchResult = [3, 4];
     expect(await client.searchSince(since)).toEqual([3, 4]);
     expect(flow.calls).toContainEqual(["search", { since }, { uid: true }]);
+    await client.searchSince(since, ["shop.example"]);
+    expect(flow.calls).toContainEqual(["search", { since, from: "shop.example" }, { uid: true }]);
+    await client.searchSince(since, ["a.example", "b.example"]);
+    const or = [{ from: "a.example" }, { from: "b.example" }];
+    expect(flow.calls).toContainEqual(["search", { since, or }, { uid: true }]);
     flow.searchResult = false;
     expect(await client.searchSince(since)).toEqual([]);
   });

@@ -97,6 +97,7 @@ export const parcels: Messages["parcels"] = {
   inAnotherParcel: "In einem anderen Paket",
   connections: "Verbindungen",
   noConnections: "Keine Verbindung verfolgt dieses Paket.",
+  readBy: "gefunden in einer E-Mail von",
   seen: (relative) => `, gesehen ${relative}`,
   markNotDelivered: "Als nicht zugestellt markieren",
   markDelivered: "Als zugestellt markieren",

@@ -9,10 +9,10 @@ import type {
   ProviderEmail,
   ReturnSnapshot,
 } from "../provider/api.js";
-import { hostMatches } from "../provider/manifest.js";
+import { hostMatches, type ProviderManifest } from "../provider/manifest.js";
 import { mailId, senderDomain, senderName } from "./interpret.js";
 import type { EmailRuleReader } from "./rule-reader.js";
-import type { MailInput } from "./types.js";
+import type { MailConfig, MailInput } from "./types.js";
 
 /**
  * Email routing (`docs/provider-manifest-and-sandbox.md` §3): an inbox hands an email to the
@@ -93,6 +93,38 @@ function providerEmail(mail: MailInput): ProviderEmail {
   };
 }
 
+/** True when the email passes every filter the manifest sets; texts are compared without case. */
+function wanted(filters: NonNullable<ProviderManifest["email"]>, mail: MailInput): boolean {
+  const contains = (texts: readonly string[] | undefined, value: string): boolean => {
+    const lower = value.toLowerCase();
+    return texts === undefined || texts.some((text) => lower.includes(text.toLowerCase()));
+  };
+  const local = senderAddress(mail.from).split("@")[0]?.toLowerCase();
+  return (
+    (filters.from_local === undefined ||
+      filters.from_local.some((name) => name.toLowerCase() === local)) &&
+    contains(filters.subject, mail.subject) &&
+    contains(filters.body_contains, `${mail.text ?? ""}\n${mail.html ?? ""}`)
+  );
+}
+
+function priority(provider: RegisteredProvider): number {
+  return provider.manifest.email?.priority ?? 50;
+}
+
+/** How an inbox routes: its settings, and the one provider to read for, when only one is asked. */
+export type RouteOptions = Pick<MailConfig, "checkSenders" | "mutedProviders"> & {
+  readonly only?: string | undefined;
+};
+
+/** A provider that reads emails, as the inbox's card lists it. */
+export interface EmailReader {
+  readonly id: string;
+  readonly name: string;
+  /** Sender domains; a leading dot covers the subdomains too. */
+  readonly domains: readonly string[];
+}
+
 interface EmailRouterDeps {
   /** Read on every email: the registry's providers. */
   readonly providers: () => readonly RegisteredProvider[];
@@ -114,25 +146,51 @@ export interface RoutedEmail {
 export class EmailRouter {
   constructor(private readonly deps: EmailRouterDeps) {}
 
+  /** The providers that read emails, by name; none while routing is off. */
+  readers(): EmailReader[] {
+    if (!this.deps.enabled()) return [];
+    return this.deps
+      .providers()
+      .flatMap((provider) =>
+        provider.manifest.email === undefined
+          ? []
+          : [
+              {
+                id: provider.info.id,
+                name: provider.info.name,
+                domains: provider.manifest.email.from_domains,
+              },
+            ],
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   /**
-   * The providers an email goes to: its sender's domain is theirs, and the sender is real. An
-   * inbox whose server adds no `Authentication-Results` turns `checkSenders` off and is routed by
-   * the domain alone.
+   * The providers an email goes to, lowest priority first (the reconciler lets later values win):
+   * its sender's domain is theirs, their filters want it, the inbox has not switched them off, and
+   * the sender is real. An inbox whose server adds no `Authentication-Results` turns
+   * `checkSenders` off and is routed by the domain alone.
    */
-  routes(mail: MailInput, checkSenders: boolean): RegisteredProvider[] {
+  routes(mail: MailInput, options: RouteOptions): RegisteredProvider[] {
     if (!this.deps.enabled()) return [];
     const domain = senderDomain(mail.from);
     if (domain === undefined) return [];
     const claiming = this.deps
       .providers()
-      .filter(
-        (provider) =>
+      .filter((provider) => {
+        const { id } = provider.info;
+        const filters = provider.manifest.email;
+        return (
           (provider.canParseEmail || provider.emailRules !== null) &&
-          provider.manifest.email?.from_domains.some((pattern) => hostMatches(pattern, domain)) ===
-            true,
-      );
+          !options.mutedProviders.includes(id) &&
+          (options.only === undefined || options.only === id) &&
+          filters?.from_domains.some((pattern) => hostMatches(pattern, domain)) === true &&
+          wanted(filters, mail)
+        );
+      })
+      .sort((a, b) => priority(a) - priority(b));
     if (claiming.length === 0) return [];
-    if (checkSenders && !authenticatedSender(mail.authentication, domain)) {
+    if (options.checkSenders && !authenticatedSender(mail.authentication, domain)) {
       // Only the shop's or carrier's domain is logged, never the sender's address or the subject.
       this.deps.logger.info(
         { domain, providers: claiming.map((provider) => provider.info.id) },
@@ -150,9 +208,9 @@ export class EmailRouter {
   async read(
     connectionId: string,
     mail: MailInput,
-    checkSenders: boolean,
+    options: RouteOptions,
   ): Promise<RoutedEmail | null> {
-    const routes = this.routes(mail, checkSenders);
+    const routes = this.routes(mail, options);
     if (routes.length === 0) return null;
     const email = providerEmail(mail);
     const read: EmailResult[] = [];
@@ -174,7 +232,11 @@ export class EmailRouter {
             ? await provider.parseEmail(context, email)
             : this.deps.ruleReader.read(provider.emailRules, mail);
         if (result.ignored !== undefined) continue;
-        read.push(result);
+        const snapshots = result.snapshots.map((parcel) => ({
+          ...parcel,
+          readBy: provider.info.id,
+        }));
+        read.push({ ...result, snapshots });
         logger.debug(
           {
             parcels: result.snapshots.length,

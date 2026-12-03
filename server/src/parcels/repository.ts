@@ -319,6 +319,7 @@ export class ParcelRepository {
             "parcel_connections.role",
             "parcel_connections.last_seen_at",
             "parcel_connections.missing_since",
+            "parcel_connections.read_by",
             "connections.provider",
             "connections.label",
             "connections.kind",
@@ -425,6 +426,7 @@ export class ParcelRepository {
           label: connection.label,
           kind: connection.kind,
           role: connection.role,
+          read_by: connection.read_by,
           last_seen_at: connection.last_seen_at,
         })),
       );
