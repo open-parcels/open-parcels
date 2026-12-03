@@ -64,6 +64,10 @@ input[type="radio"] {
   color: var(--muted);
 }
 
+.checkbox input {
+  flex: none;
+}
+
 fieldset {
   border: 1px solid var(--panel-border);
   border-radius: 10px;

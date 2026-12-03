@@ -44,7 +44,7 @@ const STATUS_EVENTS: Readonly<Record<string, NotificationEvent | undefined>> = {
   problem: "problem",
 };
 
-const EMPTY: NotificationData = {
+export const EMPTY_DATA: NotificationData = {
   name: "",
   status: null,
   url: null,
@@ -110,7 +110,7 @@ function fromParcel(event: OutboxEvent): NotificationCandidate | undefined {
     direction: parcel.direction,
     connections: parcel.connections.map((ref) => ref.connection_id),
     data: {
-      ...EMPTY,
+      ...EMPTY_DATA,
       name: parcel.display_name,
       status: parcel.status,
       url: parcel.url,
@@ -151,7 +151,7 @@ function fromOther(event: OutboxEvent): NotificationCandidate | undefined {
     const { id, shop, refund, parcel_id: parcelId } = parsed.data.return;
     const value = refund?.amount ?? null;
     const amount = value === null ? null : `${value.toFixed(2)} ${refund?.currency ?? ""}`.trim();
-    const data = { ...EMPTY, name: shop, shop, amount, parcel_id: parcelId };
+    const data = { ...EMPTY_DATA, name: shop, shop, amount, parcel_id: parcelId };
     return {
       key: `return:${id}:refunded`,
       event: "refunded",
@@ -169,7 +169,7 @@ function fromOther(event: OutboxEvent): NotificationCandidate | undefined {
       event: "sign_in_needed",
       direction: null,
       connections: [id],
-      data: { ...EMPTY, name: label },
+      data: { ...EMPTY_DATA, name: label },
     };
   }
   if (event.type === "backup.finished") {
@@ -180,7 +180,7 @@ function fromOther(event: OutboxEvent): NotificationCandidate | undefined {
       event: "backup_failed",
       direction: null,
       connections: [],
-      data: { ...EMPTY, name: "open-parcels" },
+      data: { ...EMPTY_DATA, name: "open-parcels" },
     };
   }
   return undefined;
@@ -214,6 +214,9 @@ function bodyOf(event: NotificationEvent, data: NotificationData, render: Render
   const when = (iso: string): string => formatWhen(iso, render.language, render.timeZone);
   if (event === "sign_in_needed") return text.signIn(data.name);
   if (event === "backup_failed") return text.backupFailed;
+  if (event === "return_due") {
+    return text.returnDue(data.expected_to === null ? "" : when(data.expected_to));
+  }
   if (event === "refunded")
     return text.refunded(
       data.shop === null ? data.name : render.providerName(data.shop),

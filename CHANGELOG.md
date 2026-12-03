@@ -2,6 +2,10 @@
 
 ## Unreleased (2.0.1-dev)
 
+### New: a reminder before a return is due
+
+Consumers can notify two days before the last day to hand a return in ("Return due soon").
+
 ### New: a theme for every carrier
 
 87 themes, light and dark, made from each carrier's own website. They come with the server: choose

@@ -119,7 +119,7 @@ image are shipped (see `DONE.md`). Left:
       consumer, built-in ntfy, email (SMTP), webhook (HMAC-signed) and Apprise consumers, "Send
       test notification", last delivery on the Status page, the Consumers page
 - [ ] Consumers, rest: installable consumers through the registry (they run in the sandbox,
-      `sandboxedConsumer`), the return-by reminder (needs a schedule)
+      `sandboxedConsumer`); the return-by reminder is done
 
 ## 4. Returns follow-ups
 

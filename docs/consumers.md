@@ -33,6 +33,7 @@ old news). Each live event is turned into at most one notification:
 | `delivered` | `parcel.delivered`, `parcel.sending_delivered` |
 | `delivery_time_changed` | `parcel.delivery_time_changed` |
 | `refunded` | `return.updated` whose return is now `refunded` |
+| `return_due` | a return not handed in two days before its return-by day; looked up every hour (`consumers/reminders.ts`), from 9:00 |
 | `sign_in_needed` | `connection.state_changed` to `needs_sign_in` |
 | `backup_failed` | `backup.finished` that failed |
 

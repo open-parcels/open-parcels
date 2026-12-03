@@ -7730,6 +7730,7 @@ export type GetApiV1Consumers200ItemRulesEventsItem =
   | "returning"
   | "problem"
   | "refunded"
+  | "return_due"
   | "sign_in_needed"
   | "backup_failed";
 export type GetApiV1Consumers200ItemRulesDirectionsItem = "receiving" | "sending";
@@ -7809,6 +7810,7 @@ export type PostApiV1ConsumersBodyRulesEventsItem =
   | "returning"
   | "problem"
   | "refunded"
+  | "return_due"
   | "sign_in_needed"
   | "backup_failed";
 export type PostApiV1ConsumersBodyRulesDirectionsItem = "receiving" | "sending";
@@ -7883,6 +7885,7 @@ export type PostApiV1Consumers201RulesEventsItem =
   | "returning"
   | "problem"
   | "refunded"
+  | "return_due"
   | "sign_in_needed"
   | "backup_failed";
 export type PostApiV1Consumers201RulesDirectionsItem = "receiving" | "sending";
@@ -8025,6 +8028,7 @@ export type PatchApiV1ConsumersIdBodyRulesEventsItem =
   | "returning"
   | "problem"
   | "refunded"
+  | "return_due"
   | "sign_in_needed"
   | "backup_failed";
 export type PatchApiV1ConsumersIdBodyRulesDirectionsItem = "receiving" | "sending";
@@ -8094,6 +8098,7 @@ export type PatchApiV1ConsumersId200RulesEventsItem =
   | "returning"
   | "problem"
   | "refunded"
+  | "return_due"
   | "sign_in_needed"
   | "backup_failed";
 export type PatchApiV1ConsumersId200RulesDirectionsItem = "receiving" | "sending";

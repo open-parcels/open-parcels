@@ -49,6 +49,7 @@ const TAGS: Readonly<Record<NotificationEvent, string>> = {
   returning: "leftwards_arrow_with_hook",
   problem: "warning",
   refunded: "moneybag",
+  return_due: "hourglass_flowing_sand",
   sign_in_needed: "key",
   backup_failed: "floppy_disk",
 };

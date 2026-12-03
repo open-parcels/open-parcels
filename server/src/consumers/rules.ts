@@ -13,6 +13,7 @@ export const NOTIFICATION_EVENTS = [
   "returning",
   "problem",
   "refunded",
+  "return_due",
   "sign_in_needed",
   "backup_failed",
 ] as const;
@@ -50,6 +51,7 @@ export const DEFAULT_RULES: NotificationRules = {
     "delivered",
     "problem",
     "refunded",
+    "return_due",
     "sign_in_needed",
     "backup_failed",
   ],
