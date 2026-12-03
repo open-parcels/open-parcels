@@ -126,7 +126,8 @@ describe("GET /api/v1/sync", () => {
 
   it("reports deletions as tombstones, written by the deleting transaction", async () => {
     const { pages, cursor } = await syncAll();
-    const parcel = pages[0]?.parcels.find((entry) => entry.orders.length === 0) ?? pages[0]?.parcels[0];
+    const parcel =
+      pages[0]?.parcels.find((entry) => entry.orders.length === 0) ?? pages[0]?.parcels[0];
     if (parcel === undefined) throw new Error("no parcel");
     const order = pages[0]?.orders[0];
     if (order === undefined) throw new Error("no order");

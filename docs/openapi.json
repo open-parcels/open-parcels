@@ -4706,79 +4706,82 @@
                         ],
                         "additionalProperties": false
                       },
-                      "order": {
-                        "nullable": true,
-                        "type": "object",
-                        "properties": {
-                          "shop": {
-                            "type": "string"
-                          },
-                          "order_number": {
-                            "type": "string"
-                          },
-                          "items": {
-                            "type": "array",
+                      "orders": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "shop": {
+                              "type": "string"
+                            },
+                            "order_number": {
+                              "type": "string"
+                            },
                             "items": {
-                              "type": "object",
-                              "properties": {
-                                "title": {
-                                  "type": "string"
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "image_url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "quantity": {
+                                    "nullable": true,
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "exclusiveMinimum": true,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "price": {
+                                    "nullable": true,
+                                    "type": "number"
+                                  },
+                                  "currency": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "parcel_id": {
+                                    "nullable": true,
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  }
                                 },
-                                "image_url": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "url": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "quantity": {
-                                  "nullable": true,
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "exclusiveMinimum": true,
-                                  "maximum": 9007199254740991
-                                },
-                                "price": {
-                                  "nullable": true,
-                                  "type": "number"
-                                },
-                                "currency": {
-                                  "nullable": true,
-                                  "type": "string"
-                                },
-                                "parcel_id": {
-                                  "nullable": true,
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                }
-                              },
-                              "required": [
-                                "title",
-                                "image_url",
-                                "url",
-                                "quantity",
-                                "price",
-                                "currency",
-                                "parcel_id"
-                              ],
-                              "additionalProperties": false
+                                "required": [
+                                  "title",
+                                  "image_url",
+                                  "url",
+                                  "quantity",
+                                  "price",
+                                  "currency",
+                                  "parcel_id"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                             }
                           },
-                          "id": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                          }
+                          "required": [
+                            "shop",
+                            "order_number",
+                            "items",
+                            "id"
+                          ],
+                          "additionalProperties": false
                         },
-                        "required": [
-                          "shop",
-                          "order_number",
-                          "items",
-                          "id"
-                        ],
-                        "additionalProperties": false
+                        "description": "The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders."
                       },
                       "connections": {
                         "type": "array",
@@ -4905,7 +4908,7 @@
                       "live",
                       "location",
                       "last_scan",
-                      "order",
+                      "orders",
                       "connections",
                       "lookup",
                       "first_seen_at",
@@ -5390,79 +5393,82 @@
                       ],
                       "additionalProperties": false
                     },
-                    "order": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "shop": {
-                          "type": "string"
-                        },
-                        "order_number": {
-                          "type": "string"
-                        },
-                        "items": {
-                          "type": "array",
+                    "orders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "shop": {
+                            "type": "string"
+                          },
+                          "order_number": {
+                            "type": "string"
+                          },
                           "items": {
-                            "type": "object",
-                            "properties": {
-                              "title": {
-                                "type": "string"
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "image_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "quantity": {
+                                  "nullable": true,
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "exclusiveMinimum": true,
+                                  "maximum": 9007199254740991
+                                },
+                                "price": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "currency": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "parcel_id": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
                               },
-                              "image_url": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "url": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "quantity": {
-                                "nullable": true,
-                                "type": "integer",
-                                "minimum": 0,
-                                "exclusiveMinimum": true,
-                                "maximum": 9007199254740991
-                              },
-                              "price": {
-                                "nullable": true,
-                                "type": "number"
-                              },
-                              "currency": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "parcel_id": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "uuid",
-                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                              }
-                            },
-                            "required": [
-                              "title",
-                              "image_url",
-                              "url",
-                              "quantity",
-                              "price",
-                              "currency",
-                              "parcel_id"
-                            ],
-                            "additionalProperties": false
+                              "required": [
+                                "title",
+                                "image_url",
+                                "url",
+                                "quantity",
+                                "price",
+                                "currency",
+                                "parcel_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           }
                         },
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        }
+                        "required": [
+                          "shop",
+                          "order_number",
+                          "items",
+                          "id"
+                        ],
+                        "additionalProperties": false
                       },
-                      "required": [
-                        "shop",
-                        "order_number",
-                        "items",
-                        "id"
-                      ],
-                      "additionalProperties": false
+                      "description": "The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders."
                     },
                     "connections": {
                       "type": "array",
@@ -5589,7 +5595,7 @@
                     "live",
                     "location",
                     "last_scan",
-                    "order",
+                    "orders",
                     "connections",
                     "lookup",
                     "first_seen_at",
@@ -6323,79 +6329,82 @@
                       ],
                       "additionalProperties": false
                     },
-                    "order": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "shop": {
-                          "type": "string"
-                        },
-                        "order_number": {
-                          "type": "string"
-                        },
-                        "items": {
-                          "type": "array",
+                    "orders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "shop": {
+                            "type": "string"
+                          },
+                          "order_number": {
+                            "type": "string"
+                          },
                           "items": {
-                            "type": "object",
-                            "properties": {
-                              "title": {
-                                "type": "string"
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "image_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "quantity": {
+                                  "nullable": true,
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "exclusiveMinimum": true,
+                                  "maximum": 9007199254740991
+                                },
+                                "price": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "currency": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "parcel_id": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
                               },
-                              "image_url": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "url": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "quantity": {
-                                "nullable": true,
-                                "type": "integer",
-                                "minimum": 0,
-                                "exclusiveMinimum": true,
-                                "maximum": 9007199254740991
-                              },
-                              "price": {
-                                "nullable": true,
-                                "type": "number"
-                              },
-                              "currency": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "parcel_id": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "uuid",
-                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                              }
-                            },
-                            "required": [
-                              "title",
-                              "image_url",
-                              "url",
-                              "quantity",
-                              "price",
-                              "currency",
-                              "parcel_id"
-                            ],
-                            "additionalProperties": false
+                              "required": [
+                                "title",
+                                "image_url",
+                                "url",
+                                "quantity",
+                                "price",
+                                "currency",
+                                "parcel_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           }
                         },
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        }
+                        "required": [
+                          "shop",
+                          "order_number",
+                          "items",
+                          "id"
+                        ],
+                        "additionalProperties": false
                       },
-                      "required": [
-                        "shop",
-                        "order_number",
-                        "items",
-                        "id"
-                      ],
-                      "additionalProperties": false
+                      "description": "The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders."
                     },
                     "connections": {
                       "type": "array",
@@ -6713,7 +6722,7 @@
                     "live",
                     "location",
                     "last_scan",
-                    "order",
+                    "orders",
                     "connections",
                     "lookup",
                     "first_seen_at",
@@ -7293,79 +7302,82 @@
                       ],
                       "additionalProperties": false
                     },
-                    "order": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "shop": {
-                          "type": "string"
-                        },
-                        "order_number": {
-                          "type": "string"
-                        },
-                        "items": {
-                          "type": "array",
+                    "orders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "shop": {
+                            "type": "string"
+                          },
+                          "order_number": {
+                            "type": "string"
+                          },
                           "items": {
-                            "type": "object",
-                            "properties": {
-                              "title": {
-                                "type": "string"
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "image_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "quantity": {
+                                  "nullable": true,
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "exclusiveMinimum": true,
+                                  "maximum": 9007199254740991
+                                },
+                                "price": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "currency": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "parcel_id": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
                               },
-                              "image_url": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "url": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "quantity": {
-                                "nullable": true,
-                                "type": "integer",
-                                "minimum": 0,
-                                "exclusiveMinimum": true,
-                                "maximum": 9007199254740991
-                              },
-                              "price": {
-                                "nullable": true,
-                                "type": "number"
-                              },
-                              "currency": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "parcel_id": {
-                                "nullable": true,
-                                "type": "string",
-                                "format": "uuid",
-                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                              }
-                            },
-                            "required": [
-                              "title",
-                              "image_url",
-                              "url",
-                              "quantity",
-                              "price",
-                              "currency",
-                              "parcel_id"
-                            ],
-                            "additionalProperties": false
+                              "required": [
+                                "title",
+                                "image_url",
+                                "url",
+                                "quantity",
+                                "price",
+                                "currency",
+                                "parcel_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           }
                         },
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        }
+                        "required": [
+                          "shop",
+                          "order_number",
+                          "items",
+                          "id"
+                        ],
+                        "additionalProperties": false
                       },
-                      "required": [
-                        "shop",
-                        "order_number",
-                        "items",
-                        "id"
-                      ],
-                      "additionalProperties": false
+                      "description": "The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders."
                     },
                     "connections": {
                       "type": "array",
@@ -7492,7 +7504,7 @@
                     "live",
                     "location",
                     "last_scan",
-                    "order",
+                    "orders",
                     "connections",
                     "lookup",
                     "first_seen_at",
@@ -20623,79 +20635,82 @@
                             ],
                             "additionalProperties": false
                           },
-                          "order": {
-                            "nullable": true,
-                            "type": "object",
-                            "properties": {
-                              "shop": {
-                                "type": "string"
-                              },
-                              "order_number": {
-                                "type": "string"
-                              },
-                              "items": {
-                                "type": "array",
+                          "orders": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "shop": {
+                                  "type": "string"
+                                },
+                                "order_number": {
+                                  "type": "string"
+                                },
                                 "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "title": {
-                                      "type": "string"
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "title": {
+                                        "type": "string"
+                                      },
+                                      "image_url": {
+                                        "nullable": true,
+                                        "type": "string"
+                                      },
+                                      "url": {
+                                        "nullable": true,
+                                        "type": "string"
+                                      },
+                                      "quantity": {
+                                        "nullable": true,
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "exclusiveMinimum": true,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "price": {
+                                        "nullable": true,
+                                        "type": "number"
+                                      },
+                                      "currency": {
+                                        "nullable": true,
+                                        "type": "string"
+                                      },
+                                      "parcel_id": {
+                                        "nullable": true,
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      }
                                     },
-                                    "image_url": {
-                                      "nullable": true,
-                                      "type": "string"
-                                    },
-                                    "url": {
-                                      "nullable": true,
-                                      "type": "string"
-                                    },
-                                    "quantity": {
-                                      "nullable": true,
-                                      "type": "integer",
-                                      "minimum": 0,
-                                      "exclusiveMinimum": true,
-                                      "maximum": 9007199254740991
-                                    },
-                                    "price": {
-                                      "nullable": true,
-                                      "type": "number"
-                                    },
-                                    "currency": {
-                                      "nullable": true,
-                                      "type": "string"
-                                    },
-                                    "parcel_id": {
-                                      "nullable": true,
-                                      "type": "string",
-                                      "format": "uuid",
-                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                    }
-                                  },
-                                  "required": [
-                                    "title",
-                                    "image_url",
-                                    "url",
-                                    "quantity",
-                                    "price",
-                                    "currency",
-                                    "parcel_id"
-                                  ],
-                                  "additionalProperties": false
+                                    "required": [
+                                      "title",
+                                      "image_url",
+                                      "url",
+                                      "quantity",
+                                      "price",
+                                      "currency",
+                                      "parcel_id"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                                 }
                               },
-                              "id": {
-                                "type": "string",
-                                "format": "uuid",
-                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                              }
+                              "required": [
+                                "shop",
+                                "order_number",
+                                "items",
+                                "id"
+                              ],
+                              "additionalProperties": false
                             },
-                            "required": [
-                              "shop",
-                              "order_number",
-                              "items",
-                              "id"
-                            ],
-                            "additionalProperties": false
+                            "description": "The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders."
                           },
                           "connections": {
                             "type": "array",
@@ -20821,7 +20836,7 @@
                           "live",
                           "location",
                           "last_scan",
-                          "order",
+                          "orders",
                           "connections",
                           "lookup",
                           "first_seen_at",

@@ -89,9 +89,7 @@ function writers(sqlite: SQLite.Database): Writers {
     parcel: sqlite.prepare(
       "insert into parcels (id, carrier, tracking_number, direction, status, raw_status, delivered, delivered_at, expected_from, expected_to, pickup, label, first_seen_at, last_seen_at, updated_at, archived_at, status_at, lookup_state) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, 'found')",
     ),
-    orderParcel: sqlite.prepare(
-      "insert into order_parcels (order_id, parcel_id) values (?, ?)",
-    ),
+    orderParcel: sqlite.prepare("insert into order_parcels (order_id, parcel_id) values (?, ?)"),
     parcelConnection: sqlite.prepare(
       "insert into parcel_connections (parcel_id, connection_id, role, last_seen_at) values (?, ?, 'primary', ?)",
     ),

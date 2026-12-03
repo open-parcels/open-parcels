@@ -2292,7 +2292,7 @@ export type GetApiV1Parcels200ItemLastScan = {
   at: string | null;
 } | null;
 
-export type GetApiV1Parcels200ItemOrderItemsItem = {
+export type GetApiV1Parcels200ItemOrdersItemItemsItem = {
   title: string;
   /** @nullable */
   image_url: string | null;
@@ -2315,16 +2315,13 @@ export type GetApiV1Parcels200ItemOrderItemsItem = {
   parcel_id: string | null;
 };
 
-/**
- * @nullable
- */
-export type GetApiV1Parcels200ItemOrder = {
+export type GetApiV1Parcels200ItemOrdersItem = {
   shop: string;
   order_number: string;
-  items: GetApiV1Parcels200ItemOrderItemsItem[];
+  items: GetApiV1Parcels200ItemOrdersItemItemsItem[];
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-} | null;
+};
 
 export type GetApiV1Parcels200ItemConnectionsItemKind = "account" | "tracking" | "shop" | "mail";
 export type GetApiV1Parcels200ItemConnectionsItemRole = "primary" | "handoff" | "mail";
@@ -2416,8 +2413,8 @@ export type GetApiV1Parcels200Item = {
   location: GetApiV1Parcels200ItemLocation;
   /** @nullable */
   last_scan: GetApiV1Parcels200ItemLastScan;
-  /** @nullable */
-  order: GetApiV1Parcels200ItemOrder;
+  /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
+  orders: GetApiV1Parcels200ItemOrdersItem[];
   connections: GetApiV1Parcels200ItemConnectionsItem[];
   lookup: GetApiV1Parcels200ItemLookup;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
@@ -2640,7 +2637,7 @@ export type PostApiV1Parcels201LastScan = {
   at: string | null;
 } | null;
 
-export type PostApiV1Parcels201OrderItemsItem = {
+export type PostApiV1Parcels201OrdersItemItemsItem = {
   title: string;
   /** @nullable */
   image_url: string | null;
@@ -2663,16 +2660,13 @@ export type PostApiV1Parcels201OrderItemsItem = {
   parcel_id: string | null;
 };
 
-/**
- * @nullable
- */
-export type PostApiV1Parcels201Order = {
+export type PostApiV1Parcels201OrdersItem = {
   shop: string;
   order_number: string;
-  items: PostApiV1Parcels201OrderItemsItem[];
+  items: PostApiV1Parcels201OrdersItemItemsItem[];
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-} | null;
+};
 
 export type PostApiV1Parcels201ConnectionsItemKind = "account" | "tracking" | "shop" | "mail";
 export type PostApiV1Parcels201ConnectionsItemRole = "primary" | "handoff" | "mail";
@@ -2764,8 +2758,8 @@ export type PostApiV1Parcels201 = {
   location: PostApiV1Parcels201Location;
   /** @nullable */
   last_scan: PostApiV1Parcels201LastScan;
-  /** @nullable */
-  order: PostApiV1Parcels201Order;
+  /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
+  orders: PostApiV1Parcels201OrdersItem[];
   connections: PostApiV1Parcels201ConnectionsItem[];
   lookup: PostApiV1Parcels201Lookup;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
@@ -3142,7 +3136,7 @@ export type GetApiV1ParcelsId200LastScan = {
   at: string | null;
 } | null;
 
-export type GetApiV1ParcelsId200OrderItemsItem = {
+export type GetApiV1ParcelsId200OrdersItemItemsItem = {
   title: string;
   /** @nullable */
   image_url: string | null;
@@ -3165,16 +3159,13 @@ export type GetApiV1ParcelsId200OrderItemsItem = {
   parcel_id: string | null;
 };
 
-/**
- * @nullable
- */
-export type GetApiV1ParcelsId200Order = {
+export type GetApiV1ParcelsId200OrdersItem = {
   shop: string;
   order_number: string;
-  items: GetApiV1ParcelsId200OrderItemsItem[];
+  items: GetApiV1ParcelsId200OrdersItemItemsItem[];
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-} | null;
+};
 
 export type GetApiV1ParcelsId200ConnectionsItemKind = "account" | "tracking" | "shop" | "mail";
 export type GetApiV1ParcelsId200ConnectionsItemRole = "primary" | "handoff" | "mail";
@@ -3373,8 +3364,8 @@ export type GetApiV1ParcelsId200 = {
   location: GetApiV1ParcelsId200Location;
   /** @nullable */
   last_scan: GetApiV1ParcelsId200LastScan;
-  /** @nullable */
-  order: GetApiV1ParcelsId200Order;
+  /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
+  orders: GetApiV1ParcelsId200OrdersItem[];
   connections: GetApiV1ParcelsId200ConnectionsItem[];
   lookup: GetApiV1ParcelsId200Lookup;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
@@ -3667,7 +3658,7 @@ export type PatchApiV1ParcelsId200LastScan = {
   at: string | null;
 } | null;
 
-export type PatchApiV1ParcelsId200OrderItemsItem = {
+export type PatchApiV1ParcelsId200OrdersItemItemsItem = {
   title: string;
   /** @nullable */
   image_url: string | null;
@@ -3690,16 +3681,13 @@ export type PatchApiV1ParcelsId200OrderItemsItem = {
   parcel_id: string | null;
 };
 
-/**
- * @nullable
- */
-export type PatchApiV1ParcelsId200Order = {
+export type PatchApiV1ParcelsId200OrdersItem = {
   shop: string;
   order_number: string;
-  items: PatchApiV1ParcelsId200OrderItemsItem[];
+  items: PatchApiV1ParcelsId200OrdersItemItemsItem[];
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-} | null;
+};
 
 export type PatchApiV1ParcelsId200ConnectionsItemKind = "account" | "tracking" | "shop" | "mail";
 export type PatchApiV1ParcelsId200ConnectionsItemRole = "primary" | "handoff" | "mail";
@@ -3791,8 +3779,8 @@ export type PatchApiV1ParcelsId200 = {
   location: PatchApiV1ParcelsId200Location;
   /** @nullable */
   last_scan: PatchApiV1ParcelsId200LastScan;
-  /** @nullable */
-  order: PatchApiV1ParcelsId200Order;
+  /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
+  orders: PatchApiV1ParcelsId200OrdersItem[];
   connections: PatchApiV1ParcelsId200ConnectionsItem[];
   lookup: PatchApiV1ParcelsId200Lookup;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
@@ -10575,7 +10563,7 @@ export type GetApiV1Sync200ParcelsItemLastScan = {
   at: string | null;
 } | null;
 
-export type GetApiV1Sync200ParcelsItemOrderItemsItem = {
+export type GetApiV1Sync200ParcelsItemOrdersItemItemsItem = {
   title: string;
   /** @nullable */
   image_url: string | null;
@@ -10598,16 +10586,13 @@ export type GetApiV1Sync200ParcelsItemOrderItemsItem = {
   parcel_id: string | null;
 };
 
-/**
- * @nullable
- */
-export type GetApiV1Sync200ParcelsItemOrder = {
+export type GetApiV1Sync200ParcelsItemOrdersItem = {
   shop: string;
   order_number: string;
-  items: GetApiV1Sync200ParcelsItemOrderItemsItem[];
+  items: GetApiV1Sync200ParcelsItemOrdersItemItemsItem[];
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
-} | null;
+};
 
 export type GetApiV1Sync200ParcelsItemConnectionsItemKind =
   "account" | "tracking" | "shop" | "mail";
@@ -10699,8 +10684,8 @@ export type GetApiV1Sync200ParcelsItem = {
   location: GetApiV1Sync200ParcelsItemLocation;
   /** @nullable */
   last_scan: GetApiV1Sync200ParcelsItemLastScan;
-  /** @nullable */
-  order: GetApiV1Sync200ParcelsItemOrder;
+  /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
+  orders: GetApiV1Sync200ParcelsItemOrdersItem[];
   connections: GetApiV1Sync200ParcelsItemConnectionsItem[];
   lookup: GetApiV1Sync200ParcelsItemLookup;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
