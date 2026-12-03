@@ -476,7 +476,6 @@ export interface Messages {
     };
     readonly version: (values: { version: string }) => string;
     readonly autoUpdate: string;
-    readonly autoUpdateFixed: string;
     readonly uninstall: string;
     readonly uninstallQuestion: (values: { name: string }) => string;
     readonly install: string;

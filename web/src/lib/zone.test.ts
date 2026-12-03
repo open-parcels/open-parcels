@@ -27,10 +27,11 @@ describe("formatted times on a page from a server in Berlin", () => {
   it("follow the server's zone, and a step without a time shows its day only", async () => {
     document.head.innerHTML = '<meta name="open-parcels-time-zone" content="Europe/Berlin">';
     vi.resetModules();
-    const { formatAge, formatWindow } = await import("./format");
+    const { formatAge, formatMoment, formatWindow } = await import("./format");
     expect(formatWindow("2026-12-03T14:00:00.000Z", "2026-12-03T17:00:00.000Z")).toMatch(
       /3:00.*6:00|15:00.*18:00/,
     );
+    expect(formatMoment("2026-12-03T16:12:00.000Z")).toMatch(/2026.*(5:12|17:12)/);
     const now = Date.parse("2026-12-03T05:17:00.000Z");
     const scan = formatAge("2026-12-03T05:12:00.000Z", now);
     expect(scan.text).toBe("5 minutes ago");

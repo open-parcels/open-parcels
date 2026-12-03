@@ -32,3 +32,38 @@
   background: color-mix(in srgb, var(--yellow) 12%, var(--panel-solid));
   border-color: color-mix(in srgb, var(--yellow) 40%, transparent);
 }
+
+/* Providers, consumers and themes: cards in a grid that fills the width. */
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 0.75rem;
+}
+
+.item-grid > .card {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+
+.item-grid .actions:empty {
+  display: none;
+}
+
+.item-grid .actions {
+  margin-top: auto;
+}
+
+.item-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.item-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}

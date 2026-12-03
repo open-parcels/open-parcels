@@ -13,6 +13,8 @@ import {
 } from "../api/installs";
 import type { AvailableItem, InstalledItem, InstallSource } from "../api/types";
 import { useIsAdmin } from "../auth/session";
+import { useCarriers } from "../api/queries";
+import { LogoTile } from "../components/CarrierLogo";
 import { Segmented } from "../components/Segmented";
 import { ErrorNotice, ReadOnlyHint, Spinner } from "../components/ui";
 import { t } from "../i18n";
@@ -31,6 +33,24 @@ function TierBadge({ tier }: { readonly tier: Tier }): ReactNode {
   );
 }
 
+/** A provider's, consumer's or theme's logo (else its initials), name and badges. */
+function ItemHead(props: {
+  readonly id: string | null;
+  readonly name: string;
+  readonly children: ReactNode;
+}): ReactNode {
+  const logo = useCarriers().data?.find((carrier) => carrier.id === props.id)?.logo ?? null;
+  return (
+    <div className="item-head">
+      <LogoTile carrier={props.id ?? props.name} name={props.name} logo={logo} size={36} />
+      <div>
+        <strong>{props.name}</strong>
+        <div className="item-badges">{props.children}</div>
+      </div>
+    </div>
+  );
+}
+
 function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boolean }): ReactNode {
   const { item } = props;
   const autoUpdate = useSetAutoUpdate();
@@ -39,10 +59,10 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
   const rollback = useRollbackItem();
   return (
     <li className={`card stack install-${item.tier}`}>
-      <div>
-        <strong>{item.name}</strong> <span className="badge">{t.providers.kind[item.kind]}</span>{" "}
+      <ItemHead id={item.id} name={item.name}>
+        <span className="badge">{t.providers.kind[item.kind]}</span>
         <TierBadge tier={item.tier} />
-      </div>
+      </ItemHead>
       {item.repository === null ? null : (
         <p className="muted">
           {item.repository}
@@ -61,17 +81,19 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
         </p>
       )}
       <div className="actions">
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={item.auto_update}
-            disabled={item.auto_update_fixed || !props.admin || autoUpdate.isPending}
-            onChange={(event) => {
-              autoUpdate.mutate({ kind: item.kind, id: item.id, on: event.target.checked });
-            }}
-          />
-          {item.auto_update_fixed ? t.providers.autoUpdateFixed : t.providers.autoUpdate}
-        </label>
+        {item.auto_update_fixed ? null : (
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={item.auto_update}
+              disabled={!props.admin || autoUpdate.isPending}
+              onChange={(event) => {
+                autoUpdate.mutate({ kind: item.kind, id: item.id, on: event.target.checked });
+              }}
+            />
+            {t.providers.autoUpdate}
+          </label>
+        )}
         {props.admin && item.update !== null && item.repository !== null ? (
           <button
             type="button"
@@ -144,7 +166,7 @@ function InstalledTab(props: { readonly admin: boolean; readonly query: string }
       {items.length === 0 ? (
         <p className="muted">{t.providers.empty}</p>
       ) : (
-        <ul className="plain-list stack">
+        <ul className="plain-list item-grid">
           {items.map((item) => (
             <InstalledRow key={`${item.kind}/${item.id}`} item={item} admin={props.admin} />
           ))}
@@ -164,14 +186,13 @@ function AvailableRow(props: {
   const install = useInstallItem();
   return (
     <li className={`card stack install-${item.tier}`}>
-      <div>
-        <strong>{item.name}</strong>{" "}
-        {item.kind === null ? null : <span className="badge">{t.providers.kind[item.kind]}</span>}{" "}
-        <TierBadge tier={item.tier} />{" "}
+      <ItemHead id={item.id} name={item.name}>
+        {item.kind === null ? null : <span className="badge">{t.providers.kind[item.kind]}</span>}
+        <TierBadge tier={item.tier} />
         {item.stars === null ? null : (
           <span className="muted">{t.providers.stars({ count: item.stars })}</span>
         )}
-      </div>
+      </ItemHead>
       {item.description === null ? null : <p className="muted">{item.description}</p>}
       <p className="muted">
         {item.repository}
@@ -269,7 +290,7 @@ function AvailableTab(props: {
           {source === "verified" ? t.providers.verifiedEmpty : t.providers.empty}
         </p>
       ) : (
-        <ul className="plain-list stack">
+        <ul className="plain-list item-grid">
           {items.map((item) => (
             <AvailableRow
               key={item.repository + (item.id ?? "")}

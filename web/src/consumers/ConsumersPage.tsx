@@ -125,7 +125,7 @@ export function ConsumersPage(): ReactNode {
       ) : consumers.data.length === 0 ? (
         <p className="muted">{t.consumers.empty}</p>
       ) : (
-        <ul className="plain-list stack">
+        <ul className="plain-list item-grid">
           {consumers.data.map((consumer) => (
             <ConsumerCard
               key={consumer.id}

@@ -16,6 +16,11 @@ export const CONNECTION_KIND_LABELS: Readonly<Record<Connection["kind"], string>
 
 const locales = UI_LOCALE;
 const timeZone = UI_TIME_ZONE;
+const dateTime = new Intl.DateTimeFormat(locales, {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone,
+});
 const mediumDate = new Intl.DateTimeFormat(locales, { dateStyle: "medium", timeZone });
 const exactTime = new Intl.DateTimeFormat(locales, {
   day: "numeric",
@@ -49,6 +54,13 @@ export function formatDuration(minutes: number): string {
     .filter(({ value }, index) => index === 0 || value > 0)
     .map(({ format, value }) => format.format(Math.round(value)))
     .join(" ");
+}
+
+/** The date and time, or the day alone when only that is known: for when a parcel was delivered. */
+export function formatMoment(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return (wallTime(date).endsWith("T00:00:00") ? mediumDate : dateTime).format(date);
 }
 
 /**

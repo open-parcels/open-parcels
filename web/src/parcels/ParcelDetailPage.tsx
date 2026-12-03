@@ -22,6 +22,7 @@ import {
   formatUntilExpected,
   formatDuration,
   formatExpected,
+  formatMoment,
   formatWindow,
   CONNECTION_KIND_LABELS,
   STATUS_LABELS,
@@ -112,7 +113,7 @@ function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const when = done
     ? parcel.delivered_at === null
       ? "—"
-      : timeMark(parcel.delivered_at)
+      : formatMoment(parcel.delivered_at)
     : planned
       ? `${formatExpected(parcel)}${details.length === 0 ? "" : ` (${details.join("; ")})`}`
       : away === null

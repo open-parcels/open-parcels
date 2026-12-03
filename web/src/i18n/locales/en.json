@@ -465,7 +465,6 @@
     },
     "version": "Version {version}",
     "autoUpdate": "Update automatically",
-    "autoUpdateFixed": "Updates with open-parcels",
     "uninstall": "Uninstall",
     "uninstallQuestion": "Uninstall {name}?",
     "install": "Install",

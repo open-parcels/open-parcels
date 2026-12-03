@@ -109,7 +109,10 @@ describe("providers page", () => {
     expect(await screen.findByText("Paper copy")).toBeInTheDocument();
     expect(screen.getByText("Built in")).toBeInTheDocument();
     expect(screen.getByText("Custom")).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "Updates with open-parcels" })).toBeDisabled();
+    // A built-in item updates with the server: there is nothing to switch.
+    expect(
+      within(screen.getByText("DHL").closest("li") ?? document.body).queryByRole("checkbox"),
+    ).toBeNull();
     await user.click(screen.getByRole("checkbox", { name: "Update automatically" }));
     await waitFor(() => {
       expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ auto_update: true });

@@ -465,7 +465,6 @@
     },
     "version": "Versie {version}",
     "autoUpdate": "Automatisch bijwerken",
-    "autoUpdateFixed": "Wordt met Open Parcels bijgewerkt",
     "uninstall": "Verwijderen",
     "uninstallQuestion": "{name} verwijderen?",
     "install": "Installeren",

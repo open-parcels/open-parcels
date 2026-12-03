@@ -465,7 +465,6 @@
     },
     "version": "Wersja {version}",
     "autoUpdate": "Aktualizuj automatycznie",
-    "autoUpdateFixed": "Aktualizuje się z open-parcels",
     "uninstall": "Odinstaluj",
     "uninstallQuestion": "Odinstalować {name}?",
     "install": "Zainstaluj",
