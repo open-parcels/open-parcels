@@ -138,9 +138,9 @@ function CreateToken(): ReactNode {
 export function TokensPage(): ReactNode {
   const admin = useIsAdmin();
   return (
-    <section aria-labelledby="tokens-title">
+    <section id="tokens" aria-labelledby="tokens-title" className="stack">
       <div className="page-header">
-        <h1 id="tokens-title">{t.admin.tokens.title}</h1>
+        <h2 id="tokens-title">{t.admin.tokens.title}</h2>
       </div>
       {admin ? (
         <>

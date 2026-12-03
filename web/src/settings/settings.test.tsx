@@ -127,7 +127,9 @@ describe("settings page", () => {
     expect(await screen.findByRole("region", { name: "Default parcel label" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Name parcels by" })).toBeDisabled();
     expect(screen.queryByLabelText("Address or coordinates")).not.toBeInTheDocument();
-    expect(screen.getByText(/for the admin only/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Server settings and passwords are for the admin only/),
+    ).toBeInTheDocument();
     expect(calls.some((call) => call.path === "/api/v1/settings/config")).toBe(false);
   });
 
@@ -262,7 +264,7 @@ describe("backups card", () => {
       },
     });
     const user = userEvent.setup();
-    renderApp("/settings");
+    renderApp("/status");
     const card = await screen.findByRole("region", { name: "Backups" });
     expect(await within(card).findByText("Last backup failed")).toBeInTheDocument();
     expect(

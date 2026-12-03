@@ -13,6 +13,17 @@ gives only a day for no longer shows a made-up midnight.
 Amazon stops sending the van's position at times; the parcel then counted as still at the depot
 ("25 km away"). Its last place now holds.
 
+### Changed: a shorter menu
+
+Connections, Consumers and Providers are sections of one page, and so are Status, Settings and API
+tokens ("Admin", which only the admin sees). Both menu entries open a list that jumps to a section.
+Old links keep working.
+
+### Changed: the Status page is a grid
+
+Its cards fill the width in columns, as on the Settings page, and the Data
+and Backups cards moved there from Settings.
+
 ### Changed: relative times
 
 Times show as "5 minutes ago" everywhere; pointing at one shows the exact time and its zone.

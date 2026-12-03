@@ -60,7 +60,7 @@ export const serverSettings: {
     OPENPARCELS_NOT_FOUND_ARCHIVE_DAYS:
       "Days a carrier may answer “not found” for an undelivered parcel before it is archived; 0 never.",
     OPENPARCELS_BACKUP_HOURS:
-      "Hours between automatic database backups, taken while the server runs; 0 turns them off. Back up now on the Settings page works either way.",
+      "Hours between automatic database backups, taken while the server runs; 0 turns them off. Back up now on the Status page works either way.",
     OPENPARCELS_BACKUP_KEEP:
       "How many database backups to keep; the oldest are deleted after each new one. Counts every backup in the folder, also those taken by hand or before deleting everything.",
     OPENPARCELS_BACKUP_DIR:

@@ -100,9 +100,9 @@ export function ConsumersPage(): ReactNode {
     available.data?.find((consumer) => consumer.id === id)?.name ?? id;
 
   return (
-    <section aria-labelledby="consumers-title">
+    <section id="consumers" aria-labelledby="consumers-title" className="stack">
       <div className="page-header">
-        <h1 id="consumers-title">{t.consumers.title}</h1>
+        <h2 id="consumers-title">{t.consumers.title}</h2>
         {admin ? (
           <button
             type="button"

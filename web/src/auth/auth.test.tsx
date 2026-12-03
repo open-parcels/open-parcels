@@ -134,14 +134,14 @@ describe("first start and login", () => {
     expect(await screen.findByRole("heading", { name: "Parcels" })).toBeInTheDocument();
     expect(screen.getByText("Read only")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /API tokens/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Admin" })).not.toBeInTheDocument();
     // Readers are not offered what they cannot do (OP-147).
     expect(screen.queryByRole("button", { name: /Track a parcel/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Log in" }));
     await user.type(await screen.findByLabelText("Password"), OWNER_PASSWORD);
     await user.click(screen.getByRole("button", { name: "Log in" }));
-    expect(await screen.findByText("Admin")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Admin" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Track a parcel/ })).toBeInTheDocument();
   });

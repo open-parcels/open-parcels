@@ -277,9 +277,9 @@ export function ConnectionsPage(): ReactNode {
   const [signingIn, setSigningIn] = useState<Connection | null>(null);
 
   return (
-    <section aria-labelledby="connections-title">
+    <section id="connections" aria-labelledby="connections-title" className="stack">
       <div className="page-header">
-        <h1 id="connections-title">{t.connections.title}</h1>
+        <h2 id="connections-title">{t.connections.title}</h2>
         {list.length === 0 ? null : (
           <div className="connection-summary">
             <Stat label={t.connections.statConnections} value={list.length} />

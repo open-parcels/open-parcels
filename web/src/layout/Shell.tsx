@@ -1,8 +1,5 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import {
-  Activity,
-  BellRing,
-  Blocks,
   CalendarDays,
   KeyRound,
   LogIn,
@@ -11,7 +8,6 @@ import {
   Package,
   Plug,
   Plus,
-  Settings,
   ShoppingBag,
   type LucideIcon,
   Undo2,
@@ -29,6 +25,7 @@ import { applyChoice, AUTOMATIC, currentChoice, themeChoices } from "../lib/them
 import { AddParcelDialog } from "../parcels/AddParcelDialog";
 import { BRAND, t } from "../i18n";
 import { HeaderMenu } from "./HeaderMenu";
+import { NavMenu, type NavMenuEntry } from "./NavMenu";
 import { ReaderNotice } from "./ReaderNotice";
 
 const NAV = [
@@ -37,19 +34,34 @@ const NAV = [
   { to: "/orders", label: t.shell.nav.orders, icon: ShoppingBag },
   { to: "/returns", label: t.shell.nav.returns, icon: Undo2 },
   { to: "/calendar", label: t.shell.nav.calendar, icon: CalendarDays },
-  { to: "/connections", label: t.shell.nav.connections, icon: Plug },
-  { to: "/consumers", label: t.shell.nav.consumers, icon: BellRing },
-  { to: "/providers", label: t.shell.nav.providers, icon: Blocks },
-  { to: "/tokens", label: t.shell.nav.tokens, icon: KeyRound, adminOnly: true },
-  { to: "/status", label: t.shell.nav.status, icon: Activity },
-  { to: "/settings", label: t.shell.nav.settings, icon: Settings },
 ] as const satisfies readonly {
   to: string;
   label: string;
   icon: LucideIcon;
-  /** Hidden from readers. */
-  adminOnly?: true;
 }[];
+
+const SOURCES: NavMenuEntry = {
+  to: "/connections",
+  label: t.shell.nav.connections,
+  icon: Plug,
+  sections: [
+    { hash: "connections", label: t.shell.nav.connections },
+    { hash: "consumers", label: t.shell.nav.consumers },
+    { hash: "providers", label: t.shell.nav.providers },
+  ],
+};
+
+/** Only the admin sees it. */
+const ADMIN: NavMenuEntry = {
+  to: "/admin",
+  label: t.shell.nav.admin,
+  icon: KeyRound,
+  sections: [
+    { hash: "status", label: t.shell.nav.status },
+    { hash: "settings", label: t.shell.nav.settings },
+    { hash: "tokens", label: t.shell.nav.tokens },
+  ],
+};
 
 const LIVE_LABELS: Readonly<Record<LiveState, string>> = t.shell.live;
 
@@ -140,9 +152,10 @@ export function Shell(): ReactNode {
         </Link>
         <nav aria-label={t.shell.mainNav}>
           <ul className="nav">
-            {NAV.filter((item) => admin || !("adminOnly" in item)).map((item) => (
+            {NAV.map((item) => (
               <li key={item.to}>
                 <Link
+                  className="nav-item"
                   to={item.to}
                   title={item.label}
                   activeOptions={{ exact: item.to === "/" }}
@@ -153,6 +166,8 @@ export function Shell(): ReactNode {
                 </Link>
               </li>
             ))}
+            <NavMenu entry={SOURCES} />
+            {admin ? <NavMenu entry={ADMIN} /> : null}
           </ul>
         </nav>
         <div className="topbar-tools">

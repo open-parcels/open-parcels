@@ -23,7 +23,9 @@ export function ReaderNotice(): ReactNode {
         {t.shell.readerNoticeBefore}
         <code>{PASSWORD_VARIABLE}</code>
         {t.shell.readerNoticeMiddle}
-        <Link to="/settings">{t.shell.readerNoticeLink}</Link>
+        <Link to="/admin" hash="settings">
+          {t.shell.readerNoticeLink}
+        </Link>
         {t.shell.readerNoticeAfter}
       </p>
       <button

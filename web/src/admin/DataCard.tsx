@@ -63,8 +63,8 @@ export function DataCard(): ReactNode {
   const data = summary.data;
   const busy = clear.isPending;
   return (
-    <section className="card stack" aria-labelledby="settings-data">
-      <h2 id="settings-data">{t.settings.data.title}</h2>
+    <section className="card stack" aria-labelledby="data-title">
+      <h2 id="data-title">{t.settings.data.title}</h2>
       <p className="muted">{t.settings.data.intro}</p>
       <ErrorNotice error={summary.error ?? clear.error} />
       {result === null ? null : <p role="status">{result}</p>}

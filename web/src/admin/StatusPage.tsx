@@ -1,3 +1,5 @@
+import { BackupCard } from "./BackupCard";
+import { DataCard } from "./DataCard";
 import { timeMark } from "../lib/time-mark";
 import { Timed } from "../components/Time";
 import type { ReactNode } from "react";
@@ -155,75 +157,85 @@ export function StatusPage(): ReactNode {
   const data = status.data;
 
   return (
-    <section aria-labelledby="status-title">
+    <section id="status" aria-labelledby="status-title" className="stack">
       <div className="page-header">
-        <h1 id="status-title">{t.admin.status.title}</h1>
+        <h2 id="status-title">{t.admin.status.title}</h2>
       </div>
       <ErrorNotice error={status.error} />
-      {data === undefined ? (
-        <Spinner />
-      ) : (
-        <>
-          <Overview status={data} />
-          <section className="card" aria-labelledby="connections-status-title">
-            <h2 id="connections-status-title">{t.admin.status.checks.connections}</h2>
-            {data.connections.length === 0 ? (
-              <p className="muted">{t.admin.status.noneYet}</p>
-            ) : null}
-            <ul className="plain-list">
-              {data.connections.map((connection) => (
-                <ConnectionLine key={connection.id} connection={connection} />
-              ))}
-            </ul>
-          </section>
-          <section className="card" aria-labelledby="inboxes-status-title">
-            <h2 id="inboxes-status-title">{t.admin.status.checks.inboxes}</h2>
-            {data.inboxes.length === 0 ? <p className="muted">{t.admin.status.noneYet}</p> : null}
-            <ul className="plain-list">
-              {data.inboxes.map((inbox) => (
-                <ConnectionLine
-                  key={inbox.id}
-                  connection={inbox}
-                  extra={
-                    inbox.connected
-                      ? t.admin.status.watching
-                      : inbox.reconnect_at === null
-                        ? t.admin.status.notConnected
-                        : t.admin.status.reconnecting(timeMark(inbox.reconnect_at))
-                  }
-                />
-              ))}
-            </ul>
-          </section>
-          <section className="card" aria-labelledby="consumers-status-title">
-            <h2 id="consumers-status-title">{t.admin.status.checks.consumers}</h2>
-            {data.consumers.length === 0 ? <p className="muted">{t.admin.status.noneYet}</p> : null}
-            <ul className="plain-list">
-              {data.consumers.map((consumer) => (
-                <li key={consumer.id}>
-                  <CheckBadge
-                    state={consumer.enabled && consumer.last_error !== null ? "degraded" : "ok"}
-                  />{" "}
-                  <strong>{consumer.label}</strong>{" "}
-                  <span className="muted">
-                    <Timed text={consumer.enabled ? lastDelivery(consumer) : t.consumers.off} />
-                    {t.admin.status.consumerQueue(consumer.pending, consumer.failed)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <Background status={data} />
-        </>
-      )}
-      <section className="card" aria-labelledby="diag-title">
-        <h2 id="diag-title">{t.admin.status.diagnostics}</h2>
-        {admin ? (
-          <Diagnostics />
+      <div className="card-grid">
+        {data === undefined ? (
+          <Spinner />
         ) : (
-          <ReadOnlyHint>{t.admin.status.diagnosticsAdminOnly}</ReadOnlyHint>
+          <>
+            <Overview status={data} />
+            <section className="card" aria-labelledby="connections-status-title">
+              <h2 id="connections-status-title">{t.admin.status.checks.connections}</h2>
+              {data.connections.length === 0 ? (
+                <p className="muted">{t.admin.status.noneYet}</p>
+              ) : null}
+              <ul className="plain-list">
+                {data.connections.map((connection) => (
+                  <ConnectionLine key={connection.id} connection={connection} />
+                ))}
+              </ul>
+            </section>
+            <section className="card" aria-labelledby="inboxes-status-title">
+              <h2 id="inboxes-status-title">{t.admin.status.checks.inboxes}</h2>
+              {data.inboxes.length === 0 ? <p className="muted">{t.admin.status.noneYet}</p> : null}
+              <ul className="plain-list">
+                {data.inboxes.map((inbox) => (
+                  <ConnectionLine
+                    key={inbox.id}
+                    connection={inbox}
+                    extra={
+                      inbox.connected
+                        ? t.admin.status.watching
+                        : inbox.reconnect_at === null
+                          ? t.admin.status.notConnected
+                          : t.admin.status.reconnecting(timeMark(inbox.reconnect_at))
+                    }
+                  />
+                ))}
+              </ul>
+            </section>
+            <section className="card" aria-labelledby="consumers-status-title">
+              <h2 id="consumers-status-title">{t.admin.status.checks.consumers}</h2>
+              {data.consumers.length === 0 ? (
+                <p className="muted">{t.admin.status.noneYet}</p>
+              ) : null}
+              <ul className="plain-list">
+                {data.consumers.map((consumer) => (
+                  <li key={consumer.id}>
+                    <CheckBadge
+                      state={consumer.enabled && consumer.last_error !== null ? "degraded" : "ok"}
+                    />{" "}
+                    <strong>{consumer.label}</strong>{" "}
+                    <span className="muted">
+                      <Timed text={consumer.enabled ? lastDelivery(consumer) : t.consumers.off} />
+                      {t.admin.status.consumerQueue(consumer.pending, consumer.failed)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <Background status={data} />
+          </>
         )}
-      </section>
+        {admin ? (
+          <>
+            <DataCard />
+            <BackupCard />
+          </>
+        ) : null}
+        <section className="card" aria-labelledby="diag-title">
+          <h2 id="diag-title">{t.admin.status.diagnostics}</h2>
+          {admin ? (
+            <Diagnostics />
+          ) : (
+            <ReadOnlyHint>{t.admin.status.diagnosticsAdminOnly}</ReadOnlyHint>
+          )}
+        </section>
+      </div>
     </section>
   );
 }

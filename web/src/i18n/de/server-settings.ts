@@ -53,7 +53,7 @@ export const serverSettings: Messages["serverSettings"] = {
     OPENPARCELS_NOT_FOUND_ARCHIVE_DAYS:
       "Tage, die ein Paketdienst für ein nicht zugestelltes Paket „nicht gefunden“ melden darf, bevor es archiviert wird; 0 nie.",
     OPENPARCELS_BACKUP_HOURS:
-      "Stunden zwischen automatischen Datenbanksicherungen, solange der Server läuft; 0 schaltet sie aus. „Jetzt sichern“ auf der Einstellungsseite geht so oder so.",
+      "Stunden zwischen automatischen Datenbanksicherungen, solange der Server läuft; 0 schaltet sie aus. „Jetzt sichern“ auf der Statusseite geht so oder so.",
     OPENPARCELS_BACKUP_KEEP:
       "Wie viele Datenbanksicherungen behalten werden; die ältesten werden nach jeder neuen gelöscht. Zählt jede Sicherung im Ordner, auch die von Hand oder vor dem Löschen aller Daten.",
     OPENPARCELS_BACKUP_DIR:

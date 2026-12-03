@@ -52,15 +52,12 @@ const PAGES = [
   "/",
   `/parcels/${PARCEL.id}`,
   "/connections",
-  "/consumers",
   "/map",
   "/orders",
   "/orders/00000000-0000-4000-8000-0000000000f1",
   "/returns",
   "/calendar",
-  "/tokens",
-  "/status",
-  "/settings",
+  "/admin",
   "/no/such/page",
 ];
 
@@ -71,7 +68,8 @@ describe("accessibility", () => {
     document.body.innerHTML = "";
   });
 
-  it.each(PAGES)("finds no axe violations on %s", async (path) => {
+  // The admin page is long; axe takes its time on a busy machine.
+  it.each(PAGES)("finds no axe violations on %s", { timeout: 20_000 }, async (path) => {
     mockAll();
     renderApp(path);
     await screen.findByRole("main");

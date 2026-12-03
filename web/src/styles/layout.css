@@ -64,7 +64,7 @@
   border-radius: 12px;
 }
 
-.nav a {
+.nav-item {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -79,12 +79,19 @@
   transition: all 0.2s ease;
 }
 
-.nav a:hover {
+button.nav-item {
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.nav-item:hover {
   color: var(--text);
   background: var(--tint);
 }
 
-.nav a.active {
+.nav-item.active {
   color: var(--text);
   background: var(--accent-soft);
   border-color: var(--accent-line);
@@ -92,7 +99,7 @@
 
 /* On mid-size screens the nav shows icons only; the labels stay for screen readers. */
 @media (max-width: 1500px) {
-  .nav a span {
+  .nav-item span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -101,16 +108,49 @@
     white-space: nowrap;
   }
 
-  .nav a {
+  .nav-item {
     padding: 8px 11px;
   }
 
-  .nav a.active span {
+  .nav-item.active span {
     position: static;
     width: auto;
     height: auto;
     clip: auto;
   }
+}
+
+.nav-menu {
+  position: relative;
+}
+
+.nav-menu-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1000;
+  min-width: 11rem;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: var(--panel-solid);
+  box-shadow: var(--shadow-overlay);
+  list-style: none;
+}
+
+.nav-menu-list a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-menu-list a:hover {
+  background: var(--tint);
 }
 
 .topbar-tools {
@@ -240,7 +280,7 @@
   padding: 16px 24px;
 }
 
-.page-header > h1 {
+.page-header > :is(h1, h2) {
   margin-right: auto;
 }
 
@@ -287,4 +327,16 @@
 
 .plain-list > li {
   margin-bottom: 0.5rem;
+}
+
+/* Several sections below one another, each with its own title bar. */
+.sections-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sections-page .page-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
 }

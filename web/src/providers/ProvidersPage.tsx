@@ -327,9 +327,9 @@ export function ProvidersPage(): ReactNode {
     source: InstallSource;
   } | null>(null);
   return (
-    <section aria-labelledby="providers-title">
+    <section id="providers" aria-labelledby="providers-title" className="stack">
       <div className="page-header">
-        <h1 id="providers-title">{t.providers.title}</h1>
+        <h2 id="providers-title">{t.providers.title}</h2>
         {admin ? (
           <div className="actions">
             <UploadButton />

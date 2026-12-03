@@ -8,6 +8,7 @@ configure({ asyncUtilTimeout: 5000 });
 
 // jsdom has no layout; the router restores scroll positions on navigation.
 window.scrollTo = (): void => undefined;
+Element.prototype.scrollIntoView = (): void => undefined;
 
 // jsdom has no ResizeObserver; the resizable split panels need one.
 class NoopResizeObserver {

@@ -10,6 +10,7 @@ export const shell: Messages["shell"] = {
     connections: "Verbindungen",
     consumers: "Consumer",
     providers: "Provider",
+    admin: "Admin",
     tokens: "API-Tokens",
     status: "Status",
     settings: "Einstellungen",

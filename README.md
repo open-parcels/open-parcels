@@ -152,7 +152,7 @@ open-parcels backs its database up by itself while it runs: every 24 hours
 in `backups/` in the data folder unless `OPENPARCELS_BACKUP_DIR` names another folder (best on
 another disk). All three can also be changed under **Settings → Backups**. Each backup is a
 consistent copy taken with SQLite's `VACUUM INTO`, written as `.partial` and renamed when complete,
-so a file named `openparcels-<UTC time>.db` is always whole. The Backups card on the Settings page
+so a file named `openparcels-<UTC time>.db` is always whole. The Backups card on the Status page
 shows the newest result and the files kept and has **Back up now**; the Status page and
 `/api/v1/health` report failing backups, and each result is sent as the live event `backup.finished`.
 

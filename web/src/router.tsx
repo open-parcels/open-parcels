@@ -2,6 +2,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
 import { lazy, type ReactNode } from "react";
@@ -13,28 +14,12 @@ import { ParcelDetailPage } from "./parcels/ParcelDetailPage";
 import { ParcelsPage } from "./parcels/ParcelsPage";
 import { ReturnsPage } from "./returns/ReturnsPage";
 
-// Leaflet and FullCalendar are large; load them only when their tab opens. The settings page shows
-// a map preview and the admin pages are rarely opened, so they stay out of the first load too.
+// Leaflet and FullCalendar are large; load them only when their tab opens. The admin page
+// shows a map preview and is rarely opened, so it stays out of the first load too.
 const MapPage = lazy(() => import("./map/MapPage"));
+const AdminPage = lazy(() => import("./admin/AdminPage"));
+const SourcesPage = lazy(() => import("./connections/SourcesPage"));
 const CalendarPage = lazy(() => import("./calendar/CalendarPage"));
-const SettingsPage = lazy(() =>
-  import("./settings/SettingsPage").then((m) => ({ default: m.SettingsPage })),
-);
-const ConnectionsPage = lazy(() =>
-  import("./connections/ConnectionsPage").then((m) => ({ default: m.ConnectionsPage })),
-);
-const ConsumersPage = lazy(() =>
-  import("./consumers/ConsumersPage").then((m) => ({ default: m.ConsumersPage })),
-);
-const ProvidersPage = lazy(() =>
-  import("./providers/ProvidersPage").then((m) => ({ default: m.ProvidersPage })),
-);
-const TokensPage = lazy(() =>
-  import("./admin/TokensPage").then((m) => ({ default: m.TokensPage })),
-);
-const StatusPage = lazy(() =>
-  import("./admin/StatusPage").then((m) => ({ default: m.StatusPage })),
-);
 
 const rootRoute = createRootRoute({ component: Shell, notFoundComponent: NotFoundPage });
 
@@ -71,24 +56,35 @@ function OrderRoute(): ReactNode {
   return <OrderDetailPage orderId={orderId} />;
 }
 
+const MOVED = [
+  { to: "/admin", hash: "status" },
+  { to: "/admin", hash: "settings" },
+  { to: "/admin", hash: "tokens" },
+  { to: "/connections", hash: "consumers" },
+  { to: "/connections", hash: "providers" },
+] as const;
+
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: "/", component: ParcelsPage }),
   parcelRoute,
   orderRoute,
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/connections",
-    component: ConnectionsPage,
-  }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/consumers", component: ConsumersPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/providers", component: ProvidersPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/connections", component: SourcesPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/map", component: MapPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/orders", component: OrdersPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/returns", component: ReturnsPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/calendar", component: CalendarPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/tokens", component: TokensPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/status", component: StatusPage }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminPage }),
+  // These sections were pages of their own; old links keep working.
+  ...MOVED.map(({ to, hash }) =>
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: `/${hash}`,
+      beforeLoad: () => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- how the router redirects
+        throw redirect({ to, hash, replace: true });
+      },
+    }),
+  ),
 ]);
 
 /** `/`, or the Home Assistant ingress prefix the server wrote into `<base href>`. */

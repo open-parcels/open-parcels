@@ -9,6 +9,7 @@ export const shell = {
     connections: "Connections",
     consumers: "Consumers",
     providers: "Providers",
+    admin: "Admin",
     tokens: "API tokens",
     status: "Status",
     settings: "Settings",

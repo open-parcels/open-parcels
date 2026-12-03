@@ -18,8 +18,6 @@ import {
   type ParcelLabelMode,
 } from "./home";
 import { useIsAdmin } from "../auth/session";
-import { BackupCard } from "./BackupCard";
-import { DataCard } from "./DataCard";
 import { ServerSettingsCards } from "./ServerSettings";
 
 interface Place {
@@ -351,19 +349,17 @@ function LanguageSection(): ReactNode {
 export function SettingsPage(): ReactNode {
   const admin = useIsAdmin();
   return (
-    <section aria-labelledby="settings-title" className="stack">
+    <section id="settings" aria-labelledby="settings-title" className="stack">
       <div className="page-header">
-        <h1 id="settings-title">{t.settings.title}</h1>
+        <h2 id="settings-title">{t.settings.title}</h2>
       </div>
-      <div className="settings-grid">
+      <div className="card-grid">
         <HomeSection />
         <LabelSection />
         <LanguageSection />
         {admin ? (
           <>
             <ServerSettingsCards />
-            <DataCard />
-            <BackupCard />
           </>
         ) : (
           <section className="card stack">

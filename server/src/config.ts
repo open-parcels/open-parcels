@@ -325,7 +325,7 @@ export const SETTINGS = {
   OPENPARCELS_BACKUP_HOURS: setting({
     group: "backups",
     description:
-      "Hours between automatic database backups, taken while the server runs; 0 turns them off. Back up now on the Settings page works either way.",
+      "Hours between automatic database backups, taken while the server runs; 0 turns them off. Back up now on the Status page works either way.",
     schema: z.coerce.number().int().min(0).max(8760),
     default: 24,
     apply: "live",
