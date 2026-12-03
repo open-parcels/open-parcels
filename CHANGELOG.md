@@ -8,6 +8,10 @@ A provider or consumer from a git repository (or an uploaded `.opp` file) now ru
 sandbox process of its own without network or file access. An update that asks for more waits for
 your consent, and an item can go back to its previous version. Migration 0038.
 
+### New: a reminder before a return is due
+
+Consumers can notify two days before the last day to hand a return in ("Return due soon").
+
 ### New: a theme for every carrier
 
 87 themes, light and dark, made from each carrier's own website. They come with the server: choose

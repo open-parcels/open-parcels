@@ -15,6 +15,7 @@ const EVENTS = listingEvery<NotificationEvent>()([
   "returning",
   "problem",
   "refunded",
+  "return_due",
   "sign_in_needed",
   "backup_failed",
 ]);

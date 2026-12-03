@@ -16,6 +16,7 @@ import {
   type Render,
   type StoredNotification,
 } from "./notify.js";
+import { dueReturns } from "./reminders.js";
 import { dueAt, NOTIFICATION_EVENTS, quietUntil, wants, type NotificationEvent } from "./rules.js";
 import { smtpSender } from "./smtp.js";
 import type { ConsumerStore, ConsumerView } from "./store.js";
@@ -30,6 +31,7 @@ import { consumerHttp, type ConsumerFetch } from "./transport.js";
 const CURSOR_KEY = "notifications.cursor";
 const BATCH = 500;
 const TICK_MS = 15_000;
+const REMIND_EVERY_MS = 60 * 60_000;
 const FIRST_RETRY_MS = 30_000;
 const MAX_RETRY_MS = 6 * 60 * 60_000;
 const MAX_ATTEMPTS = 10;
@@ -74,6 +76,8 @@ function thrownOutcome(error: unknown): DeliveryOutcome {
 
 export class ConsumerDispatcher {
   #cursor = 0;
+  /** When the next look for returns that are due soon is (`reminders.ts`). */
+  #remindAt = 0;
   #timer: NodeJS.Timeout | undefined;
   #unsubscribe: (() => void) | undefined;
   #ingesting: Promise<void> | undefined;
@@ -116,6 +120,7 @@ export class ConsumerDispatcher {
   /** Reads new live events and delivers what is due; resolves when every consumer is done. */
   async runOnce(): Promise<void> {
     await this.ingest();
+    await this.#remind();
     await Promise.all(await this.#launch());
   }
 
@@ -171,6 +176,20 @@ export class ConsumerDispatcher {
       await this.#saveCursor(trx);
     });
     return rows.length === BATCH;
+  }
+
+  async #remind(): Promise<void> {
+    const now = this.deps.clock.now();
+    if (now.getTime() < this.#remindAt) return;
+    this.#remindAt = now.getTime() + REMIND_EVERY_MS;
+    const candidates = await dueReturns(this.deps.db, now, this.deps.timeZone);
+    if (candidates.length === 0) return;
+    const consumers = (await this.deps.store.list()).filter((consumer) => consumer.enabled);
+    await this.deps.db.transaction().execute(async (trx) => {
+      for (const candidate of candidates) {
+        await this.#store(trx, candidate, consumers, now.toISOString());
+      }
+    });
   }
 
   async #store(

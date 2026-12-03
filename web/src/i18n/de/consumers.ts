@@ -28,6 +28,7 @@ export const consumers: Messages["consumers"] = {
     returning: "Zurück an den Absender",
     problem: "Problem",
     refunded: "Erstattung",
+    return_due: "Rücksendung läuft bald ab",
     sign_in_needed: "Anmeldung nötig",
     backup_failed: "Sicherung fehlgeschlagen",
   },

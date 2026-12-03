@@ -28,6 +28,7 @@ export const consumers = {
     returning: "Going back to the sender",
     problem: "Problem",
     refunded: "Refund",
+    return_due: "Return due soon",
     sign_in_needed: "Sign-in needed",
     backup_failed: "Backup failed",
   } satisfies Record<NotificationEvent, string>,

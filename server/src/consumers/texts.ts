@@ -13,6 +13,7 @@ interface Texts {
   readonly signIn: (label: string) => string;
   readonly backupFailed: string;
   readonly refunded: (shop: string, amount: string | null) => string;
+  readonly returnDue: (day: string) => string;
   readonly digest: (count: number) => string;
   readonly testTitle: string;
   readonly testBody: string;
@@ -30,6 +31,7 @@ const en: Texts = {
     returning: (name) => `${name} is going back to the sender`,
     problem: (name) => `Problem with ${name}`,
     refunded: (name) => `Refund from ${name}`,
+    return_due: (name) => `Return to ${name} is due soon`,
     sign_in_needed: (name) => `${name} needs a new sign-in`,
     backup_failed: () => "Backup failed",
   },
@@ -40,6 +42,7 @@ const en: Texts = {
   backupFailed: "The last backup of the open-parcels database failed. See the Status page.",
   refunded: (shop, amount) =>
     amount === null ? `${shop} refunded a return.` : `${shop} refunded ${amount}.`,
+  returnDue: (day) => `Hand it in by ${day}.`,
   digest: (count) => (count === 1 ? "1 parcel update" : `${String(count)} parcel updates`),
   testTitle: "Test notification",
   testBody: "open-parcels can reach this consumer.",
@@ -57,6 +60,7 @@ const de: Texts = {
     returning: (name) => `${name} geht an den Absender zurück`,
     problem: (name) => `Problem mit ${name}`,
     refunded: (name) => `Erstattung von ${name}`,
+    return_due: (name) => `Rücksendung an ${name} läuft bald ab`,
     sign_in_needed: (name) => `${name} braucht eine neue Anmeldung`,
     backup_failed: () => "Sicherung fehlgeschlagen",
   },
@@ -70,6 +74,7 @@ const de: Texts = {
     amount === null
       ? `${shop} hat eine Rücksendung erstattet.`
       : `${shop} hat ${amount} erstattet.`,
+  returnDue: (day) => `Gib sie bis ${day} ab.`,
   digest: (count) => (count === 1 ? "1 Paket-Neuigkeit" : `${String(count)} Paket-Neuigkeiten`),
   testTitle: "Testbenachrichtigung",
   testBody: "open-parcels erreicht diesen Consumer.",
