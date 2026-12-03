@@ -1,0 +1,87 @@
+{
+  "notifications": {
+    "title": {
+      "registered": "Nouveau colis : {name}",
+      "in_transit": "{name} est en route",
+      "out_for_delivery": "{name} est en cours de livraison",
+      "at_pickup_point": "{name} est disponible au point de retrait",
+      "delivered": "{name} a été livré",
+      "delivery_time_changed": "Nouvelle livraison prévue pour {name}",
+      "returning": "{name} retourne chez l’expéditeur",
+      "problem": "Problème avec {name}",
+      "refunded": "Remboursement de {name}",
+      "return_due": "Le retour à {name} approche",
+      "sign_in_needed": "{name} nécessite une nouvelle connexion",
+      "backup_failed": "Échec de la sauvegarde"
+    },
+    "pickupPoint": "Point de retrait : {place}",
+    "signIn": "Connectez-vous de nouveau à {label} pour que ses colis restent à jour.",
+    "backupFailed": "La dernière sauvegarde de la base de données open-parcels a échoué. Consultez la page État.",
+    "returnDue": "À déposer avant le {day}.",
+    "testTitle": "Notification de test",
+    "testBody": "open-parcels peut joindre ce Consumer.",
+    "expected": "{to, select, none {Livraison prévue {from}} other {Livraison prévue {from} – {to}}}",
+    "refunded": "{amount, select, none {{shop} a remboursé un retour.} other {{shop} a remboursé {amount}.}}",
+    "digest": "{count, plural, one {# mise à jour de colis} other {# mises à jour de colis}}"
+  },
+  "calendar": {
+    "feedName": "Livraisons de colis",
+    "delivered": "Livré : {title}",
+    "returnBy": "Retour avant le {day} : {title}",
+    "order": "Commande",
+    "carrier": "Transporteur",
+    "trackingNumber": "Numéro de suivi",
+    "status": "Statut",
+    "label": "Étiquette",
+    "pickupPoint": "Point de retrait",
+    "dropOff": "Dépôt",
+    "free": "Retour gratuit",
+    "costsMoney": "Retour payant",
+    "costs": "Retour payant : {amount}",
+    "kinds": {
+      "shop": "Boutique",
+      "parcel_locker": "Consigne à colis",
+      "post_office": "Bureau de poste",
+      "pickup": "Retrait",
+      "any": "Tout point de dépôt"
+    },
+    "parcelStatus": {
+      "registered": "Enregistré",
+      "in_transit": "En transit",
+      "out_for_delivery": "En cours de livraison",
+      "at_pickup_point": "Au point de retrait",
+      "delivered": "Livré",
+      "returning": "En retour",
+      "problem": "Problème",
+      "unknown": "Inconnu"
+    },
+    "returnStatus": {
+      "requested": "Retour demandé",
+      "label_created": "Étiquette prête",
+      "dropped_off": "Déposé",
+      "in_transit": "En route vers le vendeur",
+      "received": "Reçu par la boutique",
+      "refunded": "Remboursé",
+      "rejected": "Refusé",
+      "cancelled": "Annulé",
+      "expired": "Délai dépassé"
+    }
+  },
+  "map": {
+    "standard": "Carte",
+    "topographic": "Topographique",
+    "satellite": "Satellite (usage non commercial uniquement)",
+    "borders": "Frontières uniquement",
+    "labels": "Frontières et noms",
+    "custom": "Personnalisée",
+    "contributors": "Contributeurs d’{link}",
+    "fix": "Signaler une erreur sur la carte",
+    "mapData": "Données cartographiques : {data} | Affichage de la carte : {display}",
+    "cloudless": "{link} par EOX IT Services GmbH (contient des données Copernicus Sentinel modifiées {year}), {licence}",
+    "rendering": "{data}, rendu {link}",
+    "dark": "Sombre",
+    "light": "Clair",
+    "customCredit": "Fournisseur de tuiles personnalisé"
+  },
+  "inbox": "Boîte mail"
+}

@@ -1,9 +1,13 @@
 import type { Language } from "./language.js";
-import { PROVIDER_TEXTS_DE } from "./provider-texts-de.js";
+import de from "./locales/providers.de.json" with { type: "json" };
+import es from "./locales/providers.es.json" with { type: "json" };
+import fr from "./locales/providers.fr.json" with { type: "json" };
+import it from "./locales/providers.it.json" with { type: "json" };
+import nl from "./locales/providers.nl.json" with { type: "json" };
+import pl from "./locales/providers.pl.json" with { type: "json" };
 
-const TABLES: Readonly<Record<Exclude<Language, "en">, Readonly<Record<string, string>>>> = {
-  de: PROVIDER_TEXTS_DE,
-};
+type Table = Readonly<Record<string, string | undefined>>;
+const TABLES: Readonly<Record<Exclude<Language, "en">, Table>> = { de, es, fr, it, nl, pl };
 
 /**
  * A provider's own text (a sign-in flow label, a step text, a form field title) in `language`.
@@ -12,12 +16,12 @@ const TABLES: Readonly<Record<Exclude<Language, "en">, Readonly<Record<string, s
  */
 export function providerText(language: Language, text: string): string {
   if (language === "en") return text;
-  return TABLES[language][text] ?? text;
+  return Object.hasOwn(TABLES[language], text) ? (TABLES[language][text] ?? text) : text;
 }
 
 /** Whether `text` has an entry in every table; the provider test checks each text with it. */
 export function hasProviderText(text: string): boolean {
-  return Object.values(TABLES).every((table) => text in table);
+  return Object.values(TABLES).every((table) => Object.hasOwn(table, text));
 }
 
 /**

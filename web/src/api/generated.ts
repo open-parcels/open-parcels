@@ -7828,7 +7828,7 @@ export type GetApiV1Consumers200ItemRulesDigest = "immediately" | "hourly" | "da
 /**
  * Language of the texts.
  */
-export type GetApiV1Consumers200ItemRulesLanguage = "en" | "de";
+export type GetApiV1Consumers200ItemRulesLanguage = "en" | "de" | "es" | "fr" | "it" | "nl" | "pl";
 export type GetApiV1Consumers200ItemRules = {
   /** The notification events to send. */
   events: GetApiV1Consumers200ItemRulesEventsItem[];
@@ -7908,7 +7908,7 @@ export type PostApiV1ConsumersBodyRulesDigest = "immediately" | "hourly" | "dail
 /**
  * Language of the texts.
  */
-export type PostApiV1ConsumersBodyRulesLanguage = "en" | "de";
+export type PostApiV1ConsumersBodyRulesLanguage = "en" | "de" | "es" | "fr" | "it" | "nl" | "pl";
 export type PostApiV1ConsumersBodyRules = {
   /** The notification events to send. */
   events: PostApiV1ConsumersBodyRulesEventsItem[];
@@ -7983,7 +7983,7 @@ export type PostApiV1Consumers201RulesDigest = "immediately" | "hourly" | "daily
 /**
  * Language of the texts.
  */
-export type PostApiV1Consumers201RulesLanguage = "en" | "de";
+export type PostApiV1Consumers201RulesLanguage = "en" | "de" | "es" | "fr" | "it" | "nl" | "pl";
 export type PostApiV1Consumers201Rules = {
   /** The notification events to send. */
   events: PostApiV1Consumers201RulesEventsItem[];
@@ -8126,7 +8126,7 @@ export type PatchApiV1ConsumersIdBodyRulesDigest = "immediately" | "hourly" | "d
 /**
  * Language of the texts.
  */
-export type PatchApiV1ConsumersIdBodyRulesLanguage = "en" | "de";
+export type PatchApiV1ConsumersIdBodyRulesLanguage = "en" | "de" | "es" | "fr" | "it" | "nl" | "pl";
 export type PatchApiV1ConsumersIdBodyRules = {
   /** The notification events to send. */
   events: PatchApiV1ConsumersIdBodyRulesEventsItem[];
@@ -8196,7 +8196,7 @@ export type PatchApiV1ConsumersId200RulesDigest = "immediately" | "hourly" | "da
 /**
  * Language of the texts.
  */
-export type PatchApiV1ConsumersId200RulesLanguage = "en" | "de";
+export type PatchApiV1ConsumersId200RulesLanguage = "en" | "de" | "es" | "fr" | "it" | "nl" | "pl";
 export type PatchApiV1ConsumersId200Rules = {
   /** The notification events to send. */
   events: PatchApiV1ConsumersId200RulesEventsItem[];
@@ -10399,11 +10399,11 @@ export type GetIcalTokenIcsParams = {
   lang?: GetIcalTokenIcsLang;
 };
 
-export type GetIcalTokenIcsLang = "en" | "de";
+export type GetIcalTokenIcsLang = "en" | "de" | "es" | "fr" | "it" | "nl" | "pl";
 export type GetApiV1MapLayers200LayersItemKind = "base" | "overlay";
 export type GetApiV1MapLayers200LayersItem = {
   id: string;
-  /** In the language of Accept-Language (English or German). */
+  /** In the language of Accept-Language. */
   label: string;
   kind: GetApiV1MapLayers200LayersItemKind;
   /**
@@ -14065,7 +14065,7 @@ export const getGetIcalTokenIcsUrl = (token: string, params?: GetIcalTokenIcsPar
 };
 
 /**
- * Texts are in the language of `lang`, else of Accept-Language (English or German).
+ * Texts are in the language of `lang`, else of Accept-Language.
  * @summary The ICS feed. Its address is a secret: anyone who has it can read the delivery calendar.
  */
 export const getIcalTokenIcs = async (

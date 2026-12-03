@@ -17,7 +17,7 @@ const coordinate = (maxZoom: number) =>
 
 const layerSchema = z.object({
   id: z.string(),
-  label: z.string().describe("In the language of Accept-Language (English or German)."),
+  label: z.string().describe("In the language of Accept-Language."),
   kind: z.enum(["base", "overlay"]),
   max_zoom: z.number().int(),
   attribution: z

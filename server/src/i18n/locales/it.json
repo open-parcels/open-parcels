@@ -1,0 +1,87 @@
+{
+  "notifications": {
+    "title": {
+      "registered": "Nuovo pacco: {name}",
+      "in_transit": "{name} è in viaggio",
+      "out_for_delivery": "{name} è in consegna",
+      "at_pickup_point": "{name} è pronto al punto di ritiro",
+      "delivered": "{name} è stato consegnato",
+      "delivery_time_changed": "Nuova consegna prevista per {name}",
+      "returning": "{name} torna al mittente",
+      "problem": "Problema con {name}",
+      "refunded": "Rimborso da {name}",
+      "return_due": "Il reso a {name} scade presto",
+      "sign_in_needed": "{name} richiede un nuovo accesso",
+      "backup_failed": "Backup non riuscito"
+    },
+    "pickupPoint": "Punto di ritiro: {place}",
+    "signIn": "Accedi di nuovo a {label} per tenere aggiornati i suoi pacchi.",
+    "backupFailed": "L’ultimo backup del database di open-parcels non è riuscito. Vedi la pagina Stato.",
+    "returnDue": "Consegnalo entro il {day}.",
+    "testTitle": "Notifica di prova",
+    "testBody": "open-parcels riesce a raggiungere questo consumer.",
+    "expected": "{to, select, none {Previsto {from}} other {Previsto {from} – {to}}}",
+    "refunded": "{amount, select, none {{shop} ha rimborsato un reso.} other {{shop} ha rimborsato {amount}.}}",
+    "digest": "{count, plural, one {# aggiornamento di pacco} other {# aggiornamenti di pacchi}}"
+  },
+  "calendar": {
+    "feedName": "Consegne di pacchi",
+    "delivered": "Consegnato: {title}",
+    "returnBy": "Reso entro il {day}: {title}",
+    "order": "Ordine",
+    "carrier": "Corriere",
+    "trackingNumber": "Numero di tracciamento",
+    "status": "Stato",
+    "label": "Etichetta",
+    "pickupPoint": "Punto di ritiro",
+    "dropOff": "Consegna",
+    "free": "Reso gratuito",
+    "costsMoney": "Il reso ha un costo",
+    "costs": "Costo del reso: {amount}",
+    "kinds": {
+      "shop": "Negozio",
+      "parcel_locker": "Armadietto per pacchi",
+      "post_office": "Ufficio postale",
+      "pickup": "Ritiro",
+      "any": "Qualsiasi punto di consegna"
+    },
+    "parcelStatus": {
+      "registered": "Registrato",
+      "in_transit": "In transito",
+      "out_for_delivery": "In consegna",
+      "at_pickup_point": "Al punto di ritiro",
+      "delivered": "Consegnato",
+      "returning": "In restituzione",
+      "problem": "Problema",
+      "unknown": "Sconosciuto"
+    },
+    "returnStatus": {
+      "requested": "Reso richiesto",
+      "label_created": "Etichetta pronta",
+      "dropped_off": "Depositato",
+      "in_transit": "Sulla via del ritorno",
+      "received": "Ricevuto dal negozio",
+      "refunded": "Rimborsato",
+      "rejected": "Rifiutato",
+      "cancelled": "Annullato",
+      "expired": "Termine scaduto"
+    }
+  },
+  "map": {
+    "standard": "Mappa",
+    "topographic": "Topografica",
+    "satellite": "Satellite (solo uso non commerciale)",
+    "borders": "Solo confini",
+    "labels": "Confini ed etichette",
+    "custom": "Personalizzata",
+    "contributors": "Collaboratori di {link}",
+    "fix": "Segnala un problema della mappa",
+    "mapData": "Dati della mappa: {data} | Visualizzazione: {display}",
+    "cloudless": "{link} di EOX IT Services GmbH (contiene dati Copernicus Sentinel modificati {year}), {licence}",
+    "rendering": "{data}, rendering {link}",
+    "dark": "Scura",
+    "light": "Chiara",
+    "customCredit": "Provider di tile personalizzato"
+  },
+  "inbox": "Casella di posta"
+}

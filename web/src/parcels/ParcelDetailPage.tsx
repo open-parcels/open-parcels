@@ -61,7 +61,7 @@ function Facts({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
       parcel.direction === "receiving" ? t.parcels.receiving : t.parcels.sending,
     ],
     [
-      t.parcels.orders(parcel.orders.length),
+      t.parcels.orders({ count: parcel.orders.length }),
       parcel.orders.length === 0 ? null : (
         <ul className="plain-list">
           {parcel.orders.map((order) => (
@@ -106,7 +106,7 @@ function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const { home } = useHome();
   const done = parcel.delivered;
   const km = kmToHome(parcel, home?.point ?? null);
-  const away = km === null ? null : t.parcels.away(formatDistance(km));
+  const away = km === null ? null : t.parcels.away({ distance: formatDistance(km) });
   const planned = parcel.expected_from !== null || parcel.expected_to !== null;
   const details = [formatUntilExpected(parcel), away].filter((part) => part !== null);
   const when = done
@@ -117,7 +117,7 @@ function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
       ? `${formatExpected(parcel)}${details.length === 0 ? "" : ` (${details.join("; ")})`}`
       : away === null
         ? t.parcels.pending
-        : t.parcels.pendingAway(away);
+        : t.parcels.pendingAway({ away });
   return (
     <div className={done ? "eta-card done" : "eta-card"}>
       {done ? (
@@ -152,10 +152,10 @@ function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
 function predictionWhere(prediction: NonNullable<ParcelDetail["prediction"]>): string | null {
   const { step } = prediction;
   if (prediction.basis === "distance" && step.distance_km !== null) {
-    return t.parcels.usuallyAway(formatDistance(step.distance_km));
+    return t.parcels.usuallyAway({ distance: formatDistance(step.distance_km) });
   }
   if (prediction.basis === "place" && step.location !== null) {
-    return t.parcels.usuallyIn(step.location);
+    return t.parcels.usuallyIn({ place: step.location });
   }
   return null;
 }
@@ -173,7 +173,7 @@ function PredictionCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNod
         : STATUS_LABELS[step.status]
       : step.stops_away === 0
         ? t.parcels.nextStop
-        : t.parcels.stopsAway(step.stops_away));
+        : t.parcels.stopsAway({ stops: step.stops_away }));
   return (
     <div className="eta-card predicted">
       <History size={20} aria-hidden="true" />
@@ -184,12 +184,12 @@ function PredictionCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNod
           <Time at={prediction.at} />)
         </div>
         <div className="eta-basis">
-          {t.parcels.usuallyBasis(
-            prediction.samples,
-            formatDuration(prediction.usual_minutes),
-            stepText,
-            predictionWhere(prediction),
-          )}
+          {t.parcels.usuallyBasis({
+            samples: prediction.samples,
+            duration: formatDuration(prediction.usual_minutes),
+            step: stepText,
+            where: predictionWhere(prediction),
+          })}
         </div>
       </div>
     </div>
@@ -210,12 +210,14 @@ function entryText(entry: TimelineEntry): string {
     case "order":
       return entry.value === "ordered"
         ? words.orderPlaced
-        : words.order(labelOf(t.orders.status, entry.value));
+        : words.order({ status: labelOf(t.orders.status, entry.value) });
     case "tracking":
       return entry.text ?? (entry.status === "delivered" ? words.delivered : "");
     case "live":
       if (entry.stops_away !== null) {
-        return entry.stops_away === 0 ? t.parcels.nextStop : t.parcels.stopsAway(entry.stops_away);
+        return entry.stops_away === 0
+          ? t.parcels.nextStop
+          : t.parcels.stopsAway({ stops: entry.stops_away });
       }
       return entry.value === "delivered"
         ? words.liveDelivered
@@ -223,7 +225,7 @@ function entryText(entry: TimelineEntry): string {
           ? words.liveEnded
           : words.liveOnTheWay;
     case "return":
-      return words.returnStatus(labelOf(t.returns.status, entry.value));
+      return words.returnStatus({ status: labelOf(t.returns.status, entry.value) });
     case "refund":
       return entry.value === "issued" ? words.refundIssued : words.refundPending;
   }
@@ -342,7 +344,7 @@ function Connections({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
                 )}
                 )
               </span>
-              <Timed text={t.parcels.seen(timeMark(connection.last_seen_at))} />
+              <Timed text={t.parcels.seen({ relative: timeMark(connection.last_seen_at) })} />
             </li>
           ))}
         </ul>

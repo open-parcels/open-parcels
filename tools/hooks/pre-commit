@@ -19,8 +19,10 @@ fi
 
 added=$(git diff --cached -U0 --no-color --diff-filter=ACMR | grep -E '^\+[^+]' || true)
 
-# Literal strings assigned to password or secret keys (build test values from parts instead).
-literal=$(printf '%s\n' "$added" \
+# Literal strings assigned to password or secret keys (build test values from parts instead). The
+# translations name such fields, so they are left out here.
+literal=$(git diff --cached -U0 --no-color --diff-filter=ACMR -- . ':!*/i18n/locales/*.json' \
+  | grep -E '^\+[^+]' \
   | grep -inE '(password|passwd|secret)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'`][^"'"'"'`]+["'"'"'`]' || true)
 if [ -n "$literal" ]; then
   printf 'pre-commit: literal password or secret values:\n%s\n' "$literal" >&2

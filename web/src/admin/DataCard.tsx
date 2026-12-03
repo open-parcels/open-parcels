@@ -50,12 +50,17 @@ export function DataCard(): ReactNode {
     clear.mutate(body, {
       onSuccess: (done) => {
         const parts = [
-          done.parcels > 0 ? t.settings.data.countParcels(done.parcels) : null,
-          done.orders > 0 ? t.settings.data.countOrders(done.orders) : null,
-          done.rows > 0 ? t.settings.data.countRows(done.rows) : null,
+          done.parcels > 0 ? t.settings.data.countParcels({ count: done.parcels }) : null,
+          done.orders > 0 ? t.settings.data.countOrders({ count: done.orders }) : null,
+          done.rows > 0 ? t.settings.data.countRows({ count: done.rows }) : null,
           done.bytes > 0 ? formatBytes(done.bytes) : null,
         ].filter((part): part is string => part !== null);
-        setResult(t.settings.data.removed(parts, done.backup));
+        setResult(
+          t.settings.data.removed({
+            parts: parts.length === 0 ? null : parts.join(", "),
+            backup: done.backup,
+          }),
+        );
       },
     });
   }
@@ -86,7 +91,10 @@ export function DataCard(): ReactNode {
                 action={t.settings.data.delete}
                 busy={busy || data.archived_parcels === 0}
                 onAction={() => {
-                  run({ what: "archived" }, t.settings.data.confirmArchived(data.archived_parcels));
+                  run(
+                    { what: "archived" },
+                    t.settings.data.confirmArchived({ count: data.archived_parcels }),
+                  );
                 }}
               />
               <Row label={t.settings.data.orders} value={String(data.orders)} busy={busy} />
@@ -142,7 +150,7 @@ export function DataCard(): ReactNode {
             className="button small"
             disabled={busy || before === ""}
             onClick={() => {
-              run({ what: "older_than", before }, t.settings.data.confirmOlder(before));
+              run({ what: "older_than", before }, t.settings.data.confirmOlder({ before }));
             }}
           >
             {t.settings.data.deleteOlder}
@@ -153,7 +161,7 @@ export function DataCard(): ReactNode {
             disabled={busy}
             onClick={() => {
               const typed = window.prompt(
-                t.settings.data.confirmEverything(EVERYTHING_CONFIRMATION),
+                t.settings.data.confirmEverything({ word: EVERYTHING_CONFIRMATION }),
               );
               if (typed === null) return;
               setResult(null);
@@ -162,7 +170,11 @@ export function DataCard(): ReactNode {
                 {
                   onSuccess: (done) => {
                     setResult(
-                      t.settings.data.removedEverything(done.parcels, done.orders, done.backup),
+                      t.settings.data.removedEverything({
+                        parcels: done.parcels,
+                        orders: done.orders,
+                        backup: done.backup,
+                      }),
                     );
                   },
                 },

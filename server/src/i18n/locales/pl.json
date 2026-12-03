@@ -1,0 +1,87 @@
+{
+  "notifications": {
+    "title": {
+      "registered": "Nowa paczka: {name}",
+      "in_transit": "{name} jest w drodze",
+      "out_for_delivery": "{name} jest w doręczeniu",
+      "at_pickup_point": "{name} czeka w punkcie odbioru",
+      "delivered": "Doręczono: {name}",
+      "delivery_time_changed": "Nowy przewidywany termin dostawy: {name}",
+      "returning": "{name} wraca do nadawcy",
+      "problem": "Problem z przesyłką: {name}",
+      "refunded": "Zwrot pieniędzy od: {name}",
+      "return_due": "Zbliża się termin zwrotu do: {name}",
+      "sign_in_needed": "{name} wymaga ponownego zalogowania",
+      "backup_failed": "Nie udało się wykonać kopii zapasowej"
+    },
+    "pickupPoint": "Punkt odbioru: {place}",
+    "signIn": "Zaloguj się ponownie w {label}, aby paczki były aktualne.",
+    "backupFailed": "Ostatnia kopia zapasowa bazy danych open-parcels się nie powiodła. Zobacz stronę Status.",
+    "returnDue": "Nadaj do {day}.",
+    "testTitle": "Powiadomienie testowe",
+    "testBody": "open-parcels ma połączenie z tym Consumerem.",
+    "expected": "{to, select, none {Przewidywana dostawa: {from}} other {Przewidywana dostawa: {from} – {to}}}",
+    "refunded": "{amount, select, none {Sklep {shop} zwrócił pieniądze za zwrot.} other {Sklep {shop} zwrócił {amount}.}}",
+    "digest": "{count, plural, one {# aktualizacja paczki} few {# aktualizacje paczek} many {# aktualizacji paczek} other {# aktualizacji paczek}}"
+  },
+  "calendar": {
+    "feedName": "Dostawy paczek",
+    "delivered": "Doręczono: {title}",
+    "returnBy": "Zwrot do {day}: {title}",
+    "order": "Zamówienie",
+    "carrier": "Przewoźnik",
+    "trackingNumber": "Numer przesyłki",
+    "status": "Status",
+    "label": "Etykieta",
+    "pickupPoint": "Punkt odbioru",
+    "dropOff": "Nadanie",
+    "free": "Bezpłatny zwrot",
+    "costsMoney": "Zwrot jest płatny",
+    "costs": "Koszt zwrotu: {amount}",
+    "kinds": {
+      "shop": "Sklep",
+      "parcel_locker": "Automat paczkowy",
+      "post_office": "Poczta",
+      "pickup": "Odbiór",
+      "any": "Dowolny punkt nadania"
+    },
+    "parcelStatus": {
+      "registered": "Zarejestrowana",
+      "in_transit": "W drodze",
+      "out_for_delivery": "W doręczeniu",
+      "at_pickup_point": "W punkcie odbioru",
+      "delivered": "Doręczona",
+      "returning": "W zwrocie",
+      "problem": "Problem",
+      "unknown": "Nieznany"
+    },
+    "returnStatus": {
+      "requested": "Zgłoszono zwrot",
+      "label_created": "Etykieta gotowa",
+      "dropped_off": "Nadano",
+      "in_transit": "W drodze do sklepu",
+      "received": "Odebrano w sklepie",
+      "refunded": "Zwrócono pieniądze",
+      "rejected": "Odrzucono",
+      "cancelled": "Anulowano",
+      "expired": "Termin minął"
+    }
+  },
+  "map": {
+    "standard": "Mapa",
+    "topographic": "Topograficzna",
+    "satellite": "Satelitarna (tylko do użytku niekomercyjnego)",
+    "borders": "Tylko granice",
+    "labels": "Granice i opisy",
+    "custom": "Własna",
+    "contributors": "Współtwórcy {link}",
+    "fix": "Zgłoś błąd na mapie",
+    "mapData": "Dane mapy: {data} | Wyświetlanie mapy: {display}",
+    "cloudless": "{link} – EOX IT Services GmbH (zawiera zmodyfikowane dane Copernicus Sentinel {year}), {licence}",
+    "rendering": "{data}, renderowanie {link}",
+    "dark": "Ciemna",
+    "light": "Jasna",
+    "customCredit": "Własny dostawca kafelków"
+  },
+  "inbox": "Skrzynka pocztowa"
+}

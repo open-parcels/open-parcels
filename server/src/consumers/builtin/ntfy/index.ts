@@ -10,6 +10,16 @@ import { parseConsumerManifest } from "../../manifest.js";
 import type { NotificationEvent } from "../../rules.js";
 import raw from "./open-parcels-consumer.json" with { type: "json" };
 
+const VIEW_LABEL = {
+  en: "View parcel",
+  de: "Paket ansehen",
+  es: "Ver paquete",
+  fr: "Voir le colis",
+  it: "Vedi pacco",
+  nl: "Pakket bekijken",
+  pl: "Zobacz paczkę",
+} as const;
+
 /** ntfy (https://docs.ntfy.sh/publish/): one JSON message per notification, published to a topic. */
 
 const manifest = parseConsumerManifest(raw, "ntfy");
@@ -53,8 +63,6 @@ const TAGS: Readonly<Record<NotificationEvent, string>> = {
   sign_in_needed: "key",
   backup_failed: "floppy_disk",
 };
-
-const VIEW_LABEL = { en: "View parcel", de: "Paket ansehen" } as const;
 
 async function publish(message: Message, call: ConsumerCall): Promise<DeliveryOutcome> {
   const config = configSchema.parse(call.config);

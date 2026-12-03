@@ -13,6 +13,11 @@ gives only a day for no longer shows a made-up midnight.
 Amazon stops sending the van's position at times; the parcel then counted as still at the depot
 ("25 km away"). Its last place now holds.
 
+### New: more languages
+
+Spanish, French, Italian, Dutch and Polish, chosen with the flag beside the theme. All texts are now
+ICU MessageFormat files that translation tools read ([`docs/translations.md`](docs/translations.md)).
+
 ### Changed: a shorter menu
 
 Connections, Consumers and Providers are sections of one page, and so are Status, Settings and API

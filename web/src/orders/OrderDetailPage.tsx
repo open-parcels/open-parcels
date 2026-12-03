@@ -28,8 +28,8 @@ export function archiveExplanation(order: Order): string {
     case "automatic":
       if (order.status === "cancelled" || order.status === "refunded") {
         return order.archived
-          ? t.orders.archive.endedArchived(order.status)
-          : t.orders.archive.endedPending(order.status);
+          ? t.orders.archive.endedArchived({ status: order.status })
+          : t.orders.archive.endedPending({ status: order.status });
       }
       return order.archived ? t.orders.archive.parcelsArchived : t.orders.archive.parcelsPending;
   }
@@ -128,7 +128,9 @@ function Items({ order }: { readonly order: Order }): ReactNode {
             const parcelId = order.items[index]?.parcel_id ?? null;
             if (parcelId === null) return t.orders.itemParcelUnknown;
             const carrying = order.parcels.find((parcel) => parcel.id === parcelId);
-            return carrying === undefined ? null : t.orders.itemIn(carrying.display_name);
+            return carrying === undefined
+              ? null
+              : t.orders.itemIn({ parcel: carrying.display_name });
           }}
         />
       )}
@@ -143,7 +145,7 @@ function Returns({ order }: { readonly order: Order }): ReactNode {
     <section className="detail-section" aria-labelledby="order-returns-title">
       <h2 id="order-returns-title">{t.orders.returns}</h2>
       {order.return_until === null ? null : (
-        <p className="muted">{t.orders.returnWindow(formatDay(order.return_until))}</p>
+        <p className="muted">{t.orders.returnWindow({ day: formatDay(order.return_until) })}</p>
       )}
       {order.returns.map((entry) => (
         <ReturnCard key={entry.id} entry={entry} />
@@ -180,7 +182,7 @@ export function OrderDetailPage({ orderId }: { readonly orderId: string }): Reac
           <p className="muted order-view-help">
             {archiveExplanation(order)}
             {order.archived_at === null ? null : (
-              <Timed text={t.orders.archive.archivedAt(timeMark(order.archived_at))} />
+              <Timed text={t.orders.archive.archivedAt({ when: timeMark(order.archived_at) })} />
             )}
           </p>
           <Items order={order} />
@@ -188,9 +190,9 @@ export function OrderDetailPage({ orderId }: { readonly orderId: string }): Reac
             <h2 id="order-parcels-title">{t.orders.parcels}</h2>
             {order.parcels.length === 0 ? (
               <p className="muted">
-                {t.orders.sentence(
-                  order.digital ? t.orders.digitalNoParcel : noParcelText(order.status),
-                )}
+                {t.orders.sentence({
+                  text: order.digital ? t.orders.digitalNoParcel : noParcelText(order.status),
+                })}
               </p>
             ) : (
               <OrderParcels order={order} />

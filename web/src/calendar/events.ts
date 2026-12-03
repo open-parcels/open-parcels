@@ -32,7 +32,7 @@ export function toCalendarEvent(entry: CalendarEntry, nameOf: (id: string) => st
   // deadline says so and lists where to hand it in and what it costs.
   const title =
     entry.kind === "return_by"
-      ? [t.calendar.returnBy(entry.title), ...returnDetails(entry, nameOf)].join(" · ")
+      ? [t.calendar.returnBy({ title: entry.title }), ...returnDetails(entry, nameOf)].join(" · ")
       : `${entry.title} · ${nameOf(entry.carrier)}`;
   return {
     id: entry.uid,

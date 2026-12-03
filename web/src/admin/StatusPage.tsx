@@ -44,14 +44,14 @@ function ConnectionLine(props: {
       <strong>{connection.label}</strong>{" "}
       <span className="muted">
         <Timed
-          text={t.admin.status.connectionLine(
-            props.extra,
-            timeMark(connection.last_run_at),
-            timeMark(connection.last_ok_at),
-          )}
+          text={t.admin.status.connectionLine({
+            extra: props.extra ?? null,
+            lastRun: timeMark(connection.last_run_at),
+            lastOk: timeMark(connection.last_ok_at),
+          })}
         />
         {connection.backoff_until === null ? null : (
-          <Timed text={t.admin.status.pausedUntil(timeMark(connection.backoff_until))} />
+          <Timed text={t.admin.status.pausedUntil({ until: timeMark(connection.backoff_until) })} />
         )}
       </span>
       <StateCause
@@ -71,11 +71,11 @@ function Overview({ status }: { readonly status: GetApiV1Status200 }): ReactNode
         <CheckBadge state={status.status} />{" "}
         <span className="muted">
           <Timed
-            text={t.admin.status.version(
-              status.version,
-              status.commit,
-              timeMark(status.started_at),
-            )}
+            text={t.admin.status.version({
+              version: status.version,
+              commit: status.commit,
+              since: timeMark(status.started_at),
+            })}
           />
         </span>
       </p>
@@ -104,12 +104,12 @@ function Background({ status }: { readonly status: GetApiV1Status200 }): ReactNo
           <strong>{t.admin.status.checks.scheduler}</strong>{" "}
           <span className="muted">
             <Timed
-              text={t.admin.status.scheduler(
-                scheduler.running,
-                scheduler.in_flight,
-                timeMark(scheduler.last_cycle_at),
-                timeMark(scheduler.next_run_at),
-              )}
+              text={t.admin.status.scheduler({
+                running: scheduler.running,
+                inFlight: scheduler.in_flight,
+                lastPass: timeMark(scheduler.last_cycle_at),
+                next: timeMark(scheduler.next_run_at),
+              })}
             />
           </span>
           {scheduler.last_error === null ? null : (
@@ -120,7 +120,11 @@ function Background({ status }: { readonly status: GetApiV1Status200 }): ReactNo
           <CheckBadge state={status.checks.event_stream} />{" "}
           <strong>{t.admin.status.checks.event_stream}</strong>{" "}
           <span className="muted">
-            {t.admin.status.stream(stream.clients, stream.stored, stream.live_sessions)}
+            {t.admin.status.stream({
+              clients: stream.clients,
+              stored: stream.stored,
+              live: stream.live_sessions,
+            })}
           </span>
         </li>
         <li>
@@ -130,7 +134,7 @@ function Background({ status }: { readonly status: GetApiV1Status200 }): ReactNo
             <Timed
               text={
                 backups.enabled
-                  ? t.admin.status.backupsNext(timeMark(backups.next_at))
+                  ? t.admin.status.backupsNext({ next: timeMark(backups.next_at) })
                   : t.admin.status.backupsOff
               }
             />
@@ -138,7 +142,10 @@ function Background({ status }: { readonly status: GetApiV1Status200 }): ReactNo
               text={
                 backups.last_at === null
                   ? t.admin.status.backupsNone
-                  : t.admin.status.backupsLast(timeMark(backups.last_at), backups.last_ok === true)
+                  : t.admin.status.backupsLast({
+                      when: timeMark(backups.last_at),
+                      ok: backups.last_ok === true,
+                    })
               }
             />
           </span>
@@ -192,7 +199,7 @@ export function StatusPage(): ReactNode {
                         ? t.admin.status.watching
                         : inbox.reconnect_at === null
                           ? t.admin.status.notConnected
-                          : t.admin.status.reconnecting(timeMark(inbox.reconnect_at))
+                          : t.admin.status.reconnecting({ when: timeMark(inbox.reconnect_at) })
                     }
                   />
                 ))}
@@ -212,7 +219,10 @@ export function StatusPage(): ReactNode {
                     <strong>{consumer.label}</strong>{" "}
                     <span className="muted">
                       <Timed text={consumer.enabled ? lastDelivery(consumer) : t.consumers.off} />
-                      {t.admin.status.consumerQueue(consumer.pending, consumer.failed)}
+                      {t.admin.status.consumerQueue({
+                        pending: consumer.pending,
+                        failed: consumer.failed,
+                      })}
                     </span>
                   </li>
                 ))}

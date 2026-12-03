@@ -215,13 +215,15 @@ function ConnectionActions(props: {
               void connectionDataCounts(connection.id)
                 .then((counts) => {
                   const shared =
-                    counts.shared > 0 ? t.connections.clearShared(formatNumber(counts.shared)) : "";
-                  const question = t.connections.clearQuestion(
-                    connection.label,
-                    formatNumber(counts.parcels),
-                    formatNumber(counts.orders),
+                    counts.shared > 0
+                      ? t.connections.clearShared({ shared: formatNumber(counts.shared) })
+                      : "";
+                  const question = t.connections.clearQuestion({
+                    label: connection.label,
+                    parcels: formatNumber(counts.parcels),
+                    orders: formatNumber(counts.orders),
                     shared,
-                  );
+                  });
                   if (window.confirm(question)) {
                     clear.mutate(connection.id);
                   }
@@ -239,7 +241,7 @@ function ConnectionActions(props: {
             aria-label={t.connections.remove}
             title={t.connections.remove}
             onClick={() => {
-              if (window.confirm(t.connections.removeQuestion(connection.label))) {
+              if (window.confirm(t.connections.removeQuestion({ label: connection.label }))) {
                 remove.mutate(connection.id);
               }
             }}

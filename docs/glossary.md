@@ -89,9 +89,9 @@ add-on" is the old name of the HA app.
 
 ## German UI terms
 
-The web UI is in English and German (`web/src/i18n`). These are the official German words for the
+The web UI speaks several languages ([`translations.md`](translations.md)). These are the official German words for the
 terms above; use exactly these in German texts. Terms without a row here keep a plain German word
-chosen once in `web/src/i18n/de/` and are added here when they matter.
+chosen once in `web/src/i18n/locales/de.json` and are added here when they matter.
 
 **Provider and Consumer stay English** in German texts (owner decision 2026-11-26), so bug reports
 and feature requests use the same word in every language and can be searched across them. They are

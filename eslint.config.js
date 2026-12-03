@@ -34,6 +34,7 @@ export default tseslint.config(
       "**/coverage/**",
       // Generated from the OpenAPI document by orval.
       "web/src/api/generated.ts",
+      "web/src/i18n/messages.generated.ts",
       ".references/**",
       ".scratch/**",
       // Git-ignored local folders: agent worktrees, browser captures, unpacked packages.

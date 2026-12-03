@@ -28,7 +28,12 @@ it("colours the home by how the delivery went", () => {
 describe("a parcel's journey", () => {
   const stops = journeyOf(
     parcelDetail({
-      history: [scan("2026-11-18T12:00:00Z", 11, 21), scan("2026-11-18T08:00:00Z", 10, 20)],
+      history: [
+        scan("2026-11-18T12:00:00Z", 11, 21),
+        scan("2026-11-18T08:00:00Z", 10, 20),
+        // Delivered, with only the town's centre for a place.
+        { ...scan("2026-11-18T14:00:00Z", 12, 22), approximate: true },
+      ],
       courier_track: [
         { at: "2026-11-18T13:00:00.000Z", latitude: 11.5, longitude: 21.5 },
         { at: "2026-11-18T13:00:30.000Z", latitude: 11.5, longitude: 21.5 },

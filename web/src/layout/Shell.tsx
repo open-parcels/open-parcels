@@ -25,6 +25,7 @@ import { applyChoice, AUTOMATIC, currentChoice, themeChoices } from "../lib/them
 import { AddParcelDialog } from "../parcels/AddParcelDialog";
 import { BRAND, t } from "../i18n";
 import { HeaderMenu } from "./HeaderMenu";
+import { LanguagePicker } from "./LanguagePicker";
 import { NavMenu, type NavMenuEntry } from "./NavMenu";
 import { ReaderNotice } from "./ReaderNotice";
 
@@ -188,6 +189,9 @@ export function Shell(): ReactNode {
           </span>
           <div className="topbar-inline">
             <AppearancePicker />
+          </div>
+          <div className="topbar-inline">
+            <LanguagePicker />
           </div>
           <span
             className={`badge role-badge role-${admin ? "admin" : "reader"}`}

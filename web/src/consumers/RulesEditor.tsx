@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Connection, Digest, NotificationEvent, NotificationRules } from "../api/types";
 import { Field } from "../components/ui";
 import { listingEvery } from "../lib/exhaustive";
-import { t } from "../i18n";
+import { LANGUAGE_CODES, LANGUAGES, t } from "../i18n";
 
 /** Every notification event, in the order the editor lists them. */
 const EVENTS = listingEvery<NotificationEvent>()([
@@ -21,7 +21,6 @@ const EVENTS = listingEvery<NotificationEvent>()([
 ]);
 
 const DIGESTS = listingEvery<Digest>()(["immediately", "hourly", "daily"]);
-const LANGUAGES = ["en", "de"] as const;
 type Direction = NotificationRules["directions"][number];
 
 /** `list` with `value` added or taken out. */
@@ -194,9 +193,9 @@ export function RulesEditor(props: {
               onChange({ ...rules, language: event.target.value as NotificationRules["language"] });
             }}
           >
-            {LANGUAGES.map((language) => (
+            {LANGUAGE_CODES.map((language) => (
               <option key={language} value={language}>
-                {t.consumers.languages[language]}
+                {LANGUAGES[language].name}
               </option>
             ))}
           </select>

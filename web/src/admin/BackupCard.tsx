@@ -32,10 +32,13 @@ export function BackupCard(): ReactNode {
               text={
                 data.interval_hours === 0
                   ? t.settings.backups.off
-                  : t.settings.backups.schedule(data.interval_hours, timeMark(data.next_at))
+                  : t.settings.backups.schedule({
+                      hours: data.interval_hours,
+                      next: timeMark(data.next_at),
+                    })
               }
             />{" "}
-            {t.settings.backups.keptIn(data.keep)} <code>{data.directory}</code>
+            {t.settings.backups.keptIn({ keep: data.keep })} <code>{data.directory}</code>
             {t.settings.backups.keyNote}
           </p>
           {last === null ? (
@@ -74,7 +77,9 @@ export function BackupCard(): ReactNode {
             </div>
           )}
           {data.files.length > LISTED ? (
-            <p className="muted">{t.settings.backups.older(data.files.length - LISTED)}</p>
+            <p className="muted">
+              {t.settings.backups.older({ count: data.files.length - LISTED })}
+            </p>
           ) : null}
         </>
       )}

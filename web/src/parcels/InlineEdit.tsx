@@ -186,7 +186,7 @@ export function EditableStatus({ parcel }: { readonly parcel: ParcelDetail }): R
           }}
         >
           <option value={FROM_CARRIER}>
-            {t.parcels.fromCarrier(STATUS_LABELS[parcel.carrier_status])}
+            {t.parcels.fromCarrier({ status: STATUS_LABELS[parcel.carrier_status] })}
           </option>
           {PARCEL_STATUSES.map((status) => (
             <option key={status} value={status}>

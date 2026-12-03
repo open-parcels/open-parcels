@@ -32,7 +32,7 @@ function PinMarker({ pin }: { readonly pin: Pin }): ReactNode {
         <span>
           {pin.parcel.raw_status ?? STATUS_LABELS[pin.parcel.status]}
           {typeof pin.parcel.live?.stops_away === "number"
-            ? t.map.stopsAway(pin.parcel.live.stops_away)
+            ? t.map.stopsAway({ stops: pin.parcel.live.stops_away })
             : null}
         </span>
         <PopupMeta at={pin.at} point={pin.point} />
@@ -101,7 +101,7 @@ export default function MapPage(): ReactNode {
         {t.map.title}
       </h1>
       <p className="visually-hidden" role="status">
-        {t.map.summary(pins.length, couriers)}
+        {t.map.summary({ pins: pins.length, couriers })}
       </p>
       <ErrorNotice error={parcels.error} />
       {parcels.isPending ? (

@@ -1,7 +1,8 @@
 import ical, { ICalCalendarMethod } from "ical-generator";
 import { findCarrier, loadRules } from "open-parcels-rules";
 import type { Language } from "../i18n/language.js";
-import { costText, dropOffText, ICS_TEXTS, statusText, type IcsTexts } from "./ics-texts.js";
+import { text, type TextKey } from "../i18n/text.js";
+import { costText, dropOffText } from "./ics-texts.js";
 import type { CalendarEntry } from "./service.js";
 
 /** A `YYYY-MM-DD` day as a UTC-midnight Date: what an all-day DTSTART/DTEND needs. */
@@ -9,12 +10,15 @@ function utcDay(day: string): Date {
   return new Date(`${day}T00:00:00.000Z`);
 }
 
-function summaryOf(texts: IcsTexts, entry: CalendarEntry, title: string): string {
+function summaryOf(language: Language, entry: CalendarEntry, title: string): string {
   switch (entry.kind) {
     case "delivered":
-      return texts.delivered(title);
+      return text(language, "calendar.delivered", { title });
     case "return_by":
-      return texts.returnBy(entry.startDate ?? entry.start.slice(0, 10), entry.title);
+      return text(language, "calendar.returnBy", {
+        day: entry.startDate ?? entry.start.slice(0, 10),
+        title: entry.title,
+      });
     case "expected":
       return title;
   }
@@ -27,41 +31,42 @@ export interface IcsOptions {
 }
 
 /** The description lines of one event, in the feed's language. */
-function descriptionOf(
-  texts: IcsTexts,
-  language: Language,
-  entry: CalendarEntry,
-  carrier: string,
-): string[] {
+function descriptionOf(language: Language, entry: CalendarEntry, carrier: string): string[] {
+  const label = (
+    key: "carrier" | "trackingNumber" | "status" | "pickupPoint" | "order" | "dropOff" | "label",
+  ) => text(language, `calendar.${key}`);
+  // An entry's kind decides which of the two lists its status is from; the type has both.
+  const status = (list: "parcelStatus" | "returnStatus", value: string): string =>
+    text(language, `calendar.${list}.${value}` as TextKey);
   if (entry.kind !== "return_by") {
     const lines = [
-      `${texts.carrier}: ${carrier}`,
-      `${texts.trackingNumber}: ${entry.trackingNumber}`,
-      `${texts.status}: ${statusText(texts, "parcel", entry.status)}`,
+      `${label("carrier")}: ${carrier}`,
+      `${label("trackingNumber")}: ${entry.trackingNumber}`,
+      `${label("status")}: ${status("parcelStatus", entry.status)}`,
     ];
     return entry.pickupPoint === null
       ? lines
-      : [...lines, `${texts.pickupPoint}: ${entry.pickupPoint}`];
+      : [...lines, `${label("pickupPoint")}: ${entry.pickupPoint}`];
   }
-  const cost = costText(texts, language, entry.cost);
+  const cost = costText(language, entry.cost);
   return [
-    `${texts.order}: ${entry.trackingNumber}`,
-    ...entry.dropOff.map((option) => `${texts.dropOff}: ${dropOffText(texts, option)}`),
+    `${label("order")}: ${entry.trackingNumber}`,
+    ...entry.dropOff.map((option) => `${label("dropOff")}: ${dropOffText(language, option)}`),
     ...(cost === null ? [] : [cost]),
-    `${texts.status}: ${statusText(texts, "return", entry.status)}`,
-    ...(entry.url === null ? [] : [`${texts.label}: ${entry.url}`]),
+    `${label("status")}: ${status("returnStatus", entry.status)}`,
+    ...(entry.url === null ? [] : [`${label("label")}: ${entry.url}`]),
   ];
 }
 
 /** Renders entries as an iCalendar feed in one language. Event UIDs are stable per parcel. */
 export function renderIcs(entries: readonly CalendarEntry[], options: IcsOptions): string {
-  const texts = ICS_TEXTS[options.language];
+  const { language } = options;
   const calendar = ical({
-    name: texts.feedName,
+    name: text(language, "calendar.feedName"),
     prodId: {
       company: "open-parcels",
       product: "open-parcels",
-      language: options.language.toUpperCase(),
+      language: language.toUpperCase(),
     },
     method: ICalCalendarMethod.PUBLISH,
     // The configured zone is a display hint only. A calendar `timezone` would make the generator
@@ -82,8 +87,8 @@ export function renderIcs(entries: readonly CalendarEntry[], options: IcsOptions
     const title = `${entry.title} (${carrier})`;
     calendar.createEvent({
       id: entry.uid,
-      summary: summaryOf(texts, entry, title),
-      description: descriptionOf(texts, options.language, entry, carrier).join("\n"),
+      summary: summaryOf(language, entry, title),
+      description: descriptionOf(language, entry, carrier).join("\n"),
       ...(entry.allDay && entry.startDate !== null && entry.endDate !== null
         ? {
             allDay: true,

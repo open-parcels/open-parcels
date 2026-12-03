@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { text } from "../i18n/text.js";
 import { requestLanguage, type Language } from "../i18n/language.js";
 import { MAIL_PROVIDER } from "../mail/types.js";
 import type { Services } from "../services.js";
@@ -30,8 +31,6 @@ export function accountNames(
   };
 }
 
-const INBOX_NAME: Readonly<Record<Language, string>> = { en: "Inbox", de: "Postfach" };
-
 export type Masker = (value: unknown) => unknown;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -45,7 +44,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  */
 export function accountMasker(names: AccountNames, language: Language): Masker {
   const providerName = (id: string): string =>
-    id === MAIL_PROVIDER ? INBOX_NAME[language] : (names.provider(id) ?? id);
+    id === MAIL_PROVIDER ? text(language, "inbox") : (names.provider(id) ?? id);
   const mask: Masker = (value) => {
     if (Array.isArray(value)) return value.map(mask);
     if (!isRecord(value)) return value;

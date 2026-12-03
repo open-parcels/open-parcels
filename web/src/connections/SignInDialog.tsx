@@ -89,7 +89,9 @@ function InteractiveSignIn(props: {
               void attempt.start(props.flow.id);
             }}
           >
-            {attempt.busy ? t.connections.starting : t.connections.startFlow(props.flow.label)}
+            {attempt.busy
+              ? t.connections.starting
+              : t.connections.startFlow({ label: props.flow.label })}
           </button>
         </div>
       ) : (
@@ -153,7 +155,9 @@ export function SignInDialog(props: {
   return (
     <Dialog
       title={
-        connection === null ? t.connections.signIn : t.connections.signInTitle(connection.label)
+        connection === null
+          ? t.connections.signIn
+          : t.connections.signInTitle({ label: connection.label })
       }
       open={connection !== null}
       onClose={() => {

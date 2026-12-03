@@ -131,7 +131,7 @@ export function ConsumerDialog(props: {
 
   return (
     <Dialog
-      title={editing === null ? t.consumers.add : t.consumers.editTitle(editing.label)}
+      title={editing === null ? t.consumers.add : t.consumers.editTitle({ label: editing.label })}
       open
       onClose={props.onClose}
       wide

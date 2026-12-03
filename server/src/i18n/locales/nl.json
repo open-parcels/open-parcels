@@ -1,0 +1,87 @@
+{
+  "notifications": {
+    "title": {
+      "registered": "Nieuw pakket: {name}",
+      "in_transit": "{name} is onderweg",
+      "out_for_delivery": "{name} is in bezorging",
+      "at_pickup_point": "{name} ligt klaar bij het afhaalpunt",
+      "delivered": "{name} is bezorgd",
+      "delivery_time_changed": "Nieuwe verwachte bezorging voor {name}",
+      "returning": "{name} gaat terug naar de afzender",
+      "problem": "Probleem met {name}",
+      "refunded": "Terugbetaling van {name}",
+      "return_due": "Retour naar {name} moet binnenkort",
+      "sign_in_needed": "{name} moet opnieuw inloggen",
+      "backup_failed": "Back-up mislukt"
+    },
+    "pickupPoint": "Afhaalpunt: {place}",
+    "signIn": "Log opnieuw in bij {label} om de pakketten up-to-date te houden.",
+    "backupFailed": "De laatste back-up van de Open Parcels-database is mislukt. Zie de statuspagina.",
+    "returnDue": "Lever het uiterlijk {day} in.",
+    "testTitle": "Testmelding",
+    "testBody": "Open Parcels kan deze consumer bereiken.",
+    "expected": "{to, select, none {Verwacht {from}} other {Verwacht {from} – {to}}}",
+    "refunded": "{amount, select, none {{shop} heeft een retour terugbetaald.} other {{shop} heeft {amount} terugbetaald.}}",
+    "digest": "{count, plural, one {# pakketupdate} other {# pakketupdates}}"
+  },
+  "calendar": {
+    "feedName": "Pakketbezorgingen",
+    "delivered": "Bezorgd: {title}",
+    "returnBy": "Retour vóór {day}: {title}",
+    "order": "Bestelling",
+    "carrier": "Vervoerder",
+    "trackingNumber": "Trackingnummer",
+    "status": "Status",
+    "label": "Label",
+    "pickupPoint": "Afhaalpunt",
+    "dropOff": "Inleveren",
+    "free": "Gratis retour",
+    "costsMoney": "Retour kost geld",
+    "costs": "Retour kost {amount}",
+    "kinds": {
+      "shop": "Winkel",
+      "parcel_locker": "Pakketautomaat",
+      "post_office": "Postkantoor",
+      "pickup": "Ophalen",
+      "any": "Elk inleverpunt"
+    },
+    "parcelStatus": {
+      "registered": "Geregistreerd",
+      "in_transit": "Onderweg",
+      "out_for_delivery": "In bezorging",
+      "at_pickup_point": "Bij het afhaalpunt",
+      "delivered": "Bezorgd",
+      "returning": "Retour onderweg",
+      "problem": "Probleem",
+      "unknown": "Onbekend"
+    },
+    "returnStatus": {
+      "requested": "Retour aangevraagd",
+      "label_created": "Label klaar",
+      "dropped_off": "Ingeleverd",
+      "in_transit": "Onderweg terug",
+      "received": "Ontvangen door de winkel",
+      "refunded": "Terugbetaald",
+      "rejected": "Geweigerd",
+      "cancelled": "Geannuleerd",
+      "expired": "Termijn verstreken"
+    }
+  },
+  "map": {
+    "standard": "Kaart",
+    "topographic": "Topografisch",
+    "satellite": "Satelliet (alleen niet-commercieel gebruik)",
+    "borders": "Alleen grenzen",
+    "labels": "Grenzen en labels",
+    "custom": "Eigen",
+    "contributors": "Bijdragers van {link}",
+    "fix": "Kaartprobleem melden",
+    "mapData": "Kaartgegevens: {data} | Kaartweergave: {display}",
+    "cloudless": "{link} door EOX IT Services GmbH (bevat gewijzigde Copernicus Sentinel-gegevens {year}), {licence}",
+    "rendering": "{data}, weergave {link}",
+    "dark": "Donker",
+    "light": "Licht",
+    "customCredit": "Eigen tegelprovider"
+  },
+  "inbox": "Postvak"
+}

@@ -15235,7 +15235,12 @@
                             "type": "string",
                             "enum": [
                               "en",
-                              "de"
+                              "de",
+                              "es",
+                              "fr",
+                              "it",
+                              "nl",
+                              "pl"
                             ],
                             "description": "Language of the texts."
                           }
@@ -15394,7 +15399,12 @@
                         "type": "string",
                         "enum": [
                           "en",
-                          "de"
+                          "de",
+                          "es",
+                          "fr",
+                          "it",
+                          "nl",
+                          "pl"
                         ],
                         "description": "Language of the texts."
                       }
@@ -15527,7 +15537,12 @@
                           "type": "string",
                           "enum": [
                             "en",
-                            "de"
+                            "de",
+                            "es",
+                            "fr",
+                            "it",
+                            "nl",
+                            "pl"
                           ],
                           "description": "Language of the texts."
                         }
@@ -15766,7 +15781,12 @@
                         "type": "string",
                         "enum": [
                           "en",
-                          "de"
+                          "de",
+                          "es",
+                          "fr",
+                          "it",
+                          "nl",
+                          "pl"
                         ],
                         "description": "Language of the texts."
                       }
@@ -15905,7 +15925,12 @@
                           "type": "string",
                           "enum": [
                             "en",
-                            "de"
+                            "de",
+                            "es",
+                            "fr",
+                            "it",
+                            "nl",
+                            "pl"
                           ],
                           "description": "Language of the texts."
                         }
@@ -20017,14 +20042,19 @@
         "tags": [
           "calendar"
         ],
-        "description": "Texts are in the language of `lang`, else of Accept-Language (English or German).",
+        "description": "Texts are in the language of `lang`, else of Accept-Language.",
         "parameters": [
           {
             "schema": {
               "type": "string",
               "enum": [
                 "en",
-                "de"
+                "de",
+                "es",
+                "fr",
+                "it",
+                "nl",
+                "pl"
               ]
             },
             "in": "query",
@@ -20177,7 +20207,7 @@
                           },
                           "label": {
                             "type": "string",
-                            "description": "In the language of Accept-Language (English or German)."
+                            "description": "In the language of Accept-Language."
                           },
                           "kind": {
                             "type": "string",

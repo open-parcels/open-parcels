@@ -46,15 +46,18 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
       {item.repository === null ? null : (
         <p className="muted">
           {item.repository}
-          {item.version === null ? null : ` · ${t.providers.version(item.version)}`}
+          {item.version === null ? null : ` · ${t.providers.version({ version: item.version })}`}
         </p>
       )}
       {item.blocked === null ? null : (
-        <p className="notice notice-warning">{t.providers.blocked(item.blocked)}</p>
+        <p className="notice notice-warning">{t.providers.blocked({ reason: item.blocked })}</p>
       )}
       {item.update === null ? null : (
         <p className="notice notice-warning">
-          {t.providers.updateAsks(item.update.version, item.update.adds.join(", "))}
+          {t.providers.updateAsks({
+            version: item.update.version,
+            adds: item.update.adds.join(", "),
+          })}
         </p>
       )}
       <div className="actions">
@@ -93,7 +96,7 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
               rollback.mutate({ kind: item.kind, id: item.id });
             }}
           >
-            {t.providers.rollback(item.previous_version)}
+            {t.providers.rollback({ version: item.previous_version })}
           </button>
         ) : null}
         {props.admin && item.tier !== "builtin" ? (
@@ -102,7 +105,7 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
             className="button"
             disabled={uninstall.isPending}
             onClick={() => {
-              if (window.confirm(t.providers.uninstallQuestion(item.name))) {
+              if (window.confirm(t.providers.uninstallQuestion({ name: item.name }))) {
                 uninstall.mutate({ kind: item.kind, id: item.id });
               }
             }}
@@ -129,11 +132,13 @@ function InstalledTab(props: { readonly admin: boolean; readonly query: string }
     <div className="stack">
       {data.remote ? null : <p className="notice notice-warning">{t.providers.remoteOff}</p>}
       {data.registry.error === null ? null : (
-        <p className="notice notice-warning">{t.providers.registryError(data.registry.error)}</p>
+        <p className="notice notice-warning">
+          {t.providers.registryError({ error: data.registry.error })}
+        </p>
       )}
       {data.registry.stale_days > 0 ? (
         <p className="notice notice-warning">
-          {t.providers.registryStale(data.registry.stale_days)}
+          {t.providers.registryStale({ days: data.registry.stale_days })}
         </p>
       ) : null}
       {items.length === 0 ? (
@@ -164,16 +169,16 @@ function AvailableRow(props: {
         {item.kind === null ? null : <span className="badge">{t.providers.kind[item.kind]}</span>}{" "}
         <TierBadge tier={item.tier} />{" "}
         {item.stars === null ? null : (
-          <span className="muted">{t.providers.stars(item.stars)}</span>
+          <span className="muted">{t.providers.stars({ count: item.stars })}</span>
         )}
       </div>
       {item.description === null ? null : <p className="muted">{item.description}</p>}
       <p className="muted">
         {item.repository}
-        {item.version === null ? null : ` · ${t.providers.version(item.version)}`}
+        {item.version === null ? null : ` · ${t.providers.version({ version: item.version })}`}
       </p>
       {item.similar_to === null ? null : (
-        <p className="notice notice-warning">{t.providers.similarTo(item.similar_to)}</p>
+        <p className="notice notice-warning">{t.providers.similarTo({ id: item.similar_to })}</p>
       )}
       {props.admin ? (
         <div className="actions">
@@ -251,8 +256,8 @@ function AvailableTab(props: {
       {data?.error === null || data === undefined ? null : (
         <p className="notice notice-warning">
           {source === "community"
-            ? t.providers.communityError(data.error)
-            : t.providers.registryError(data.error)}
+            ? t.providers.communityError({ error: data.error })
+            : t.providers.registryError({ error: data.error })}
         </p>
       )}
       {data === undefined ? (
@@ -280,8 +285,8 @@ function AvailableTab(props: {
           <Timed
             text={
               source === "community"
-                ? t.providers.communityChecked(timeMark(checked))
-                : t.providers.registryChecked(timeMark(checked))
+                ? t.providers.communityChecked({ when: timeMark(checked) })
+                : t.providers.registryChecked({ when: timeMark(checked) })
             }
           />
         </p>
@@ -305,7 +310,10 @@ function UploadButton(): ReactNode {
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";
-            if (file !== undefined && window.confirm(t.providers.uploadQuestion(file.name))) {
+            if (
+              file !== undefined &&
+              window.confirm(t.providers.uploadQuestion({ file: file.name }))
+            ) {
               upload.mutate(file);
             }
           }}

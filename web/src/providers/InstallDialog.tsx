@@ -163,7 +163,10 @@ export function InstallDialog(props: {
         <div className="stack">
           <p className="muted">
             {offer.repository} ·{" "}
-            {t.providers.dialog.offered(offer.version, offer.commit.slice(0, 7))}
+            {t.providers.dialog.offered({
+              version: offer.version,
+              commit: offer.commit.slice(0, 7),
+            })}
           </p>
           <ul className="plain-list stack">
             {offer.items.map((item) => (
@@ -180,7 +183,7 @@ export function InstallDialog(props: {
       )}
       {done === null ? null : (
         <p role="status" className="muted">
-          {t.providers.dialog.done(done)}
+          {t.providers.dialog.done({ name: done })}
         </p>
       )}
     </Dialog>

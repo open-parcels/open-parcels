@@ -42,13 +42,15 @@ export function costLabel(cost: Return["cost"]): string | null {
   if (cost.free) return t.returns.free;
   return cost.amount === null
     ? t.returns.costsMoney
-    : t.returns.costs(formatMoney(cost.amount, cost.currency));
+    : t.returns.costs({ amount: formatMoney(cost.amount, cost.currency) });
 }
 
 function refundLabel(refund: Return["refund"]): string | null {
   if (refund === null) return null;
   const amount = refund.amount === null ? null : formatMoney(refund.amount, refund.currency);
-  return refund.status === "issued" ? t.returns.refunded(amount) : t.returns.refundExpected(amount);
+  return refund.status === "issued"
+    ? t.returns.refunded({ amount })
+    : t.returns.refundExpected({ amount });
 }
 
 /** Where a return may be handed in; `nameOf` turns a carrier id into its display name. */

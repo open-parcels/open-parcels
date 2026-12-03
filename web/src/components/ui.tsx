@@ -2,14 +2,12 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { ApiError } from "../api/fetcher";
 import { t } from "../i18n";
-import type { ErrorText } from "../i18n/params";
+import { errorText } from "../i18n/errors";
 
 /** The UI's own text for a server error code; the server's English message never reaches the page. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
-    const text = (t.errors.byCode as Readonly<Record<string, ErrorText | undefined>>)[error.code];
-    if (text !== undefined) return text(error.params);
-    return t.errors.http(error.status);
+    return errorText(error.code, error.params) ?? t.errors.http({ status: error.status });
   }
   if (error instanceof Error) return error.message;
   return t.common.somethingWentWrong;

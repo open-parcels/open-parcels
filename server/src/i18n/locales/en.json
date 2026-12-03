@@ -1,0 +1,87 @@
+{
+  "notifications": {
+    "title": {
+      "registered": "New parcel: {name}",
+      "in_transit": "{name} is on its way",
+      "out_for_delivery": "{name} is out for delivery",
+      "at_pickup_point": "{name} is ready at the pickup point",
+      "delivered": "{name} was delivered",
+      "delivery_time_changed": "New expected delivery for {name}",
+      "returning": "{name} is going back to the sender",
+      "problem": "Problem with {name}",
+      "refunded": "Refund from {name}",
+      "return_due": "Return to {name} is due soon",
+      "sign_in_needed": "{name} needs a new sign-in",
+      "backup_failed": "Backup failed"
+    },
+    "pickupPoint": "Pickup point: {place}",
+    "signIn": "Sign in to {label} again to keep its parcels up to date.",
+    "backupFailed": "The last backup of the open-parcels database failed. See the Status page.",
+    "returnDue": "Hand it in by {day}.",
+    "testTitle": "Test notification",
+    "testBody": "open-parcels can reach this consumer.",
+    "expected": "{to, select, none {Expected {from}} other {Expected {from} – {to}}}",
+    "refunded": "{amount, select, none {{shop} refunded a return.} other {{shop} refunded {amount}.}}",
+    "digest": "{count, plural, one {# parcel update} other {# parcel updates}}"
+  },
+  "calendar": {
+    "feedName": "Parcel deliveries",
+    "delivered": "Delivered: {title}",
+    "returnBy": "Return by {day}: {title}",
+    "order": "Order",
+    "carrier": "Carrier",
+    "trackingNumber": "Tracking number",
+    "status": "Status",
+    "label": "Label",
+    "pickupPoint": "Pickup point",
+    "dropOff": "Drop off",
+    "free": "Free return",
+    "costsMoney": "Return costs money",
+    "costs": "Return costs {amount}",
+    "kinds": {
+      "shop": "Shop",
+      "parcel_locker": "Parcel locker",
+      "post_office": "Post office",
+      "pickup": "Pickup",
+      "any": "Any drop-off point"
+    },
+    "parcelStatus": {
+      "registered": "Registered",
+      "in_transit": "In transit",
+      "out_for_delivery": "Out for delivery",
+      "at_pickup_point": "At the pickup point",
+      "delivered": "Delivered",
+      "returning": "Returning",
+      "problem": "Problem",
+      "unknown": "Unknown"
+    },
+    "returnStatus": {
+      "requested": "Return requested",
+      "label_created": "Label ready",
+      "dropped_off": "Dropped off",
+      "in_transit": "On its way back",
+      "received": "Received by the shop",
+      "refunded": "Refunded",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "expired": "Deadline passed"
+    }
+  },
+  "map": {
+    "standard": "Map",
+    "topographic": "Topographic",
+    "satellite": "Satellite (non-commercial use only)",
+    "borders": "Borders only",
+    "labels": "Borders & labels",
+    "custom": "Custom",
+    "contributors": "{link} contributors",
+    "fix": "Report a map issue",
+    "mapData": "Map data: {data} | Map display: {display}",
+    "cloudless": "{link} by EOX IT Services GmbH (contains modified Copernicus Sentinel data {year}), {licence}",
+    "rendering": "{data}, rendering {link}",
+    "dark": "Dark",
+    "light": "Light",
+    "customCredit": "Custom tile provider"
+  },
+  "inbox": "Inbox"
+}

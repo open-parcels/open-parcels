@@ -58,7 +58,7 @@ function AdminPassword({ setting }: { readonly setting: ServerSetting | undefine
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
     if (next.length < MIN_PASSWORD) {
-      setProblem(t.settings.security.tooShort(MIN_PASSWORD));
+      setProblem(t.settings.security.tooShort({ min: MIN_PASSWORD }));
       return;
     }
     if (next !== repeat) {
@@ -89,7 +89,7 @@ function AdminPassword({ setting }: { readonly setting: ServerSetting | undefine
         />
         <PasswordInput
           label={t.settings.security.newAdmin}
-          hint={t.settings.security.atLeast(MIN_PASSWORD)}
+          hint={t.settings.security.atLeast({ min: MIN_PASSWORD })}
           value={next}
           onChange={setNext}
           autoComplete="new-password"
@@ -169,7 +169,7 @@ function ReaderPassword({ setting }: { readonly setting: ServerSetting | undefin
           // The same rules as the admin password: a mistyped one would lock every reader out
           // (OP-152).
           if (next.length < MIN_PASSWORD) {
-            setProblem(t.settings.security.tooShort(MIN_PASSWORD));
+            setProblem(t.settings.security.tooShort({ min: MIN_PASSWORD }));
           } else if (next !== repeat) {
             setProblem(t.settings.security.mismatch);
           } else {

@@ -11,9 +11,9 @@ export function CheckButton({ parcelId }: { readonly parcelId: string }): ReactN
   const words = t.parcels.check;
   const { checking = [], recent = [], waiting = [] } = check.data ?? {};
   const notices = [
-    checking.length === 0 ? null : words.checking(checking.join(", ")),
-    recent.length === 0 ? null : words.recent(recent.join(", ")),
-    waiting.length === 0 ? null : words.waiting(waiting.join(", ")),
+    checking.length === 0 ? null : words.checking({ names: checking.join(", ") }),
+    recent.length === 0 ? null : words.recent({ names: recent.join(", ") }),
+    waiting.length === 0 ? null : words.waiting({ names: waiting.join(", ") }),
   ].filter((notice) => notice !== null);
   return (
     <>

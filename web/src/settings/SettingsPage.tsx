@@ -3,7 +3,7 @@ import { Search, X } from "lucide-react";
 import { useMemo, useState, type ReactNode, type SyntheticEvent } from "react";
 import { Marker, useMapEvents } from "react-leaflet";
 import { ErrorNotice, ReadOnlyHint, Spinner, errorMessage } from "../components/ui";
-import { chooseLanguage, LANGUAGES, storedLanguageChoice, t, type LanguageChoice } from "../i18n";
+import { t } from "../i18n";
 import { formatLatLng, parseLatLng, type LatLngTuple } from "../lib/geo";
 import { HOME_ICONS } from "../map/mapIcons";
 import { SharedMap } from "../map/SharedMap";
@@ -267,7 +267,7 @@ function HomeSection(): ReactNode {
           ? t.settings.home.saving
           : point === null
             ? t.settings.home.notSet
-            : t.settings.home.saved(formatLatLng(point))}
+            : t.settings.home.saved({ where: formatLatLng(point) })}
       </p>
       <ErrorNotice error={save.error ?? clear.error} />
       {home === null || !admin ? null : (
@@ -319,33 +319,6 @@ function LabelSection(): ReactNode {
   );
 }
 
-/** The UI language in this browser; a change reloads the page. */
-function LanguageSection(): ReactNode {
-  const choice = storedLanguageChoice();
-  return (
-    <section className="card stack" aria-labelledby="language-title">
-      <h2 id="language-title">{t.settings.language.title}</h2>
-      <p className="muted">{t.settings.language.intro}</p>
-      <label className="field">
-        <span>{t.settings.language.label}</span>
-        <select
-          value={choice}
-          onChange={(e) => {
-            chooseLanguage(e.target.value as LanguageChoice);
-          }}
-        >
-          <option value="automatic">{t.settings.language.automatic}</option>
-          {LANGUAGES.map((language) => (
-            <option key={language} value={language} lang={language}>
-              {t.settings.language[language]}
-            </option>
-          ))}
-        </select>
-      </label>
-    </section>
-  );
-}
-
 export function SettingsPage(): ReactNode {
   const admin = useIsAdmin();
   return (
@@ -356,7 +329,6 @@ export function SettingsPage(): ReactNode {
       <div className="card-grid">
         <HomeSection />
         <LabelSection />
-        <LanguageSection />
         {admin ? (
           <>
             <ServerSettingsCards />

@@ -105,7 +105,7 @@ describe("map tiles", () => {
       label: "Karte",
       attribution: expect.stringContaining("Kartenfehler melden") as unknown,
     });
-    expect(osm(await layers("fr"))).toMatchObject({ label: "Map" });
+    expect(osm(await layers("pt"))).toMatchObject({ label: "Map" });
   });
 
   it("serves the CARTO styles once a CARTO key is set, with the key added on the server", async () => {

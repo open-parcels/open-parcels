@@ -126,8 +126,7 @@ export function registerCalendarRoutes(app: TypedApp, services: Services): void 
         tags: ["calendar"],
         summary:
           "The ICS feed. Its address is a secret: anyone who has it can read the delivery calendar.",
-        description:
-          "Texts are in the language of `lang`, else of Accept-Language (English or German).",
+        description: "Texts are in the language of `lang`, else of Accept-Language.",
         security: [],
         params: z.object({ token: z.string().min(16).max(128) }),
         querystring: z.object({ lang: z.enum(LANGUAGES).optional() }),

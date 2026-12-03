@@ -22,7 +22,7 @@ const RESUMABLE: readonly JobState[] = ["paused", "failed", "partial", "cancelle
 function confirmed(action: CarrierAction, connection: Connection): boolean {
   if (action.confirm !== null && !window.confirm(action.confirm)) return false;
   if (!action.destructive) return true;
-  return window.prompt(t.jobs.confirmDestructive(connection.label)) === connection.label;
+  return window.prompt(t.jobs.confirmDestructive({ label: connection.label })) === connection.label;
 }
 
 /** The input form of a task that takes input; starts it on submit. */
@@ -35,7 +35,7 @@ function InputDialog(props: {
   const schema = asSchema(props.action.input_schema);
   const [values, setValues] = useState<FormValues>(() => initialValues(schema, undefined));
   return (
-    <Dialog title={t.jobs.inputTitle(props.action.label)} open onClose={props.onClose}>
+    <Dialog title={props.action.label} open onClose={props.onClose}>
       <form
         className="stack"
         onSubmit={(event) => {
@@ -69,7 +69,10 @@ function JobPanel(props: {
   const { job } = props;
   const control = useJobControl();
   const { done, total, phase } = job.progress;
-  const reason = job.reason === null ? undefined : t.jobs.reasons[job.reason];
+  const reason =
+    job.reason === null
+      ? undefined
+      : (t.jobs.reasons as Readonly<Record<string, string | undefined>>)[job.reason];
   return (
     <div className="connection-job" aria-live="polite">
       <div className="connection-job-head">
@@ -83,14 +86,14 @@ function JobPanel(props: {
         <Timed
           text={[
             total !== null && done !== null
-              ? t.jobs.progress(formatNumber(done), formatNumber(total))
+              ? t.jobs.progress({ done: formatNumber(done), total: formatNumber(total) })
               : done === null
                 ? null
-                : t.jobs.progressDone(formatNumber(done)),
+                : t.jobs.progressDone({ done: formatNumber(done) }),
             phase,
             job.summary,
             reason,
-            job.resume_at === null ? null : t.jobs.resumesAt(timeMark(job.resume_at)),
+            job.resume_at === null ? null : t.jobs.resumesAt({ when: timeMark(job.resume_at) }),
           ]
             .filter((part) => part !== null && part !== undefined && part !== "")
             .join(" · ")}
@@ -208,7 +211,7 @@ export function ConnectionJobs(props: {
                       {action.label} <ExternalLink size={14} aria-hidden="true" />
                     </>
                   ) : (
-                    t.jobs.start(action.label)
+                    t.jobs.start({ label: action.label })
                   )}
                 </button>
               );

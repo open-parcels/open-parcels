@@ -148,7 +148,7 @@ function ApprovalStep({
       <p className="step-message">{step.message}</p>
       <p className="muted">
         <span className="pulse" aria-hidden="true" />{" "}
-        {t.connections.waitingApproval(step.poll_interval_seconds)}
+        {t.connections.waitingApproval({ seconds: step.poll_interval_seconds })}
       </p>
     </div>
   );
@@ -169,7 +169,7 @@ export function StepRenderer(props: {
     case "email_link":
       return (
         <CodeStep
-          intro={t.connections.emailLinkIntro(step.destination)}
+          intro={t.connections.emailLinkIntro({ destination: step.destination })}
           label={t.connections.emailLinkLabel}
           message={step.message}
           busy={busy}
@@ -180,7 +180,7 @@ export function StepRenderer(props: {
     case "otp_code":
       return (
         <CodeStep
-          intro={t.connections.otpIntro(step.channel, step.destination)}
+          intro={t.connections.otpIntro({ channel: step.channel, destination: step.destination })}
           label={t.connections.code}
           message={step.message}
           busy={busy}

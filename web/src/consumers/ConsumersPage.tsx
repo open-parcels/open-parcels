@@ -25,8 +25,8 @@ function TestButton({ id }: { readonly id: string }): ReactNode {
       : outcome.ok
         ? t.consumers.testOk
         : outcome.retry
-          ? t.consumers.testRetry(outcome.message ?? "")
-          : t.consumers.testFailed(outcome.message ?? "");
+          ? t.consumers.testRetry({ message: outcome.message ?? "" })
+          : t.consumers.testFailed({ message: outcome.message ?? "" });
   return (
     <>
       <button
@@ -76,7 +76,7 @@ function ConsumerCard(props: {
             className="button"
             disabled={remove.isPending}
             onClick={() => {
-              if (window.confirm(t.consumers.removeQuestion(consumer.label))) {
+              if (window.confirm(t.consumers.removeQuestion({ label: consumer.label }))) {
                 remove.mutate(consumer.id);
               }
             }}

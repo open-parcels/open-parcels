@@ -23,7 +23,9 @@ export function PopupMeta(props: {
   const label =
     home === null
       ? t.map.openMap
-      : t.map.away(formatDistance(distanceKm([home.point[0], home.point[1]], props.point)));
+      : t.map.away({
+          distance: formatDistance(distanceKm([home.point[0], home.point[1]], props.point)),
+        });
   return (
     <span className="muted">
       <Time at={props.at} /> ·{" "}

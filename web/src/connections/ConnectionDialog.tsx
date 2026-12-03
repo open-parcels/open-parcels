@@ -111,7 +111,9 @@ export function ConnectionDialog(props: {
 
   return (
     <Dialog
-      title={editing === null ? t.connections.add : t.connections.editTitle(editing.label)}
+      title={
+        editing === null ? t.connections.add : t.connections.editTitle({ label: editing.label })
+      }
       open={props.open}
       onClose={props.onClose}
       wide

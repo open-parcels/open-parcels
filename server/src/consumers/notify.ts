@@ -4,7 +4,8 @@ import type { Language } from "../i18n/language.js";
 import type { Message, MessageItem } from "./api.js";
 import type { ConsumerField } from "./manifest.js";
 import type { NotificationEvent } from "./rules.js";
-import { formatWhen, texts } from "./texts.js";
+import { text } from "../i18n/text.js";
+import { formatWhen } from "./texts.js";
 
 /**
  * From live event to notification (`docs/consumers.md` §2): which live events notify, the key that
@@ -210,26 +211,34 @@ function link(data: NotificationData, render: Render): string | null {
 }
 
 function bodyOf(event: NotificationEvent, data: NotificationData, render: Render): string {
-  const text = texts(render.language);
-  const when = (iso: string): string => formatWhen(iso, render.language, render.timeZone);
-  if (event === "sign_in_needed") return text.signIn(data.name);
-  if (event === "backup_failed") return text.backupFailed;
+  const { language } = render;
+  const when = (iso: string): string => formatWhen(iso, language, render.timeZone);
+  if (event === "sign_in_needed")
+    return text(language, "notifications.signIn", { label: data.name });
+  if (event === "backup_failed") return text(language, "notifications.backupFailed");
   if (event === "return_due") {
-    return text.returnDue(data.expected_to === null ? "" : when(data.expected_to));
+    return text(language, "notifications.returnDue", {
+      day: data.expected_to === null ? "" : when(data.expected_to),
+    });
   }
   if (event === "refunded")
-    return text.refunded(
-      data.shop === null ? data.name : render.providerName(data.shop),
-      data.amount,
-    );
+    return text(language, "notifications.refunded", {
+      shop: data.shop === null ? data.name : render.providerName(data.shop),
+      amount: data.amount,
+    });
   const carrier = data.carrier === null ? "" : render.providerName(data.carrier);
   const lines = [`${carrier} ${data.tracking_number ?? ""}`.trim()];
   if (data.expected_from !== null && event !== "delivered") {
     const to = data.expected_to === null ? null : when(data.expected_to);
-    lines.push(text.expected(when(data.expected_from), to));
+    lines.push(
+      text(language, "notifications.expected", {
+        from: when(data.expected_from),
+        to: to === when(data.expected_from) ? null : to,
+      }),
+    );
   }
   if (data.pickup_point !== null && event === "at_pickup_point") {
-    lines.push(text.pickupPoint(data.pickup_point));
+    lines.push(text(language, "notifications.pickupPoint", { place: data.pickup_point }));
   }
   return lines.filter((line) => line !== "").join("\n");
 }
@@ -263,7 +272,7 @@ function messageItem(stored: StoredNotification, render: Render): MessageItem {
   const { event, data } = stored;
   return {
     event,
-    title: texts(render.language).title[event](data.name),
+    title: text(render.language, `notifications.title.${event}`, { name: data.name }),
     body: bodyOf(event, data, render),
     url: link(data, render),
     at: stored.createdAt,
@@ -288,7 +297,7 @@ export function buildMessage(stored: readonly StoredNotification[], render: Rend
   return {
     type: "digest",
     language: render.language,
-    title: texts(render.language).digest(items.length),
+    title: text(render.language, "notifications.digest", { count: items.length }),
     body: items.map((item) => `• ${item.title}`).join("\n"),
     url: render.publicUrl?.href ?? null,
     items,
@@ -297,12 +306,12 @@ export function buildMessage(stored: readonly StoredNotification[], render: Rend
 
 /** The "Send test notification" message. */
 export function testMessage(render: Render): Message {
-  const text = texts(render.language);
+  const { language } = render;
   return {
     type: "test",
     language: render.language,
-    title: text.testTitle,
-    body: text.testBody,
+    title: text(language, "notifications.testTitle"),
+    body: text(language, "notifications.testBody"),
     url: render.publicUrl?.href ?? null,
     items: [],
   };

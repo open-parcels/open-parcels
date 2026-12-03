@@ -28,7 +28,7 @@ export function InboxReaders(props: {
   const on = readers.filter((reader) => !muted.includes(reader.id)).length;
   return (
     <details className="inbox-readers">
-      <summary>{t.connections.readers(on, readers.length)}</summary>
+      <summary>{t.connections.readers({ on, all: readers.length })}</summary>
       <p className="muted">{t.connections.readersHint}</p>
       <ul className="plain-list">
         {readers.map((reader) => (

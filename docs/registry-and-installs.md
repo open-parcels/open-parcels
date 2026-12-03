@@ -75,7 +75,7 @@ third-party items are reached through the registry, not the topic. So the topic 
 `/providers`, in the navigation after Consumers. Tabs Installed and Available (Verified or
 Community), tier badges (Built in, Verified, Custom, Community · unreviewed), search, "Install
 from URL" (URL, optional version, check, then install per item, with hosts and refusals),
-auto-update switches and uninstall. Texts in English and German; "Provider" and "Consumer" stay
+auto-update switches and uninstall. Texts in every language; "Provider" and "Consumer" stay
 untranslated in German.
 
 ## Running installed code

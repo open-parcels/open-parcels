@@ -25,7 +25,7 @@ function Editor(props: {
   readonly onText: (text: string) => void;
 }): ReactNode {
   const { setting, text, onText } = props;
-  const label = t.settings.server.valueLabel(shortKey(setting.key));
+  const label = t.settings.server.valueLabel({ key: shortKey(setting.key) });
   if (setting.kind === "boolean") {
     return (
       <select
@@ -138,7 +138,7 @@ function SettingRow({ setting }: { readonly setting: ServerSetting }): ReactNode
             type="submit"
             className="button primary"
             disabled={busy || value === null || shown === current}
-            aria-label={t.settings.server.saveLabel(shortKey(setting.key))}
+            aria-label={t.settings.server.saveLabel({ key: shortKey(setting.key) })}
           >
             <Save size={14} aria-hidden="true" /> {t.settings.server.save}
           </button>
@@ -147,7 +147,7 @@ function SettingRow({ setting }: { readonly setting: ServerSetting }): ReactNode
               type="button"
               className="button"
               disabled={busy}
-              aria-label={t.settings.server.resetLabel(shortKey(setting.key))}
+              aria-label={t.settings.server.resetLabel({ key: shortKey(setting.key) })}
               title={t.settings.server.resetTitle}
               onClick={() => {
                 reset.mutate(setting.key, {

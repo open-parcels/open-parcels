@@ -37,8 +37,13 @@ export function journeyOf(parcel: ParcelDetail): Stop[] {
     label: null,
     approximate: false,
   }));
+  const tour = parcel.courier_track[0]?.at;
   for (const entry of parcel.history) {
     if (entry.latitude === null || entry.longitude === null) continue;
+    // Once the courier's own places are known, "Delivered, Mainz" is not the middle of Mainz.
+    if (entry.approximate && tour !== undefined && Date.parse(entry.timestamp) > Date.parse(tour)) {
+      continue;
+    }
     all.push({
       point: [entry.latitude, entry.longitude],
       at: entry.timestamp,

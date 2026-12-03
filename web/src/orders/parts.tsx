@@ -51,7 +51,7 @@ export function formatTotal(total: Order["total"]): string | null {
   if (total === null) return null;
   const amount = formatMoney(total.amount, total.currency);
   // Some lines have no price: the order cost at least this much.
-  return total.partial ? t.orders.totalFrom(amount) : amount;
+  return total.partial ? t.orders.totalFrom({ amount }) : amount;
 }
 
 /** "Placed 3 days ago · 2 items · 39,90 €", shown with `Timed`. */
@@ -59,8 +59,8 @@ export function orderSummary(order: Order): string {
   const total = formatTotal(order.total);
   const count = order.items.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
   return [
-    order.placed_at === null ? null : t.orders.placed(timeMark(order.placed_at)),
-    count === 0 ? null : t.orders.itemCount(count),
+    order.placed_at === null ? null : t.orders.placed({ when: timeMark(order.placed_at) }),
+    count === 0 ? null : t.orders.itemCount({ count }),
     total,
   ]
     .filter((part) => part !== null)
@@ -78,7 +78,7 @@ export function OrderProgress({ order }: { readonly order: Order }): ReactNode {
   return (
     <div>
       <div className="eta-label">
-        {t.orders.deliveredOf(order.delivered_count, order.parcel_count)}
+        {t.orders.deliveredOf({ delivered: order.delivered_count, total: order.parcel_count })}
       </div>
       <div
         className="order-progress"

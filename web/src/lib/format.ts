@@ -85,9 +85,9 @@ function formatDay(day: string): string {
 export function deliveryLine(
   parcel: ExpectedDelivery & { readonly delivered: boolean; readonly delivered_at: string | null },
 ): string | null {
-  if (parcel.delivered) return t.parcels.deliveredAgo(timeMark(parcel.delivered_at));
+  if (parcel.delivered) return t.parcels.deliveredAgo({ relative: timeMark(parcel.delivered_at) });
   if (parcel.expected_from === null && parcel.expected_to === null) return null;
-  return t.parcels.expected(formatExpected(parcel));
+  return t.parcels.expected({ when: formatExpected(parcel) });
 }
 
 /**
@@ -180,7 +180,7 @@ export function describeLookup(
   if (lookup.checked_at === null) {
     return lookup.state === "found" ? phrase : `${phrase}, ${t.common.notAskedYet}`;
   }
-  return `${phrase}, ${t.common.lastAsked(time(lookup.checked_at))}`;
+  return `${phrase}, ${t.common.lastAsked({ relative: time(lookup.checked_at) })}`;
 }
 
 const plainMoney = new Intl.NumberFormat(UI_LOCALE, {

@@ -153,7 +153,9 @@ export function ProviderPicker(props: {
         onKeyDown={onSearchKey}
       />
       <p id={statusId} role="status" className="muted picker-status">
-        {found.length === 0 ? t.connections.pickerNone : t.connections.pickerResults(found.length)}
+        {found.length === 0
+          ? t.connections.pickerNone
+          : t.connections.pickerResults({ count: found.length })}
       </p>
       <div
         ref={listRef}

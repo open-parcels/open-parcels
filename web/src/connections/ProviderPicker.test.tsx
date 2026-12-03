@@ -40,7 +40,7 @@ describe("the provider picker", () => {
     expect(providers).not.toHaveTextContent("Universal lookup");
     expect(other).toHaveTextContent("Universal lookup");
     expect(other).toHaveTextContent(t.connections.inboxOption);
-    expect(screen.getByRole("status")).toHaveTextContent(t.connections.pickerResults(5));
+    expect(screen.getByRole("status")).toHaveTextContent(t.connections.pickerResults({ count: 5 }));
     // The logo is a bundled path; providers without one get a monogram.
     expect(document.querySelector("img.carrier-logo")?.getAttribute("src")).toContain(
       "/api/v1/carriers/dhl/logo",

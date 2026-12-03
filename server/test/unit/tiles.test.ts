@@ -12,6 +12,7 @@ import {
   tileUrl,
   wmtsBaseProblem,
 } from "../../src/tiles/layers.js";
+import { everyLanguage } from "../../src/i18n/text.js";
 import {
   cacheMeta,
   DEFAULT_FRESH_MS,
@@ -198,12 +199,12 @@ describe("tile proxy", () => {
       layers: () => [
         {
           id: "custom",
-          label: { en: "Internal", de: "Intern" },
+          label: everyLanguage(() => "Internal"),
           kind: "base",
           url: "https://192.168.0.10/{z}/{x}/{y}.png",
           format: "png",
           maxZoom: 19,
-          attribution: { en: "", de: "" },
+          attribution: everyLanguage(() => ""),
           satellite: false,
           cacheKey: "custom-internal",
         },
@@ -318,10 +319,7 @@ describe("tile layers", () => {
     expect(layer).not.toBeNull();
     if (layer === null) return;
     expect(layer.format).toBe("jpg");
-    expect(layer.attribution).toEqual({
-      en: "&lt;b&gt;Example&lt;/b&gt;",
-      de: "&lt;b&gt;Example&lt;/b&gt;",
-    });
+    expect(layer.attribution).toEqual(everyLanguage(() => "&lt;b&gt;Example&lt;/b&gt;"));
     expect(tileUrl(layer, 3, 1, 2)).toBe("https://a.example.org/3/1/2.jpg?key=se%20cret");
   });
 

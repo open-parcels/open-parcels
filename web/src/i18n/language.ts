@@ -1,18 +1,25 @@
 /**
- * The UI language: English or German. It follows the browser (`navigator.languages`, then the
- * locale `Intl` resolves) unless the user picked one on the Settings page; that choice is kept in
- * local storage like the theme. A change reloads the page, so every text and formatter is built
- * once, in one language.
+ * The languages of the web UI, each with a catalog in `locales/`. `name` is what its speakers call
+ * it, `flag` the country flag beside it in the pickers (`components/Flag.tsx`).
  */
-export const LANGUAGES = ["en", "de"] as const;
-export type Language = (typeof LANGUAGES)[number];
+export const LANGUAGES = {
+  en: { name: "English", flag: "GB" },
+  de: { name: "Deutsch", flag: "DE" },
+  es: { name: "Español", flag: "ES" },
+  fr: { name: "Français", flag: "FR" },
+  it: { name: "Italiano", flag: "IT" },
+  nl: { name: "Nederlands", flag: "NL" },
+  pl: { name: "Polski", flag: "PL" },
+} as const satisfies Readonly<Record<string, { name: string; flag: string }>>;
+export type Language = keyof typeof LANGUAGES;
+export const LANGUAGE_CODES = Object.keys(LANGUAGES) as Language[];
 /** "automatic" follows the browser. */
 export type LanguageChoice = Language | "automatic";
 
 const STORAGE_KEY = "open-parcels.language";
 
-function isLanguage(value: string | null | undefined): value is Language {
-  return (LANGUAGES as readonly (string | null | undefined)[]).includes(value);
+export function isLanguage(value: string | null | undefined): value is Language {
+  return typeof value === "string" && Object.hasOwn(LANGUAGES, value);
 }
 
 function base(tag: string): string {
@@ -47,7 +54,7 @@ function resolveLanguage(choice: LanguageChoice): Language {
 /** The language of this page load. */
 export const LANGUAGE: Language = resolveLanguage(storedLanguageChoice());
 
-/** Saves the choice and reloads, so the whole UI switches at once. */
+/** Saves the choice and reloads, so every text and formatter is built once, in one language. */
 export function chooseLanguage(choice: LanguageChoice): void {
   try {
     if (choice === "automatic") localStorage.removeItem(STORAGE_KEY);

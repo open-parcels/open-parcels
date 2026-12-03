@@ -35,7 +35,7 @@ lives there; what it does (and what input it takes) lives in the code, as for si
 ```
 
 - `id` is `[a-z0-9_]+`, unique in the provider. `label`, `description` and `confirm` are English;
-  the server translates them like every provider text (`i18n/provider-texts-de.ts`).
+  the server translates them like every provider text (`i18n/locales/providers.<language>.json`).
 - `when_state` (default `ok`, `idle`): the connection states in which the action may start.
 - `kind: "link"` runs nothing: `url` may use `{field}` placeholders of the connection's config
   only. The server fills them, and answers only with an `https` URL whose host the manifest's

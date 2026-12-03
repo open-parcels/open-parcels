@@ -145,8 +145,9 @@ describe("provider texts", () => {
   it("reads the language from Accept-Language", () => {
     expect(requestLanguage(undefined)).toBe("en");
     expect(requestLanguage("de-DE,de;q=0.9,en;q=0.8")).toBe("de");
-    expect(requestLanguage("fr-FR, en;q=0.5, de;q=0.7")).toBe("de");
+    expect(requestLanguage("pt-PT, en;q=0.5, de;q=0.7")).toBe("de");
     expect(requestLanguage("de;q=0, en")).toBe("en");
-    expect(requestLanguage("fr")).toBe("en");
+    expect(requestLanguage("fr-CA")).toBe("fr");
+    expect(requestLanguage("pt")).toBe("en");
   });
 });

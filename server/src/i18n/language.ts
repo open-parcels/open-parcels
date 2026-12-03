@@ -1,5 +1,5 @@
-/** Languages the server has its own texts in; English is the source and the fallback. */
-export const LANGUAGES = ["en", "de"] as const;
+/** Languages the server has its own texts in (`locales/`); English is the source and the fallback. */
+export const LANGUAGES = ["en", "de", "es", "fr", "it", "nl", "pl"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 const isLanguage = (value: string): value is Language =>

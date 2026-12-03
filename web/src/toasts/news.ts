@@ -52,7 +52,7 @@ const labelOf = (
 function parcelText(parcel: Parcel, changes: Changes): string {
   const stops = changes["stops_away"]?.new;
   if (typeof stops === "number") {
-    return stops === 0 ? t.parcels.nextStop : t.parcels.stopsAway(stops);
+    return stops === 0 ? t.parcels.nextStop : t.parcels.stopsAway({ stops });
   }
   const status = STATUS_LABELS[parcel.status];
   if (changes["status"] !== undefined || changes["raw_status"] !== undefined) {
@@ -61,7 +61,7 @@ function parcelText(parcel: Parcel, changes: Changes): string {
   const scan = changes["scan"]?.new;
   if (typeof scan === "string") return scan;
   if (changes["expected_from"] !== undefined || changes["expected_to"] !== undefined) {
-    return t.parcels.expected(formatExpected(parcel));
+    return t.parcels.expected({ when: formatExpected(parcel) });
   }
   return t.shell.toasts.updated;
 }
@@ -99,7 +99,7 @@ function returnNews(payload: Payload): News | null {
   const { order_id: id, order_number: number, status } = payload.return;
   return {
     subject: { kind: "order", id },
-    title: t.shell.toasts.returnOf(number),
+    title: t.shell.toasts.returnOf({ order: number }),
     text: labelOf(t.returns.status, status) ?? t.shell.toasts.updated,
   };
 }
@@ -117,11 +117,12 @@ function connectionNews(type: string, payload: Payload): News | null {
     (type === "connection.state_changed" && (state === "error" || state === "needs_sign_in"));
   if (!failed) return null;
   const reason = labelOf(t.connections.stateReasons, payload.state_reason);
-  const message = typeof said === "string" ? t.connections.carrierMessage(said) : undefined;
+  const message =
+    typeof said === "string" ? t.connections.carrierMessage({ message: said }) : undefined;
   const text = [reason, message].filter((part) => part !== undefined).join(" ");
   return {
     subject: { kind: "connection", id: connection.id },
-    title: t.shell.toasts.failed(connection.label),
+    title: t.shell.toasts.failed({ name: connection.label }),
     text: text === "" ? t.common.somethingWentWrong : text,
     error: true,
   };
@@ -131,7 +132,7 @@ function jobNews({ job, connection }: Payload): News | null {
   if (job?.state !== "failed") return null;
   return {
     subject: { kind: "connection", id: connection?.id ?? job.id },
-    title: t.shell.toasts.failed(connection?.label ?? t.jobs.actions),
+    title: t.shell.toasts.failed({ name: connection?.label ?? t.jobs.actions }),
     text: labelOf(t.jobs.reasons, job.reason) ?? t.common.somethingWentWrong,
     error: true,
   };
@@ -141,7 +142,7 @@ function backupNews(payload: Payload): News | null {
   if (payload.ok !== false) return null;
   return {
     subject: { kind: "status", id: "backup" },
-    title: t.shell.toasts.failed(t.admin.status.checks.backups),
+    title: t.shell.toasts.failed({ name: t.admin.status.checks.backups }),
     text: t.shell.toasts.seeStatus,
     error: true,
   };

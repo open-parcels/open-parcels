@@ -204,7 +204,7 @@ function TokenList(): ReactNode {
                       type="button"
                       className="button danger"
                       onClick={() => {
-                        if (window.confirm(t.admin.tokens.revokeConfirm(token.name))) {
+                        if (window.confirm(t.admin.tokens.revokeConfirm({ name: token.name }))) {
                           revoke.mutate(token.id);
                         }
                       }}
@@ -274,7 +274,7 @@ function LoginList(): ReactNode {
                       type="button"
                       className="button danger"
                       onClick={() => {
-                        if (window.confirm(t.admin.tokens.endConfirm(login.name))) {
+                        if (window.confirm(t.admin.tokens.endConfirm({ name: login.name }))) {
                           end.mutate(login.id);
                         }
                       }}

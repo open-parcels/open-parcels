@@ -19,7 +19,7 @@ export function StateCause(props: {
     <Tag className="muted connection-detail">
       {reason === null ? null : t.connections.stateReasons[reason]}
       {reason !== null && carrierMessage !== null ? " " : null}
-      {carrierMessage === null ? null : t.connections.carrierMessage(carrierMessage)}
+      {carrierMessage === null ? null : t.connections.carrierMessage({ message: carrierMessage })}
     </Tag>
   );
 }

@@ -163,9 +163,12 @@ describe("settings page", () => {
     try {
       const user = userEvent.setup();
       renderApp("/settings");
-      const select = await screen.findByRole("combobox", { name: "Language" });
-      expect(select).toHaveValue("automatic");
-      await user.selectOptions(select, "Deutsch");
+      await user.click(await screen.findByRole("button", { name: "Language: English" }));
+      expect(screen.getByRole("button", { name: "Automatic (browser)" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await user.click(screen.getByRole("button", { name: "Deutsch" }));
       expect(localStorage.getItem("open-parcels.language")).toBe("de");
       expect(reload).toHaveBeenCalledOnce();
     } finally {

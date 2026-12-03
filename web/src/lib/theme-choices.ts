@@ -46,7 +46,9 @@ export function themeChoices(list: readonly ThemeLike[]): ThemeChoice[] {
       return modes.map((mode) => ({
         value: `${theme.id}:${mode}`,
         label:
-          modes.length === 1 ? theme.name : t.shell.themeVariant(theme.name, t.shell.modes[mode]),
+          modes.length === 1
+            ? theme.name
+            : t.shell.themeVariant({ theme: theme.name, mode: t.shell.modes[mode] }),
       }));
     }),
   ];

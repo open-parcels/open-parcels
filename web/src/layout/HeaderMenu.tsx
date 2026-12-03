@@ -2,7 +2,7 @@
  * The header's menu on phones: one button that opens Theme and Log in/Log out as a menu
  * (WAI-ARIA menu button pattern). Wider screens show the same controls inline; CSS picks one.
  */
-import { Check, LogIn, LogOut, Menu } from "lucide-react";
+import { Check, Globe, LogIn, LogOut, Menu } from "lucide-react";
 import {
   Fragment,
   useEffect,
@@ -13,7 +13,8 @@ import {
   type ReactNode,
 } from "react";
 import { useThemes } from "../api/queries";
-import { t } from "../i18n";
+import { Flag } from "../components/Flag";
+import { chooseLanguage, LANGUAGE_CODES, LANGUAGES, storedLanguageChoice, t } from "../i18n";
 import { useAppearance, useResolvedMode } from "../lib/theme";
 import { applyChoice, currentChoice, themeChoices } from "../lib/theme-choices";
 
@@ -32,7 +33,7 @@ interface Group {
   readonly entries: readonly Entry[];
 }
 
-/** The menu's groups: Theme (Automatic or one look, as the header's picker), then the account. */
+/** The menu's groups: Theme (Automatic or one look, as the header's picker), Language, then the account. */
 function useGroups(account: readonly Entry[]): Group[] {
   const themes = useThemes();
   const { theme, mode } = useAppearance();
@@ -50,6 +51,30 @@ function useGroups(account: readonly Entry[]): Group[] {
       })),
     },
   ];
+  const language = storedLanguageChoice();
+  groups.push({
+    label: t.shell.language,
+    entries: [
+      {
+        key: "language-automatic",
+        label: t.shell.languageAutomatic,
+        icon: <Globe size={16} />,
+        checked: language === "automatic",
+        run: () => {
+          chooseLanguage("automatic");
+        },
+      },
+      ...LANGUAGE_CODES.map((code) => ({
+        key: `language-${code}`,
+        label: LANGUAGES[code].name,
+        icon: <Flag language={code} />,
+        checked: language === code,
+        run: () => {
+          chooseLanguage(code);
+        },
+      })),
+    ],
+  });
   if (account.length > 0) {
     groups.push({ label: null, entries: account });
   }

@@ -1,6 +1,7 @@
 import { escapeHtml } from "../net/html.js";
 import { createHash } from "node:crypto";
 import type { Language } from "../i18n/language.js";
+import { everyLanguage, text, type TextKey } from "../i18n/text.js";
 import { isNonPublicHostLiteral } from "../net/address.js";
 
 /**
@@ -17,7 +18,8 @@ type TileFormat = "png" | "jpg";
 /** A text in every language the server speaks. */
 type Localized = Readonly<Record<Language, string>>;
 
-const both = (text: string): Localized => ({ en: text, de: text });
+const same = (words: string): Localized => everyLanguage(() => words);
+const named = (key: TextKey): Localized => everyLanguage((language) => text(language, key));
 
 export interface TileLayerDef {
   readonly id: string;
@@ -42,12 +44,12 @@ export interface TileLayerDef {
 }
 
 const OSM_LINK = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const OSM: Localized = { en: `${OSM_LINK} contributors`, de: `${OSM_LINK}-Mitwirkende` };
+const OSM = everyLanguage((language) => text(language, "map.contributors", { link: OSM_LINK }));
 /** OpenStreetMap's tile policy recommends a way to report map errors next to the credit. */
-const OSM_FIX: Localized = {
-  en: '<a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a>',
-  de: '<a href="https://www.openstreetmap.org/fixthemap">Kartenfehler melden</a>',
-};
+const OSM_FIX = everyLanguage(
+  (language) =>
+    `<a href="https://www.openstreetmap.org/fixthemap">${text(language, "map.fix")}</a>`,
+);
 /**
  * The year of the EOX Sentinel-2 cloudless mosaic served. The upstream URL, the cache folder and
  * the attribution all read it, so the credit always names the imagery actually shown.
@@ -56,15 +58,17 @@ export const EOX_CLOUDLESS_YEAR = 2025;
 const EOX_CLOUDLESS = '<a href="https://cloudless.eox.at">EOxCloudless</a>';
 const CC_BY_NC_SA =
   '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>';
-const EOX: Localized = {
-  en: `${EOX_CLOUDLESS} by EOX IT Services GmbH (contains modified Copernicus Sentinel data ${String(EOX_CLOUDLESS_YEAR)}), ${CC_BY_NC_SA}`,
-  de: `${EOX_CLOUDLESS} von EOX IT Services GmbH (enthält veränderte Copernicus-Sentinel-Daten ${String(EOX_CLOUDLESS_YEAR)}), ${CC_BY_NC_SA}`,
-};
+const EOX = everyLanguage((language) =>
+  text(language, "map.cloudless", {
+    link: EOX_CLOUDLESS,
+    year: String(EOX_CLOUDLESS_YEAR),
+    licence: CC_BY_NC_SA,
+  }),
+);
 const EOX_LINK = '&copy; <a href="https://eox.at">EOX</a>';
-const EOX_OVERLAY: Localized = {
-  en: `${OSM.en}, rendering ${EOX_LINK}`,
-  de: `${OSM.de}, Darstellung ${EOX_LINK}`,
-};
+const EOX_OVERLAY = everyLanguage((language) =>
+  text(language, "map.rendering", { data: OSM[language], link: EOX_LINK }),
+);
 const OPEN_TOPO_MAP =
   '&copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)';
 const EOX_WMTS = "https://tiles.maps.eox.at/wmts/1.0.0";
@@ -72,37 +76,33 @@ const EOX_WMTS = "https://tiles.maps.eox.at/wmts/1.0.0";
 export const BUILTIN_LAYERS: readonly TileLayerDef[] = [
   {
     id: "osm",
-    label: { en: "Map", de: "Karte" },
+    label: named("map.standard"),
     kind: "base",
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     format: "png",
     maxZoom: 19,
-    attribution: { en: `${OSM.en} | ${OSM_FIX.en}`, de: `${OSM.de} | ${OSM_FIX.de}` },
+    attribution: everyLanguage((language) => `${OSM[language]} | ${OSM_FIX[language]}`),
     satellite: false,
     cacheKey: "osm",
   },
   {
     id: "topo",
-    label: { en: "Topographic", de: "Topografisch" },
+    label: named("map.topographic"),
     kind: "base",
     url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     subdomains: ["a", "b", "c"],
     format: "png",
     maxZoom: 17,
-    attribution: {
-      en: `Map data: ${OSM.en}, SRTM | Map display: ${OPEN_TOPO_MAP}`,
-      de: `Kartendaten: ${OSM.de}, SRTM | Kartendarstellung: ${OPEN_TOPO_MAP}`,
-    },
+    attribution: everyLanguage((language) =>
+      text(language, "map.mapData", { data: `${OSM[language]}, SRTM`, display: OPEN_TOPO_MAP }),
+    ),
     satellite: false,
     cacheKey: "topo",
   },
   {
     id: "satellite",
     // EOX licenses the mosaic for non-commercial use only (CC BY-NC-SA 4.0).
-    label: {
-      en: "Satellite (non-commercial use only)",
-      de: "Satellit (nur nicht kommerzielle Nutzung)",
-    },
+    label: named("map.satellite"),
     kind: "base",
     // WMTS REST order: TileMatrix/TileRow/TileCol, i.e. z/y/x.
     url: `${EOX_WMTS}/s2cloudless-${String(EOX_CLOUDLESS_YEAR)}_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg`,
@@ -115,7 +115,7 @@ export const BUILTIN_LAYERS: readonly TileLayerDef[] = [
   },
   {
     id: "borders",
-    label: { en: "Borders only", de: "Nur Grenzen" },
+    label: named("map.borders"),
     kind: "base",
     url: `${EOX_WMTS}/overlay_bright_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.png`,
     format: "png",
@@ -126,7 +126,7 @@ export const BUILTIN_LAYERS: readonly TileLayerDef[] = [
   },
   {
     id: "labels",
-    label: { en: "Borders & labels", de: "Grenzen & Beschriftungen" },
+    label: named("map.labels"),
     kind: "overlay",
     url: `${EOX_WMTS}/overlay_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.png`,
     format: "png",
@@ -138,7 +138,7 @@ export const BUILTIN_LAYERS: readonly TileLayerDef[] = [
 ];
 
 const CARTO_LINK = '&copy; <a href="https://carto.com/attributions">CARTO</a>';
-const CARTO: Localized = { en: `${OSM.en} ${CARTO_LINK}`, de: `${OSM.de} ${CARTO_LINK}` };
+const CARTO = everyLanguage((language) => `${OSM[language]} ${CARTO_LINK}`);
 
 /**
  * CARTO basemaps, offered once the owner has saved a CARTO API key (free for non-commercial use,
@@ -149,11 +149,15 @@ const CARTO_LAYERS: readonly TileLayerDef[] = (
   [
     [
       "carto_dark",
-      { en: "Dark (CARTO Dark Matter)", de: "Dunkel (CARTO Dark Matter)" },
+      everyLanguage((language) => `${text(language, "map.dark")} (CARTO Dark Matter)`),
       "dark_all",
     ],
-    ["carto_light", { en: "Light (CARTO Positron)", de: "Hell (CARTO Positron)" }, "light_all"],
-    ["carto_voyager", both("Voyager (CARTO)"), "voyager"],
+    [
+      "carto_light",
+      everyLanguage((language) => `${text(language, "map.light")} (CARTO Positron)`),
+      "light_all",
+    ],
+    ["carto_voyager", same("Voyager (CARTO)"), "voyager"],
   ] as const
 ).map(([id, label, style]) => ({
   id,
@@ -219,7 +223,7 @@ export function customLayer(custom: CustomProvider): TileLayerDef | null {
   const format: TileFormat = /\.jpe?g(\?|$)/i.test(custom.url) ? "jpg" : "png";
   return {
     id: "custom",
-    label: { en: "Custom", de: "Eigener Anbieter" },
+    label: named("map.custom"),
     kind: "base",
     url: custom.url,
     subdomains: ["a", "b", "c"],
@@ -227,8 +231,8 @@ export function customLayer(custom: CustomProvider): TileLayerDef | null {
     maxZoom: custom.maxZoom,
     attribution:
       custom.attribution === undefined
-        ? { en: "Custom tile provider", de: "Eigener Kachelanbieter" }
-        : both(escapeHtml(custom.attribution)),
+        ? named("map.customCredit")
+        : same(escapeHtml(custom.attribution)),
     satellite: false,
     cacheKey: `custom-${hash}`,
     ...(custom.apiKey === undefined ? {} : { apiKey: custom.apiKey }),

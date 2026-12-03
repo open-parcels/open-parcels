@@ -42,7 +42,7 @@ export function SetupPage(props: AuthPageProps): ReactNode {
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
     if (password.length < MIN_PASSWORD) {
-      setProblem(t.shell.useMinLength(MIN_PASSWORD));
+      setProblem(t.shell.useMinLength({ min: MIN_PASSWORD }));
       return;
     }
     if (password !== repeat) {
@@ -71,7 +71,7 @@ export function SetupPage(props: AuthPageProps): ReactNode {
             />
           )}
         </Field>
-        <Field label={t.shell.adminPasswordText} hint={t.shell.minLength(MIN_PASSWORD)}>
+        <Field label={t.shell.adminPasswordText} hint={t.shell.minLength({ min: MIN_PASSWORD })}>
           {(id, hint) => (
             <input
               id={id}
