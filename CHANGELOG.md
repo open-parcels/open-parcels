@@ -18,7 +18,9 @@ Amazon stops sending the van's position at times; the parcel then counted as sti
 A theme can bring a stylesheet and change the layout too ([`docs/themes.md`](docs/themes.md)). The 87
 carrier themes use it: each has its carrier's header, colours and shapes. They need no installing any
 more: a carrier's theme is in the menu while you have a connection of it. More carriers show their
-logo (Amazon and GLS among them), each on a background it is visible on.
+logo (Amazon and GLS among them), each on a background it is visible on. The themes keep the
+parcel list in view (at least three rows on a laptop screen), show no seasonal pictures and no drawn
+people, and the parcel count is plain text instead of a button.
 
 ### New: more languages
 
