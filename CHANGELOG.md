@@ -2,6 +2,12 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Fixed: carrier theme headers with German labels
+
+Header items no longer run into each other with the longer German labels (e.g. Cainiao on the
+map page): the carrier themes (providers 1.0.14) wrap their header rows instead, and the theme
+list no longer widens the header with long theme names.
+
 ### Changed: carrier themes are verified installs in the data folder
 
 The carrier themes are no longer built into the image. On the first start of this version they
