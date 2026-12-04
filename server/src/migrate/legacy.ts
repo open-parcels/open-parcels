@@ -8,10 +8,9 @@ import type { Database } from "../db/schema.js";
 import { isPlausibleOrder, shopFromDomain } from "../domain/order.js";
 import type { ParcelStatus } from "../domain/parcel.js";
 import { normaliseTrackingNumber } from "../engine/tracking-number.js";
-import { BUILTIN_CARRIERS } from "../engine/builtin-carriers.js";
 import { linkOrderParcel } from "../engine/order-parcels.js";
 import { linkUntrackedParcels, trackingConnectionIn } from "../engine/linking.js";
-import { ProviderRegistry } from "../engine/registry.js";
+import type { ProviderRegistry } from "../engine/registry.js";
 import { secretAad } from "../engine/connections.js";
 import { appendEvent } from "../events/bus.js";
 import { MAIL_PROVIDER, mailConfigSchema, mailSecretSchema, inboxLabel } from "../mail/types.js";
@@ -77,6 +76,8 @@ export interface LegacyImportOptions {
   /** The old ENCRYPTION_KEY (64 hex characters); without it no credentials are imported. */
   readonly legacyKeyHex: string | undefined;
   readonly dryRun: boolean;
+  /** The providers old couriers are mapped to and parcels are followed by. */
+  readonly registry: ProviderRegistry;
 }
 
 type Row = Record<string, unknown>;
@@ -215,9 +216,9 @@ async function importParcels(
   trx: Transaction<Database>,
   rows: readonly Row[],
   orders: ReadonlyMap<string, ImportedOrder>,
-  now: string,
-  counters: Counters,
+  context: { now: string; counters: Counters; registry: ProviderRegistry },
 ): Promise<Map<string, string>> {
+  const { now, counters, registry } = context;
   const ids = new Map<string, string>();
   for (const row of rows) {
     const trackingNumber = text(row["tracking_number"]);
@@ -225,7 +226,7 @@ async function importParcels(
       continue;
     }
     const order = orders.get(String(row["order_id"]));
-    const carrier = resolveLegacyCarrier({
+    const carrier = resolveLegacyCarrier(registry, {
       courier: row["courier"],
       trackingNumber,
       shop: order?.shop ?? null,
@@ -247,7 +248,11 @@ async function importParcels(
       counters.skippedDuplicateParcels += 1;
       // An earlier import that left a placeholder carrier ("unknown", "china") is corrected.
       const [only] = existing;
-      if (existing.length === 1 && only !== undefined && fixesCarrier(only.carrier, carrier)) {
+      if (
+        existing.length === 1 &&
+        only !== undefined &&
+        fixesCarrier(registry, only.carrier, carrier)
+      ) {
         await trx.updateTable("parcels").set({ carrier }).where("id", "=", only.id).execute();
         counters.correctedCarriers += 1;
       }
@@ -566,7 +571,11 @@ export async function importLegacy(options: LegacyImportOptions): Promise<Legacy
         shopsFromLabels(legacyParcels),
         { now, counters },
       );
-      const parcelIds = await importParcels(trx, legacyParcels, orders, now, counters);
+      const parcelIds = await importParcels(trx, legacyParcels, orders, {
+        now,
+        counters,
+        registry: options.registry,
+      });
       await importEvents(trx, readAll(legacy, "parcel_events"), parcelIds, counters);
       await importCredentials(
         {
@@ -586,7 +595,7 @@ export async function importLegacy(options: LegacyImportOptions): Promise<Legacy
       const linked = await linkUntrackedParcels(
         trx,
         options.clock,
-        trackingConnectionIn(trx, new ProviderRegistry(BUILTIN_CARRIERS), options.clock),
+        trackingConnectionIn(trx, options.registry, options.clock),
       );
       counters.linkedParcels = linked.parcels;
     });

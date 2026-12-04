@@ -7,6 +7,7 @@ import { OFFICIAL_REPOSITORY, verifyPackage } from "../../src/installs/package.j
 import { readStarterCopy, STARTER_RECORD } from "../../src/installs/starter.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 import { FakeRemote, serveRealIndex } from "./fake-remote.js";
+import { buildSandboxFiles } from "./sandbox-build.js";
 
 /** The image's starter copy of the official repository (decision record 0006). */
 
@@ -131,9 +132,17 @@ describe("the starter copy", () => {
         remote.files.set(RAW(NEWER, name), readFileSync(path.join(STARTER_DIR, name)));
       }
     }
-    context = await createTestContext({ starterDir: STARTER_DIR, fetchImpl: remote.fetch });
+    const root = mkdtempSync(path.join(tmpdir(), "open-parcels-starter-"));
+    scratch.push(root);
+    const sandboxFiles = await buildSandboxFiles(root);
+    context = await createTestContext({
+      starterDir: STARTER_DIR,
+      fetchImpl: remote.fetch,
+      sandboxFiles,
+    });
     const results = await context.services.installs.updateAll();
-    expect(results.length).toBe(themeIds().length);
+    // Every theme and every provider of the package (providers tried in a sandbox each).
+    expect(results.length).toBe(starterCopy().manifest.items.length);
     expect(results.every((result) => result.error === null)).toBe(true);
     const dhl = (await context.services.installs.list()).find((r) => r.id === "carrier_dhl");
     expect(dhl).toMatchObject({ version: "v9.0.0", commit: NEWER });
@@ -142,5 +151,5 @@ describe("the starter copy", () => {
     const asked = remote.asked.length;
     expect(await context.services.installs.updateAll()).toEqual([]);
     expect(remote.asked.slice(asked).filter((url) => url.includes("package"))).toEqual([]);
-  });
+  }, 300_000);
 });

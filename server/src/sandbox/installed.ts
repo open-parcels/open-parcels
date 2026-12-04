@@ -8,6 +8,7 @@ import type { ConsumerManifest } from "../consumers/manifest.js";
 import { sandboxedConsumer } from "../consumers/sandboxed.js";
 import { parseWith, type RegisteredProvider } from "../engine/registry.js";
 import { fileUnderTracked } from "../engine/tracked.js";
+import type { EmailRuleDefinition } from "../provider/api.js";
 import { networkAllowList, type ProviderManifest } from "../provider/manifest.js";
 import { Sandbox } from "./host.js";
 import { descriptionSchema, type ProviderDescription } from "./installed-wire.js";
@@ -19,7 +20,7 @@ import { rebuildProviderError } from "./provider-wire.js";
  * consumer runs in a sandbox child of its own, which may read only itself and has no network.
  */
 
-const DESCRIBE_TIMEOUT_MS = 15_000;
+export const DESCRIBE_TIMEOUT_MS = 15_000;
 const MEMORY_MB = 96;
 
 export interface Running<T> {
@@ -27,9 +28,16 @@ export interface Running<T> {
   readonly sandbox: Sandbox;
 }
 
-function available(files: SandboxFiles): void {
-  if (!existsSync(fileURLToPath(files.installedGuest))) {
-    throw new Error("Installed code needs the built server (the sandbox's files are missing).");
+/** Installed code runs only from the built server (the image); from the sources it stays off. */
+export class SandboxFilesMissingError extends Error {
+  override readonly name = "SandboxFilesMissingError";
+}
+
+export function available(files: SandboxFiles, guest: URL = files.installedGuest): void {
+  if (!existsSync(fileURLToPath(guest))) {
+    throw new SandboxFilesMissingError(
+      "Installed code needs the built server (the sandbox's files are missing).",
+    );
   }
 }
 
@@ -37,6 +45,7 @@ function fromJson(schema: Readonly<Record<string, unknown>>): z.ZodType {
   return z.fromJSONSchema(schema);
 }
 
+/** What a described provider is, answered by the core without a call. */
 function factsOf(manifest: ProviderManifest, description: ProviderDescription): ProviderFacts {
   const configSchema = fromJson(description.config);
   const secretSchema = fromJson(description.secret);
@@ -77,12 +86,31 @@ function factsOf(manifest: ProviderManifest, description: ProviderDescription): 
     canTrack: description.canTrack,
     canReadLive: description.canReadLive,
     canParseEmail: description.canParseEmail,
-    emailRules: null,
+    // Only the official guest sends them; the core compiles them against the rule schema.
+    emailRules: description.emailRules as EmailRuleDefinition[] | null,
     validateConfig: (raw) => parseWith(configSchema, raw, "configuration", id),
     validateSecret: (raw) => parseWith(secretSchema, raw, "sign-in data", id),
-    // Whether a conditional flow applies is the provider's call, made when the sign-in starts.
-    signInFlows: (kind) => flows.filter((flow) => flow.kinds.includes(kind)),
     actionInput: (actionId) => actions.get(actionId),
+  };
+}
+
+/**
+ * A provider served from `sandbox`, from the description its guest gave (checked here, since the
+ * code that answered is not trusted) and its manifest.
+ */
+export function describedProvider(
+  manifest: ProviderManifest,
+  answer: unknown,
+  sandbox: Pick<Sandbox, "call">,
+): RegisteredProvider {
+  const provider = isolated(factsOf(manifest, descriptionSchema.parse(answer)), sandbox);
+  return {
+    ...provider,
+    async track(base, rawConfig, rawSecret, trackingNumbers) {
+      const result = await provider.track(base, rawConfig, rawSecret, trackingNumbers);
+      // Again on this side: an answer can only be about the parcels asked for.
+      return fileUnderTracked(manifest.id, trackingNumbers, result, base.logger);
+    },
   };
 }
 
@@ -108,16 +136,7 @@ export async function startProvider(
       capabilities: {},
       timeoutMs: DESCRIBE_TIMEOUT_MS,
     });
-    const provider = isolated(factsOf(manifest, descriptionSchema.parse(answer)), sandbox);
-    const item: RegisteredProvider = {
-      ...provider,
-      async track(base, rawConfig, rawSecret, trackingNumbers) {
-        const result = await provider.track(base, rawConfig, rawSecret, trackingNumbers);
-        // Again on this side: an answer can only be about the parcels asked for.
-        return fileUnderTracked(manifest.id, trackingNumbers, result, base.logger);
-      },
-    };
-    return { item, sandbox };
+    return { item: describedProvider(manifest, answer, sandbox), sandbox };
   } catch (error) {
     sandbox.stop();
     throw error;

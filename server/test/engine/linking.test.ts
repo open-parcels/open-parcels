@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { BUILTIN_CARRIERS } from "../../src/engine/builtin-carriers.js";
+import { ALL_CARRIERS } from "../official-carriers.js";
 import { acceptsEmptyConfig } from "../../src/engine/linking.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
@@ -8,7 +8,7 @@ import { createTestContext, type TestContext } from "../helpers.js";
 let context: TestContext;
 
 beforeEach(async () => {
-  context = await createTestContext({ providers: BUILTIN_CARRIERS });
+  context = await createTestContext({ providers: ALL_CARRIERS });
 });
 afterEach(async () => {
   await context.close();

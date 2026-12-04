@@ -29,8 +29,9 @@ built-in providers live only there, and the server takes a pinned release.
 - **One version for the repo**, tags `vX.Y.Z` (`tools/release.sh` there tags and builds the
   tarball with `git archive --prefix=open-parcels-providers/`). GitHub Actions: one release
   workflow, `workflow_dispatch` only.
-- **Built-in tier stays.** The image takes a pinned release, so the HA app, the HA Pi and
-  air-gapped installs keep every official carrier without installing anything.
+- **No built-in tier any more** (decision record 0006, deploy 2): the image takes a pinned
+  release as its starter copy, seeded once into the data folder, so the HA app, the HA Pi and
+  air-gapped installs still have every official carrier without installing anything.
 
 ## How the server takes them (mechanism)
 
@@ -70,7 +71,9 @@ What follows is kept as the record of that plan.
 **Reversed 2026-12-04 (owner, [decision 0006](decisions/0006-starter-installs.md)):** the
 providers repository builds and gates bundles per release, and the official items leave the image
 for verified installs in the data folder. Deploy 1 moved the carrier themes (signed
-`open-parcels-package.json`, starter copy in `server/starter/`); the providers follow in deploy 2.
+`open-parcels-package.json`, starter copy in `server/starter/`); deploy 2 moved the providers:
+bundles (`tools/build-bundles.mjs`), their translations and the shared sandbox. The sources are
+still laid out into `server/src/carriers/`, for the tests only.
 
 ## Preconditions left for bundles (in this order)
 

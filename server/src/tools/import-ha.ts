@@ -10,6 +10,7 @@
 import { readFileSync } from "node:fs";
 import { systemClock } from "../clock.js";
 import { importHaEntries } from "../migrate/ha/import.js";
+import { withImportRegistry } from "./import-registry.js";
 import { parseImportArgs, RESTART_NOTICE, withImportTarget } from "./import-target.js";
 import { runTool, type ToolMain } from "./cli.js";
 
@@ -33,8 +34,10 @@ export const main: ToolMain = async (argv, output) => {
     "Usage: import-ha <path of core.config_entries, or - for stdin> [--dry-run]",
   );
   const configEntries = readEntries(input);
-  const report = await withImportTarget(dryRun, (db, secrets) =>
-    importHaEntries({ configEntries, db, secrets, clock: systemClock, dryRun }),
+  const report = await withImportRegistry((registry) =>
+    withImportTarget(dryRun, (db, secrets) =>
+      importHaEntries({ configEntries, db, secrets, clock: systemClock, dryRun, registry }),
+    ),
   );
   output.out(`${JSON.stringify(report, null, 2)}\n`);
   if (!dryRun) {

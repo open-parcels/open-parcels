@@ -57,6 +57,7 @@ import { ConfigSettings } from "./settings/config-settings.js";
 import { SettingsStore, type Home } from "./settings/store.js";
 import type { HomePostcode } from "./provider/api.js";
 import { InstalledCode } from "./installs/code.js";
+import { OfficialProviders } from "./installs/official.js";
 import { CollageMaker } from "./images/collage.js";
 import { BackupService } from "./data/backup.js";
 import type { Consumer } from "./consumers/api.js";
@@ -296,6 +297,13 @@ function installServices(
   };
   const files = deps.sandboxFiles ?? sandboxFilesIn(path.dirname(fileURLToPath(import.meta.url)));
   const code = new InstalledCode({ dataDir, files, clock, logger, registry, consumers });
+  const official = new OfficialProviders({
+    dir: path.join(dataDir, "installs", "providers"),
+    files,
+    clock,
+    logger,
+    registry,
+  });
   const installs = new InstallService({
     db: deps.db,
     clock: deps.clock,
@@ -306,6 +314,7 @@ function installServices(
     community: deps.config.installs.community,
     themes,
     code,
+    official,
     logger,
     builtinIds: (kind) => builtin[kind](),
     starterDir: deps.starterDir ?? STARTER_DIR,

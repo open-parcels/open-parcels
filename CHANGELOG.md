@@ -2,6 +2,18 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: the official providers are verified installs in the data folder
+
+The official carrier and shop providers are no longer built into the server (decision record
+0006, deploy 2). On the first start of this version they are installed once from the image's
+starter copy into `<data>/installs/providers/` (no network needed): each one's manifest, built
+bundle (`provider.mjs`) and translations, every file checked against the signed package manifest
+of the official providers repository (providers 1.0.15). Provider ids are unchanged, so every
+connection keeps working. All of them run in one shared sandbox process, which loads a provider
+only once it is called (in practice: those with a connection); their email rules still run in the
+core. Uninstalling one on the Providers page keeps it away, as for the carrier themes. From the
+sources (`npm run dev`) the official providers stay off: they need the built server.
+
 ### Fixed: carrier theme headers with German labels
 
 Header items no longer run into each other with the longer German labels (e.g. Cainiao on the

@@ -26,6 +26,7 @@ import {
   type JobAnswer,
   type LiveCall,
   type LogRequest,
+  type SignInFlowsCall,
   type SignInTurnCall,
   type TrackCall,
   type UnknownRequest,
@@ -48,6 +49,8 @@ export interface SandboxFiles {
   readonly guest: URL;
   /** The guest of one installed provider (`installed-guest.ts`). */
   readonly installedGuest: URL;
+  /** The guest of the official repository's providers, all in one child (`official-guest.ts`). */
+  readonly officialGuest: URL;
   /** Everything else the guest reads: its chunks and the rules' bundle (`dist/`), `package.json`. */
   readonly readable: readonly string[];
 }
@@ -59,6 +62,7 @@ export function sandboxFilesIn(dist: string): SandboxFiles {
     child: pathToFileURL(path.join(root, "sandbox", "child.js")),
     guest: pathToFileURL(path.join(root, "sandbox", "provider-guest.js")),
     installedGuest: pathToFileURL(path.join(root, "sandbox", "installed-guest.js")),
+    officialGuest: pathToFileURL(path.join(root, "sandbox", "official-guest.js")),
     readable: [root, path.join(path.dirname(root), "package.json")],
   };
 }
@@ -168,7 +172,7 @@ function connectionCall(
 /** What a provider is, without what it does: the part the core answers without a call. */
 export type ProviderFacts = Omit<
   RegisteredProvider,
-  "fetchAccount" | "track" | "readLive" | "parseEmail" | "runAction" | "signInTurn"
+  "fetchAccount" | "track" | "readLive" | "parseEmail" | "runAction" | "signInTurn" | "signInFlows"
 >;
 
 /**
@@ -176,9 +180,20 @@ export type ProviderFacts = Omit<
  * turns go to the guest's copy of the same provider; what it is (info, manifest, schemas, flows)
  * is answered here, without a call.
  */
-export function isolated(provider: ProviderFacts, sandbox: Sandbox): RegisteredProvider {
+export function isolated(
+  provider: ProviderFacts,
+  sandbox: Pick<Sandbox, "call">,
+): RegisteredProvider {
   return {
     ...provider,
+    async signInFlows(kind, rawConfig) {
+      // Checked here first, so a bad config fails as the core's own settings error.
+      provider.validateConfig(rawConfig);
+      const call: SignInFlowsCall = { provider: provider.info.id, kind, rawConfig };
+      const options = { capabilities: {}, timeoutMs: TURN_TIMEOUT_MS };
+      const ids = (await sandbox.call("signInFlows", call, options)) as string[];
+      return provider.info.signInFlows.filter((flow) => ids.includes(flow.id));
+    },
     async fetchAccount(base, rawConfig, rawSecret) {
       const call = connectionCall(provider, base, rawConfig, rawSecret);
       const options = connectionCapabilities(provider, base, RUN_TIMEOUT_MS);

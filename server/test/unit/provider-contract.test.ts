@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN_CARRIERS } from "../../src/engine/builtin-carriers.js";
+import { ALL_CARRIERS } from "../official-carriers.js";
 import { contractSnapshot } from "../../src/engine/reconciler.js";
 import { snapshot } from "../fakes/carriers.js";
 
 /* OP-109: one contract over every built-in provider. */
 
 describe("every built-in provider", () => {
-  it.each(BUILTIN_CARRIERS.map((provider) => [provider.info.id, provider] as const))(
+  it.each(ALL_CARRIERS.map((provider) => [provider.info.id, provider] as const))(
     "%s: a keyless provider's secret is null, and a tracking connection's first flow is not interactive",
     (_id, provider) => {
       if (provider.manifest.permissions.secrets.length === 0) {

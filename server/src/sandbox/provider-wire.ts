@@ -71,6 +71,13 @@ export interface JobAnswer {
   readonly cancelled: boolean;
 }
 
+/** Which sign-in flows apply to a connection of this kind and config: the provider decides. */
+export interface SignInFlowsCall {
+  readonly provider: string;
+  readonly kind: ProviderConnectionKind;
+  readonly rawConfig: unknown;
+}
+
 export interface SignInTurnCall extends CallBase {
   readonly action: "start" | "continue" | "poll";
   readonly flowId: string;

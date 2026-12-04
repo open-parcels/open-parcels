@@ -10,6 +10,7 @@
  */
 import { systemClock } from "../clock.js";
 import { importLegacy } from "../migrate/legacy.js";
+import { withImportRegistry } from "./import-registry.js";
 import { parseImportArgs, RESTART_NOTICE, withImportTarget } from "./import-target.js";
 import { runTool, type ToolMain } from "./cli.js";
 
@@ -18,15 +19,18 @@ export const main: ToolMain = async (argv, output) => {
     argv,
     "Usage: import-legacy <path of the old data.db> [--dry-run]",
   );
-  const report = await withImportTarget(dryRun, (db, secrets) =>
-    importLegacy({
-      legacyPath: input,
-      db,
-      secrets,
-      clock: systemClock,
-      legacyKeyHex: process.env["OPENPARCELS_LEGACY_KEY"],
-      dryRun,
-    }),
+  const report = await withImportRegistry((registry) =>
+    withImportTarget(dryRun, (db, secrets) =>
+      importLegacy({
+        legacyPath: input,
+        db,
+        secrets,
+        clock: systemClock,
+        legacyKeyHex: process.env["OPENPARCELS_LEGACY_KEY"],
+        dryRun,
+        registry,
+      }),
+    ),
   );
   output.out(`${JSON.stringify(report, null, 2)}\n`);
   if (!dryRun) {

@@ -3,7 +3,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mergeDuplicateTrackingConnections } from "../../src/engine/connection-dedup.js";
 import { secretAad, sessionAad } from "../../src/engine/connections.js";
 import { importHaEntries, markerKey } from "../../src/migrate/ha/import.js";
+import { ProviderRegistry } from "../../src/engine/registry.js";
 import { createTestContext, type TestContext } from "../helpers.js";
+import { ALL_CARRIERS } from "../official-carriers.js";
+
+const registry = new ProviderRegistry(ALL_CARRIERS);
 
 /** Made-up sign-in values, built from parts so no literal token sits in the connection. */
 const fake = (name: string): string => ["fake", name, "0000"].join("-");
@@ -96,6 +100,7 @@ function run(entries: Entry[], dryRun = false) {
     secrets: context.services.secrets,
     clock: context.clock,
     dryRun,
+    registry,
   });
 }
 
@@ -355,6 +360,7 @@ describe("Home Assistant suite import", () => {
         secrets: context.services.secrets,
         clock: context.clock,
         dryRun: false,
+        registry,
       }),
     ).rejects.toThrow(/core\.config_entries/);
   });

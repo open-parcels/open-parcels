@@ -15,6 +15,7 @@ import {
   type JobAnswer,
   type LiveCall,
   type LogRequest,
+  type SignInFlowsCall,
   type SignInTurnCall,
   type TrackCall,
   type UnknownRequest,
@@ -103,24 +104,43 @@ function guarded(method: (call: never, broker: Broker) => Promise<unknown>): Gue
   };
 }
 
-export function guestMethods(served: readonly RegisteredProvider[]): GuestMethods {
-  const providers = new Map(served.map((provider) => [provider.info.id, provider]));
-  const providerOf = (id: string): RegisteredProvider => {
-    const provider = providers.get(id);
-    if (provider === undefined) {
-      throw new Error(`The sandbox has no provider ${id}.`);
-    }
-    return provider;
-  };
-  return {
-    providers: () => Promise.resolve([...providers.keys()]),
+/** A guest's providers by id: undefined for one it does not serve; loaded on first use. */
+export type ProviderLookup = (id: string) => Promise<RegisteredProvider> | undefined;
 
-    fetchAccount: guarded((call: ConnectionCall, broker) =>
-      providerOf(call.provider).fetchAccount(baseFor(call, broker), call.rawConfig, call.rawSecret),
+/** The guest of fixed providers (the built-in ones in `pool` mode). */
+export function servedProviders(served: readonly RegisteredProvider[]): {
+  find: ProviderLookup;
+  ids: () => readonly string[];
+} {
+  const providers = new Map(served.map((provider) => [provider.info.id, provider]));
+  const find: ProviderLookup = (id) => {
+    const provider = providers.get(id);
+    return provider === undefined ? undefined : Promise.resolve(provider);
+  };
+  return { find, ids: () => [...providers.keys()] };
+}
+
+export function guestMethods(find: ProviderLookup, ids: () => readonly string[]): GuestMethods {
+  const providerOf = (id: string): Promise<RegisteredProvider> =>
+    find(id) ?? Promise.reject(new Error(`The sandbox has no provider ${id}.`));
+  return {
+    providers: () => Promise.resolve([...ids()]),
+
+    signInFlows: guarded(async (call: SignInFlowsCall) => {
+      const flows = await (await providerOf(call.provider)).signInFlows(call.kind, call.rawConfig);
+      return flows.map((flow) => flow.id);
+    }),
+
+    fetchAccount: guarded(async (call: ConnectionCall, broker) =>
+      (await providerOf(call.provider)).fetchAccount(
+        baseFor(call, broker),
+        call.rawConfig,
+        call.rawSecret,
+      ),
     ),
 
-    track: guarded((call: TrackCall, broker) =>
-      providerOf(call.provider).track(
+    track: guarded(async (call: TrackCall, broker) =>
+      (await providerOf(call.provider)).track(
         baseFor(call, broker),
         call.rawConfig,
         call.rawSecret,
@@ -128,8 +148,8 @@ export function guestMethods(served: readonly RegisteredProvider[]): GuestMethod
       ),
     ),
 
-    readLive: guarded((call: LiveCall, broker) =>
-      providerOf(call.provider).readLive(
+    readLive: guarded(async (call: LiveCall, broker) =>
+      (await providerOf(call.provider)).readLive(
         baseFor(call, broker),
         call.rawConfig,
         call.rawSecret,
@@ -138,8 +158,8 @@ export function guestMethods(served: readonly RegisteredProvider[]): GuestMethod
     ),
 
     // No `http`: the clock stays at the core's time when the call started.
-    parseEmail: guarded((call: EmailCall, broker) =>
-      providerOf(call.provider).parseEmail(
+    parseEmail: guarded(async (call: EmailCall, broker) =>
+      (await providerOf(call.provider)).parseEmail(
         {
           clock: { now: () => new Date(call.now) },
           logger: loggerFor(broker),
@@ -151,7 +171,7 @@ export function guestMethods(served: readonly RegisteredProvider[]): GuestMethod
       ),
     ),
 
-    runAction: guarded((call: ActionWireCall, broker) => {
+    runAction: guarded(async (call: ActionWireCall, broker) => {
       const controller = new AbortController();
       // Every job capability's answer says whether the job was cancelled: that aborts the signal.
       const ask = async (capability: string, args: unknown): Promise<void> => {
@@ -159,7 +179,7 @@ export function guestMethods(served: readonly RegisteredProvider[]): GuestMethod
         if (answer.cancelled) controller.abort();
       };
       let checkpoint = call.checkpoint;
-      return providerOf(call.provider).runAction(
+      return (await providerOf(call.provider)).runAction(
         baseFor(call, broker),
         call.rawConfig,
         call.rawSecret,
@@ -183,9 +203,9 @@ export function guestMethods(served: readonly RegisteredProvider[]): GuestMethod
       );
     }),
 
-    signInTurn: guarded((call: SignInTurnCall, broker) => {
+    signInTurn: guarded(async (call: SignInTurnCall, broker) => {
       const { clock, http } = connect(call, broker);
-      return providerOf(call.provider).signInTurn({
+      return (await providerOf(call.provider)).signInTurn({
         action: call.action,
         flowId: call.flowId,
         kind: call.kind,

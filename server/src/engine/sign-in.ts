@@ -171,7 +171,7 @@ export class SignInService {
     const { connection, provider } = await this.#connection(connectionId);
     return connection.kind === "mail"
       ? []
-      : provider.signInFlows(connection.kind, connection.config);
+      : await provider.signInFlows(connection.kind, connection.config);
   }
 
   /** The connection's lock: one carrier conversation per account, shared with runs and live reads. */
@@ -222,7 +222,9 @@ export class SignInService {
   async #start(connectionId: string, flowId?: string): Promise<AttemptView> {
     const { connection, provider } = await this.#connection(connectionId);
     const flows =
-      connection.kind === "mail" ? [] : provider.signInFlows(connection.kind, connection.config);
+      connection.kind === "mail"
+        ? []
+        : await provider.signInFlows(connection.kind, connection.config);
     const interactive = flows.filter((flow) => flow.type === "interactive");
     const flow =
       flowId === undefined ? interactive[0] : interactive.find((each) => each.id === flowId);

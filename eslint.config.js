@@ -37,6 +37,8 @@ export default tseslint.config(
       "web/src/i18n/messages.generated.ts",
       ".references/**",
       ".scratch/**",
+      // The starter copy: the official providers' signed bundles, built in their repository.
+      "server/starter/**",
       // Git-ignored local folders: agent worktrees, browser captures, unpacked packages.
       ".claude/**",
       ".playwright-mcp/**",

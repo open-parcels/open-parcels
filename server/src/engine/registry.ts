@@ -148,7 +148,7 @@ export interface RegisteredProvider {
   /** Checks sign-in data against the provider's secret schema and returns it parsed. */
   validateSecret(raw: unknown): unknown;
   /** The sign-in flows that apply to a connection of this kind and configuration, default first. */
-  signInFlows(kind: ProviderConnectionKind, rawConfig: unknown): SignInFlowInfo[];
+  signInFlows(kind: ProviderConnectionKind, rawConfig: unknown): Promise<SignInFlowInfo[]>;
   /** Runs one call of an interactive flow. A finished sign-in's secret is already validated. */
   signInTurn(call: SignInCall): Promise<SignInTurn<unknown>>;
   readLive(
@@ -427,10 +427,13 @@ export function register<Config, Secret>(
       return provider.parseEmail(emailContext, email);
     },
     signInFlows(kind, rawConfig) {
-      const config = parseWith(provider.configSchema, rawConfig, "configuration", provider.id);
-      return flows
-        .filter((flow) => applies(flow, kind, config))
-        .map((flow) => flowInfo(manifest, flow));
+      try {
+        const config = parseWith(provider.configSchema, rawConfig, "configuration", provider.id);
+        const applying = flows.filter((flow) => applies(flow, kind, config));
+        return Promise.resolve(applying.map((flow) => flowInfo(manifest, flow)));
+      } catch (error) {
+        return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+      }
     },
     signInTurn: (call) => runSignIn(provider, flows, call),
     async readLive(base, rawConfig, rawSecret, target) {

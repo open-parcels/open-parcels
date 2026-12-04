@@ -3,6 +3,7 @@ import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { FetchLike } from "../net/guarded-fetch.js";
+import { parseManifest } from "../provider/manifest.js";
 import { loadTheme, type Theme } from "../themes/loader.js";
 import { parseRepositoryUrl, rawFileUrl, type Repository } from "./forge.js";
 import { REGISTRY_KEYS, INSTALL_KINDS } from "./registry.js";
@@ -15,7 +16,7 @@ import type { ThemeCatalog } from "./themes.js";
  * (providers, themes, consumers, any number of each) with the SHA-256 of every file each one
  * takes, and `open-parcels-package.json.sig` is its SSH signature by the registry key (namespace
  * `open-parcels-package`). An item of the official repository installs as verified only when the
- * signature and every hash match. Deploy 1 installs themes this way; providers follow.
+ * signature and every hash match: its themes (deploy 1) and its providers (deploy 2).
  */
 
 export const PACKAGE_FILE = "open-parcels-package.json";
@@ -98,6 +99,67 @@ export async function fetchItemFiles(
   return files;
 }
 
+/** Every file of the item, each matching its hash in the signed package. */
+export function checkFiles(item: PackageItem, files: ReadonlyMap<string, Buffer>): void {
+  for (const [name, hash] of Object.entries(item.files)) {
+    const body = files.get(name);
+    if (body === undefined || createHash("sha256").update(body).digest("hex") !== hash) {
+      throw new PackageError(`${item.id}: ${name} does not match the signed package`);
+    }
+  }
+}
+
+/** Writes the item's files into a new staging folder under `root`; returns the folder. */
+function stage(root: string, item: PackageItem, files: ReadonlyMap<string, Buffer>): string {
+  const staging = path.join(root, `.staging-${randomBytes(6).toString("hex")}`);
+  for (const name of Object.keys(item.files)) {
+    const target = path.join(staging, name);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, files.get(name) ?? Buffer.alloc(0));
+  }
+  return staging;
+}
+
+/** A provider item as installed: its name and the SHA-256 of its code (for the blocklist). */
+export interface PlacedProvider {
+  readonly name: string;
+  readonly digest: string;
+}
+
+/**
+ * Installs a provider item of a verified package into `<root>/<id>/` (decision record 0006):
+ * every file must match its hash; with `check`, the new files must also start in a sandbox of
+ * their own before they replace the installed ones (the starter copy skips it: the shared child
+ * describes every provider when it starts, and one that fails stays off).
+ */
+export async function placePackageProvider(
+  root: string,
+  item: PackageItem,
+  files: ReadonlyMap<string, Buffer>,
+  check?: (id: string, folder: string) => Promise<void>,
+): Promise<PlacedProvider> {
+  if (item.kind !== "provider") throw new PackageError(`${item.id} is no provider`);
+  checkFiles(item, files);
+  const code = files.get("provider.mjs");
+  if (code === undefined) throw new PackageError(`${item.id} has no provider.mjs`);
+  const raw: unknown = JSON.parse(
+    files.get("open-parcels-provider.json")?.toString("utf8") ?? "{}",
+  );
+  const manifest = parseManifest(raw, item.folder);
+  if (manifest.id !== item.id) throw new PackageError(`${item.folder} is provider ${manifest.id}`);
+  mkdirSync(root, { recursive: true });
+  const staging = stage(root, item, files);
+  try {
+    await check?.(item.id, staging);
+    const target = path.join(root, item.id);
+    rmSync(target, { recursive: true, force: true });
+    renameSync(staging, target);
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+  return { name: manifest.name, digest: createHash("sha256").update(code).digest("hex") };
+}
+
 /**
  * Installs a theme item of a verified package: every file must match its hash, the theme loader's
  * checks must pass, then the folder replaces `<data>/installs/themes/<id>/`. Returns the theme.
@@ -108,20 +170,10 @@ export function placePackageTheme(
   files: ReadonlyMap<string, Buffer>,
 ): Theme {
   if (item.kind !== "theme") throw new PackageError(`${item.id} is no theme`);
-  for (const [name, hash] of Object.entries(item.files)) {
-    const body = files.get(name);
-    if (body === undefined || createHash("sha256").update(body).digest("hex") !== hash) {
-      throw new PackageError(`${item.id}: ${name} does not match the signed package`);
-    }
-  }
+  checkFiles(item, files);
   const root = themes.installDir;
-  const staging = path.join(root, `.staging-${randomBytes(6).toString("hex")}`);
+  const staging = stage(root, item, files);
   try {
-    for (const name of Object.keys(item.files)) {
-      const target = path.join(staging, name);
-      mkdirSync(path.dirname(target), { recursive: true });
-      writeFileSync(target, files.get(name) ?? Buffer.alloc(0));
-    }
     const theme = loadTheme(staging, themes.defaultTheme);
     if (theme.id !== item.id) throw new PackageError(`${item.folder} is theme ${theme.id}`);
     const target = path.join(root, item.id);

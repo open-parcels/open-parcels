@@ -4,13 +4,10 @@ import { z } from "zod";
 import {
   OFFICIAL_REPOSITORY,
   PACKAGE_FILE,
-  placePackageTheme,
   verifyPackage,
   type PackageItem,
   type PackageManifest,
 } from "./package.js";
-import type { Theme } from "../themes/loader.js";
-import type { ThemeCatalog } from "./themes.js";
 
 /**
  * The starter copy (decision record 0006): the image carries the official repository's signed
@@ -73,17 +70,12 @@ export function writeSeeded(installsDir: string, seeded: ReadonlySet<string>): v
 export const seedKey = (item: Pick<PackageItem, "kind" | "id">): string =>
   `${item.kind}/${item.id}`;
 
-/** Installs one theme of the starter copy from the image's files, checked against the package. */
-export function placeStarterTheme(
-  themes: ThemeCatalog,
-  copy: StarterCopy,
-  item: PackageItem,
-): Theme {
-  const files = new Map(
+/** The image's files of one item of the starter copy (checked against the package when placed). */
+export function starterFiles(copy: StarterCopy, item: PackageItem): ReadonlyMap<string, Buffer> {
+  return new Map(
     Object.keys(item.files).map((name) => [
       name,
       readFileSync(path.join(copy.dir, item.folder, name)),
     ]),
   );
-  return placePackageTheme(themes, item, files);
 }

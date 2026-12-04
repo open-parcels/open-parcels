@@ -43,6 +43,8 @@ export const descriptionSchema = z.strictObject({
   canTrack: z.boolean(),
   canReadLive: z.boolean(),
   canParseEmail: z.boolean(),
+  /** Only official providers' (decision record 0006); the core checks them when it compiles them. */
+  emailRules: z.array(z.record(z.string(), z.unknown())).max(50).nullable(),
   actions: z.record(z.string(), jsonSchema),
 });
 export type ProviderDescription = z.infer<typeof descriptionSchema>;
@@ -51,10 +53,15 @@ function toJson(schema: z.ZodType): Record<string, unknown> {
   return z.toJSONSchema(schema, { unrepresentable: "any", io: "input" });
 }
 
-/** In the guest: what the core needs to know of its provider. */
-export function describeProvider(provider: RegisteredProvider): ProviderDescription {
-  if (provider.emailRules !== null) {
-    // The core would run them itself; an installed provider's patterns stay in its sandbox.
+/**
+ * In the guest: what the core needs to know of its provider. Email rules cross only for the
+ * official repository's providers; another installed provider's patterns stay in its sandbox.
+ */
+export function describeProvider(
+  provider: RegisteredProvider,
+  allow: { readonly emailRules: boolean },
+): ProviderDescription {
+  if (provider.emailRules !== null && !allow.emailRules) {
     throw new Error("An installed provider reads email with parseEmail, not with email rules.");
   }
   const { info } = provider;
@@ -77,6 +84,8 @@ export function describeProvider(provider: RegisteredProvider): ProviderDescript
     canTrack: provider.canTrack,
     canReadLive: provider.canReadLive,
     canParseEmail: provider.canParseEmail,
+    emailRules:
+      provider.emailRules === null ? null : provider.emailRules.map((rule) => ({ ...rule })),
     actions: Object.fromEntries(actions),
   };
 }

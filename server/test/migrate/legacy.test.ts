@@ -7,7 +7,11 @@ import { importLegacy, parseDecrypted } from "../../src/migrate/legacy.js";
 import { carrierId, resolveLegacyCarrier } from "../../src/migrate/legacy-carrier.js";
 import { parseLegacyImap } from "../../src/migrate/legacy-imap.js";
 import { LEGACY_V1_DDL } from "../fakes/legacy-v1.js";
+import { ProviderRegistry } from "../../src/engine/registry.js";
 import { createTestContext, type TestContext } from "../helpers.js";
+import { ALL_CARRIERS } from "../official-carriers.js";
+
+const registry = new ProviderRegistry(ALL_CARRIERS);
 
 function legacyEncrypt(text: string, key: Buffer): string {
   const iv = randomBytes(16);
@@ -117,24 +121,25 @@ function run(dryRun: boolean, legacyKeyHex: string | null = legacyKey.toString("
     clock: context.clock,
     legacyKeyHex: legacyKeyHex ?? undefined,
     dryRun,
+    registry,
   });
 }
 
 describe("legacy courier names", () => {
   it("map to provider ids, rules ids first", () => {
-    expect(carrierId("DHL Express")).toBe("dhl");
-    expect(carrierId("Canada Post")).toBe("canadapost");
-    expect(carrierId("Poczta Polska")).toBe("poczta_polska");
-    expect(carrierId("BOX NOW")).toBe("box_now");
-    expect(carrierId("Swiss Post")).toBe("swiss_post");
-    expect(carrierId("Česká pošta")).toBe("ceska_posta");
-    expect(carrierId("  ")).toBe("unknown");
-    expect(carrierId("china")).toBe("unknown");
-    expect(carrierId("17track")).toBe("unknown");
+    expect(carrierId(registry, "DHL Express")).toBe("dhl");
+    expect(carrierId(registry, "Canada Post")).toBe("canadapost");
+    expect(carrierId(registry, "Poczta Polska")).toBe("poczta_polska");
+    expect(carrierId(registry, "BOX NOW")).toBe("box_now");
+    expect(carrierId(registry, "Swiss Post")).toBe("swiss_post");
+    expect(carrierId(registry, "Česká pošta")).toBe("ceska_posta");
+    expect(carrierId(registry, "  ")).toBe("unknown");
+    expect(carrierId(registry, "china")).toBe("unknown");
+    expect(carrierId(registry, "17track")).toBe("unknown");
   });
 
   const resolve = (courier: unknown, trackingNumber: string, shop: string | null = null) =>
-    resolveLegacyCarrier({ courier, trackingNumber, shop });
+    resolveLegacyCarrier(registry, { courier, trackingNumber, shop });
 
   it("keep a named courier a provider tracks", () => {
     expect(resolve("DHL", "XX")).toBe("dhl");

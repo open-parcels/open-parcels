@@ -1,8 +1,8 @@
 /**
- * Global setup of the `providers-pool` test project: bundles the provider guest as the image does
+ * Global setup of the `providers-pool` test project: bundles a provider guest as the image does
  * (one ESM file with every dependency inside, the rules' bundle and `package.json` where the
  * bundled code reads them) into a temporary folder, and hands its location to the tests, whose
- * `registerBuiltin` then serves every built-in provider from a sandbox child.
+ * `registerBuiltin` then serves every provider from a sandbox child (`provider-pool-guest.ts`).
  */
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -25,7 +25,7 @@ export default async function setup(project: TestProject): Promise<() => void> {
   const root = mkdtempSync(path.join(tmpdir(), "open-parcels-guest-"));
   const guestDir = path.join(root, "dist");
   await build({
-    entryPoints: [path.join(SERVER, "src", "sandbox", "provider-guest.ts")],
+    entryPoints: [path.join(SERVER, "test", "provider-pool-guest.ts")],
     outfile: path.join(guestDir, "provider-guest.js"),
     bundle: true,
     platform: "node",

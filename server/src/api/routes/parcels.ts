@@ -148,10 +148,10 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
     },
     async (request, reply) => {
       const { tracking_number: trackingNumber, direction, label } = request.body;
-      // No built-in carrier recognises the number: a fallback tracking service, if added.
+      // No provider recognises the number: a fallback tracking service, if added.
       const carrier =
         request.body.carrier ??
-        detectCarrier(trackingNumber, null) ??
+        detectCarrier(services.registry, trackingNumber, null) ??
         (await fallbackCarrier(services.db, services.registry));
       if (carrier === undefined) {
         throw new ApiError(

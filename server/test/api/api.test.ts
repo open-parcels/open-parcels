@@ -9,6 +9,7 @@ import {
   WRONG_PASSWORD,
   type TestContext,
 } from "../helpers.js";
+import { ALL_CARRIERS } from "../official-carriers.js";
 
 let context: TestContext;
 let app: App;
@@ -248,6 +249,10 @@ describe("Home Assistant ingress", () => {
 
 describe("parcels", () => {
   it("detects the carrier when none is given, and says so when it cannot", async () => {
+    // Detection names only providers the server has: here every one, from its sources.
+    await context.close();
+    context = await createTestContext({ providers: ALL_CARRIERS });
+    app = await context.app();
     const session = await signIn(context, app);
     const headers = { cookie: session.cookie, "x-csrf-token": session.csrf };
     // A made-up code in UPS's documented sample format.

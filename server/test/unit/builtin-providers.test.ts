@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BUILTIN_CARRIERS } from "../../src/engine/builtin-carriers.js";
+import { OFFICIAL_CARRIERS } from "../official-carriers.js";
 import { parseRepoManifest } from "../../src/provider/repo-manifest.js";
 
 /** Laid out from the pinned open-parcels-providers release by `npm run providers`. */
@@ -18,7 +18,7 @@ function vendored() {
 describe("built-in providers from open-parcels-providers", () => {
   it("registers every provider the repo manifest lists, and no other", () => {
     const listed = vendored().map((entry) => entry.id);
-    const registered = BUILTIN_CARRIERS.map((provider) => provider.manifest.id).filter(
+    const registered = OFFICIAL_CARRIERS.map((provider) => provider.manifest.id).filter(
       (id) => !SERVER_PROVIDERS.includes(id),
     );
     expect([...registered].sort()).toEqual([...listed].sort());

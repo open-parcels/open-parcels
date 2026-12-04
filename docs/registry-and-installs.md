@@ -40,10 +40,11 @@ record [0002](decisions/0002-providers.md) §2.6, §2.8, §2.10 and §4 A–D. C
 - **The official repository** (`open-parcels/open-parcels-providers`) is verified by its signed
   package manifest instead of the registry: an item installs only when
   `open-parcels-package.json.sig` (registry key, namespace `open-parcels-package`) and every
-  file's SHA-256 match. Its carrier themes are seeded once from the image's starter copy and
-  recorded in `<data>/installs/starter.json`; an uninstalled one never comes back
+  file's SHA-256 match. Its providers and carrier themes are seeded once from the image's starter
+  copy and recorded in `<data>/installs/starter.json`; an uninstalled one never comes back
   ([decision 0006](decisions/0006-starter-installs.md)). Auto-update reads its newest release tag
-  and signed package once for all of its installs.
+  and signed package once for all of its installs. Its providers share one sandbox process;
+  other repositories may not take their ids.
 - **Code providers and consumers are refused** with `needs_bundles`: the server cannot load
   installed code until bundles and the per-tier sandbox exist
   ([`official-providers-repo.md`](official-providers-repo.md)). The check still shows them with
@@ -92,12 +93,13 @@ A provider or consumer is installable when its built code lies next to its manif
 
 - **A provider** exports its definition as default (`defineCarrier`, as a built-in one). It imports
   `open-parcels/provider` (the provider API) and `zod`, both served by the server's own copies, and
-  Node's built-in modules; anything else is bundled in. Email is read with `parseEmail`: email rules
-  run in the core, so they stay with the built-in providers.
+  Node's built-in modules; anything else is bundled in. Email is read with `parseEmail`; email rules
+  (which the core runs) are taken only from the official repository's providers.
 - **A consumer** exports `describe()` (its settings and secret forms as JSON Schema: `config`,
   `secret`), `deliver(args, broker)` and `test(args, broker)`; requests go through
   `broker.request("http", { url, method, headers, body })`.
-- **Each runs in a sandbox process of its own** (`sandbox/installed.ts`): it may read only its own
+- **Each runs in a sandbox process of its own** (`sandbox/installed.ts`; the official repository's
+  providers share one, `installs/official.ts`): it may read only its own
   folder and the server's code, has no network, no writes and no environment. The core makes every
   request, holds it to the manifest's hosts and at most one a second per host, checks the
   description it gives of itself, and files its answers only under the parcels it was asked about.

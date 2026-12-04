@@ -10,6 +10,17 @@ import { main as importHa } from "../../src/tools/import-ha.js";
 import { main as importLegacy } from "../../src/tools/import-legacy.js";
 import { writeLegacyV1Database } from "../fakes/legacy-v1.js";
 
+// From the sources the shared sandbox cannot start; the tools get the providers' sources instead.
+vi.mock("../../src/tools/import-registry.js", async () => {
+  const { ProviderRegistry } = await import("../../src/engine/registry.js");
+  const { ALL_CARRIERS } = await import("../official-carriers.js");
+  type Registry = InstanceType<typeof ProviderRegistry>;
+  return {
+    withImportRegistry: <T>(work: (registry: Registry) => Promise<T>) =>
+      work(new ProviderRegistry(ALL_CARRIERS)),
+  };
+});
+
 /** Made-up sign-in value, built from parts. */
 const TOKEN = ["fake", "refresh", "0000"].join("-");
 

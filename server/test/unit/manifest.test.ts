@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { BUILTIN_CARRIERS } from "../../src/engine/builtin-carriers.js";
+import { ALL_CARRIERS } from "../official-carriers.js";
 import { register } from "../../src/engine/registry.js";
 import { defineAction, defineCarrier } from "../../src/provider/api.js";
 import { hostMatches, linkUrl, parseManifest } from "../../src/provider/manifest.js";
@@ -128,8 +128,8 @@ describe("provider manifests", () => {
   });
 
   it("describes every built-in provider: hosts with reasons, and logos only by address", () => {
-    expect(BUILTIN_CARRIERS.length).toBeGreaterThan(80);
-    for (const { manifest } of BUILTIN_CARRIERS) {
+    expect(ALL_CARRIERS.length).toBeGreaterThan(80);
+    for (const { manifest } of ALL_CARRIERS) {
       for (const entry of manifest.permissions.network) {
         expect(entry.reason, manifest.id).toMatch(/\w/);
       }

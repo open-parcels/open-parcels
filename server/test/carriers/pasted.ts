@@ -33,12 +33,14 @@ interface Started {
   };
 }
 
-function pick(
+async function pick(
   provider: RegisteredProvider,
   config: unknown,
-): { kind: ProviderConnectionKind; flow: string } {
+): Promise<{ kind: ProviderConnectionKind; flow: string }> {
   for (const kind of provider.info.connectionKinds) {
-    const flow = provider.signInFlows(kind, config).find((each) => each.type === "interactive");
+    const flow = (await provider.signInFlows(kind, config)).find(
+      (each) => each.type === "interactive",
+    );
     if (flow !== undefined) {
       return { kind, flow: flow.id };
     }
@@ -50,7 +52,7 @@ function pick(
 export function pasted(provider: RegisteredProvider): PastedDriver {
   return {
     async start(config: unknown, clock: Clock): Promise<Started> {
-      const { kind, flow } = pick(provider, config);
+      const { kind, flow } = await pick(provider, config);
       const turn = await provider.signInTurn({
         action: "start",
         flowId: flow,

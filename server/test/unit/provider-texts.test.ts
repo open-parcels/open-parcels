@@ -3,9 +3,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { BUILTIN_CARRIERS } from "../../src/engine/builtin-carriers.js";
+import { ALL_CARRIERS } from "../official-carriers.js";
 import { requestLanguage } from "../../src/i18n/language.js";
-import { hasProviderText, localizeSchema, providerText } from "../../src/i18n/translate.js";
+import { STARTER_DIR } from "../../src/builtin-themes.js";
+import {
+  hasProviderText,
+  localizeSchema,
+  providerText,
+  setProviderTexts,
+} from "../../src/i18n/translate.js";
+import { readProviderTexts } from "../../src/installs/official.js";
 
 interface JsonSchema {
   readonly title?: string;
@@ -36,7 +43,7 @@ const jsonSchema = (schema: z.ZodType): JsonSchema =>
   z.toJSONSchema(schema, { unrepresentable: "any" }) as JsonSchema;
 
 /** Every task action's input schema of a provider, with the action's id. */
-function actionInputs(provider: (typeof BUILTIN_CARRIERS)[number]): [string, z.ZodType][] {
+function actionInputs(provider: (typeof ALL_CARRIERS)[number]): [string, z.ZodType][] {
   return provider.info.actions.flatMap((action) => {
     const input = action.kind === "task" ? provider.actionInput(action.id) : undefined;
     return input === undefined ? [] : [[action.id, input] as [string, z.ZodType]];
@@ -65,9 +72,15 @@ function literalTexts(): string[] {
   );
 }
 
+// The official providers bring their own texts (`i18n/<lang>.json`, decision record 0006).
+const STARTER_PROVIDERS = path.join(STARTER_DIR, "providers");
+for (const id of readdirSync(STARTER_PROVIDERS)) {
+  setProviderTexts(id, readProviderTexts(path.join(STARTER_PROVIDERS, id)));
+}
+
 describe("provider texts", () => {
   it("gives every config, secret, flow and action input field of every provider a title", () => {
-    const untitled = BUILTIN_CARRIERS.flatMap((provider) => {
+    const untitled = ALL_CARRIERS.flatMap((provider) => {
       const info = provider.info;
       return [
         ...fields(jsonSchema(info.configSchema)).map(
@@ -92,14 +105,14 @@ describe("provider texts", () => {
     });
     expect(untitled).toEqual([]);
     // The check reaches action inputs at all: Amazon's import takes the oldest year.
-    const amazon = BUILTIN_CARRIERS.find((provider) => provider.info.id === "amazon");
+    const amazon = ALL_CARRIERS.find((provider) => provider.info.id === "amazon");
     expect(amazon === undefined ? [] : actionInputs(amazon).map(([id]) => id)).toContain(
       "import_history",
     );
   });
 
   it("has a German text for every flow label, action text, field title and description", () => {
-    const texts = BUILTIN_CARRIERS.flatMap((provider) => {
+    const texts = ALL_CARRIERS.flatMap((provider) => {
       const info = provider.info;
       return [
         ...info.signInFlows.map((flow) => flow.label),

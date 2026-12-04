@@ -1,6 +1,6 @@
 import { findCarrier, loadRules } from "open-parcels-rules";
-import { BUILTIN_CARRIERS } from "../engine/builtin-carriers.js";
 import { detectCarrier, isProvider, trackable } from "../engine/detect.js";
+import type { ProviderRegistry } from "../engine/registry.js";
 import { text } from "./shared.js";
 
 /**
@@ -37,33 +37,36 @@ function snakeCase(value: string): string {
     .replace(/^_|_$/g, "");
 }
 
-let providersByName: ReadonlyMap<string, string> | undefined;
+const byName = new WeakMap<ProviderRegistry, ReadonlyMap<string, string>>();
 
-/** Built-in provider ids by the snake_case of their display name, e.g. `box_now` for "BOX NOW". */
-function providerIdByName(name: string): string | undefined {
-  providersByName ??= new Map(
-    BUILTIN_CARRIERS.map(({ info }) => [snakeCase(info.name), info.id] as const),
-  );
-  return providersByName.get(snakeCase(name));
+/** Provider ids by the snake_case of their display name, e.g. `box_now` for "BOX NOW". */
+function providerIdByName(providers: ProviderRegistry, name: string): string | undefined {
+  let names = byName.get(providers);
+  if (names === undefined) {
+    names = new Map(providers.list().map(({ info }) => [snakeCase(info.name), info.id] as const));
+    byName.set(providers, names);
+  }
+  return names.get(snakeCase(name));
 }
 
 /**
  * The provider id for an old courier name such as "DHL", "Canada Post" or "Swiss Post": the
- * shared rules' name or alias first, then a built-in provider's display name, else snake_case.
+ * shared rules' name or alias first, then a provider's display name, else snake_case.
  * Names that identify no carrier ("china", "17track") give "unknown".
  */
-export function carrierId(courier: unknown): string {
+export function carrierId(providers: ProviderRegistry, courier: unknown): string {
   const name = text(courier);
   if (name === null || GENERIC_COURIERS.has(snakeCase(name))) {
     return UNKNOWN;
   }
-  const id = findCarrier(loadRules(), name)?.id ?? providerIdByName(name) ?? snakeCase(name);
+  const id =
+    findCarrier(loadRules(), name)?.id ?? providerIdByName(providers, name) ?? snakeCase(name);
   return id === "" || GENERIC_COURIERS.has(id) ? UNKNOWN : id;
 }
 
 /** True when `next` is a provider id that should replace a stored id no provider serves. */
-export function fixesCarrier(stored: string, next: string): boolean {
-  return stored !== next && !isProvider(stored) && isProvider(next);
+export function fixesCarrier(providers: ProviderRegistry, stored: string, next: string): boolean {
+  return stored !== next && !isProvider(providers, stored) && isProvider(providers, next);
 }
 
 export interface LegacyCarrierInput {
@@ -80,13 +83,17 @@ export interface LegacyCarrierInput {
  * network (AliExpress → Cainiao, Amazon → Amazon); a named carrier no provider tracks yet, kept so a
  * later provider picks it up; otherwise "unknown".
  */
-export function resolveLegacyCarrier(input: LegacyCarrierInput): string {
-  const named = carrierId(input.courier);
-  const namedProvider = named === UNKNOWN ? undefined : trackable(named);
+export function resolveLegacyCarrier(
+  providers: ProviderRegistry,
+  input: LegacyCarrierInput,
+): string {
+  const named = carrierId(providers, input.courier);
+  const namedProvider = named === UNKNOWN ? undefined : trackable(providers, named);
   if (namedProvider !== undefined) {
     return namedProvider;
   }
   const detected = detectCarrier(
+    providers,
     input.trackingNumber,
     named === UNKNOWN ? null : text(input.courier),
   );
@@ -102,7 +109,7 @@ export function resolveLegacyCarrier(input: LegacyCarrierInput): string {
   }
   // "china" names a country, not a carrier, but the old app used it for Chinese postal codes.
   if (snakeCase(text(input.courier) ?? "") === "china") {
-    return trackable("china_post") ?? UNKNOWN;
+    return trackable(providers, "china_post") ?? UNKNOWN;
   }
   return named;
 }

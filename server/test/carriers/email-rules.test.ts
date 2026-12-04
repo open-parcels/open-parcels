@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { loadRules, withEmailRules, type EmailRuleDefinition } from "open-parcels-rules";
 import { describe, expect, it } from "vitest";
-import { BUILTIN_CARRIERS } from "../../src/engine/builtin-carriers.js";
+import { ALL_CARRIERS } from "../official-carriers.js";
 import { emailResults } from "../../src/mail/interpret.js";
 import { toMailInput } from "../../src/mail/watcher.js";
 import { hostMatches } from "../../src/provider/manifest.js";
@@ -22,7 +22,7 @@ interface Vector {
   readonly expect: readonly Record<string, unknown>[];
 }
 
-const ruled = BUILTIN_CARRIERS.flatMap((provider) =>
+const ruled = ALL_CARRIERS.flatMap((provider) =>
   provider.emailRules === null
     ? []
     : [{ id: provider.info.id, manifest: provider.manifest, definitions: provider.emailRules }],
@@ -97,7 +97,7 @@ describe("email rules of built-in providers", () => {
   }
 
   it("never route one sender domain to two providers", () => {
-    const readers = BUILTIN_CARRIERS.filter((provider) => provider.manifest.email !== undefined);
+    const readers = ALL_CARRIERS.filter((provider) => provider.manifest.email !== undefined);
     const clashes = readers.flatMap((provider) =>
       (provider.manifest.email?.from_domains ?? []).flatMap((pattern) =>
         readers

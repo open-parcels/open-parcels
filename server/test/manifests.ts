@@ -6,7 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { inject } from "vitest";
 import { systemClock } from "../src/clock.js";
-import { BUILTIN_CARRIERS } from "../src/engine/builtin-carriers.js";
+import { ALL_CARRIERS } from "./official-carriers.js";
 import { register, type RegisteredProvider } from "../src/engine/registry.js";
 import { Sandbox } from "../src/sandbox/host.js";
 import { rebuildProviderError } from "../src/sandbox/provider-wire.js";
@@ -16,7 +16,7 @@ import type { HostAllowList, ProviderManifest } from "../src/provider/manifest.j
 
 /** The manifest of the built-in provider `id`. */
 export function builtinManifest(id: string): ProviderManifest {
-  const found = BUILTIN_CARRIERS.find((provider) => provider.info.id === id);
+  const found = ALL_CARRIERS.find((provider) => provider.info.id === id);
   if (found === undefined) {
     throw new Error(`${id} is not a built-in provider.`);
   }

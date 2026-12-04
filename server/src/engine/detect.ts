@@ -1,5 +1,5 @@
 import { detectTrackingNumbers, loadRules } from "open-parcels-rules";
-import { BUILTIN_CARRIERS } from "./builtin-carriers.js";
+import type { ProviderRegistry } from "./registry.js";
 
 /** Carriers the shared rules know but no provider tracks, mapped to the provider that does. */
 const TRACKED_THROUGH: Readonly<Record<string, string>> = {
@@ -8,22 +8,26 @@ const TRACKED_THROUGH: Readonly<Record<string, string>> = {
   china_ems: "cainiao",
 };
 
-let providerIds: ReadonlySet<string> | undefined;
+/** The providers a lookup may name: the registry, or any list with `get`. */
+export type KnownProviders = Pick<ProviderRegistry, "get">;
 
-/** True for the id of a built-in provider. */
-export function isProvider(id: string): boolean {
-  providerIds ??= new Set(BUILTIN_CARRIERS.map(({ info }) => info.id));
-  return providerIds.has(id);
+/** True for the id of a provider the server has. */
+export function isProvider(providers: KnownProviders, id: string): boolean {
+  return providers.get(id) !== undefined;
 }
 
 /** A provider id for a carrier id, following carriers that are tracked through another provider. */
-export function trackable(id: string): string | undefined {
+export function trackable(providers: KnownProviders, id: string): string | undefined {
   const target = TRACKED_THROUGH[id] ?? id;
-  return isProvider(target) ? target : undefined;
+  return isProvider(providers, target) ? target : undefined;
 }
 
 /** The best provider for a code by the shared tracking-number detection, as the mail watcher does. */
-export function detectCarrier(trackingNumber: string, hint: string | null): string | undefined {
+export function detectCarrier(
+  providers: KnownProviders,
+  trackingNumber: string,
+  hint: string | null,
+): string | undefined {
   const normalised = trackingNumber.replace(/\s+/g, "").toUpperCase();
   const candidates = detectTrackingNumbers(
     loadRules(),
@@ -33,7 +37,7 @@ export function detectCarrier(trackingNumber: string, hint: string | null): stri
     .filter((candidate) => candidate.trackingNumber === normalised)
     .sort((a, b) => b.confidence - a.confidence);
   for (const candidate of candidates) {
-    const id = trackable(candidate.carrier);
+    const id = trackable(providers, candidate.carrier);
     if (id !== undefined) {
       return id;
     }

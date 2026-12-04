@@ -5,7 +5,9 @@
       "entry": [
         "src/tools/*.ts",
         "src/sandbox/provider-guest.ts",
-        "src/sandbox/installed-guest.ts"
+        "src/sandbox/installed-guest.ts",
+        "src/sandbox/official-guest.ts",
+        "test/provider-pool-guest.ts"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts"],
       "ignore": ["src/db/migrations/*.ts"],

@@ -6,9 +6,8 @@ import { isoNow, type Clock } from "../../clock.js";
 import type { SecretBox } from "../../crypto/secrets.js";
 import type { Database } from "../../db/schema.js";
 import { normaliseTrackingNumber } from "../../engine/tracking-number.js";
-import { BUILTIN_CARRIERS } from "../../engine/builtin-carriers.js";
 import { trackingConnectionIn } from "../../engine/linking.js";
-import { InvalidConnectionConfigError, ProviderRegistry } from "../../engine/registry.js";
+import { InvalidConnectionConfigError, type ProviderRegistry } from "../../engine/registry.js";
 import { configKey } from "../../engine/connection-dedup.js";
 import { secretAad, sessionAad } from "../../engine/connections.js";
 import { appendEvent } from "../../events/bus.js";
@@ -63,6 +62,8 @@ export interface HaImportOptions {
   readonly secrets: SecretBox;
   readonly clock: Clock;
   readonly dryRun: boolean;
+  /** The providers the planned connections are checked against. */
+  readonly registry: ProviderRegistry;
 }
 
 export const markerKey = (entryId: string): string => `ha_import:${entryId}`;
@@ -307,15 +308,13 @@ function note(entry: { entryId: string; domain: string; title: string }, reason:
   return { entryId: entry.entryId, domain: entry.domain, title: entry.title, reason };
 }
 
-const REGISTRY = new ProviderRegistry(BUILTIN_CARRIERS);
-
 /**
  * Why a planned connection would not work, checked against its provider's own schemas as
  * ConnectionService.create does; null when it fits. Reported as skipped instead of an import that
  * says "ok" and fails on its first run.
  */
-function planProblem(plan: ConnectionPlan): string | null {
-  const provider = REGISTRY.get(plan.provider);
+function planProblem(registry: ProviderRegistry, plan: ConnectionPlan): string | null {
+  const provider = registry.get(plan.provider);
   if (provider === undefined) {
     return `There is no carrier provider called ${plan.provider}.`;
   }
@@ -334,8 +333,8 @@ function planProblem(plan: ConnectionPlan): string | null {
  * The plan with its secret if the provider's schema accepts it; else without one, needing a
  * sign-in, since the connection itself still fits (OP-139: the provider decides, not a copy here).
  */
-function fittingSecret(plan: ConnectionPlan): ConnectionPlan {
-  const provider = REGISTRY.get(plan.provider);
+function fittingSecret(registry: ProviderRegistry, plan: ConnectionPlan): ConnectionPlan {
+  const provider = registry.get(plan.provider);
   if (
     plan.secret === null ||
     provider?.info.secretSchema.safeParse(plan.secret).success !== false
@@ -367,7 +366,7 @@ async function importPlans(
     clock: options.clock,
     now: isoNow(options.clock),
   };
-  const trackingFor = trackingConnectionIn(trx, REGISTRY, options.clock);
+  const trackingFor = trackingConnectionIn(trx, options.registry, options.clock);
   let dhlTracking: string | undefined;
   const reports: HaConnectionReport[] = [];
   for (const plan of order(plans)) {
@@ -412,9 +411,9 @@ export async function importHaEntries(options: HaImportOptions): Promise<HaImpor
   for (const entry of parseConfigEntries(options.configEntries)) {
     const plan = planEntry(entry);
     if (plan.type === "connection") {
-      const problem = planProblem(plan.plan);
+      const problem = planProblem(options.registry, plan.plan);
       if (problem === null) {
-        plans.push(fittingSecret(plan.plan));
+        plans.push(fittingSecret(options.registry, plan.plan));
       } else {
         skipped.push(note(entry, problem));
       }

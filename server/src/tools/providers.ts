@@ -5,13 +5,15 @@
  * `server/package.json` (version and SHA-256); a tarball with another digest is refused.
  *
  * Every provider folder the repo manifest lists is laid out where the server builds and tests it:
- *   providers/<name>/          -> server/src/carriers/<name>/        (code, manifest, email rules)
+ *   providers/<name>/          -> server/src/carriers/<name>/        (sources, manifest, email rules;
+ *                                                                    for the tests only)
  *   providers/<name>/test/     -> server/test/carriers/<name>/       (its tests)
  *   providers/<name>/fixtures/ -> server/test/fixtures/<kind>/<name>/ (made-up fixtures)
  *   open-parcels-package.json(.sig) and the files of the items it lists
  *                              -> server/starter/                    (the starter copy)
- * The themes are not built in: the image keeps them as a starter copy, installed once into the
- * data folder as verified installs that update from the repository (decision record 0006).
+ * Nothing of it is built in: the image keeps the providers (manifest, bundle, translations) and
+ * the themes as a starter copy, installed once into the data folder as verified installs that
+ * update from the repository (decision record 0006). The sources serve the tests.
  * `server/starter/open-parcels-starter.json` names the repository, version and commit they are of.
  * These paths are git-ignored: the providers repo is the only source. `npm ci` runs this
  * (root `postinstall`); `OPENPARCELS_PROVIDERS_DIR=<checkout>` lays out a local checkout of the
@@ -151,9 +153,10 @@ function layOut(serverDir: string, root: string, stamp: string, origin: StarterO
     }
     cpSync(from, path.join(serverDir, "src", "carriers", name), {
       recursive: true,
+      // Sources only: the bundle and the translations reach the server as the starter copy.
       filter: (file) => {
         const rel = path.relative(from, file).split(path.sep)[0];
-        return rel !== "test" && rel !== "fixtures";
+        return !["test", "fixtures", "i18n", "provider.mjs"].includes(rel ?? "");
       },
     });
     const test = path.join(from, "test");
