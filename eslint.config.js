@@ -49,7 +49,8 @@ export default tseslint.config(
   {
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        // web/tools holds plain Node scripts outside the web tsconfig (DOM lib, src only).
+        projectService: { allowDefaultProject: ["web/tools/*.mjs"] },
         tsconfigRootDir: import.meta.dirname,
       },
     },

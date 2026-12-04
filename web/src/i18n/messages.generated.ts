@@ -482,11 +482,9 @@ export interface Messages {
     readonly installed: string;
     readonly details: string;
     readonly source: {
-      readonly official: string;
       readonly verified: string;
       readonly community: string;
     };
-    readonly officialHint: string;
     readonly sourceLegend: string;
     readonly stars: (values: { count: number }) => string;
     readonly similarTo: (values: { id: string }) => string;

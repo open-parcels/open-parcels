@@ -20,6 +20,7 @@ export type ReturnStatus = (typeof RETURN_STATUSES)[number];
 
 /** Where a return may be handed in. `any`: any shop or point of the carrier. */
 const DROP_OFF_KINDS = ["shop", "parcel_locker", "post_office", "pickup", "any"] as const;
+/** @public Part of the provider API (re-exported by provider/api.ts). */
 export type DropOffKind = (typeof DROP_OFF_KINDS)[number];
 
 const REFUND_STATUSES = ["pending", "issued"] as const;

@@ -18,7 +18,7 @@ export type LanguageChoice = Language | "automatic";
 
 const STORAGE_KEY = "open-parcels.language";
 
-export function isLanguage(value: string | null | undefined): value is Language {
+function isLanguage(value: string | null | undefined): value is Language {
   return typeof value === "string" && Object.hasOwn(LANGUAGES, value);
 }
 

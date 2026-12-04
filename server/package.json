@@ -9,7 +9,7 @@
   },
   "openParcelsProviders": {
     "version": "1.0.12",
-    "sha256": "40d20cb71cbd091e39fcfdbb22553feb84ea1efc432605c4582a106b213ce30d"
+    "sha256": "0f8281d4fbc32d7c42c1dbbf9863262f9875ecabd0e8662e734fdc3d3fc464e4"
   },
   "scripts": {
     "dev": "tsx watch src/main.ts",
