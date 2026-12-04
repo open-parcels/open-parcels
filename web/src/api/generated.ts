@@ -3200,7 +3200,7 @@ export type GetApiV1ParcelsId200Lookup = {
 };
 
 export type GetApiV1ParcelsId200TimelineItemKind =
-  "order" | "tracking" | "live" | "return" | "refund";
+  "order" | "status" | "tracking" | "live" | "return" | "refund";
 /**
  * @nullable
  */

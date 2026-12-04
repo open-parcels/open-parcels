@@ -27,6 +27,7 @@ it("links each parcel to its order and to every order with a line in it (0039)",
       "0039-order-parcels",
       "0040-courier-positions",
       "0041-carrier-themes",
+      "0042-status-timeline",
     ]);
 
     const links = await db.selectFrom("order_parcels").selectAll().orderBy("order_id").execute();

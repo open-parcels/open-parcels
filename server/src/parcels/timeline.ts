@@ -1,7 +1,7 @@
 import type { Kysely } from "kysely";
 import type { Database } from "../db/schema.js";
 import { knownAddresses } from "../geo/courier-addresses.js";
-import type { Parcel, TimelineEntry } from "../domain/parcel.js";
+import { parseStatus, type Parcel, type TimelineEntry } from "../domain/parcel.js";
 
 const EMPTY = {
   value: null,
@@ -19,7 +19,7 @@ function byTime(a: TimelineEntry, b: TimelineEntry): number {
 
 /**
  * A parcel's whole story, oldest first: when the order was placed and how its status moved on,
- * the carrier's scans, the courier map's updates, and the order's returns and refunds. Things
+ * how the parcel's own status moved on, the carrier's scans, the courier map's updates, and the order's returns and refunds. Things
  * stored before the timeline existed are told from the rows themselves (order date, return start,
  * issued refund, delivery time).
  */
@@ -62,6 +62,10 @@ export async function buildTimeline(
   );
   const addressOf = await knownAddresses(db, positions);
   for (const row of stored) {
+    if (row.kind === "status") {
+      entries.push({ ...EMPTY, at: row.at, kind: "status", status: parseStatus(row.value) });
+      continue;
+    }
     const { latitude, longitude } = row;
     entries.push({
       ...EMPTY,

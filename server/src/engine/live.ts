@@ -15,9 +15,15 @@ import { recordTimeline } from "./timeline.js";
 /**
  * Cadence for every parcel in live tracking (its carrier offers a courier map and it is out for
  * delivery, shows a map, or the courier is on the road), until its status changes (owner's
- * decision 2026-12-04). Independent of anyone looking at a map.
+ * decision 2026-12-04), at most `LIVE_CAP_MS` out for delivery. Independent of anyone looking at a
+ * map.
  */
 export const LIVE_FAST_MS = 30_000;
+/**
+ * Out for delivery this long, counted from the newest `status` timeline entry, the courier map is
+ * no longer read until the status changes (owner's decision 2026-12-04); the full polls go on.
+ */
+export const LIVE_CAP_MS = 8 * 60 * 60_000;
 /** Next pass after a pass that crashed outright. */
 export const LIVE_RETRY_MS = 5 * 60_000;
 /** Failed passes in a row before reading stops until the next full poll, as the carrier's page does. */
@@ -287,6 +293,7 @@ export class LiveTracker {
         await this.#forget(parcelId);
       }
     }
+    const capped = await this.#capped(rows.map((row) => row.id));
     const result: [string, Tracked][] = [];
     for (const row of rows) {
       const tracked = this.#targets.get(row.id);
@@ -307,11 +314,42 @@ export class LiveTracker {
       if (ended && row.status === "out_for_delivery") {
         continue;
       }
+      if (capped.has(row.id)) {
+        // A session still on the road ends once, so no "en route" is left behind.
+        if (onRoad(session)) await this.#record(row.id, session, null);
+        continue;
+      }
       if (onRoad(session) || tracked.target.mapShown || row.status === "out_for_delivery") {
         result.push([row.id, tracked]);
       }
     }
     return result;
+  }
+
+  /** Parcels whose newest status entry is `out_for_delivery` and at least `LIVE_CAP_MS` old. */
+  async #capped(parcelIds: readonly string[]): Promise<Set<string>> {
+    if (parcelIds.length === 0) return new Set();
+    const entries = await this.deps.db
+      .selectFrom("timeline_entries")
+      .select(["parcel_id", "value", "at"])
+      .where("kind", "=", "status")
+      .where("parcel_id", "in", parcelIds)
+      .orderBy("at")
+      .orderBy("id")
+      .execute();
+    const newest = new Map(entries.map((entry) => [entry.parcel_id, entry]));
+    const since = this.deps.clock.now().getTime() - LIVE_CAP_MS;
+    const capped = new Set<string>();
+    for (const [parcelId, entry] of newest) {
+      if (
+        parcelId !== null &&
+        entry.value === "out_for_delivery" &&
+        Date.parse(entry.at) <= since
+      ) {
+        capped.add(parcelId);
+      }
+    }
+    return capped;
   }
 
   async #apply(parcelId: string, connectionId: string, reading: LiveReading | null): Promise<void> {

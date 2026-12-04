@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LIVE_FAST_MS, LIVE_RETRY_MS, LiveTracker } from "../../src/engine/live.js";
+import { LIVE_CAP_MS, LIVE_FAST_MS, LIVE_RETRY_MS, LiveTracker } from "../../src/engine/live.js";
 import type { EphemeralMessage } from "../../src/events/bus.js";
 import { courierTrack } from "../../src/parcels/courier-track.js";
 import { RateLimitedError, TransientError } from "../../src/provider/api.js";
@@ -110,6 +110,46 @@ describe("live courier tracking", () => {
     await poll("in_transit");
     expect(await context.services.live.pass()).toBeNull();
     expect(shop.liveCalls).toHaveLength(3);
+  });
+
+  it("stops reading after 8 hours out for delivery, and starts afresh once it is out again", async () => {
+    const parcelId = await poll("out_for_delivery", true);
+    shop.liveScript = [reading("en_route", 4, COURIER), reading("en_route", 3, COURIER)];
+    expect(await context.services.live.pass()).toBe(LIVE_FAST_MS);
+    context.clock.advance(LIVE_CAP_MS - 1000);
+    expect(await context.services.live.pass()).toBe(LIVE_FAST_MS);
+    const calls = shop.liveCalls.length;
+    context.clock.advance(1000);
+    // The session still on the road ends once; full polls go on, reading the map does not.
+    expect(await context.services.live.pass()).toBeNull();
+    expect(await liveState(parcelId)).toBeUndefined();
+    expect((await liveEvents()).map((event) => event["new_live_state"])).toEqual([
+      "en_route",
+      "en_route",
+      null,
+    ]);
+    await poll("out_for_delivery", true);
+    expect(await context.services.live.pass()).toBeNull();
+    expect(shop.liveCalls).toHaveLength(calls);
+
+    await poll("in_transit");
+    await poll("out_for_delivery", true);
+    expect(await context.services.live.pass()).toBe(LIVE_FAST_MS);
+    expect(shop.liveCalls).toHaveLength(calls + 1);
+  });
+
+  it("keeps every status change, the first one included, in the timeline", async () => {
+    const parcelId = await poll("in_transit");
+    await poll("in_transit");
+    await poll("out_for_delivery");
+    const rows = await context.services.db
+      .selectFrom("timeline_entries")
+      .select("value")
+      .where("parcel_id", "=", parcelId)
+      .where("kind", "=", "status")
+      .orderBy("id")
+      .execute();
+    expect(rows.map((row) => row.value)).toEqual(["in_transit", "out_for_delivery"]);
   });
 
   it("does not read parcels that are not out for delivery and show no map", async () => {

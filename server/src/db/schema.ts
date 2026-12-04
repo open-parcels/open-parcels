@@ -293,8 +293,8 @@ export interface OrderItemTable {
 }
 
 /**
- * An order status change, courier-map update, or return or refund change, for the timeline and for
- * learning delivery times. See migration 0035.
+ * A parcel or order status change, courier-map update, or return or refund change, for the timeline and for
+ * learning delivery times. See migrations 0035 and 0042.
  */
 interface TimelineEntryTable {
   id: Generated<number>;
@@ -302,8 +302,8 @@ interface TimelineEntryTable {
   order_id: string | null;
   return_id: string | null;
   at: Timestamp;
-  kind: "order" | "live" | "return" | "refund";
-  /** The order status, live state (`en_route`, `next_stop`, …), return status or refund status. */
+  kind: "status" | "order" | "live" | "return" | "refund";
+  /** The parcel status, order status, live state (`en_route`, `next_stop`, …), return status or refund status. */
   value: string;
   stops_away: number | null;
   message: string | null;

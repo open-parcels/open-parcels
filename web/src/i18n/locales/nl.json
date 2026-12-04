@@ -207,6 +207,7 @@
     "noHistory": "Er is nog niets gebeurd.",
     "timeline": {
       "kinds": {
+        "status": "Status",
         "order": "Bestelling",
         "tracking": "Vervoerder",
         "live": "Live",

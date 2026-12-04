@@ -207,6 +207,7 @@
     "noHistory": "Aún no ha pasado nada.",
     "timeline": {
       "kinds": {
+        "status": "Estado",
         "order": "Pedido",
         "tracking": "Transportista",
         "live": "En vivo",

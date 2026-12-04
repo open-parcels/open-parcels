@@ -207,6 +207,7 @@
     "noHistory": "Nothing has happened yet.",
     "timeline": {
       "kinds": {
+        "status": "Status",
         "order": "Order",
         "tracking": "Carrier",
         "live": "Live",

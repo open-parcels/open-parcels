@@ -207,6 +207,7 @@
     "noHistory": "Ancora non è successo nulla.",
     "timeline": {
       "kinds": {
+        "status": "Stato",
         "order": "Ordine",
         "tracking": "Corriere",
         "live": "Live",

@@ -6515,6 +6515,7 @@
                             "type": "string",
                             "enum": [
                               "order",
+                              "status",
                               "tracking",
                               "live",
                               "return",

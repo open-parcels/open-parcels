@@ -202,18 +202,19 @@ export type Parcel = z.infer<typeof parcelSchema>;
 
 /**
  * One line of a parcel's timeline, oldest first: the order (placed and its status changes), the
- * carrier's scans, courier-map updates (stops away), and the order's returns and refunds.
+ * parcel's own status changes, the carrier's scans, courier-map updates (stops away), and the
+ * order's returns and refunds.
  */
 const timelineEntrySchema = z.object({
   at: isoDateTime,
-  kind: z.enum(["order", "tracking", "live", "return", "refund"]),
+  kind: z.enum(["order", "status", "tracking", "live", "return", "refund"]),
   /**
    * `order`: the order status (`ordered` when it was placed). `live`: `en_route`, `next_stop`,
    * `delivered` or `ended`. `return`: the return status. `refund`: `pending` or `issued`.
-   * `tracking`: null (see `status`).
+   * `status` and `tracking`: null (see `status`).
    */
   value: z.string().nullable(),
-  /** `tracking`: the scan's normalised status, when known. */
+  /** `status`: the parcel's new status. `tracking`: the scan's normalised status, when known. */
   status: parcelStatusSchema.nullable(),
   /** `tracking`: what the carrier wrote. `live`: the courier map's message, if any. */
   text: z.string().nullable(),

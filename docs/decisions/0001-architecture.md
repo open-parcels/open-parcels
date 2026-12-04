@@ -251,6 +251,10 @@ On top of that:
 
 - Polls every 30 s every parcel whose carrier offers a courier map while it is out for delivery,
   shows a map or has the courier on the road, until its status changes; no open map page needed.
+- Stops reading once a parcel has been out for delivery for 8 hours, counted from its newest
+  `status` timeline entry (each status change, and the first status, is kept there); full polls go
+  on, and a later status change back to out for delivery starts a fresh 8 hours. Quiet hours do
+  not pause it. Parcels already out for delivery when 0042 ran count from the upgrade.
 - Stops after 3 failed passes, until the next full poll.
 - Honours `Retry-After`, and never signs in again because of a network error.
 - Refreshes the parcel immediately when the session reports delivered or ended.
@@ -518,7 +522,10 @@ and `url`. On top of those:
 
 **Behind a reverse proxy** the sign-in throttle needs the real client address:
 `OPENPARCELS_TRUST_PROXY` lists the proxies (addresses or CIDR ranges) whose `X-Forwarded-For`
-is believed. Unset, nobody is trusted. The HA ingress listener never trusts a proxy.
+is believed. Unset, nobody is trusted. The HA ingress listener never trusts a proxy. The HA
+integration's sidebar proxy sends the browser's address (as Home Assistant resolved it) in
+`X-Forwarded-For`; it is believed once Home Assistant's address is in the list (owner's decision
+2026-12-04: the existing setting, no separate one for the sidebar).
 
 **The OpenAPI document** (`/api/v1/openapi.json`) is public on purpose: it describes the API's
 shape only, holds no data, and clients and code generators fetch it before they have a token.

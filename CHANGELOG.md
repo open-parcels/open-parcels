@@ -2,6 +2,20 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: live tracking stops after 8 hours out for delivery
+
+A parcel's status changes (and its first status) are now kept in its timeline, shown as "Status"
+lines on the parcel's page. Once a parcel has been out for delivery for 8 hours, counted from that
+entry, its courier map is no longer read; full polls go on, and a status change back to out for
+delivery starts a fresh 8 hours. Migration 0042 dates parcels already out for delivery from the
+upgrade.
+
+### Changed: real visitor addresses through the Home Assistant sidebar
+
+The integration's sidebar proxy (0.14.1) sends each browser's address in `X-Forwarded-For`. Add
+Home Assistant's address to `OPENPARCELS_TRUST_PROXY` so the login throttle and the log see each
+visitor instead of Home Assistant.
+
 ### Changed: live courier tracking every 30 s until the status changes
 
 A parcel out for delivery whose carrier offers a courier map is now read every 30 s from the start,

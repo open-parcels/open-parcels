@@ -207,6 +207,7 @@
     "noHistory": "Rien ne s’est encore passé.",
     "timeline": {
       "kinds": {
+        "status": "Statut",
         "order": "Commande",
         "tracking": "Transporteur",
         "live": "En direct",

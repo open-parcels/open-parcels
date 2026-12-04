@@ -207,6 +207,7 @@
     "noHistory": "Noch keine Ereignisse.",
     "timeline": {
       "kinds": {
+        "status": "Status",
         "order": "Bestellung",
         "tracking": "Paketdienst",
         "live": "Live",

@@ -6,6 +6,7 @@ import { type Direction, type Parcel, type ParcelStatus } from "../domain/parcel
 import { normaliseTrackingNumber } from "../engine/tracking-number.js";
 import { applyRetention, type RetentionPolicy, type RetentionResult } from "../engine/retention.js";
 import { deriveEvents, type EventView } from "../engine/rules.js";
+import { recordStatus } from "../engine/timeline.js";
 import { removeOrphanedAutoConnections } from "../engine/connections.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
 import { parcelEventPayload } from "../events/payload.js";
@@ -123,6 +124,7 @@ export class ParcelService {
       if (parcel === undefined) {
         throw new Error("Inserted parcel could not be read back.");
       }
+      await recordStatus(trx, this.clock, { parcelId: id, before: null, after: parcel.status });
       for (const event of deriveEvents(null, view(parcel))) {
         await appendEvent(trx, this.clock, {
           type: event.type,
@@ -159,6 +161,11 @@ export class ParcelService {
       if (after === undefined) {
         return;
       }
+      await recordStatus(trx, this.clock, {
+        parcelId: id,
+        before: before.status,
+        after: after.status,
+      });
       for (const event of deriveEvents(view(before), view(after))) {
         await appendEvent(trx, this.clock, {
           type: event.type,

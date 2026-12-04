@@ -212,6 +212,8 @@ function entryText(entry: TimelineEntry): string {
       return entry.value === "ordered"
         ? words.orderPlaced
         : words.order({ status: labelOf(t.orders.status, entry.value) });
+    case "status":
+      return entry.status === null ? "" : STATUS_LABELS[entry.status];
     case "tracking":
       return entry.text ?? (entry.status === "delivered" ? words.delivered : "");
     case "live":
@@ -234,7 +236,8 @@ function entryText(entry: TimelineEntry): string {
 
 /**
  * The parcel's whole story, newest on top (owner): the order's returns and refunds, the courier
- * map's updates (stops away), the carrier's scans, and the order at the bottom. The server sends
+ * map's updates (stops away), the parcel's status changes, the carrier's scans, and the order at
+ * the bottom. The server sends
  * it oldest first.
  */
 function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {

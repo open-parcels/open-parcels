@@ -208,6 +208,7 @@ export interface Messages {
     readonly noHistory: string;
     readonly timeline: {
       readonly kinds: {
+        readonly status: string;
         readonly order: string;
         readonly tracking: string;
         readonly live: string;

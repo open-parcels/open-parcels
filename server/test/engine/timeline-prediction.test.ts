@@ -64,7 +64,7 @@ async function detail(parcelId: string) {
 }
 
 describe("the parcel timeline", () => {
-  it("starts with the order, then scans, courier-map updates and refunds, oldest first", async () => {
+  it("starts with the order, then scans, courier-map updates and status changes, oldest first", async () => {
     const now = context.clock.now().getTime();
     const id = await parcel("FPTL0001");
     const order = crypto.randomUUID();
@@ -94,11 +94,15 @@ describe("the parcel timeline", () => {
     await scan(id, now - 3 * HOUR, "Out for delivery", "out_for_delivery");
 
     const { timeline } = await detail(id);
-    expect(timeline.map((entry) => [entry.kind, entry.value ?? entry.text])).toEqual([
+    expect(
+      timeline.map((entry) => [entry.kind, entry.value ?? entry.text ?? entry.status]),
+    ).toEqual([
       ["order", "ordered"],
       ["order", "shipped"],
       ["tracking", "Out for delivery"],
       ["live", "en_route"],
+      // The status the parcel was created with, dated when the server saw it.
+      ["status", "registered"],
     ]);
     expect(timeline[3]?.stops_away).toBe(2);
   });

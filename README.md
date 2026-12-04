@@ -61,7 +61,10 @@ scrypt-hashed and wins over the environment until **Reset to environment**; chan
 it logs every session out. Changing the reader password logs readers out. Home Assistant ingress
 counts as the admin. The Home Assistant integration's optional sidebar item (for set-ups without
 the HA app) signs Home Assistant admins in with the integration's API token; other Home Assistant
-users see the login page. API tokens keep their scopes: `read` reads, `write` or `admin` may change
+users see the login page. The sidebar passes each browser's address on in `X-Forwarded-For`; add
+Home Assistant's address to `OPENPARCELS_TRUST_PROXY` (with Tailscale, keep `127.0.0.1` in the list,
+for example `127.0.0.1,192.168.1.4`) so the login throttle sees each visitor, not Home Assistant.
+API tokens keep their scopes: `read` reads, `write` or `admin` may change
 things, and only `admin` manages tokens and server settings.
 
 **Without a login** (no `OPENPARCELS_PASSWORD`), the server answers parcels, orders and returns

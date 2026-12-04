@@ -19,6 +19,7 @@ import type { FetchResult, LiveTarget } from "../provider/api.js";
 import type { ParcelSnapshot, SnapshotEvent } from "../provider/snapshot.js";
 import { healState, mergeParcel, type Authority, type ParcelState } from "./merge.js";
 import { deriveEvents, type EventView } from "./rules.js";
+import { recordStatus } from "./timeline.js";
 import { utcSnapshot } from "./utc.js";
 import { normaliseTrackingNumber } from "./tracking-number.js";
 import {
@@ -451,6 +452,11 @@ export class Reconciler {
       .execute();
     const manual = parseStatus(row.manual_status);
     const derived = deriveEvents(eventView(before, manual), eventView(after, manual));
+    await recordStatus(trx, this.clock, {
+      parcelId,
+      before: eventView(before, manual).status,
+      after: eventView(after, manual).status,
+    });
     const parcel =
       derived.length === 0
         ? undefined
@@ -572,6 +578,11 @@ export class Reconciler {
       await writeOrderItems(trx, orderId, parcelId, snapshot);
     }
 
+    await recordStatus(trx, this.clock, {
+      parcelId,
+      before: before === null ? null : eventView(before, manual).status,
+      after: eventView(after, manual).status,
+    });
     const derived = archived
       ? []
       : deriveEvents(before === null ? null : eventView(before, manual), eventView(after, manual));
