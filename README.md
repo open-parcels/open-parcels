@@ -59,7 +59,9 @@ Two passwords, both optional settings (environment, or **Settings → Security**
 The admin password may also be changed in the UI (it needs the current one). It is then stored
 scrypt-hashed and wins over the environment until **Reset to environment**; changing or resetting
 it logs every session out. Changing the reader password logs readers out. Home Assistant ingress
-counts as the admin. API tokens keep their scopes: `read` reads, `write` or `admin` may change
+counts as the admin. The Home Assistant integration's optional sidebar item (for set-ups without
+the HA app) signs Home Assistant admins in with the integration's API token; other Home Assistant
+users see the login page. API tokens keep their scopes: `read` reads, `write` or `admin` may change
 things, and only `admin` manages tokens and server settings.
 
 **Without a login** (no `OPENPARCELS_PASSWORD`), the server answers parcels, orders and returns

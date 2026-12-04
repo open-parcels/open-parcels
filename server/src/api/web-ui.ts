@@ -11,6 +11,15 @@ const BASE_PLACEHOLDER = "%OPENPARCELS_BASE%";
 const TIME_ZONE_PLACEHOLDER = "%OPENPARCELS_TIMEZONE%";
 /** Home Assistant ingress prefixes look like `/api/hassio_ingress/<token>`. */
 const INGRESS_PATH = /^\/api\/hassio_ingress\/[\w-]{1,128}$/;
+/**
+ * The Open Parcels Home Assistant integration's own proxy (its optional sidebar item) serves the UI
+ * under `/api/open_parcels/ui/<config entry id>` and says so in this header. Any client could send
+ * it, so it is honoured on every listener but only in this exact shape: letters and digits after a
+ * fixed prefix. It changes nothing but the `<base href>` of the caller's own page (escaped as well),
+ * so a forged one can neither add markup nor reach anyone else's browser.
+ */
+const PROXY_BASE_HEADER = "x-open-parcels-base";
+const PROXY_PATH = /^\/api\/open_parcels\/ui\/[A-Za-z0-9]{1,64}$/;
 
 /**
  * The page may load code, styles and fonts only from this server and talk only to it. Map tiles
@@ -63,21 +72,32 @@ export function isServerPath(url: string): boolean {
   );
 }
 
-/** The base path the UI is served under: `/`, or the ingress prefix followed by `/`. */
+/**
+ * The base path the UI is served under: `/`, or the ingress or integration proxy prefix followed
+ * by `/`.
+ */
 function basePath(request: FastifyRequest, trustIngressPath: boolean): string {
-  const header = request.headers["x-ingress-path"];
-  if (trustIngressPath && typeof header === "string" && INGRESS_PATH.test(header)) {
-    return `${header}/`;
+  const ingress = request.headers["x-ingress-path"];
+  if (trustIngressPath && typeof ingress === "string" && INGRESS_PATH.test(ingress)) {
+    return `${ingress}/`;
+  }
+  const proxy = request.headers[PROXY_BASE_HEADER];
+  if (typeof proxy === "string" && PROXY_PATH.test(proxy)) {
+    return `${proxy}/`;
   }
   return "/";
 }
 
 function sendIndex(reply: FastifyReply, template: string, base: string): FastifyReply {
-  return reply
-    .code(200)
-    .type("text/html; charset=utf-8")
-    .headers(PAGE_HEADERS)
-    .send(template.replaceAll(BASE_PLACEHOLDER, escapeHtml(base)));
+  return (
+    reply
+      .code(200)
+      .type("text/html; charset=utf-8")
+      .headers(PAGE_HEADERS)
+      // The page differs by this header: no cache in between may hand one variant to everyone.
+      .header("vary", PROXY_BASE_HEADER)
+      .send(template.replaceAll(BASE_PLACEHOLDER, escapeHtml(base)))
+  );
 }
 
 /**

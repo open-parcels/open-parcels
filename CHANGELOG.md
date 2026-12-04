@@ -2,6 +2,13 @@
 
 ## Unreleased (2.0.1-dev)
 
+### New: the web UI in Home Assistant's sidebar without the HA app
+
+The Home Assistant integration (0.14.0) can show the web UI as a sidebar item and passes it through
+Home Assistant, so it works remotely too while the server stays on the LAN. The server takes that
+proxy's base path from the `X-Open-Parcels-Base` header, accepted only in the shape
+`/api/open_parcels/ui/<entry id>`.
+
 ### Fixed: times in browsers that hide their time zone
 
 LibreWolf and others report UTC to every page, so all times in the web UI were an hour or two early.

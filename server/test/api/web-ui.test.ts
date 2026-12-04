@@ -98,6 +98,32 @@ describe("web UI serving", () => {
     expect(viaIngress.body).toContain(`<base href="${ingressPath}/">`);
   });
 
+  it("uses the Home Assistant integration's proxy path in its exact shape only", async () => {
+    const app = await ctx.app({ webDir });
+    const proxyPath = "/api/open_parcels/ui/01JABCDEF0123456789XYZ";
+    const proxied = await app.inject({
+      url: "/",
+      headers: { ...HTML, "x-open-parcels-base": proxyPath },
+    });
+    expect(proxied.body).toContain(`<base href="${proxyPath}/">`);
+    expect(proxied.headers.vary).toContain("x-open-parcels-base");
+
+    for (const forged of [
+      '/api/open_parcels/ui/abc"><script>alert(1)</script>',
+      "/api/open_parcels/ui/abc/../../evil",
+      "//evil.example/api/open_parcels/ui/abc",
+      "/api/open_parcels/ui/",
+      "/elsewhere",
+    ]) {
+      const response = await app.inject({
+        url: "/",
+        headers: { ...HTML, "x-open-parcels-base": forged },
+      });
+      expect(response.body).toContain('<base href="/">');
+      expect(response.body).not.toContain("<script>");
+    }
+  });
+
   it("runs API-only without a build", async () => {
     const app = await ctx.app({ webDir: path.join(webDir, "missing") });
     const response = await app.inject({ url: "/", headers: HTML });
