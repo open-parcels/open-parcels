@@ -1,0 +1,134 @@
+import { createHash, randomBytes } from "node:crypto";
+import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+import type { FetchLike } from "../net/guarded-fetch.js";
+import { loadTheme, type Theme } from "../themes/loader.js";
+import { parseRepositoryUrl, rawFileUrl, type Repository } from "./forge.js";
+import { REGISTRY_KEYS, INSTALL_KINDS } from "./registry.js";
+import { getBytes } from "./remote.js";
+import { parsePublicKey, verifySshSignature } from "./sshsig.js";
+import type { ThemeCatalog } from "./themes.js";
+
+/**
+ * Packages (decision record 0006): a repository's `open-parcels-package.json` lists its items
+ * (providers, themes, consumers, any number of each) with the SHA-256 of every file each one
+ * takes, and `open-parcels-package.json.sig` is its SSH signature by the registry key (namespace
+ * `open-parcels-package`). An item of the official repository installs as verified only when the
+ * signature and every hash match. Deploy 1 installs themes this way; providers follow.
+ */
+
+export const PACKAGE_FILE = "open-parcels-package.json";
+const PACKAGE_NAMESPACE = "open-parcels-package";
+/** The official providers repository: its signed package is the official tier. */
+export const OFFICIAL_REPOSITORY = parseRepositoryUrl(
+  "https://github.com/open-parcels/open-parcels-providers",
+).url;
+
+const PACKAGE_CAP = 2_000_000;
+const FILE_CAP = 1_000_000;
+
+const fileName = z
+  .string()
+  .regex(/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)*$/)
+  .refine((name) => !name.split("/").some((part) => part === ".." || part === "."));
+
+const itemSchema = z.strictObject({
+  kind: z.enum(INSTALL_KINDS),
+  id: z.string().regex(/^[a-z0-9_]{2,40}$/),
+  folder: z.string().regex(/^[a-z0-9][a-z0-9_/-]{0,120}$/),
+  files: z.record(fileName, z.string().regex(/^[0-9a-f]{64}$/)),
+});
+export type PackageItem = z.infer<typeof itemSchema>;
+
+const packageSchema = z.strictObject({
+  schema: z.literal(1),
+  package: z.string().regex(/^[a-z0-9_-]{2,40}$/),
+  name: z.string().min(1).max(100),
+  version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  items: z.array(itemSchema),
+});
+export type PackageManifest = z.infer<typeof packageSchema>;
+
+export class PackageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PackageError";
+  }
+}
+
+/** The package manifest, when `signature` is the registry key's over exactly these bytes. */
+export function verifyPackage(
+  body: Buffer,
+  signature: string,
+  keys: readonly string[] = REGISTRY_KEYS,
+): PackageManifest {
+  if (!verifySshSignature(body, signature, PACKAGE_NAMESPACE, keys.map(parsePublicKey))) {
+    throw new PackageError("the package manifest is not signed by a known key");
+  }
+  const parsed = packageSchema.safeParse(JSON.parse(body.toString("utf8")));
+  if (!parsed.success) throw new PackageError("the package manifest is not valid");
+  return parsed.data;
+}
+
+/** The signed package manifest of a repository at a commit. */
+export async function fetchPackage(
+  fetch: FetchLike,
+  repo: Repository,
+  commit: string,
+  keys?: readonly string[],
+): Promise<PackageManifest> {
+  const body = await getBytes(fetch, rawFileUrl(repo, commit, PACKAGE_FILE), PACKAGE_CAP);
+  const signature = await getBytes(fetch, rawFileUrl(repo, commit, `${PACKAGE_FILE}.sig`), 10_000);
+  return verifyPackage(body, signature.toString("utf8"), keys);
+}
+
+/** Downloads every file of a package item at a commit. */
+export async function fetchItemFiles(
+  fetch: FetchLike,
+  repo: Repository,
+  commit: string,
+  item: PackageItem,
+): Promise<ReadonlyMap<string, Buffer>> {
+  const files = new Map<string, Buffer>();
+  for (const name of Object.keys(item.files)) {
+    const url = rawFileUrl(repo, commit, `${item.folder}/${name}`);
+    files.set(name, await getBytes(fetch, url, FILE_CAP));
+  }
+  return files;
+}
+
+/**
+ * Installs a theme item of a verified package: every file must match its hash, the theme loader's
+ * checks must pass, then the folder replaces `<data>/installs/themes/<id>/`. Returns the theme.
+ */
+export function placePackageTheme(
+  themes: ThemeCatalog,
+  item: PackageItem,
+  files: ReadonlyMap<string, Buffer>,
+): Theme {
+  if (item.kind !== "theme") throw new PackageError(`${item.id} is no theme`);
+  for (const [name, hash] of Object.entries(item.files)) {
+    const body = files.get(name);
+    if (body === undefined || createHash("sha256").update(body).digest("hex") !== hash) {
+      throw new PackageError(`${item.id}: ${name} does not match the signed package`);
+    }
+  }
+  const root = themes.installDir;
+  const staging = path.join(root, `.staging-${randomBytes(6).toString("hex")}`);
+  try {
+    for (const name of Object.keys(item.files)) {
+      const target = path.join(staging, name);
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, files.get(name) ?? Buffer.alloc(0));
+    }
+    const theme = loadTheme(staging, themes.defaultTheme);
+    if (theme.id !== item.id) throw new PackageError(`${item.folder} is theme ${theme.id}`);
+    const target = path.join(root, item.id);
+    rmSync(target, { recursive: true, force: true });
+    renameSync(staging, target);
+    return theme;
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+}

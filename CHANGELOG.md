@@ -2,6 +2,15 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: carrier themes are verified installs in the data folder
+
+The carrier themes are no longer built into the image. On the first start of this version they
+are installed once from the image's starter copy into `<data>/installs/themes/` (no network
+needed) and from then on update from the official providers repository like any verified install;
+each file is checked against the repository's signed package manifest. Uninstalling one on the
+Providers page now keeps it away: `<data>/installs/starter.json` records what was seeded. Theme ids
+are unchanged, so a theme picked in a browser stays picked (decision record 0006).
+
 ### Changed: live tracking stops after 8 hours out for delivery
 
 A parcel's status changes (and its first status) are now kept in its timeline, shown as "Status"

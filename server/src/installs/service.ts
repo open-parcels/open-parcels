@@ -30,6 +30,22 @@ import {
   type RegistryState,
 } from "./registry.js";
 import { getBytes, getJson } from "./remote.js";
+import {
+  fetchItemFiles,
+  fetchPackage,
+  OFFICIAL_REPOSITORY,
+  PackageError,
+  placePackageTheme,
+  type PackageManifest,
+} from "./package.js";
+import {
+  placeStarterTheme,
+  readSeeded,
+  readStarterCopy,
+  seedKey,
+  writeSeeded,
+  type StarterCopy,
+} from "./starter.js";
 import type { ThemeCatalog } from "./themes.js";
 
 /**
@@ -106,6 +122,8 @@ export interface InstallDeps {
   readonly logger: Logger;
   /** Built-in ids per kind, which installs may not take. */
   readonly builtinIds: (kind: InstallKind) => ReadonlySet<string>;
+  /** The image's starter copy (`server/starter/`, decision record 0006). */
+  readonly starterDir: string;
 }
 
 export class InstallService {
@@ -157,8 +175,12 @@ export class InstallService {
     return this.#waiting.get(`${kind}/${id}`) ?? null;
   }
 
-  /** Runs the installed providers and consumers; one that fails stays off and is logged. */
+  /**
+   * Seeds the starter copy, then runs the installed providers and consumers; one that fails stays
+   * off and is logged.
+   */
   async start(): Promise<void> {
+    await this.seedStarter();
     for (const { kind, id, blocked: reason } of await this.list()) {
       if (kind === "theme" || reason !== null) continue;
       try {
@@ -239,6 +261,7 @@ export class InstallService {
     unattended?: boolean;
   }): Promise<InstalledRecord> {
     const offer = await this.check(input.url, input.ref);
+    if (offer.repository === OFFICIAL_REPOSITORY) return this.installOfficial(offer, input);
     const item = offer.items.find((entry) => entry.kind === input.kind && entry.id === input.id);
     if (item === undefined) {
       throw new InstallError(
@@ -268,6 +291,17 @@ export class InstallService {
 
   /** Stores an install (or its new version) and offers it. */
   private async record(item: NewRecord): Promise<InstalledRecord> {
+    await this.store(item);
+    this.deps.themes.reload();
+    const record = (await this.list()).find(
+      (entry) => entry.kind === item.kind && entry.id === item.id,
+    );
+    if (record === undefined) throw new Error("the install was not recorded");
+    return record;
+  }
+
+  /** Stores an install (or its new version); the caller reloads the themes. */
+  private async store(item: NewRecord): Promise<void> {
     const now = this.deps.clock.now().toISOString();
     const existing = await this.deps.db
       .selectFrom("installs")
@@ -293,12 +327,6 @@ export class InstallService {
       .onConflict((conflict) => conflict.columns(["kind", "id"]).doUpdateSet(row))
       .execute();
     this.#waiting.delete(`${item.kind}/${item.id}`);
-    this.deps.themes.reload();
-    const record = (await this.list()).find(
-      (entry) => entry.kind === item.kind && entry.id === item.id,
-    );
-    if (record === undefined) throw new Error("the install was not recorded");
-    return record;
   }
 
   /** Downloads a provider's or consumer's manifest and code and runs it; its code's SHA-256. */
@@ -515,9 +543,11 @@ export class InstallService {
   async updateAll(): Promise<readonly { id: string; error: string | null }[]> {
     if (!this.deps.remote) return [];
     await this.enforceBlocklist();
-    const results: { id: string; error: string | null }[] = [];
-    for (const record of await this.list()) {
-      if (!record.autoUpdate || record.repository === UPLOADED) continue;
+    const records = (await this.list()).filter((record) => record.autoUpdate);
+    const official = records.filter((record) => record.repository === OFFICIAL_REPOSITORY);
+    const results = [...(await this.updateOfficial(official))];
+    for (const record of records) {
+      if (record.repository === UPLOADED || record.repository === OFFICIAL_REPOSITORY) continue;
       try {
         const newest = await this.newestVersion(record);
         if (newest === null || newest.commit === record.commit) continue;
@@ -540,5 +570,142 @@ export class InstallService {
       }
     }
     return results;
+  }
+
+  /**
+   * The official repository (decision record 0006): an item installs as verified only when the
+   * signed package at that commit lists it and every file matches its hash. Themes only for now;
+   * its providers move in deploy 2.
+   */
+  private async installOfficial(
+    offer: Offer,
+    input: { kind: InstallKind; id: string },
+  ): Promise<InstalledRecord> {
+    const repo = this.repository(offer.repository);
+    try {
+      const manifest = await fetchPackage(this.deps.fetch, repo, offer.commit);
+      const item = manifest.items.find(
+        (entry) => entry.kind === input.kind && entry.id === input.id,
+      );
+      if (item?.kind !== "theme") {
+        throw new InstallError("not_verified", "The signed package lists no such theme.");
+      }
+      const files = await fetchItemFiles(this.deps.fetch, repo, offer.commit, item);
+      const theme = placePackageTheme(this.deps.themes, item, files);
+      const { version, commit } = offer;
+      const origin = {
+        tier: "verified",
+        repository: offer.repository,
+        folder: item.folder,
+      } as const;
+      return await this.record({
+        kind: "theme",
+        id: item.id,
+        name: theme.name,
+        ...origin,
+        version,
+        commit,
+      });
+    } catch (error) {
+      if (error instanceof PackageError) throw new InstallError("not_verified", error.message);
+      throw error;
+    }
+  }
+
+  /**
+   * Auto-update of the official repository's installs: one read of its newest release tag and
+   * signed package for all of them, then the files of each item that changed.
+   */
+  private async updateOfficial(
+    records: readonly InstalledRecord[],
+  ): Promise<{ id: string; error: string | null }[]> {
+    if (records.length === 0) return [];
+    const repo = this.repository(OFFICIAL_REPOSITORY);
+    let tag: { name: string; commit: string } | undefined;
+    let manifest: PackageManifest;
+    try {
+      tag = (await releaseTags(this.deps.fetch, repo))[0];
+      if (tag === undefined || records.every((record) => record.commit === tag?.commit)) return [];
+      manifest = await fetchPackage(this.deps.fetch, repo, tag.commit);
+    } catch (error) {
+      return records.map(({ id }) => ({ id, error: (error as Error).message }));
+    }
+    const results: { id: string; error: string | null }[] = [];
+    for (const record of records) {
+      if (record.commit === tag.commit) continue;
+      const item = manifest.items.find(
+        (entry) => entry.kind === record.kind && entry.id === record.id,
+      );
+      if (item?.kind !== "theme") {
+        results.push({ id: record.id, error: "the signed package no longer lists it" });
+        continue;
+      }
+      try {
+        const files = await fetchItemFiles(this.deps.fetch, repo, tag.commit, item);
+        const theme = placePackageTheme(this.deps.themes, item, files);
+        const { name: version, commit } = tag;
+        const { kind, id, tier, repository } = record;
+        const { folder } = item;
+        await this.store({ kind, id, name: theme.name, tier, repository, folder, version, commit });
+        results.push({ id: record.id, error: null });
+      } catch (error) {
+        results.push({ id: record.id, error: (error as Error).message });
+      }
+    }
+    this.deps.themes.reload();
+    return results;
+  }
+
+  /**
+   * Installs the starter copy's items not seeded yet (decision record 0006), from the image's
+   * files, without network. An item that fails stays unseeded and is tried again next start.
+   */
+  private async seedStarter(): Promise<void> {
+    let copy: StarterCopy | null;
+    try {
+      copy = readStarterCopy(this.deps.starterDir);
+    } catch (error) {
+      this.deps.logger.warn({ error: (error as Error).message }, "The starter copy is unusable.");
+      return;
+    }
+    if (copy === null) return;
+    const dir = path.dirname(this.deps.themes.installDir);
+    const seeded = readSeeded(dir);
+    const installed = new Set((await this.list()).map(seedKey));
+    let added = 0;
+    for (const item of copy.manifest.items) {
+      const key = seedKey(item);
+      // Providers and consumers join the starter copy in deploy 2.
+      if (seeded.has(key) || item.kind !== "theme") continue;
+      if (!installed.has(key)) {
+        try {
+          const theme = placeStarterTheme(this.deps.themes, copy, item);
+          const { version, commit } = copy;
+          const origin = { tier: "verified", repository: OFFICIAL_REPOSITORY } as const;
+          await this.store({
+            kind: "theme",
+            id: item.id,
+            name: theme.name,
+            ...origin,
+            folder: item.folder,
+            version,
+            commit,
+          });
+          added += 1;
+        } catch (error) {
+          this.deps.logger.warn(
+            { install: item.id, error: (error as Error).message },
+            "A starter item could not be installed.",
+          );
+          continue;
+        }
+      }
+      seeded.add(key);
+    }
+    writeSeeded(dir, seeded);
+    if (added > 0) {
+      this.deps.themes.reload();
+      this.deps.logger.info({ added, version: copy.version }, "Installed the starter copy.");
+    }
   }
 }

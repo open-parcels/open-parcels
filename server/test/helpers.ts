@@ -71,6 +71,8 @@ export interface TestOptions {
   readonly env?: Readonly<Record<string, string>>;
   /** An existing data folder, e.g. one holding an older database; removed on close. */
   readonly dataDir?: string;
+  /** The starter copy to seed (decision record 0006); none by default. */
+  readonly starterDir?: string;
 }
 
 export async function createTestContext(options: TestOptions = {}): Promise<TestContext> {
@@ -100,6 +102,7 @@ export async function createTestContext(options: TestOptions = {}): Promise<Test
       ? {}
       : { mailClientFactory: options.mailClientFactory }),
     ...(options.sandboxFiles === undefined ? {} : { sandboxFiles: options.sandboxFiles }),
+    starterDir: options.starterDir ?? path.join(dataDir, "no-starter"),
     ...(options.mailInterpreter === undefined ? {} : { mailInterpreter: options.mailInterpreter }),
   });
   // As `main` does before it listens.

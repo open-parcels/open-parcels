@@ -73,10 +73,12 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
 - **`default`:** the web UI's own look. Its manifest holds the same values as the stylesheet, and a
   test keeps both equal; the stylesheet paints the page before the theme list arrives.
 - **`paper`:** an example with one light variant, its own font stack, radius, spacing and logo.
-- **Carrier themes** (`server/theme-library/`, laid out by `npm run providers` from the providers
-  release): one per carrier, after its website. They come with the server and are in the theme menu while a
-  connection of that carrier is switched on, so the menu stays short. Each is written by hand in
-  the providers repository's `themes/<id>/` (stylesheet, tokens and its own drawings).
+- **Carrier themes** (`carrier_<provider id>`): one per carrier, after its website, written by
+  hand in the providers repository's `themes/<id>/` (stylesheet, tokens and its own drawings).
+  They are not built in: they are verified installs of the official repository in
+  `<data>/installs/themes/`, seeded once from the image's starter copy and updated from the
+  repository's signed package ([decision 0006](decisions/0006-starter-installs.md)). The theme
+  menu offers one while a connection of that carrier is switched on, so the menu stays short.
 - `GET /api/v1/themes` lists the loaded themes (public, like the web UI's files) with complete
   token sets; the web UI puts the chosen variant's tokens on the root element.
 

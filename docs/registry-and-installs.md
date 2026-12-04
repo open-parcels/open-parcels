@@ -37,6 +37,13 @@ record [0002](decisions/0002-providers.md) §2.6, §2.8, §2.10 and §4 A–D. C
 - **Themes install for real:** the manifest and its bundled files at the pinned commit go to a
   staging folder, are checked by the theme loader, then replace `<data>/installs/themes/<id>/`.
   `GET /api/v1/themes` lists them after the built-in ones.
+- **The official repository** (`open-parcels/open-parcels-providers`) is verified by its signed
+  package manifest instead of the registry: an item installs only when
+  `open-parcels-package.json.sig` (registry key, namespace `open-parcels-package`) and every
+  file's SHA-256 match. Its carrier themes are seeded once from the image's starter copy and
+  recorded in `<data>/installs/starter.json`; an uninstalled one never comes back
+  ([decision 0006](decisions/0006-starter-installs.md)). Auto-update reads its newest release tag
+  and signed package once for all of its installs.
 - **Code providers and consumers are refused** with `needs_bundles`: the server cannot load
   installed code until bundles and the per-tier sandbox exist
   ([`official-providers-repo.md`](official-providers-repo.md)). The check still shows them with
@@ -64,9 +71,9 @@ record [0002](decisions/0002-providers.md) §2.6, §2.8, §2.10 and §4 A–D. C
 ### Why the official providers repo has no `open-parcels-provider` topic
 
 The topic is the community channel: everything it finds is shown as "Community · unreviewed",
-yellow, with a warning. The official providers are the built-in tier, shipped in every image
-and pinned by digest, so listing them there would label reviewed code as unreviewed and offer to
-install copies of providers that are already built in (refused as `reserved` anyway). Verified
+yellow, with a warning. The official providers are built in (their themes are verified
+installs from the signed package), so listing them there would label reviewed code as unreviewed
+and offer to install copies of what the server already has (refused as `reserved` anyway). Verified
 third-party items are reached through the registry, not the topic. So the topic stays off
 `open-parcels/open-parcels-providers` (and off the registry repository).
 

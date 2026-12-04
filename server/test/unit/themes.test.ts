@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { loadBuiltInThemes, loadThemeLibrary } from "../../src/builtin-themes.js";
+import { loadBuiltInThemes, STARTER_DIR } from "../../src/builtin-themes.js";
+import { readStarterCopy } from "../../src/installs/starter.js";
 import { loadTheme, loadThemeRepo, type Theme } from "../../src/themes/loader.js";
 
 const STYLES = readFileSync(new URL("../../../web/src/styles/tokens.css", import.meta.url), "utf8");
@@ -35,10 +36,13 @@ describe("the built-in themes", () => {
     expect(paper?.files.get("logo.svg")?.contentType).toBe("image/svg+xml");
   });
 
-  it("load every carrier's theme", () => {
-    const { themes, rejected } = loadThemeLibrary(builtIn());
-    expect(rejected).toEqual([]);
-    expect(themes.length).toBeGreaterThan(80);
+  it("loads every carrier theme of the starter copy", () => {
+    const copy = readStarterCopy(STARTER_DIR);
+    const items = copy?.manifest.items.filter((item) => item.kind === "theme") ?? [];
+    expect(items.length).toBeGreaterThan(80);
+    for (const item of items) {
+      expect(loadTheme(path.join(STARTER_DIR, item.folder), builtIn()).id).toBe(item.id);
+    }
   });
 
   it("has a default theme equal to the web UI's stylesheet", () => {

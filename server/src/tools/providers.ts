@@ -8,7 +8,11 @@
  *   providers/<name>/          -> server/src/carriers/<name>/        (code, manifest, email rules)
  *   providers/<name>/test/     -> server/test/carriers/<name>/       (its tests)
  *   providers/<name>/fixtures/ -> server/test/fixtures/<kind>/<name>/ (made-up fixtures)
- *   themes/<name>/             -> server/theme-library/<id>/          (themes to choose from)
+ *   open-parcels-package.json(.sig) and the files of the items it lists
+ *                              -> server/starter/                    (the starter copy)
+ * The themes are not built in: the image keeps them as a starter copy, installed once into the
+ * data folder as verified installs that update from the repository (decision record 0006).
+ * `server/starter/open-parcels-starter.json` names the repository, version and commit they are of.
  * These paths are git-ignored: the providers repo is the only source. `npm ci` runs this
  * (root `postinstall`); `OPENPARCELS_PROVIDERS_DIR=<checkout>` lays out a local checkout of the
  * providers repo instead, to work on providers against this server.
@@ -29,11 +33,16 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { gunzipSync } from "node:zlib";
 
 /** Server folders that stay in this repo: the demo providers (made-up data, used by tests). */
 const KEPT_CARRIERS = new Set(["demo", "demo_shop"]);
-/** Themes that come with the server but are only offered once installed (`builtin-themes.ts`). */
-const LIBRARY = "theme-library";
+/** The starter copy: installed once into the data folder (`installs/starter.ts`). */
+const STARTER = "starter";
+/** The signed package manifest of the providers repository (`installs/package.ts`). */
+const PACKAGE = "open-parcels-package.json";
+const ORIGIN = "open-parcels-starter.json";
+const REPOSITORY = "https://github.com/open-parcels/open-parcels-providers";
 const STAMP = ".providers-release";
 
 interface Pin {
@@ -55,10 +64,10 @@ function readPin(serverDir: string): Pin {
   return { version: pin.version, sha256: pin.sha256 };
 }
 
-function readEntries(root: string, kind: "providers" | "themes" = "providers"): readonly Entry[] {
+function readEntries(root: string): readonly Entry[] {
   const raw: unknown = JSON.parse(readFileSync(path.join(root, "open-parcels-repo.json"), "utf8"));
-  const listed = (raw as Record<string, unknown>)[kind] ?? (kind === "themes" ? [] : undefined);
-  if (!Array.isArray(listed)) throw new Error(`the repo manifest lists no ${kind}`);
+  const listed = (raw as { providers?: unknown }).providers;
+  if (!Array.isArray(listed)) throw new Error("the repo manifest lists no providers");
   return listed.map((entry: unknown) => {
     const { id, folder } = entry as Partial<Entry>;
     if (typeof id !== "string" || !/^[a-z0-9_]{2,40}$/.test(id)) {
@@ -83,29 +92,54 @@ function clean(serverDir: string): void {
     if (entry.isDirectory()) rmSync(path.join(tests, entry.name), { recursive: true });
   }
   rmSync(path.join(serverDir, "test", "fixtures"), { recursive: true, force: true });
-  rmSync(path.join(serverDir, LIBRARY), { recursive: true, force: true });
+  rmSync(path.join(serverDir, STARTER), { recursive: true, force: true });
 }
 
-/** The release's themes, one folder per id, with a repo manifest of their own. */
-function layOutThemes(serverDir: string, root: string): void {
-  const themes = readEntries(root, "themes");
-  const library = path.join(serverDir, LIBRARY);
-  mkdirSync(library, { recursive: true });
-  for (const { id, folder } of themes) {
-    // Everything but the notes on the carrier's look.
-    cpSync(path.join(root, folder), path.join(library, id), {
-      recursive: true,
-      filter: (file) => !file.endsWith(".md"),
-    });
+/** What the starter copy is: the repository, version and commit it was taken from. */
+interface StarterOrigin {
+  readonly repository: string;
+  readonly version: string;
+  readonly commit: string;
+}
+
+/** The signed package manifest's items: kind, id, folder and the files it takes. */
+function packageItems(root: string): readonly (Entry & { readonly files: readonly string[] })[] {
+  const raw: unknown = JSON.parse(readFileSync(path.join(root, PACKAGE), "utf8"));
+  const items = (raw as { items?: unknown }).items;
+  if (!Array.isArray(items)) throw new Error(`${PACKAGE} lists no items`);
+  return items.map((item: unknown) => {
+    const { id, folder, files } = item as { id?: unknown; folder?: unknown; files?: unknown };
+    const names = typeof files === "object" && files !== null ? Object.keys(files) : [];
+    const bad = (name: string) => name.split("/").some((part) => part === ".." || part === "");
+    if (typeof id !== "string" || typeof folder !== "string" || bad(folder) || names.some(bad)) {
+      throw new Error(`${PACKAGE} has a bad item`);
+    }
+    return { id, folder, files: names };
+  });
+}
+
+/**
+ * The starter copy: the signed package manifest and the files of every item it lists, at the
+ * same paths as in the repository, and where they come from. Nothing else of a theme's folder.
+ */
+function layOutStarter(serverDir: string, root: string, origin: StarterOrigin): number {
+  const starter = path.join(serverDir, STARTER);
+  mkdirSync(starter, { recursive: true });
+  for (const file of [PACKAGE, `${PACKAGE}.sig`]) {
+    cpSync(path.join(root, file), path.join(starter, file));
   }
-  const listed = themes.map(({ id }) => ({ id, folder: id }));
-  writeFileSync(
-    path.join(library, "open-parcels-repo.json"),
-    `${JSON.stringify({ schema: 1, themes: listed }, null, 2)}\n`,
-  );
+  const items = packageItems(root);
+  for (const { folder, files } of items) {
+    for (const file of files) {
+      mkdirSync(path.dirname(path.join(starter, folder, file)), { recursive: true });
+      cpSync(path.join(root, folder, file), path.join(starter, folder, file));
+    }
+  }
+  writeFileSync(path.join(starter, ORIGIN), `${JSON.stringify(origin, null, 2)}\n`);
+  return items.length;
 }
 
-function layOut(serverDir: string, root: string, stamp: string): number {
+function layOut(serverDir: string, root: string, stamp: string, origin: StarterOrigin): number {
   const entries = readEntries(root);
   clean(serverDir);
   for (const { folder } of entries) {
@@ -133,7 +167,7 @@ function layOut(serverDir: string, root: string, stamp: string): number {
       });
     }
   }
-  layOutThemes(serverDir, root);
+  layOutStarter(serverDir, root, origin);
   const carriers = path.join(serverDir, "src", "carriers");
   cpSync(path.join(root, "open-parcels-repo.json"), path.join(carriers, "open-parcels-repo.json"));
   writeFileSync(path.join(carriers, STAMP), `${stamp}\n`);
@@ -146,6 +180,19 @@ function complete(carriers: string): boolean {
   return readEntries(carriers).every(({ folder }) =>
     existsSync(path.join(carriers, path.basename(folder), "open-parcels-provider.json")),
   );
+}
+
+/** The commit `git archive` wrote into the tarball's first (pax global) header. */
+function tarCommit(tarball: string): string {
+  const header = gunzipSync(readFileSync(tarball)).subarray(0, 1024).toString("latin1");
+  const commit = /comment=([0-9a-f]{40})\n/u.exec(header)?.[1];
+  if (commit === undefined) throw new Error(`${path.basename(tarball)} names no commit`);
+  return commit;
+}
+
+/** The commit of a local checkout (`OPENPARCELS_PROVIDERS_DIR`). */
+function checkoutCommit(root: string): string {
+  return execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 }
 
 function fromRelease(serverDir: string): string {
@@ -161,14 +208,15 @@ function fromRelease(serverDir: string): string {
     existsSync(stampFile) &&
     readFileSync(stampFile, "utf8").trim() === stamp &&
     complete(path.join(serverDir, "src", "carriers")) &&
-    existsSync(path.join(serverDir, LIBRARY, "open-parcels-repo.json"))
+    existsSync(path.join(serverDir, STARTER, ORIGIN))
   ) {
     return `providers ${pin.version} already laid out`;
   }
   const temp = mkdtempSync(path.join(tmpdir(), "open-parcels-providers-"));
   try {
     execFileSync("tar", ["-xzf", tarball, "-C", temp]);
-    const count = layOut(serverDir, path.join(temp, "open-parcels-providers"), stamp);
+    const origin = { repository: REPOSITORY, version: pin.version, commit: tarCommit(tarball) };
+    const count = layOut(serverDir, path.join(temp, "open-parcels-providers"), stamp, origin);
     return `laid out ${String(count)} providers from open-parcels-providers ${pin.version}`;
   } finally {
     rmSync(temp, { recursive: true, force: true });
@@ -180,7 +228,8 @@ function main(): void {
   const local = process.env["OPENPARCELS_PROVIDERS_DIR"];
   if (local !== undefined && local !== "") {
     const root = path.resolve(local);
-    const count = layOut(serverDir, root, `dir ${root}`);
+    const origin = { repository: REPOSITORY, version: "local", commit: checkoutCommit(root) };
+    const count = layOut(serverDir, root, `dir ${root}`, origin);
     process.stdout.write(`laid out ${String(count)} providers from ${root}\n`);
     return;
   }

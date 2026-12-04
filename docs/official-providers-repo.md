@@ -67,6 +67,11 @@ with a kit of their own ([`provider-kit.md`](provider-kit.md)); the official one
 image either way, so building them would add a step and a second gate and change nothing for users.
 What follows is kept as the record of that plan.
 
+**Reversed 2026-12-04 (owner, [decision 0006](decisions/0006-starter-installs.md)):** the
+providers repository builds and gates bundles per release, and the official items leave the image
+for verified installs in the data folder. Deploy 1 moved the carrier themes (signed
+`open-parcels-package.json`, starter copy in `server/starter/`); the providers follow in deploy 2.
+
 ## Preconditions left for bundles (in this order)
 
 1. **Providers import only the provider API.** Done for the code (ESLint); their tests still reach

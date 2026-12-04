@@ -216,29 +216,6 @@ describe("the Providers page's routes", () => {
     expect(verified.json<{ items: unknown[] }>().items).toEqual([]);
   });
 
-  it("offers a carrier's theme while a connection of it is switched on", async () => {
-    const themes = async () =>
-      (await call("GET", "/api/v1/themes")).json<{ id: string }[]>().map((theme) => theme.id);
-    expect(await themes()).toEqual(["default", "paper"]);
-    const now = context.clock.now().toISOString();
-    await context.services.db
-      .insertInto("connections")
-      .values({
-        id: "c1",
-        provider: "dhl",
-        kind: "tracking",
-        label: "DHL",
-        config: "{}",
-        state: "ok",
-        created_at: now,
-        updated_at: now,
-      })
-      .execute();
-    expect(await themes()).toEqual(["default", "paper", "carrier_dhl"]);
-    await context.services.db.updateTable("connections").set({ state: "disabled" }).execute();
-    expect(await themes()).toEqual(["default", "paper"]);
-  });
-
   it("is admin-only for changes", async () => {
     const response = await app.inject({
       method: "POST",

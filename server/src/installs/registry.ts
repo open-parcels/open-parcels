@@ -12,7 +12,7 @@ import { parsePublicKey, verifySshSignature } from "./sshsig.js";
 
 export const REGISTRY_NAMESPACE = "open-parcels-registry";
 /** The keys allowed to sign the index; a new key ships with a server release. */
-const REGISTRY_KEYS = [
+export const REGISTRY_KEYS = [
   "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILfOsbwFZ9K1jJUo11LH2+fqyjz77Zr8Xh/LIM5QOXQZ open-parcels-registry-1",
 ];
 /** Fetched again after this long; a failed fetch keeps the last good index. */
