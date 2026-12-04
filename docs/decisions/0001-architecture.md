@@ -249,8 +249,8 @@ On top of that:
 
 #### Live tracker
 
-- Polls every 30 s while a map session is open.
-- Probes every 5 min for out-for-delivery parcels that have no map yet.
+- Polls every 30 s every parcel whose carrier offers a courier map while it is out for delivery,
+  shows a map or has the courier on the road, until its status changes; no open map page needed.
 - Stops after 3 failed passes, until the next full poll.
 - Honours `Retry-After`, and never signs in again because of a network error.
 - Refreshes the parcel immediately when the session reports delivered or ended.

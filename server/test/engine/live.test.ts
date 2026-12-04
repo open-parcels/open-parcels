@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LIVE_FAST_MS, LIVE_PROBE_MS, LiveTracker } from "../../src/engine/live.js";
+import { LIVE_FAST_MS, LIVE_RETRY_MS, LiveTracker } from "../../src/engine/live.js";
 import type { EphemeralMessage } from "../../src/events/bus.js";
 import { courierTrack } from "../../src/parcels/courier-track.js";
 import { RateLimitedError, TransientError } from "../../src/provider/api.js";
@@ -100,12 +100,16 @@ describe("live courier tracking", () => {
       null,
     ]);
   });
-  it("probes every five minutes while out for delivery without a map, then reads every 30 s", async () => {
+  it("reads every 30 s while out for delivery, map or not, until the status changes", async () => {
     await poll("out_for_delivery");
-    shop.liveScript = [null];
-    expect(await context.services.live.pass()).toBe(LIVE_PROBE_MS);
-    shop.liveScript = [reading("en_route", 12, COURIER)];
-    expect(await context.services.live.pass()).toBe(LIVE_FAST_MS);
+    // No courier on the carrier's map yet: still read every 30 s, nobody needs to watch a map.
+    for (let pass = 1; pass <= 3; pass += 1) {
+      expect(await context.services.live.pass()).toBe(LIVE_FAST_MS);
+      expect(shop.liveCalls).toHaveLength(pass);
+    }
+    await poll("in_transit");
+    expect(await context.services.live.pass()).toBeNull();
+    expect(shop.liveCalls).toHaveLength(3);
   });
 
   it("does not read parcels that are not out for delivery and show no map", async () => {
@@ -356,7 +360,7 @@ describe("the live tracking loop", () => {
     expect(pass).toHaveBeenCalledTimes(3);
     live.stop();
     release(LIVE_FAST_MS);
-    await vi.advanceTimersByTimeAsync(LIVE_PROBE_MS);
+    await vi.advanceTimersByTimeAsync(LIVE_RETRY_MS);
     expect(pass).toHaveBeenCalledTimes(3);
   });
 });

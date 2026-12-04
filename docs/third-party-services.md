@@ -116,8 +116,9 @@ import), and the code paths that apply them are `server/src/provider/http.ts`,
   every 45 min otherwise, every 3 h for accounts and shops with nothing in flight; tracking
   connections with nothing to track stop. Nothing is polled 00:00–06:00 local time
   (`OPENPARCELS_QUIET_WINDOW`), and each install and connection is shifted by its own 0–6 minutes.
-- **Live courier maps** are read every 30 s only while a map session is open, probed every 5 min for
-  parcels out for delivery, and stop after three failed passes until the next full poll.
+- **Live courier maps** are read every 30 s for every parcel whose carrier offers one while it is out
+  for delivery, shows a map or has the courier on the road, until its status changes, whether or not
+  anyone has a map open. Reading stops after three failed passes until the next full poll.
 - **Inboxes** (IMAP) reconnect after 30 s × 2ⁿ, at most 15 min; the wait resets only after a whole
   sync, so a server that drops every connection straight away is not asked again every 30 s.
 - **Fallback services** are paced as the README describes (universal lookup: each code at most every

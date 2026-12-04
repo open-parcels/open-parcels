@@ -2,6 +2,13 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: live courier tracking every 30 s until the status changes
+
+A parcel out for delivery whose carrier offers a courier map is now read every 30 s from the start,
+not probed every 5 min until the carrier's map shows the courier. Positions reach Home Assistant's
+courier trackers without any map page being open. Three failed passes in a row still stop reading
+until the next full poll.
+
 ### New: the web UI in Home Assistant's sidebar without the HA app
 
 The Home Assistant integration (0.14.0) can show the web UI as a sidebar item and passes it through

@@ -12,10 +12,14 @@ import { RateLimitedError, type LiveReading, type LiveTarget } from "../provider
 import type { ConnectionRunner } from "./runner.js";
 import { recordTimeline } from "./timeline.js";
 
-/** Cadence of the carrier's own tracking page while a map session is open. */
+/**
+ * Cadence for every parcel in live tracking (its carrier offers a courier map and it is out for
+ * delivery, shows a map, or the courier is on the road), until its status changes (owner's
+ * decision 2026-12-04). Independent of anyone looking at a map.
+ */
 export const LIVE_FAST_MS = 30_000;
-/** Probe for a session on parcels out for delivery that have no map yet. */
-export const LIVE_PROBE_MS = 5 * 60_000;
+/** Next pass after a pass that crashed outright. */
+export const LIVE_RETRY_MS = 5 * 60_000;
 /** Failed passes in a row before reading stops until the next full poll, as the carrier's page does. */
 const LIVE_MAX_FAILURES = 3;
 
@@ -214,7 +218,7 @@ export class LiveTracker {
       next = await this.pass();
     } catch (error) {
       this.deps.logger.error({ err: error }, "Live tracking pass failed.");
-      next = LIVE_PROBE_MS;
+      next = LIVE_RETRY_MS;
     } finally {
       this.#running = false;
     }
@@ -264,10 +268,7 @@ export class LiveTracker {
         failedConnections.has(connectionId) ? (this.#failures.get(connectionId) ?? 0) + 1 : 0,
       );
     }
-    const fast = candidates.some(
-      ([parcelId, tracked]) => onRoad(this.#sessions.get(parcelId)) || tracked.target.mapShown,
-    );
-    return Math.max(fast ? LIVE_FAST_MS : LIVE_PROBE_MS, retryAfterMs);
+    return Math.max(LIVE_FAST_MS, retryAfterMs);
   }
 
   async #candidates(): Promise<[string, Tracked][]> {
