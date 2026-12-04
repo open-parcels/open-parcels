@@ -20,7 +20,13 @@ import {
   type InstalledCode,
 } from "./code.js";
 import { CommunitySearch } from "./community.js";
-import { parseRepositoryUrl, rawFileUrl, releaseTags, type Repository } from "./forge.js";
+import {
+  isUpgrade,
+  parseRepositoryUrl,
+  rawFileUrl,
+  releaseTags,
+  type Repository,
+} from "./forge.js";
 import { inspectRepository, type Offer, type OfferedItem } from "./inspect.js";
 import {
   blocked,
@@ -616,6 +622,13 @@ export class InstallService {
       try {
         const newest = await this.newestVersion(record);
         if (newest === null || newest.commit === record.commit) continue;
+        if (!isUpgrade(newest.version, record.version)) {
+          this.deps.logger.debug(
+            { install: record.id, installed: record.version, newest: newest.version },
+            "The newest version is not newer than the installed one; kept it.",
+          );
+          continue;
+        }
         await this.install({
           url: record.repository,
           ref: newest.commit,
@@ -709,9 +722,11 @@ export class InstallService {
 
   /**
    * Auto-update of the official repository's installs: one read of its newest release tag and
-   * signed package for all of them, then the files of each item that changed. A provider whose
-   * new version asks for more waits for the owner, as for any installed code; the shared sandbox
-   * restarts once when a provider changed.
+   * signed package for all of them, then the files of each item that changed. Never a downgrade:
+   * an install whose version is not older than the tag (say, from a newer image's starter copy)
+   * stays. A provider whose new version asks for more waits for the owner, as for any installed
+   * code; the shared sandbox restarts once when a provider changed. A failure to read the tag or
+   * package is one warning for the pass, not one per install.
    */
   private async updateOfficial(
     records: readonly InstalledRecord[],
@@ -720,17 +735,33 @@ export class InstallService {
     const repo = this.repository(OFFICIAL_REPOSITORY);
     let tag: { name: string; commit: string } | undefined;
     let manifest: PackageManifest;
+    let due: InstalledRecord[];
     try {
       tag = (await releaseTags(this.deps.fetch, repo))[0];
-      if (tag === undefined || records.every((record) => record.commit === tag?.commit)) return [];
+      if (tag === undefined) return [];
+      const newest = tag;
+      due = records.filter(
+        (record) => record.commit !== newest.commit && isUpgrade(newest.name, record.version),
+      );
+      const kept = records.filter((record) => record.commit !== newest.commit).length - due.length;
+      if (kept > 0) {
+        this.deps.logger.info(
+          { newest: newest.name, kept },
+          "The official release is not newer than some installs; kept them.",
+        );
+      }
+      if (due.length === 0) return [];
       manifest = await fetchPackage(this.deps.fetch, repo, tag.commit);
     } catch (error) {
-      return records.map(({ id }) => ({ id, error: (error as Error).message }));
+      this.deps.logger.warn(
+        { installs: records.length, error: (error as Error).message },
+        "Reading the official release failed; its installs stay as they are.",
+      );
+      return [];
     }
     const results: { id: string; error: string | null }[] = [];
     let providers = 0;
-    for (const record of records) {
-      if (record.commit === tag.commit) continue;
+    for (const record of due) {
       const item = manifest.items.find(
         (entry) => entry.kind === record.kind && entry.id === record.id,
       );

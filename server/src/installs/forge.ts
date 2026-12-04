@@ -94,6 +94,26 @@ function semver(tag: string): readonly number[] | null {
   return match === null ? null : match.slice(1).map(Number);
 }
 
+/** Orders two `vX.Y.Z` versions: negative when `a` is older, positive when newer, else 0. */
+function compareSemver(a: readonly number[], b: readonly number[]): number {
+  for (let i = 0; i < 3; i += 1) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+/**
+ * Whether moving from `installed` to `candidate` is no downgrade: false only when both are release
+ * versions (`vX.Y.Z`) and `candidate` is not newer. Other versions (`sha-…`, `commit-…`) carry no
+ * order, so a move from or to one is allowed.
+ */
+export function isUpgrade(candidate: string, installed: string): boolean {
+  const next = semver(candidate);
+  const current = semver(installed);
+  return next === null || current === null || compareSemver(next, current) > 0;
+}
+
 /** The repository's release tags (`vX.Y.Z`), newest first. */
 export async function releaseTags(fetch: FetchLike, repo: Repository): Promise<readonly Tag[]> {
   const raw = await getJson(fetch, tagsUrl(repo));
@@ -101,15 +121,7 @@ export async function releaseTags(fetch: FetchLike, repo: Repository): Promise<r
   const tags = raw
     .map(tagOf)
     .filter((tag): tag is Tag => tag !== null && semver(tag.name) !== null);
-  return tags.sort((a, b) => {
-    const x = semver(a.name) ?? [];
-    const y = semver(b.name) ?? [];
-    for (let i = 0; i < 3; i += 1) {
-      const diff = (y[i] ?? 0) - (x[i] ?? 0);
-      if (diff !== 0) return diff;
-    }
-    return 0;
-  });
+  return tags.sort((a, b) => compareSemver(semver(b.name) ?? [], semver(a.name) ?? []));
 }
 
 /**

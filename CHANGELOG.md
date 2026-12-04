@@ -14,6 +14,14 @@ only once it is called (in practice: those with a connection); their email rules
 core. Uninstalling one on the Providers page keeps it away, as for the carrier themes. From the
 sources (`npm run dev`) the official providers stay off: they need the built server.
 
+### Fixed: auto-update never installs an older version
+
+Auto-update of installs (official ones included) skips a release whose version is not newer than
+the installed one, so official providers and themes installed from a newer image's starter copy
+(1.0.15) are no longer replaced by an older newest pushed tag (v1.0.9). When the official
+repository's newest tag has no signed package, the update pass logs one warning instead of one per
+install (about 176 before).
+
 ### Fixed: carrier theme headers with German labels
 
 Header items no longer run into each other with the longer German labels (e.g. Cainiao on the

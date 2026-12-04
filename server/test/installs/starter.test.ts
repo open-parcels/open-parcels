@@ -152,4 +152,35 @@ describe("the starter copy", () => {
     expect(await context.services.installs.updateAll()).toEqual([]);
     expect(remote.asked.slice(asked).filter((url) => url.includes("package"))).toEqual([]);
   }, 300_000);
+
+  it("never moves an install to an older release", async () => {
+    const remote = new FakeRemote();
+    serveRealIndex(remote);
+    remote.json(
+      "https://api.github.com/repos/open-parcels/open-parcels-providers/tags?per_page=100",
+      [{ name: "v0.0.1", commit: { sha: NEWER } }],
+    );
+    context = await createTestContext({ starterDir: STARTER_DIR, fetchImpl: remote.fetch });
+    const before = await context.services.installs.list();
+    expect(await context.services.installs.updateAll()).toEqual([]);
+    // The older tag is not even read: no package, no item files.
+    expect(remote.asked.filter((url) => url.includes(NEWER))).toEqual([]);
+    expect(await context.services.installs.list()).toEqual(before);
+  });
+
+  it("reports a newer release without a package once, not per install", async () => {
+    const remote = new FakeRemote();
+    serveRealIndex(remote);
+    remote.json(
+      "https://api.github.com/repos/open-parcels/open-parcels-providers/tags?per_page=100",
+      [{ name: "v9.0.0", commit: { sha: NEWER } }],
+    );
+    context = await createTestContext({ starterDir: STARTER_DIR, fetchImpl: remote.fetch });
+    const before = await context.services.installs.list();
+    expect(await context.services.installs.updateAll()).toEqual([]);
+    expect(remote.asked.filter((url) => url.includes(NEWER))).toEqual([
+      RAW(NEWER, "open-parcels-package.json"),
+    ]);
+    expect(await context.services.installs.list()).toEqual(before);
+  });
 });

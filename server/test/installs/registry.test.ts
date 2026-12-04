@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { editDistance } from "../../src/installs/community.js";
-import { parseRepositoryUrl, rawFileUrl, resolveRef } from "../../src/installs/forge.js";
+import { isUpgrade, parseRepositoryUrl, rawFileUrl, resolveRef } from "../../src/installs/forge.js";
 import {
   blocked,
   REGISTRY_NAMESPACE,
@@ -130,6 +130,16 @@ describe("the blocklist", () => {
 });
 
 describe("git forges", () => {
+  it("orders release versions and never calls an older or equal one an upgrade", () => {
+    expect(isUpgrade("v1.0.10", "v1.0.9")).toBe(true);
+    expect(isUpgrade("v1.0.9", "v1.0.15")).toBe(false);
+    expect(isUpgrade("1.0.15", "v1.0.15")).toBe(false);
+    expect(isUpgrade("v2.0.0", "v1.99.99")).toBe(true);
+    // Versions without an order (uploads, plain commits) never block a move.
+    expect(isUpgrade("v1.0.0", "sha-abcdef0")).toBe(true);
+    expect(isUpgrade("commit-abcdef0", "v1.0.0")).toBe(true);
+  });
+
   it("parses repository URLs and refuses others", () => {
     expect(parseRepositoryUrl("https://github.com/o/r.git")).toMatchObject({
       forge: "github",

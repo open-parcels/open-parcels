@@ -43,7 +43,9 @@ record [0002](decisions/0002-providers.md) §2.6, §2.8, §2.10 and §4 A–D. C
   file's SHA-256 match. Its providers and carrier themes are seeded once from the image's starter
   copy and recorded in `<data>/installs/starter.json`; an uninstalled one never comes back
   ([decision 0006](decisions/0006-starter-installs.md)). Auto-update reads its newest release tag
-  and signed package once for all of its installs. Its providers share one sandbox process;
+  and signed package once for all of its installs, and only when that tag is newer than an
+  install (one info line names the installs it keeps); a tag or package it cannot read is one
+  warning per pass, not one per install. Its providers share one sandbox process;
   other repositories may not take their ids.
 - **Code providers and consumers are refused** with `needs_bundles`: the server cannot load
   installed code until bundles and the per-tier sandbox exist
@@ -52,7 +54,10 @@ record [0002](decisions/0002-providers.md) §2.6, §2.8, §2.10 and §4 A–D. C
 - **Auto-update** (owner decision 2): on by default for verified installs, off for custom and
   community; built-in items update with open-parcels itself (the switch shows on and fixed). The
   hourly maintenance runs a pass every 12 hours (jittered): verified installs move to the
-  registry's newest reviewed commit, the others to the newest release tag.
+  registry's newest reviewed commit, the others to the newest release tag. Never a downgrade: a
+  release version (`vX.Y.Z`) that is not newer than the installed one is skipped (for example
+  1.0.15 from a newer image's starter copy while the newest pushed tag is v1.0.9); versions
+  without an order (`sha-…`, `commit-…`) do not block a move.
 - **Table `installs`** (migration 0033): `kind`, `id`, `name`, `tier`, `repository`, `folder`,
   `version`, `commit`, `auto_update`, `installed_at`, `updated_at`; built-in items have no row.
 - **Settings** (environment, `apply: env`): `OPENPARCELS_PROVIDERS_REMOTE` (default on; off

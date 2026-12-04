@@ -61,7 +61,10 @@ unsigned. Server: `server/src/installs/package.ts` (the only parser).
   when the package manifest at that commit carries a valid registry-key signature and every file
   matches its hash; the theme loader's checks run as for any theme. Auto-update reads the newest
   release tag and its signed package once for all official installs, then the files of each item
-  that changed. Rollback and manual installs from the repository take the same path.
+  that changed. It never downgrades: installs whose version is not older than that tag (a newer
+  image's starter copy while the newest pushed tag lags behind) stay, logged once per pass at
+  info; when the tag has no readable package, the pass logs one warning instead of one per
+  install. Rollback and manual installs from the repository take the same path.
 - **Starter copy.** `npm run providers` lays out the signed manifest, its signature and the listed
   files into `server/starter/` (same paths as in the repository) and
   `open-parcels-starter.json` (repository, version, commit); the bundle copies the folder into the
