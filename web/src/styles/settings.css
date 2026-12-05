@@ -203,3 +203,24 @@
   flex-basis: 100%;
   margin: 0;
 }
+
+/* Tailscale's status: labels beside values, long names and addresses wrap (German labels fit). */
+.tailscale-status {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.tailscale-status dt {
+  font-weight: 600;
+}
+
+.tailscale-status dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.card details > summary {
+  cursor: pointer;
+}

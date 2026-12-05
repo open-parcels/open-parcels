@@ -63,6 +63,11 @@ for its architecture from `pkgs.tailscale.com`, checks it against a SHA-256 pinn
 (never trust-on-first-use), unpacks it into the data folder (`tailscale/<version>/`) and starts it;
 later starts reuse the cached copy, and a server release that pins a newer version replaces it.
 
+*Built (2026-12):* the entrypoint installs it when `TS_STATE_DIR` is set and the server runs
+tailscaled, so the admin panel's Tailscale settings apply live (tailscaled is restarted for its own
+options). Panel values are stored in the database and win over the `TS_*` variables, which stay the
+defaults (README, "Tailscale").
+
 - For: −78 MB for everyone, one image instead of a variant, still "one switch" for people who use it.
 - Against: the first start with Tailscale on needs internet and takes a few seconds longer; we must
   bump the pinned version and hashes ourselves (a release-script step); an air-gapped install

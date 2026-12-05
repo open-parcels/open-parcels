@@ -18,6 +18,7 @@ import {
 } from "./ha/supervisor.js";
 import { createLogger, type Logger } from "./log/logger.js";
 import { createServices, repairOnStart, type Services } from "./services.js";
+import { tailscaleEnv } from "./tailscale/env.js";
 
 const MAINTENANCE_INTERVAL_MS = 60 * 60 * 1000;
 const FIRST_MAINTENANCE_DELAY_MS = 60 * 1000;
@@ -87,6 +88,7 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
     logger,
     clock: systemClock,
     secrets: new SecretBox(key),
+    tailscaleEnv: tailscaleEnv(processEnv, config.port),
   });
   if (services.access.setupCode !== undefined) {
     logger.warn(
@@ -129,6 +131,10 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
   services.courierAddresses.start();
   await services.mail.start();
   services.notifications.start();
+  // In the background: tailscale may take a while, and the server is reachable without it.
+  services.tailscale.start().catch((error: unknown) => {
+    logger.warn({ err: error }, "Tailscale: applying the saved settings at start failed.");
+  });
   const health = new HealthWatch(services);
   health.start();
 
@@ -187,6 +193,7 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
       services.notifications.stop();
       services.providerPool?.stop();
       services.installs.stop();
+      await services.tailscale.stop();
       health.stop();
       await services.mail.stop();
       await Promise.all(servers.map((server) => server.close()));

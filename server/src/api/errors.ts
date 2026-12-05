@@ -51,6 +51,10 @@ const ERROR_CODES = [
   "job_state",
   "invalid_consumer",
   "install_refused",
+  "tailscale_unavailable",
+  "tailscale_signed_in",
+  "tailscale_invalid",
+  "tailscale_failed",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

@@ -1,4 +1,5 @@
 import { mkdtempSync, rmSync } from "node:fs";
+import type { TailscaleEnv } from "../src/tailscale/service.js";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
@@ -73,6 +74,8 @@ export interface TestOptions {
   readonly dataDir?: string;
   /** The starter copy to seed (decision record 0006); none by default. */
   readonly starterDir?: string;
+  /** A fake Tailscale (client, daemon, TS_* defaults); none by default. */
+  readonly tailscaleEnv?: TailscaleEnv;
 }
 
 export async function createTestContext(options: TestOptions = {}): Promise<TestContext> {
@@ -104,6 +107,7 @@ export async function createTestContext(options: TestOptions = {}): Promise<Test
     ...(options.sandboxFiles === undefined ? {} : { sandboxFiles: options.sandboxFiles }),
     starterDir: options.starterDir ?? path.join(dataDir, "no-starter"),
     ...(options.mailInterpreter === undefined ? {} : { mailInterpreter: options.mailInterpreter }),
+    ...(options.tailscaleEnv === undefined ? {} : { tailscaleEnv: options.tailscaleEnv }),
   });
   // As `main` does before it listens.
   await repairOnStart(services);

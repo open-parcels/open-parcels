@@ -2,6 +2,32 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Added: Tailscale settings in the admin panel, applied live
+
+Settings → **Tailscale** (admins only; API tokens need the `admin` scope, so the Home Assistant
+integration's write token cannot change it) shows the built-in Tailscale's state, tailnet, machine
+name, addresses, link and what is published, and changes it without a container restart: on/off,
+sign in with an auth key (used once, never stored or returned) or a login link, sign out, the
+machine name, publishing (off, tailnet with `tailscale serve`, or public on the internet with
+Funnel, which needs the tailnet policy's `funnel` node attribute), http on port 80, Tailscale SSH,
+subnet routes, exit node use and offer, serve port, protocol, port and path, and further options for
+`tailscale up`/`set` and for tailscaled (which is restarted for them, falling back to the previous
+options when it does not start). New endpoints: `GET`/`PATCH /api/v1/tailscale`,
+`DELETE /api/v1/tailscale/settings`, `POST /api/v1/tailscale/sign-in` and `/sign-out`.
+
+**Precedence:** a value saved in the panel wins; every other value comes from the container's
+`TS_*` variables, which are the defaults, and then from the built-in default. "Back to container
+defaults" forgets the saved values. New variables: `TS_SERVE_PROTOCOL`, `TS_SERVE_PROTOCOL_PORT`,
+`TS_SERVE_PATH`, `TS_SERVE_HTTP`, `TS_SSH`, `TS_ACCEPT_ROUTES`, `TS_ROUTES`, `TS_EXIT_NODE`,
+`TS_ADVERTISE_EXIT_NODE`, `TS_EXTRA_ARGS` and `TS_TAILSCALED_EXTRA_ARGS`; an invalid value stops the
+start with a message.
+
+**Changed:** the server now runs tailscaled, signs in and publishes; the entrypoint only installs
+the pinned Tailscale (still only when `TS_STATE_DIR` is set). Nothing to do when upgrading: a
+machine that was signed in stays signed in, under the same name, and is published as before
+(https on 443 and http on 80). Tailscale's `up` is now run with `--reset`, so options set by hand
+with `tailscale up` inside the container are replaced by the panel's; use the extra options field.
+
 ### Changed: the official providers are verified installs in the data folder
 
 The official carrier and shop providers are no longer built into the server (decision record

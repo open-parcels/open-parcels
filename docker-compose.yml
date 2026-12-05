@@ -23,7 +23,8 @@ services:
       # Without an admin password, the first start asks for the setup code from the log.
       # OPENPARCELS_ADMIN_PASSWORD: change-me-admin-password
       # Built-in Tailscale (no sidecar): serves the web UI on https://<TS_HOSTNAME>.<tailnet>.ts.net.
-      # Needs the open-parcels-tailscale volume below. TS_AUTHKEY only for the first start.
+      # Needs the open-parcels-tailscale volume below. TS_AUTHKEY only for the first start (or sign
+      # in from Settings → Tailscale). The panel changes everything live; TS_* are its defaults.
       # TS_STATE_DIR: /var/lib/tailscale
       # TS_HOSTNAME: open-parcels
       # TS_AUTHKEY: tskey-auth-...

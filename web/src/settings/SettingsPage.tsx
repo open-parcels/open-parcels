@@ -19,6 +19,7 @@ import {
 } from "./home";
 import { useIsAdmin } from "../auth/session";
 import { ServerSettingsCards } from "./ServerSettings";
+import { TailscaleCard } from "./TailscaleCard";
 
 interface Place {
   readonly label: string;
@@ -332,6 +333,7 @@ export function SettingsPage(): ReactNode {
         {admin ? (
           <>
             <ServerSettingsCards />
+            <TailscaleCard />
           </>
         ) : (
           <section className="card stack">

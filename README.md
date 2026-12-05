@@ -136,8 +136,39 @@ numbers they are asked about, and nothing else.
 
 The image can join your tailnet itself, so no sidecar container is needed. Set `TS_STATE_DIR`
 (for example `/var/lib/tailscale`) and mount a persistent folder there, writable for uid 1000.
-On the first start also set `TS_AUTHKEY`; later starts reuse the saved state. The web UI is then
-served at `https://<TS_HOSTNAME>.<your-tailnet>.ts.net` (`TS_HOSTNAME` defaults to `open-parcels`).
+On the first start also set `TS_AUTHKEY`, or sign in later from Settings → Tailscale (an auth key
+or a login link); later starts reuse the saved state. The web UI is then served at
+`https://<TS_HOSTNAME>.<your-tailnet>.ts.net` (`TS_HOSTNAME` defaults to `open-parcels`).
+
+Everything else is changed live, without a restart, under **Settings → Tailscale** (admins only):
+on/off, sign-in and sign-out, the machine name, publishing (off, the tailnet, or public on the
+internet through Funnel, which also needs the node attribute `funnel` in your tailnet policy),
+http on port 80, Tailscale SSH, subnet routes, exit nodes, the serve port, protocol, port and path,
+and further options for `tailscale up`/`set` and for tailscaled (applying those restarts it).
+**A value saved there wins over the variable; the `TS_*` variables are only the defaults**, and
+"Back to container defaults" goes back to them. The variables:
+
+| Variable | Default | Panel field |
+|---|---|---|
+| `TS_HOSTNAME` | `open-parcels` | machine name |
+| `TS_SERVE_PORT` | the server's port | local port |
+| `TS_SERVE_PROTOCOL` | `https` | protocol (`https`, `http`, `tcp`) |
+| `TS_SERVE_PROTOCOL_PORT` | `443` | tailnet port (Funnel: 443, 8443 or 10000) |
+| `TS_SERVE_PATH` | `/` | path |
+| `TS_SERVE_HTTP` | `true` | also publish on http, port 80 |
+| `TS_SSH` | `false` | Tailscale SSH |
+| `TS_ACCEPT_ROUTES` | `false` | accept routes |
+| `TS_ROUTES` | none | subnet routes offered (CIDR, comma separated) |
+| `TS_EXIT_NODE` | none | exit node used (its Tailscale IP) |
+| `TS_ADVERTISE_EXIT_NODE` | `false` | offer this container as an exit node |
+| `TS_EXTRA_ARGS` | none | more options for `tailscale up`/`set` (space separated, `--name=value`) |
+| `TS_TAILSCALED_EXTRA_ARGS` | none | more options for tailscaled |
+
+Options the panel sets itself, and `--auth-key`, `--socket`, `--reset`, `--force-reauth`, `--qr`,
+`--json` and `--timeout`, are refused as extra options (tailscaled: `--socket`, `--statedir`,
+`--state`, `--tun`, `--cleanup`). Tailscale runs in userspace mode here, so routes and exit nodes it
+*uses* only carry traffic sent through Tailscale's proxy, not the server's own connections; offering
+routes, an exit node and SSH work.
 Tailscale runs in userspace mode, as the same unprivileged user, so the container needs no extra
 capabilities and no `/dev/net/tun`. Without `TS_STATE_DIR` the image behaves as before.
 Tailscale is not part of the image: the first start with `TS_STATE_DIR` set downloads the release

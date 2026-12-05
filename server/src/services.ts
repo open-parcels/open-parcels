@@ -68,6 +68,8 @@ import { InstallService } from "./installs/service.js";
 import { ThemeCatalog } from "./installs/themes.js";
 import { STARTER_DIR } from "./builtin-themes.js";
 import { guardedFetch } from "./net/guarded-fetch.js";
+import { tailscaleEnv } from "./tailscale/env.js";
+import { TailscaleService, type TailscaleEnv } from "./tailscale/service.js";
 
 /**
  * How this server identifies itself to tile servers and the place search: a stable name for the
@@ -132,6 +134,8 @@ export interface Services {
   readonly installs: InstallService;
   /** The sandbox the built-in providers run in (`OPENPARCELS_PROVIDER_ISOLATION=pool`), else none. */
   readonly providerPool: Sandbox | undefined;
+  /** The container's built-in Tailscale (admin panel); started by main. */
+  readonly tailscale: TailscaleService;
 }
 
 export interface ServiceDeps {
@@ -149,6 +153,8 @@ export interface ServiceDeps {
   readonly starterDir?: string;
   readonly mailClientFactory?: MailboxClientFactory;
   readonly mailInterpreter?: MailInterpreter;
+  /** The TS_* variables and the entrypoint's tailscale client; unset: no Tailscale. */
+  readonly tailscaleEnv?: TailscaleEnv;
 }
 
 /**
@@ -368,6 +374,17 @@ function imageProxies(
   return { images: proxy("images"), deliveryPhotos, keepPhoto: (url) => deliveryPhotos.keep(url) };
 }
 
+/** The built-in Tailscale; without `tailscaleEnv` (tests, tools) it is not set up. */
+function tailscaleService(deps: ServiceDeps, settings: SettingsStore): TailscaleService {
+  return new TailscaleService({
+    env: deps.tailscaleEnv ?? tailscaleEnv({}, deps.config.port),
+    settings,
+    logger: deps.logger,
+    sleep: deps.sleep ?? realSleep,
+    announce: () => settings.announce("tailscale"),
+  });
+}
+
 export async function createServices(deps: ServiceDeps): Promise<Services> {
   const { db, clock, logger } = deps;
   // First: values saved in the UI change `deps.config` in place before anything reads it.
@@ -557,6 +574,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     access,
     ...consumerParts,
     ...installServices(deps, registry, consumerParts.consumerCatalog),
+    tailscale: tailscaleService(deps, settings),
     backups: new BackupService({
       db,
       clock,

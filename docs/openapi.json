@@ -1055,7 +1055,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1142,7 +1146,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1339,7 +1347,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1426,7 +1438,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1513,7 +1529,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1651,7 +1671,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1760,7 +1784,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1966,7 +1994,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -2053,7 +2085,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -2301,7 +2337,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -2468,7 +2508,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -2767,7 +2811,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -3523,7 +3571,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -3795,7 +3847,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -3882,7 +3938,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -4031,7 +4091,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -4118,7 +4182,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -5660,7 +5728,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -5747,7 +5819,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -6820,7 +6896,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -7600,7 +7680,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -7721,7 +7805,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -7870,7 +7958,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -9123,7 +9215,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -9798,7 +9894,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -9920,7 +10020,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -10466,7 +10570,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -11266,7 +11374,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -11499,7 +11611,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -11586,7 +11702,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -11707,7 +11827,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -11846,7 +11970,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -11933,7 +12061,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12057,7 +12189,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12144,7 +12280,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12289,7 +12429,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12435,7 +12579,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12663,7 +12811,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12933,7 +13085,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13020,7 +13176,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13107,7 +13267,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13194,7 +13358,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13563,7 +13731,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13782,7 +13954,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13869,7 +14045,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13956,7 +14136,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14043,7 +14227,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14262,7 +14450,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14349,7 +14541,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14436,7 +14632,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14523,7 +14723,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14742,7 +14946,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14829,7 +15037,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14916,7 +15128,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -15003,7 +15219,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -15646,7 +15866,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16034,7 +16258,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16121,7 +16349,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16242,7 +16474,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16380,7 +16616,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16781,7 +17021,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17040,7 +17284,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17127,7 +17375,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17293,7 +17545,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17683,7 +17939,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17770,7 +18030,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17857,7 +18121,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17944,7 +18212,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18031,7 +18303,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18436,7 +18712,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18523,7 +18803,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18610,7 +18894,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18697,7 +18985,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18784,7 +19076,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19167,7 +19463,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19254,7 +19554,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19341,7 +19645,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19428,7 +19736,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19515,7 +19827,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19648,7 +19964,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19945,7 +20265,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -22067,7 +22391,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -23148,7 +23476,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -23235,7 +23567,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -23484,7 +23820,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -23571,7 +23911,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -23794,7 +24138,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -23881,7 +24229,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24106,7 +24458,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24193,7 +24549,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24345,7 +24705,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24432,7 +24796,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24564,7 +24932,11 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24651,7 +25023,2715 @@
                         "job_running",
                         "job_state",
                         "invalid_consumer",
-                        "install_refused"
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tailscale": {
+      "get": {
+        "summary": "The built-in Tailscale: its settings, their defaults and the live status.",
+        "tags": [
+          "tailscale"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean",
+                      "description": "tailscale is installed and the server runs tailscaled."
+                    },
+                    "state_dir_set": {
+                      "type": "boolean",
+                      "description": "TS_STATE_DIR is set (false: Tailscale is switched off)."
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Tailscale is up (false: `tailscale down`, still signed in)."
+                        },
+                        "hostname": {
+                          "type": "string",
+                          "description": "The machine name in the tailnet."
+                        },
+                        "publish": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "tailnet",
+                            "public"
+                          ],
+                          "description": "off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet."
+                        },
+                        "serve_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The local port published (the server's own by default)."
+                        },
+                        "serve_protocol": {
+                          "type": "string",
+                          "enum": [
+                            "https",
+                            "http",
+                            "tcp"
+                          ]
+                        },
+                        "serve_protocol_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The tailnet port; Funnel: 443, 8443 or 10000."
+                        },
+                        "serve_path": {
+                          "type": "string",
+                          "description": "The path the server is mounted at (https and http only)."
+                        },
+                        "serve_http": {
+                          "type": "boolean",
+                          "description": "Also publish on http, port 80 (to the tailnet only)."
+                        },
+                        "ssh": {
+                          "type": "boolean",
+                          "description": "Tailscale SSH into the container, as its unprivileged user."
+                        },
+                        "accept_routes": {
+                          "type": "boolean"
+                        },
+                        "advertise_routes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Subnet routes offered, in CIDR notation."
+                        },
+                        "exit_node": {
+                          "type": "string",
+                          "description": "The exit node used, by its Tailscale IP; empty: none."
+                        },
+                        "advertise_exit_node": {
+                          "type": "boolean"
+                        },
+                        "extra_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for `tailscale up` and `set`."
+                        },
+                        "tailscaled_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for tailscaled; changing them restarts it."
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "hostname",
+                        "publish",
+                        "serve_port",
+                        "serve_protocol",
+                        "serve_protocol_port",
+                        "serve_path",
+                        "serve_http",
+                        "ssh",
+                        "accept_routes",
+                        "advertise_routes",
+                        "exit_node",
+                        "advertise_exit_node",
+                        "extra_args",
+                        "tailscaled_args"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What applies: the panel's values over the TS_* defaults."
+                    },
+                    "defaults": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Tailscale is up (false: `tailscale down`, still signed in)."
+                        },
+                        "hostname": {
+                          "type": "string",
+                          "description": "The machine name in the tailnet."
+                        },
+                        "publish": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "tailnet",
+                            "public"
+                          ],
+                          "description": "off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet."
+                        },
+                        "serve_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The local port published (the server's own by default)."
+                        },
+                        "serve_protocol": {
+                          "type": "string",
+                          "enum": [
+                            "https",
+                            "http",
+                            "tcp"
+                          ]
+                        },
+                        "serve_protocol_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The tailnet port; Funnel: 443, 8443 or 10000."
+                        },
+                        "serve_path": {
+                          "type": "string",
+                          "description": "The path the server is mounted at (https and http only)."
+                        },
+                        "serve_http": {
+                          "type": "boolean",
+                          "description": "Also publish on http, port 80 (to the tailnet only)."
+                        },
+                        "ssh": {
+                          "type": "boolean",
+                          "description": "Tailscale SSH into the container, as its unprivileged user."
+                        },
+                        "accept_routes": {
+                          "type": "boolean"
+                        },
+                        "advertise_routes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Subnet routes offered, in CIDR notation."
+                        },
+                        "exit_node": {
+                          "type": "string",
+                          "description": "The exit node used, by its Tailscale IP; empty: none."
+                        },
+                        "advertise_exit_node": {
+                          "type": "boolean"
+                        },
+                        "extra_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for `tailscale up` and `set`."
+                        },
+                        "tailscaled_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for tailscaled; changing them restarts it."
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "hostname",
+                        "publish",
+                        "serve_port",
+                        "serve_protocol",
+                        "serve_protocol_port",
+                        "serve_path",
+                        "serve_http",
+                        "ssh",
+                        "accept_routes",
+                        "advertise_routes",
+                        "exit_node",
+                        "advertise_exit_node",
+                        "extra_args",
+                        "tailscaled_args"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The container's TS_* values (or built-in defaults)."
+                    },
+                    "overridden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Fields saved in the panel."
+                    },
+                    "auth_key_in_env": {
+                      "type": "boolean",
+                      "description": "TS_AUTHKEY is set; the key itself is never returned."
+                    },
+                    "status": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "backend_state": {
+                          "type": "string",
+                          "description": "tailscaled's state: Running, Stopped, NeedsLogin, …"
+                        },
+                        "auth_url": {
+                          "nullable": true,
+                          "description": "The login link while an interactive login waits.",
+                          "type": "string"
+                        },
+                        "hostname": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "dns_name": {
+                          "nullable": true,
+                          "description": "The full machine name, e.g. `parcels.tail1234.ts.net`.",
+                          "type": "string"
+                        },
+                        "ips": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "online": {
+                          "type": "boolean"
+                        },
+                        "tailnet": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "funnel_allowed": {
+                          "type": "boolean",
+                          "description": "The tailnet policy grants this machine \"funnel\"."
+                        },
+                        "health": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "tailscaled's own warnings, in English."
+                        },
+                        "exit_nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "ip": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "online": {
+                                "type": "boolean"
+                              },
+                              "active": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "ip",
+                              "name",
+                              "online",
+                              "active"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "backend_state",
+                        "auth_url",
+                        "hostname",
+                        "dns_name",
+                        "ips",
+                        "online",
+                        "tailnet",
+                        "funnel_allowed",
+                        "health",
+                        "exit_nodes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "published": {
+                      "nullable": true,
+                      "description": "What tailscaled publishes right now.",
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "tailnet",
+                        "public"
+                      ]
+                    },
+                    "login_pending": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "nullable": true,
+                      "description": "Why tailscaled could not be asked.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "state_dir_set",
+                    "settings",
+                    "defaults",
+                    "overridden",
+                    "auth_key_in_env",
+                    "status",
+                    "published",
+                    "login_pending",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change Tailscale settings and apply them at once; saved values win over TS_* variables. Nothing is saved when tailscale refuses.",
+        "tags": [
+          "tailscale"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "hostname": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+                  },
+                  "publish": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "tailnet",
+                      "public"
+                    ]
+                  },
+                  "serve_port": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  },
+                  "serve_protocol": {
+                    "type": "string",
+                    "enum": [
+                      "https",
+                      "http",
+                      "tcp"
+                    ]
+                  },
+                  "serve_protocol_port": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  },
+                  "serve_path": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "pattern": "^\\/[A-Za-z0-9._~/-]*$"
+                  },
+                  "serve_http": {
+                    "type": "boolean"
+                  },
+                  "ssh": {
+                    "type": "boolean"
+                  },
+                  "accept_routes": {
+                    "type": "boolean"
+                  },
+                  "advertise_routes": {
+                    "maxItems": 64,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "exit_node": {
+                    "type": "string"
+                  },
+                  "advertise_exit_node": {
+                    "type": "boolean"
+                  },
+                  "extra_args": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  },
+                  "tailscaled_args": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean",
+                      "description": "tailscale is installed and the server runs tailscaled."
+                    },
+                    "state_dir_set": {
+                      "type": "boolean",
+                      "description": "TS_STATE_DIR is set (false: Tailscale is switched off)."
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Tailscale is up (false: `tailscale down`, still signed in)."
+                        },
+                        "hostname": {
+                          "type": "string",
+                          "description": "The machine name in the tailnet."
+                        },
+                        "publish": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "tailnet",
+                            "public"
+                          ],
+                          "description": "off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet."
+                        },
+                        "serve_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The local port published (the server's own by default)."
+                        },
+                        "serve_protocol": {
+                          "type": "string",
+                          "enum": [
+                            "https",
+                            "http",
+                            "tcp"
+                          ]
+                        },
+                        "serve_protocol_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The tailnet port; Funnel: 443, 8443 or 10000."
+                        },
+                        "serve_path": {
+                          "type": "string",
+                          "description": "The path the server is mounted at (https and http only)."
+                        },
+                        "serve_http": {
+                          "type": "boolean",
+                          "description": "Also publish on http, port 80 (to the tailnet only)."
+                        },
+                        "ssh": {
+                          "type": "boolean",
+                          "description": "Tailscale SSH into the container, as its unprivileged user."
+                        },
+                        "accept_routes": {
+                          "type": "boolean"
+                        },
+                        "advertise_routes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Subnet routes offered, in CIDR notation."
+                        },
+                        "exit_node": {
+                          "type": "string",
+                          "description": "The exit node used, by its Tailscale IP; empty: none."
+                        },
+                        "advertise_exit_node": {
+                          "type": "boolean"
+                        },
+                        "extra_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for `tailscale up` and `set`."
+                        },
+                        "tailscaled_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for tailscaled; changing them restarts it."
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "hostname",
+                        "publish",
+                        "serve_port",
+                        "serve_protocol",
+                        "serve_protocol_port",
+                        "serve_path",
+                        "serve_http",
+                        "ssh",
+                        "accept_routes",
+                        "advertise_routes",
+                        "exit_node",
+                        "advertise_exit_node",
+                        "extra_args",
+                        "tailscaled_args"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What applies: the panel's values over the TS_* defaults."
+                    },
+                    "defaults": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Tailscale is up (false: `tailscale down`, still signed in)."
+                        },
+                        "hostname": {
+                          "type": "string",
+                          "description": "The machine name in the tailnet."
+                        },
+                        "publish": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "tailnet",
+                            "public"
+                          ],
+                          "description": "off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet."
+                        },
+                        "serve_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The local port published (the server's own by default)."
+                        },
+                        "serve_protocol": {
+                          "type": "string",
+                          "enum": [
+                            "https",
+                            "http",
+                            "tcp"
+                          ]
+                        },
+                        "serve_protocol_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The tailnet port; Funnel: 443, 8443 or 10000."
+                        },
+                        "serve_path": {
+                          "type": "string",
+                          "description": "The path the server is mounted at (https and http only)."
+                        },
+                        "serve_http": {
+                          "type": "boolean",
+                          "description": "Also publish on http, port 80 (to the tailnet only)."
+                        },
+                        "ssh": {
+                          "type": "boolean",
+                          "description": "Tailscale SSH into the container, as its unprivileged user."
+                        },
+                        "accept_routes": {
+                          "type": "boolean"
+                        },
+                        "advertise_routes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Subnet routes offered, in CIDR notation."
+                        },
+                        "exit_node": {
+                          "type": "string",
+                          "description": "The exit node used, by its Tailscale IP; empty: none."
+                        },
+                        "advertise_exit_node": {
+                          "type": "boolean"
+                        },
+                        "extra_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for `tailscale up` and `set`."
+                        },
+                        "tailscaled_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for tailscaled; changing them restarts it."
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "hostname",
+                        "publish",
+                        "serve_port",
+                        "serve_protocol",
+                        "serve_protocol_port",
+                        "serve_path",
+                        "serve_http",
+                        "ssh",
+                        "accept_routes",
+                        "advertise_routes",
+                        "exit_node",
+                        "advertise_exit_node",
+                        "extra_args",
+                        "tailscaled_args"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The container's TS_* values (or built-in defaults)."
+                    },
+                    "overridden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Fields saved in the panel."
+                    },
+                    "auth_key_in_env": {
+                      "type": "boolean",
+                      "description": "TS_AUTHKEY is set; the key itself is never returned."
+                    },
+                    "status": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "backend_state": {
+                          "type": "string",
+                          "description": "tailscaled's state: Running, Stopped, NeedsLogin, …"
+                        },
+                        "auth_url": {
+                          "nullable": true,
+                          "description": "The login link while an interactive login waits.",
+                          "type": "string"
+                        },
+                        "hostname": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "dns_name": {
+                          "nullable": true,
+                          "description": "The full machine name, e.g. `parcels.tail1234.ts.net`.",
+                          "type": "string"
+                        },
+                        "ips": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "online": {
+                          "type": "boolean"
+                        },
+                        "tailnet": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "funnel_allowed": {
+                          "type": "boolean",
+                          "description": "The tailnet policy grants this machine \"funnel\"."
+                        },
+                        "health": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "tailscaled's own warnings, in English."
+                        },
+                        "exit_nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "ip": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "online": {
+                                "type": "boolean"
+                              },
+                              "active": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "ip",
+                              "name",
+                              "online",
+                              "active"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "backend_state",
+                        "auth_url",
+                        "hostname",
+                        "dns_name",
+                        "ips",
+                        "online",
+                        "tailnet",
+                        "funnel_allowed",
+                        "health",
+                        "exit_nodes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "published": {
+                      "nullable": true,
+                      "description": "What tailscaled publishes right now.",
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "tailnet",
+                        "public"
+                      ]
+                    },
+                    "login_pending": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "nullable": true,
+                      "description": "Why tailscaled could not be asked.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "state_dir_set",
+                    "settings",
+                    "defaults",
+                    "overridden",
+                    "auth_key_in_env",
+                    "status",
+                    "published",
+                    "login_pending",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tailscale/settings": {
+      "delete": {
+        "summary": "Forget the saved Tailscale settings, so the TS_* variables apply again.",
+        "tags": [
+          "tailscale"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean",
+                      "description": "tailscale is installed and the server runs tailscaled."
+                    },
+                    "state_dir_set": {
+                      "type": "boolean",
+                      "description": "TS_STATE_DIR is set (false: Tailscale is switched off)."
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Tailscale is up (false: `tailscale down`, still signed in)."
+                        },
+                        "hostname": {
+                          "type": "string",
+                          "description": "The machine name in the tailnet."
+                        },
+                        "publish": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "tailnet",
+                            "public"
+                          ],
+                          "description": "off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet."
+                        },
+                        "serve_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The local port published (the server's own by default)."
+                        },
+                        "serve_protocol": {
+                          "type": "string",
+                          "enum": [
+                            "https",
+                            "http",
+                            "tcp"
+                          ]
+                        },
+                        "serve_protocol_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The tailnet port; Funnel: 443, 8443 or 10000."
+                        },
+                        "serve_path": {
+                          "type": "string",
+                          "description": "The path the server is mounted at (https and http only)."
+                        },
+                        "serve_http": {
+                          "type": "boolean",
+                          "description": "Also publish on http, port 80 (to the tailnet only)."
+                        },
+                        "ssh": {
+                          "type": "boolean",
+                          "description": "Tailscale SSH into the container, as its unprivileged user."
+                        },
+                        "accept_routes": {
+                          "type": "boolean"
+                        },
+                        "advertise_routes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Subnet routes offered, in CIDR notation."
+                        },
+                        "exit_node": {
+                          "type": "string",
+                          "description": "The exit node used, by its Tailscale IP; empty: none."
+                        },
+                        "advertise_exit_node": {
+                          "type": "boolean"
+                        },
+                        "extra_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for `tailscale up` and `set`."
+                        },
+                        "tailscaled_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for tailscaled; changing them restarts it."
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "hostname",
+                        "publish",
+                        "serve_port",
+                        "serve_protocol",
+                        "serve_protocol_port",
+                        "serve_path",
+                        "serve_http",
+                        "ssh",
+                        "accept_routes",
+                        "advertise_routes",
+                        "exit_node",
+                        "advertise_exit_node",
+                        "extra_args",
+                        "tailscaled_args"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What applies: the panel's values over the TS_* defaults."
+                    },
+                    "defaults": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Tailscale is up (false: `tailscale down`, still signed in)."
+                        },
+                        "hostname": {
+                          "type": "string",
+                          "description": "The machine name in the tailnet."
+                        },
+                        "publish": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "tailnet",
+                            "public"
+                          ],
+                          "description": "off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet."
+                        },
+                        "serve_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The local port published (the server's own by default)."
+                        },
+                        "serve_protocol": {
+                          "type": "string",
+                          "enum": [
+                            "https",
+                            "http",
+                            "tcp"
+                          ]
+                        },
+                        "serve_protocol_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The tailnet port; Funnel: 443, 8443 or 10000."
+                        },
+                        "serve_path": {
+                          "type": "string",
+                          "description": "The path the server is mounted at (https and http only)."
+                        },
+                        "serve_http": {
+                          "type": "boolean",
+                          "description": "Also publish on http, port 80 (to the tailnet only)."
+                        },
+                        "ssh": {
+                          "type": "boolean",
+                          "description": "Tailscale SSH into the container, as its unprivileged user."
+                        },
+                        "accept_routes": {
+                          "type": "boolean"
+                        },
+                        "advertise_routes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Subnet routes offered, in CIDR notation."
+                        },
+                        "exit_node": {
+                          "type": "string",
+                          "description": "The exit node used, by its Tailscale IP; empty: none."
+                        },
+                        "advertise_exit_node": {
+                          "type": "boolean"
+                        },
+                        "extra_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for `tailscale up` and `set`."
+                        },
+                        "tailscaled_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for tailscaled; changing them restarts it."
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "hostname",
+                        "publish",
+                        "serve_port",
+                        "serve_protocol",
+                        "serve_protocol_port",
+                        "serve_path",
+                        "serve_http",
+                        "ssh",
+                        "accept_routes",
+                        "advertise_routes",
+                        "exit_node",
+                        "advertise_exit_node",
+                        "extra_args",
+                        "tailscaled_args"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The container's TS_* values (or built-in defaults)."
+                    },
+                    "overridden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Fields saved in the panel."
+                    },
+                    "auth_key_in_env": {
+                      "type": "boolean",
+                      "description": "TS_AUTHKEY is set; the key itself is never returned."
+                    },
+                    "status": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "backend_state": {
+                          "type": "string",
+                          "description": "tailscaled's state: Running, Stopped, NeedsLogin, …"
+                        },
+                        "auth_url": {
+                          "nullable": true,
+                          "description": "The login link while an interactive login waits.",
+                          "type": "string"
+                        },
+                        "hostname": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "dns_name": {
+                          "nullable": true,
+                          "description": "The full machine name, e.g. `parcels.tail1234.ts.net`.",
+                          "type": "string"
+                        },
+                        "ips": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "online": {
+                          "type": "boolean"
+                        },
+                        "tailnet": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "funnel_allowed": {
+                          "type": "boolean",
+                          "description": "The tailnet policy grants this machine \"funnel\"."
+                        },
+                        "health": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "tailscaled's own warnings, in English."
+                        },
+                        "exit_nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "ip": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "online": {
+                                "type": "boolean"
+                              },
+                              "active": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "ip",
+                              "name",
+                              "online",
+                              "active"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "backend_state",
+                        "auth_url",
+                        "hostname",
+                        "dns_name",
+                        "ips",
+                        "online",
+                        "tailnet",
+                        "funnel_allowed",
+                        "health",
+                        "exit_nodes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "published": {
+                      "nullable": true,
+                      "description": "What tailscaled publishes right now.",
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "tailnet",
+                        "public"
+                      ]
+                    },
+                    "login_pending": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "nullable": true,
+                      "description": "Why tailscaled could not be asked.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "state_dir_set",
+                    "settings",
+                    "defaults",
+                    "overridden",
+                    "auth_key_in_env",
+                    "status",
+                    "published",
+                    "login_pending",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tailscale/sign-in": {
+      "post": {
+        "summary": "Sign the machine in: with an auth key (never stored or returned), or without one for a login link.",
+        "tags": [
+          "tailscale"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "auth_key": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "auth_key"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "login_url": {
+                      "nullable": true,
+                      "description": "Open it to sign in; null when the auth key signed in.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "login_url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tailscale/sign-out": {
+      "post": {
+        "summary": "Sign the machine out of the tailnet.",
+        "tags": [
+          "tailscale"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean",
+                      "description": "tailscale is installed and the server runs tailscaled."
+                    },
+                    "state_dir_set": {
+                      "type": "boolean",
+                      "description": "TS_STATE_DIR is set (false: Tailscale is switched off)."
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Tailscale is up (false: `tailscale down`, still signed in)."
+                        },
+                        "hostname": {
+                          "type": "string",
+                          "description": "The machine name in the tailnet."
+                        },
+                        "publish": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "tailnet",
+                            "public"
+                          ],
+                          "description": "off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet."
+                        },
+                        "serve_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The local port published (the server's own by default)."
+                        },
+                        "serve_protocol": {
+                          "type": "string",
+                          "enum": [
+                            "https",
+                            "http",
+                            "tcp"
+                          ]
+                        },
+                        "serve_protocol_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The tailnet port; Funnel: 443, 8443 or 10000."
+                        },
+                        "serve_path": {
+                          "type": "string",
+                          "description": "The path the server is mounted at (https and http only)."
+                        },
+                        "serve_http": {
+                          "type": "boolean",
+                          "description": "Also publish on http, port 80 (to the tailnet only)."
+                        },
+                        "ssh": {
+                          "type": "boolean",
+                          "description": "Tailscale SSH into the container, as its unprivileged user."
+                        },
+                        "accept_routes": {
+                          "type": "boolean"
+                        },
+                        "advertise_routes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Subnet routes offered, in CIDR notation."
+                        },
+                        "exit_node": {
+                          "type": "string",
+                          "description": "The exit node used, by its Tailscale IP; empty: none."
+                        },
+                        "advertise_exit_node": {
+                          "type": "boolean"
+                        },
+                        "extra_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for `tailscale up` and `set`."
+                        },
+                        "tailscaled_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for tailscaled; changing them restarts it."
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "hostname",
+                        "publish",
+                        "serve_port",
+                        "serve_protocol",
+                        "serve_protocol_port",
+                        "serve_path",
+                        "serve_http",
+                        "ssh",
+                        "accept_routes",
+                        "advertise_routes",
+                        "exit_node",
+                        "advertise_exit_node",
+                        "extra_args",
+                        "tailscaled_args"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What applies: the panel's values over the TS_* defaults."
+                    },
+                    "defaults": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Tailscale is up (false: `tailscale down`, still signed in)."
+                        },
+                        "hostname": {
+                          "type": "string",
+                          "description": "The machine name in the tailnet."
+                        },
+                        "publish": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "tailnet",
+                            "public"
+                          ],
+                          "description": "off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet."
+                        },
+                        "serve_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The local port published (the server's own by default)."
+                        },
+                        "serve_protocol": {
+                          "type": "string",
+                          "enum": [
+                            "https",
+                            "http",
+                            "tcp"
+                          ]
+                        },
+                        "serve_protocol_port": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "The tailnet port; Funnel: 443, 8443 or 10000."
+                        },
+                        "serve_path": {
+                          "type": "string",
+                          "description": "The path the server is mounted at (https and http only)."
+                        },
+                        "serve_http": {
+                          "type": "boolean",
+                          "description": "Also publish on http, port 80 (to the tailnet only)."
+                        },
+                        "ssh": {
+                          "type": "boolean",
+                          "description": "Tailscale SSH into the container, as its unprivileged user."
+                        },
+                        "accept_routes": {
+                          "type": "boolean"
+                        },
+                        "advertise_routes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Subnet routes offered, in CIDR notation."
+                        },
+                        "exit_node": {
+                          "type": "string",
+                          "description": "The exit node used, by its Tailscale IP; empty: none."
+                        },
+                        "advertise_exit_node": {
+                          "type": "boolean"
+                        },
+                        "extra_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for `tailscale up` and `set`."
+                        },
+                        "tailscaled_args": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Further options for tailscaled; changing them restarts it."
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "hostname",
+                        "publish",
+                        "serve_port",
+                        "serve_protocol",
+                        "serve_protocol_port",
+                        "serve_path",
+                        "serve_http",
+                        "ssh",
+                        "accept_routes",
+                        "advertise_routes",
+                        "exit_node",
+                        "advertise_exit_node",
+                        "extra_args",
+                        "tailscaled_args"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The container's TS_* values (or built-in defaults)."
+                    },
+                    "overridden": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Fields saved in the panel."
+                    },
+                    "auth_key_in_env": {
+                      "type": "boolean",
+                      "description": "TS_AUTHKEY is set; the key itself is never returned."
+                    },
+                    "status": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "backend_state": {
+                          "type": "string",
+                          "description": "tailscaled's state: Running, Stopped, NeedsLogin, …"
+                        },
+                        "auth_url": {
+                          "nullable": true,
+                          "description": "The login link while an interactive login waits.",
+                          "type": "string"
+                        },
+                        "hostname": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "dns_name": {
+                          "nullable": true,
+                          "description": "The full machine name, e.g. `parcels.tail1234.ts.net`.",
+                          "type": "string"
+                        },
+                        "ips": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "online": {
+                          "type": "boolean"
+                        },
+                        "tailnet": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "funnel_allowed": {
+                          "type": "boolean",
+                          "description": "The tailnet policy grants this machine \"funnel\"."
+                        },
+                        "health": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "tailscaled's own warnings, in English."
+                        },
+                        "exit_nodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "ip": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "online": {
+                                "type": "boolean"
+                              },
+                              "active": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "ip",
+                              "name",
+                              "online",
+                              "active"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "backend_state",
+                        "auth_url",
+                        "hostname",
+                        "dns_name",
+                        "ips",
+                        "online",
+                        "tailnet",
+                        "funnel_allowed",
+                        "health",
+                        "exit_nodes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "published": {
+                      "nullable": true,
+                      "description": "What tailscaled publishes right now.",
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "tailnet",
+                        "public"
+                      ]
+                    },
+                    "login_pending": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "nullable": true,
+                      "description": "Why tailscaled could not be asked.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "state_dir_set",
+                    "settings",
+                    "defaults",
+                    "overridden",
+                    "auth_key_in_env",
+                    "status",
+                    "published",
+                    "login_pending",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
                       ],
                       "description": "Stable machine-readable error code."
                     },

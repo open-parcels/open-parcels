@@ -4,6 +4,7 @@ import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
 import { PARCEL_LABEL_MODES, type ParcelLabelMode } from "../domain/parcel.js";
+import { tailscaleSettingsSchema, type TailscaleSettings } from "../tailscale/state.js";
 
 export const homeSchema = z
   .object({
@@ -29,6 +30,7 @@ const PARCEL_LABEL = "parcel_label";
 const READER_NOTICE = "reader_password_notice_dismissed";
 const FEED_HASH = "calendar_feed_token_hash";
 const INSTALL_ID = "install_id";
+const TAILSCALE = "tailscale";
 const labelSchema = z.enum(PARCEL_LABEL_MODES);
 
 /**
@@ -40,6 +42,7 @@ export class SettingsStore {
   #readerNoticeDismissed = false;
   #feedHash: string | null = null;
   #installId: string | null = null;
+  #tailscale: TailscaleSettings = {};
 
   constructor(
     private readonly db: Kysely<Database>,
@@ -61,6 +64,17 @@ export class SettingsStore {
     this.#readerNoticeDismissed = read(READER_NOTICE, z.literal(true)) ?? false;
     this.#feedHash = read(FEED_HASH, z.string()) ?? null;
     this.#installId = read(INSTALL_ID, z.string()) ?? null;
+    this.#tailscale = read(TAILSCALE, tailscaleSettingsSchema) ?? {};
+  }
+
+  /** The Tailscale panel's choices; each missing field uses the container's TS_* default. */
+  get tailscale(): TailscaleSettings {
+    return this.#tailscale;
+  }
+
+  async setTailscale(value: TailscaleSettings): Promise<void> {
+    await this.#write(TAILSCALE, Object.keys(value).length === 0 ? null : value);
+    this.#tailscale = value;
   }
 
   /** A random id per installation, stored once; it spreads polling of different installs apart. */

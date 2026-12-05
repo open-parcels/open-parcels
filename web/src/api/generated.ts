@@ -454,7 +454,11 @@ export type PostApiV1Session401Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -517,7 +521,11 @@ export type PostApiV1Session429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -596,7 +604,11 @@ export type PostApiV1Setup403Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -659,7 +671,11 @@ export type PostApiV1Setup409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -722,7 +738,11 @@ export type PostApiV1Setup429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -799,7 +819,11 @@ export type PutApiV1AdminPassword400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -862,7 +886,11 @@ export type DeleteApiV1AdminPassword409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -964,7 +992,11 @@ export type PostApiV1Logins401Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1027,7 +1059,11 @@ export type PostApiV1Logins429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1129,7 +1165,11 @@ export type PostApiV1LoginsRefresh401Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1197,7 +1237,11 @@ export type DeleteApiV1LoginsId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1307,7 +1351,11 @@ export type DeleteApiV1TokensId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1689,7 +1737,11 @@ export type PatchApiV1SettingsConfig400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1829,7 +1881,11 @@ export type DeleteApiV1SettingsConfigKey400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1892,7 +1948,11 @@ export type DeleteApiV1SettingsConfigKey404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1973,7 +2033,11 @@ export type GetApiV1Geocode400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -2036,7 +2100,11 @@ export type GetApiV1Geocode502Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -2816,7 +2884,11 @@ export type PostApiV1Parcels400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -2879,7 +2951,11 @@ export type PostApiV1Parcels409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -3441,7 +3517,11 @@ export type GetApiV1ParcelsId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -3853,7 +3933,11 @@ export type PatchApiV1ParcelsId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -3916,7 +4000,11 @@ export type DeleteApiV1ParcelsId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -3988,7 +4076,11 @@ export type PostApiV1ParcelsIdCheck404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -4596,7 +4688,11 @@ export type GetApiV1OrdersId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -4934,7 +5030,11 @@ export type PatchApiV1OrdersId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -4997,7 +5097,11 @@ export type DeleteApiV1OrdersId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5259,7 +5363,11 @@ export type GetApiV1ReturnsId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5602,7 +5710,11 @@ export type PostApiV1Connections400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5729,7 +5841,11 @@ export type PatchApiV1ConnectionsId400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5792,7 +5908,11 @@ export type PatchApiV1ConnectionsId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5855,7 +5975,11 @@ export type DeleteApiV1ConnectionsId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5922,7 +6046,11 @@ export type PutApiV1ConnectionsIdSecret400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5985,7 +6113,11 @@ export type PutApiV1ConnectionsIdSecret404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6048,7 +6180,11 @@ export type PostApiV1ConnectionsIdSync404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6111,7 +6247,11 @@ export type PostApiV1ConnectionsIdSync429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6195,7 +6335,11 @@ export type GetApiV1ConnectionsIdData404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6279,7 +6423,11 @@ export type PostApiV1ConnectionsIdClear404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6391,7 +6539,11 @@ export type GetApiV1ConnectionsIdActions404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6512,7 +6664,11 @@ export type PostApiV1ConnectionsIdActionsAction400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6575,7 +6731,11 @@ export type PostApiV1ConnectionsIdActionsAction404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6638,7 +6798,11 @@ export type PostApiV1ConnectionsIdActionsAction409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6701,7 +6865,11 @@ export type PostApiV1ConnectionsIdActionsAction429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6864,7 +7032,11 @@ export type GetApiV1JobsId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6973,7 +7145,11 @@ export type PostApiV1JobsIdCancel400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7036,7 +7212,11 @@ export type PostApiV1JobsIdCancel404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7099,7 +7279,11 @@ export type PostApiV1JobsIdCancel409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7162,7 +7346,11 @@ export type PostApiV1JobsIdCancel429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7271,7 +7459,11 @@ export type PostApiV1JobsIdResume400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7334,7 +7526,11 @@ export type PostApiV1JobsIdResume404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7397,7 +7593,11 @@ export type PostApiV1JobsIdResume409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7460,7 +7660,11 @@ export type PostApiV1JobsIdResume429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7569,7 +7773,11 @@ export type PostApiV1JobsIdRestart400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7632,7 +7840,11 @@ export type PostApiV1JobsIdRestart404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7695,7 +7907,11 @@ export type PostApiV1JobsIdRestart409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7758,7 +7974,11 @@ export type PostApiV1JobsIdRestart429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8079,7 +8299,11 @@ export type PostApiV1Consumers400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8292,7 +8516,11 @@ export type PatchApiV1ConsumersId400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8355,7 +8583,11 @@ export type PatchApiV1ConsumersId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8418,7 +8650,11 @@ export type DeleteApiV1ConsumersId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8489,7 +8725,11 @@ export type PostApiV1ConsumersIdTest404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8727,7 +8967,11 @@ export type PostApiV1DataBackups500Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8844,7 +9088,11 @@ export type PostApiV1DataClear400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8907,7 +9155,11 @@ export type PostApiV1DataClear500Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8983,7 +9235,11 @@ export type GetApiV1ConnectionsIdSignInFlows404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9116,7 +9372,11 @@ export type PostApiV1ConnectionsIdSignInAttempts400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9179,7 +9439,11 @@ export type PostApiV1ConnectionsIdSignInAttempts404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9242,7 +9506,11 @@ export type PostApiV1ConnectionsIdSignInAttempts409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9305,7 +9573,11 @@ export type PostApiV1ConnectionsIdSignInAttempts429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9368,7 +9640,11 @@ export type PostApiV1ConnectionsIdSignInAttempts503Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9504,7 +9780,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9569,7 +9849,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9634,7 +9918,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9699,7 +9987,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9764,7 +10056,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue503Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9894,7 +10190,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9959,7 +10259,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10024,7 +10328,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll409Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10089,7 +10397,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll429Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10154,7 +10466,11 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll503Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10219,7 +10535,11 @@ export type DeleteApiV1ConnectionsIdSignInAttemptsAttempt404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10374,7 +10694,11 @@ export type GetApiV1Calendar400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -11308,7 +11632,11 @@ export type GetApiV1Sync410Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -11702,7 +12030,11 @@ export type PostApiV1ProvidersCheck400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -11765,7 +12097,11 @@ export type PostApiV1ProvidersCheck404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -11891,7 +12227,11 @@ export type PostApiV1ProvidersInstall400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -11954,7 +12294,11 @@ export type PostApiV1ProvidersInstall404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12071,7 +12415,11 @@ export type PostApiV1ProvidersUpload400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12134,7 +12482,11 @@ export type PostApiV1ProvidersUpload404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12244,7 +12596,11 @@ export type PostApiV1ProvidersKindIdRollback400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12307,7 +12663,11 @@ export type PostApiV1ProvidersKindIdRollback404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12374,7 +12734,11 @@ export type PatchApiV1ProvidersKindId400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12437,7 +12801,11 @@ export type PatchApiV1ProvidersKindId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12500,7 +12868,11 @@ export type DeleteApiV1ProvidersKindId400Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12563,7 +12935,11 @@ export type DeleteApiV1ProvidersKindId404Error =
   | "job_running"
   | "job_state"
   | "invalid_consumer"
-  | "install_refused";
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12576,6 +12952,1515 @@ export type DeleteApiV1ProvidersKindId404 = {
   message: string;
   /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
   params: DeleteApiV1ProvidersKindId404Params;
+};
+
+/**
+ * off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet.
+ */
+export type GetApiV1Tailscale200SettingsPublish = "off" | "tailnet" | "public";
+export type GetApiV1Tailscale200SettingsServeProtocol = "https" | "http" | "tcp";
+/**
+ * What applies: the panel's values over the TS_* defaults.
+ */
+export type GetApiV1Tailscale200Settings = {
+  /** Tailscale is up (false: `tailscale down`, still signed in). */
+  enabled: boolean;
+  /** The machine name in the tailnet. */
+  hostname: string;
+  /** off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet. */
+  publish: GetApiV1Tailscale200SettingsPublish;
+  /**
+   * The local port published (the server's own by default).
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_port: number;
+  serve_protocol: GetApiV1Tailscale200SettingsServeProtocol;
+  /**
+   * The tailnet port; Funnel: 443, 8443 or 10000.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_protocol_port: number;
+  /** The path the server is mounted at (https and http only). */
+  serve_path: string;
+  /** Also publish on http, port 80 (to the tailnet only). */
+  serve_http: boolean;
+  /** Tailscale SSH into the container, as its unprivileged user. */
+  ssh: boolean;
+  accept_routes: boolean;
+  /** Subnet routes offered, in CIDR notation. */
+  advertise_routes: string[];
+  /** The exit node used, by its Tailscale IP; empty: none. */
+  exit_node: string;
+  advertise_exit_node: boolean;
+  /** Further options for `tailscale up` and `set`. */
+  extra_args: string[];
+  /** Further options for tailscaled; changing them restarts it. */
+  tailscaled_args: string[];
+};
+
+/**
+ * off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet.
+ */
+export type GetApiV1Tailscale200DefaultsPublish = "off" | "tailnet" | "public";
+export type GetApiV1Tailscale200DefaultsServeProtocol = "https" | "http" | "tcp";
+/**
+ * The container's TS_* values (or built-in defaults).
+ */
+export type GetApiV1Tailscale200Defaults = {
+  /** Tailscale is up (false: `tailscale down`, still signed in). */
+  enabled: boolean;
+  /** The machine name in the tailnet. */
+  hostname: string;
+  /** off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet. */
+  publish: GetApiV1Tailscale200DefaultsPublish;
+  /**
+   * The local port published (the server's own by default).
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_port: number;
+  serve_protocol: GetApiV1Tailscale200DefaultsServeProtocol;
+  /**
+   * The tailnet port; Funnel: 443, 8443 or 10000.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_protocol_port: number;
+  /** The path the server is mounted at (https and http only). */
+  serve_path: string;
+  /** Also publish on http, port 80 (to the tailnet only). */
+  serve_http: boolean;
+  /** Tailscale SSH into the container, as its unprivileged user. */
+  ssh: boolean;
+  accept_routes: boolean;
+  /** Subnet routes offered, in CIDR notation. */
+  advertise_routes: string[];
+  /** The exit node used, by its Tailscale IP; empty: none. */
+  exit_node: string;
+  advertise_exit_node: boolean;
+  /** Further options for `tailscale up` and `set`. */
+  extra_args: string[];
+  /** Further options for tailscaled; changing them restarts it. */
+  tailscaled_args: string[];
+};
+
+export type GetApiV1Tailscale200StatusExitNodesItem = {
+  ip: string;
+  name: string;
+  online: boolean;
+  active: boolean;
+};
+
+/**
+ * @nullable
+ */
+export type GetApiV1Tailscale200Status = {
+  /** tailscaled's state: Running, Stopped, NeedsLogin, … */
+  backend_state: string;
+  /**
+   * The login link while an interactive login waits.
+   * @nullable
+   */
+  auth_url: string | null;
+  /** @nullable */
+  hostname: string | null;
+  /**
+   * The full machine name, e.g. `parcels.tail1234.ts.net`.
+   * @nullable
+   */
+  dns_name: string | null;
+  ips: string[];
+  online: boolean;
+  /** @nullable */
+  tailnet: string | null;
+  /** The tailnet policy grants this machine "funnel". */
+  funnel_allowed: boolean;
+  /** tailscaled's own warnings, in English. */
+  health: string[];
+  exit_nodes: GetApiV1Tailscale200StatusExitNodesItem[];
+} | null;
+
+/**
+ * What tailscaled publishes right now.
+ * @nullable
+ */
+export type GetApiV1Tailscale200Published = "off" | "tailnet" | "public" | null;
+export type GetApiV1Tailscale200 = {
+  /** tailscale is installed and the server runs tailscaled. */
+  available: boolean;
+  /** TS_STATE_DIR is set (false: Tailscale is switched off). */
+  state_dir_set: boolean;
+  /** What applies: the panel's values over the TS_* defaults. */
+  settings: GetApiV1Tailscale200Settings;
+  /** The container's TS_* values (or built-in defaults). */
+  defaults: GetApiV1Tailscale200Defaults;
+  /** Fields saved in the panel. */
+  overridden: string[];
+  /** TS_AUTHKEY is set; the key itself is never returned. */
+  auth_key_in_env: boolean;
+  /** @nullable */
+  status: GetApiV1Tailscale200Status;
+  /**
+   * What tailscaled publishes right now.
+   * @nullable
+   */
+  published: GetApiV1Tailscale200Published;
+  login_pending: boolean;
+  /**
+   * Why tailscaled could not be asked.
+   * @nullable
+   */
+  error: string | null;
+};
+
+export type PatchApiV1TailscaleBodyPublish = "off" | "tailnet" | "public";
+export type PatchApiV1TailscaleBodyServeProtocol = "https" | "http" | "tcp";
+export type PatchApiV1TailscaleBody = {
+  enabled?: boolean;
+  /** @pattern ^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$ */
+  hostname?: string;
+  publish?: PatchApiV1TailscaleBodyPublish;
+  /**
+   * @minimum 1
+   * @maximum 65535
+   */
+  serve_port?: number;
+  serve_protocol?: PatchApiV1TailscaleBodyServeProtocol;
+  /**
+   * @minimum 1
+   * @maximum 65535
+   */
+  serve_protocol_port?: number;
+  /**
+   * @maxLength 200
+   * @pattern ^\/[A-Za-z0-9._~/-]*$
+   */
+  serve_path?: string;
+  serve_http?: boolean;
+  ssh?: boolean;
+  accept_routes?: boolean;
+  /** @maxItems 64 */
+  advertise_routes?: string[];
+  exit_node?: string;
+  advertise_exit_node?: boolean;
+  /**
+   * @maxItems 30
+   * @items.minLength 1
+   * @items.maxLength 500
+   */
+  extra_args?: string[];
+  /**
+   * @maxItems 30
+   * @items.minLength 1
+   * @items.maxLength 500
+   */
+  tailscaled_args?: string[];
+};
+
+/**
+ * off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet.
+ */
+export type PatchApiV1Tailscale200SettingsPublish = "off" | "tailnet" | "public";
+export type PatchApiV1Tailscale200SettingsServeProtocol = "https" | "http" | "tcp";
+/**
+ * What applies: the panel's values over the TS_* defaults.
+ */
+export type PatchApiV1Tailscale200Settings = {
+  /** Tailscale is up (false: `tailscale down`, still signed in). */
+  enabled: boolean;
+  /** The machine name in the tailnet. */
+  hostname: string;
+  /** off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet. */
+  publish: PatchApiV1Tailscale200SettingsPublish;
+  /**
+   * The local port published (the server's own by default).
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_port: number;
+  serve_protocol: PatchApiV1Tailscale200SettingsServeProtocol;
+  /**
+   * The tailnet port; Funnel: 443, 8443 or 10000.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_protocol_port: number;
+  /** The path the server is mounted at (https and http only). */
+  serve_path: string;
+  /** Also publish on http, port 80 (to the tailnet only). */
+  serve_http: boolean;
+  /** Tailscale SSH into the container, as its unprivileged user. */
+  ssh: boolean;
+  accept_routes: boolean;
+  /** Subnet routes offered, in CIDR notation. */
+  advertise_routes: string[];
+  /** The exit node used, by its Tailscale IP; empty: none. */
+  exit_node: string;
+  advertise_exit_node: boolean;
+  /** Further options for `tailscale up` and `set`. */
+  extra_args: string[];
+  /** Further options for tailscaled; changing them restarts it. */
+  tailscaled_args: string[];
+};
+
+/**
+ * off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet.
+ */
+export type PatchApiV1Tailscale200DefaultsPublish = "off" | "tailnet" | "public";
+export type PatchApiV1Tailscale200DefaultsServeProtocol = "https" | "http" | "tcp";
+/**
+ * The container's TS_* values (or built-in defaults).
+ */
+export type PatchApiV1Tailscale200Defaults = {
+  /** Tailscale is up (false: `tailscale down`, still signed in). */
+  enabled: boolean;
+  /** The machine name in the tailnet. */
+  hostname: string;
+  /** off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet. */
+  publish: PatchApiV1Tailscale200DefaultsPublish;
+  /**
+   * The local port published (the server's own by default).
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_port: number;
+  serve_protocol: PatchApiV1Tailscale200DefaultsServeProtocol;
+  /**
+   * The tailnet port; Funnel: 443, 8443 or 10000.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_protocol_port: number;
+  /** The path the server is mounted at (https and http only). */
+  serve_path: string;
+  /** Also publish on http, port 80 (to the tailnet only). */
+  serve_http: boolean;
+  /** Tailscale SSH into the container, as its unprivileged user. */
+  ssh: boolean;
+  accept_routes: boolean;
+  /** Subnet routes offered, in CIDR notation. */
+  advertise_routes: string[];
+  /** The exit node used, by its Tailscale IP; empty: none. */
+  exit_node: string;
+  advertise_exit_node: boolean;
+  /** Further options for `tailscale up` and `set`. */
+  extra_args: string[];
+  /** Further options for tailscaled; changing them restarts it. */
+  tailscaled_args: string[];
+};
+
+export type PatchApiV1Tailscale200StatusExitNodesItem = {
+  ip: string;
+  name: string;
+  online: boolean;
+  active: boolean;
+};
+
+/**
+ * @nullable
+ */
+export type PatchApiV1Tailscale200Status = {
+  /** tailscaled's state: Running, Stopped, NeedsLogin, … */
+  backend_state: string;
+  /**
+   * The login link while an interactive login waits.
+   * @nullable
+   */
+  auth_url: string | null;
+  /** @nullable */
+  hostname: string | null;
+  /**
+   * The full machine name, e.g. `parcels.tail1234.ts.net`.
+   * @nullable
+   */
+  dns_name: string | null;
+  ips: string[];
+  online: boolean;
+  /** @nullable */
+  tailnet: string | null;
+  /** The tailnet policy grants this machine "funnel". */
+  funnel_allowed: boolean;
+  /** tailscaled's own warnings, in English. */
+  health: string[];
+  exit_nodes: PatchApiV1Tailscale200StatusExitNodesItem[];
+} | null;
+
+/**
+ * What tailscaled publishes right now.
+ * @nullable
+ */
+export type PatchApiV1Tailscale200Published = "off" | "tailnet" | "public" | null;
+export type PatchApiV1Tailscale200 = {
+  /** tailscale is installed and the server runs tailscaled. */
+  available: boolean;
+  /** TS_STATE_DIR is set (false: Tailscale is switched off). */
+  state_dir_set: boolean;
+  /** What applies: the panel's values over the TS_* defaults. */
+  settings: PatchApiV1Tailscale200Settings;
+  /** The container's TS_* values (or built-in defaults). */
+  defaults: PatchApiV1Tailscale200Defaults;
+  /** Fields saved in the panel. */
+  overridden: string[];
+  /** TS_AUTHKEY is set; the key itself is never returned. */
+  auth_key_in_env: boolean;
+  /** @nullable */
+  status: PatchApiV1Tailscale200Status;
+  /**
+   * What tailscaled publishes right now.
+   * @nullable
+   */
+  published: PatchApiV1Tailscale200Published;
+  login_pending: boolean;
+  /**
+   * Why tailscaled could not be asked.
+   * @nullable
+   */
+  error: string | null;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PatchApiV1Tailscale400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PatchApiV1Tailscale400Params = { [key: string]: string | number };
+
+export type PatchApiV1Tailscale400 = {
+  /** Stable machine-readable error code. */
+  error: PatchApiV1Tailscale400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PatchApiV1Tailscale400Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PatchApiV1Tailscale409Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PatchApiV1Tailscale409Params = { [key: string]: string | number };
+
+export type PatchApiV1Tailscale409 = {
+  /** Stable machine-readable error code. */
+  error: PatchApiV1Tailscale409Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PatchApiV1Tailscale409Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PatchApiV1Tailscale502Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PatchApiV1Tailscale502Params = { [key: string]: string | number };
+
+export type PatchApiV1Tailscale502 = {
+  /** Stable machine-readable error code. */
+  error: PatchApiV1Tailscale502Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PatchApiV1Tailscale502Params;
+};
+
+/**
+ * off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet.
+ */
+export type DeleteApiV1TailscaleSettings200SettingsPublish = "off" | "tailnet" | "public";
+export type DeleteApiV1TailscaleSettings200SettingsServeProtocol = "https" | "http" | "tcp";
+/**
+ * What applies: the panel's values over the TS_* defaults.
+ */
+export type DeleteApiV1TailscaleSettings200Settings = {
+  /** Tailscale is up (false: `tailscale down`, still signed in). */
+  enabled: boolean;
+  /** The machine name in the tailnet. */
+  hostname: string;
+  /** off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet. */
+  publish: DeleteApiV1TailscaleSettings200SettingsPublish;
+  /**
+   * The local port published (the server's own by default).
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_port: number;
+  serve_protocol: DeleteApiV1TailscaleSettings200SettingsServeProtocol;
+  /**
+   * The tailnet port; Funnel: 443, 8443 or 10000.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_protocol_port: number;
+  /** The path the server is mounted at (https and http only). */
+  serve_path: string;
+  /** Also publish on http, port 80 (to the tailnet only). */
+  serve_http: boolean;
+  /** Tailscale SSH into the container, as its unprivileged user. */
+  ssh: boolean;
+  accept_routes: boolean;
+  /** Subnet routes offered, in CIDR notation. */
+  advertise_routes: string[];
+  /** The exit node used, by its Tailscale IP; empty: none. */
+  exit_node: string;
+  advertise_exit_node: boolean;
+  /** Further options for `tailscale up` and `set`. */
+  extra_args: string[];
+  /** Further options for tailscaled; changing them restarts it. */
+  tailscaled_args: string[];
+};
+
+/**
+ * off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet.
+ */
+export type DeleteApiV1TailscaleSettings200DefaultsPublish = "off" | "tailnet" | "public";
+export type DeleteApiV1TailscaleSettings200DefaultsServeProtocol = "https" | "http" | "tcp";
+/**
+ * The container's TS_* values (or built-in defaults).
+ */
+export type DeleteApiV1TailscaleSettings200Defaults = {
+  /** Tailscale is up (false: `tailscale down`, still signed in). */
+  enabled: boolean;
+  /** The machine name in the tailnet. */
+  hostname: string;
+  /** off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet. */
+  publish: DeleteApiV1TailscaleSettings200DefaultsPublish;
+  /**
+   * The local port published (the server's own by default).
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_port: number;
+  serve_protocol: DeleteApiV1TailscaleSettings200DefaultsServeProtocol;
+  /**
+   * The tailnet port; Funnel: 443, 8443 or 10000.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_protocol_port: number;
+  /** The path the server is mounted at (https and http only). */
+  serve_path: string;
+  /** Also publish on http, port 80 (to the tailnet only). */
+  serve_http: boolean;
+  /** Tailscale SSH into the container, as its unprivileged user. */
+  ssh: boolean;
+  accept_routes: boolean;
+  /** Subnet routes offered, in CIDR notation. */
+  advertise_routes: string[];
+  /** The exit node used, by its Tailscale IP; empty: none. */
+  exit_node: string;
+  advertise_exit_node: boolean;
+  /** Further options for `tailscale up` and `set`. */
+  extra_args: string[];
+  /** Further options for tailscaled; changing them restarts it. */
+  tailscaled_args: string[];
+};
+
+export type DeleteApiV1TailscaleSettings200StatusExitNodesItem = {
+  ip: string;
+  name: string;
+  online: boolean;
+  active: boolean;
+};
+
+/**
+ * @nullable
+ */
+export type DeleteApiV1TailscaleSettings200Status = {
+  /** tailscaled's state: Running, Stopped, NeedsLogin, … */
+  backend_state: string;
+  /**
+   * The login link while an interactive login waits.
+   * @nullable
+   */
+  auth_url: string | null;
+  /** @nullable */
+  hostname: string | null;
+  /**
+   * The full machine name, e.g. `parcels.tail1234.ts.net`.
+   * @nullable
+   */
+  dns_name: string | null;
+  ips: string[];
+  online: boolean;
+  /** @nullable */
+  tailnet: string | null;
+  /** The tailnet policy grants this machine "funnel". */
+  funnel_allowed: boolean;
+  /** tailscaled's own warnings, in English. */
+  health: string[];
+  exit_nodes: DeleteApiV1TailscaleSettings200StatusExitNodesItem[];
+} | null;
+
+/**
+ * What tailscaled publishes right now.
+ * @nullable
+ */
+export type DeleteApiV1TailscaleSettings200Published = "off" | "tailnet" | "public" | null;
+export type DeleteApiV1TailscaleSettings200 = {
+  /** tailscale is installed and the server runs tailscaled. */
+  available: boolean;
+  /** TS_STATE_DIR is set (false: Tailscale is switched off). */
+  state_dir_set: boolean;
+  /** What applies: the panel's values over the TS_* defaults. */
+  settings: DeleteApiV1TailscaleSettings200Settings;
+  /** The container's TS_* values (or built-in defaults). */
+  defaults: DeleteApiV1TailscaleSettings200Defaults;
+  /** Fields saved in the panel. */
+  overridden: string[];
+  /** TS_AUTHKEY is set; the key itself is never returned. */
+  auth_key_in_env: boolean;
+  /** @nullable */
+  status: DeleteApiV1TailscaleSettings200Status;
+  /**
+   * What tailscaled publishes right now.
+   * @nullable
+   */
+  published: DeleteApiV1TailscaleSettings200Published;
+  login_pending: boolean;
+  /**
+   * Why tailscaled could not be asked.
+   * @nullable
+   */
+  error: string | null;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type DeleteApiV1TailscaleSettings400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type DeleteApiV1TailscaleSettings400Params = { [key: string]: string | number };
+
+export type DeleteApiV1TailscaleSettings400 = {
+  /** Stable machine-readable error code. */
+  error: DeleteApiV1TailscaleSettings400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: DeleteApiV1TailscaleSettings400Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type DeleteApiV1TailscaleSettings409Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type DeleteApiV1TailscaleSettings409Params = { [key: string]: string | number };
+
+export type DeleteApiV1TailscaleSettings409 = {
+  /** Stable machine-readable error code. */
+  error: DeleteApiV1TailscaleSettings409Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: DeleteApiV1TailscaleSettings409Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type DeleteApiV1TailscaleSettings502Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type DeleteApiV1TailscaleSettings502Params = { [key: string]: string | number };
+
+export type DeleteApiV1TailscaleSettings502 = {
+  /** Stable machine-readable error code. */
+  error: DeleteApiV1TailscaleSettings502Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: DeleteApiV1TailscaleSettings502Params;
+};
+
+export type PostApiV1TailscaleSignInBody = {
+  /**
+   * @minLength 10
+   * @maxLength 500
+   * @nullable
+   */
+  auth_key: string | null;
+};
+
+export type PostApiV1TailscaleSignIn200 = {
+  /**
+   * Open it to sign in; null when the auth key signed in.
+   * @nullable
+   */
+  login_url: string | null;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1TailscaleSignIn400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1TailscaleSignIn400Params = { [key: string]: string | number };
+
+export type PostApiV1TailscaleSignIn400 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1TailscaleSignIn400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1TailscaleSignIn400Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1TailscaleSignIn409Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1TailscaleSignIn409Params = { [key: string]: string | number };
+
+export type PostApiV1TailscaleSignIn409 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1TailscaleSignIn409Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1TailscaleSignIn409Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1TailscaleSignIn502Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1TailscaleSignIn502Params = { [key: string]: string | number };
+
+export type PostApiV1TailscaleSignIn502 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1TailscaleSignIn502Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1TailscaleSignIn502Params;
+};
+
+/**
+ * off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet.
+ */
+export type PostApiV1TailscaleSignOut200SettingsPublish = "off" | "tailnet" | "public";
+export type PostApiV1TailscaleSignOut200SettingsServeProtocol = "https" | "http" | "tcp";
+/**
+ * What applies: the panel's values over the TS_* defaults.
+ */
+export type PostApiV1TailscaleSignOut200Settings = {
+  /** Tailscale is up (false: `tailscale down`, still signed in). */
+  enabled: boolean;
+  /** The machine name in the tailnet. */
+  hostname: string;
+  /** off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet. */
+  publish: PostApiV1TailscaleSignOut200SettingsPublish;
+  /**
+   * The local port published (the server's own by default).
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_port: number;
+  serve_protocol: PostApiV1TailscaleSignOut200SettingsServeProtocol;
+  /**
+   * The tailnet port; Funnel: 443, 8443 or 10000.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_protocol_port: number;
+  /** The path the server is mounted at (https and http only). */
+  serve_path: string;
+  /** Also publish on http, port 80 (to the tailnet only). */
+  serve_http: boolean;
+  /** Tailscale SSH into the container, as its unprivileged user. */
+  ssh: boolean;
+  accept_routes: boolean;
+  /** Subnet routes offered, in CIDR notation. */
+  advertise_routes: string[];
+  /** The exit node used, by its Tailscale IP; empty: none. */
+  exit_node: string;
+  advertise_exit_node: boolean;
+  /** Further options for `tailscale up` and `set`. */
+  extra_args: string[];
+  /** Further options for tailscaled; changing them restarts it. */
+  tailscaled_args: string[];
+};
+
+/**
+ * off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet.
+ */
+export type PostApiV1TailscaleSignOut200DefaultsPublish = "off" | "tailnet" | "public";
+export type PostApiV1TailscaleSignOut200DefaultsServeProtocol = "https" | "http" | "tcp";
+/**
+ * The container's TS_* values (or built-in defaults).
+ */
+export type PostApiV1TailscaleSignOut200Defaults = {
+  /** Tailscale is up (false: `tailscale down`, still signed in). */
+  enabled: boolean;
+  /** The machine name in the tailnet. */
+  hostname: string;
+  /** off: not published; tailnet: `tailscale serve`; public: `tailscale funnel`, the whole internet. */
+  publish: PostApiV1TailscaleSignOut200DefaultsPublish;
+  /**
+   * The local port published (the server's own by default).
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_port: number;
+  serve_protocol: PostApiV1TailscaleSignOut200DefaultsServeProtocol;
+  /**
+   * The tailnet port; Funnel: 443, 8443 or 10000.
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  serve_protocol_port: number;
+  /** The path the server is mounted at (https and http only). */
+  serve_path: string;
+  /** Also publish on http, port 80 (to the tailnet only). */
+  serve_http: boolean;
+  /** Tailscale SSH into the container, as its unprivileged user. */
+  ssh: boolean;
+  accept_routes: boolean;
+  /** Subnet routes offered, in CIDR notation. */
+  advertise_routes: string[];
+  /** The exit node used, by its Tailscale IP; empty: none. */
+  exit_node: string;
+  advertise_exit_node: boolean;
+  /** Further options for `tailscale up` and `set`. */
+  extra_args: string[];
+  /** Further options for tailscaled; changing them restarts it. */
+  tailscaled_args: string[];
+};
+
+export type PostApiV1TailscaleSignOut200StatusExitNodesItem = {
+  ip: string;
+  name: string;
+  online: boolean;
+  active: boolean;
+};
+
+/**
+ * @nullable
+ */
+export type PostApiV1TailscaleSignOut200Status = {
+  /** tailscaled's state: Running, Stopped, NeedsLogin, … */
+  backend_state: string;
+  /**
+   * The login link while an interactive login waits.
+   * @nullable
+   */
+  auth_url: string | null;
+  /** @nullable */
+  hostname: string | null;
+  /**
+   * The full machine name, e.g. `parcels.tail1234.ts.net`.
+   * @nullable
+   */
+  dns_name: string | null;
+  ips: string[];
+  online: boolean;
+  /** @nullable */
+  tailnet: string | null;
+  /** The tailnet policy grants this machine "funnel". */
+  funnel_allowed: boolean;
+  /** tailscaled's own warnings, in English. */
+  health: string[];
+  exit_nodes: PostApiV1TailscaleSignOut200StatusExitNodesItem[];
+} | null;
+
+/**
+ * What tailscaled publishes right now.
+ * @nullable
+ */
+export type PostApiV1TailscaleSignOut200Published = "off" | "tailnet" | "public" | null;
+export type PostApiV1TailscaleSignOut200 = {
+  /** tailscale is installed and the server runs tailscaled. */
+  available: boolean;
+  /** TS_STATE_DIR is set (false: Tailscale is switched off). */
+  state_dir_set: boolean;
+  /** What applies: the panel's values over the TS_* defaults. */
+  settings: PostApiV1TailscaleSignOut200Settings;
+  /** The container's TS_* values (or built-in defaults). */
+  defaults: PostApiV1TailscaleSignOut200Defaults;
+  /** Fields saved in the panel. */
+  overridden: string[];
+  /** TS_AUTHKEY is set; the key itself is never returned. */
+  auth_key_in_env: boolean;
+  /** @nullable */
+  status: PostApiV1TailscaleSignOut200Status;
+  /**
+   * What tailscaled publishes right now.
+   * @nullable
+   */
+  published: PostApiV1TailscaleSignOut200Published;
+  login_pending: boolean;
+  /**
+   * Why tailscaled could not be asked.
+   * @nullable
+   */
+  error: string | null;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1TailscaleSignOut400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1TailscaleSignOut400Params = { [key: string]: string | number };
+
+export type PostApiV1TailscaleSignOut400 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1TailscaleSignOut400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1TailscaleSignOut400Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1TailscaleSignOut409Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1TailscaleSignOut409Params = { [key: string]: string | number };
+
+export type PostApiV1TailscaleSignOut409 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1TailscaleSignOut409Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1TailscaleSignOut409Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1TailscaleSignOut502Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1TailscaleSignOut502Params = { [key: string]: string | number };
+
+export type PostApiV1TailscaleSignOut502 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1TailscaleSignOut502Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1TailscaleSignOut502Params;
 };
 
 const getHeaders = (
@@ -14483,5 +16368,91 @@ export const deleteApiV1ProvidersKindId = async (
   return apiFetch<null>(getDeleteApiV1ProvidersKindIdUrl(kind, id), {
     ...options,
     method: "DELETE",
+  });
+};
+
+export const getGetApiV1TailscaleUrl = () => {
+  return `/api/v1/tailscale`;
+};
+
+/**
+ * @summary The built-in Tailscale: its settings, their defaults and the live status.
+ */
+export const getApiV1Tailscale = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<GetApiV1Tailscale200> => {
+  return apiFetch<GetApiV1Tailscale200>(getGetApiV1TailscaleUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getPatchApiV1TailscaleUrl = () => {
+  return `/api/v1/tailscale`;
+};
+
+/**
+ * @summary Change Tailscale settings and apply them at once; saved values win over TS_* variables. Nothing is saved when tailscale refuses.
+ */
+export const patchApiV1Tailscale = async (
+  patchApiV1TailscaleBody: PatchApiV1TailscaleBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PatchApiV1Tailscale200> => {
+  return apiFetch<PatchApiV1Tailscale200>(getPatchApiV1TailscaleUrl(), {
+    ...options,
+    method: "PATCH",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(patchApiV1TailscaleBody),
+  });
+};
+
+export const getDeleteApiV1TailscaleSettingsUrl = () => {
+  return `/api/v1/tailscale/settings`;
+};
+
+/**
+ * @summary Forget the saved Tailscale settings, so the TS_* variables apply again.
+ */
+export const deleteApiV1TailscaleSettings = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<DeleteApiV1TailscaleSettings200> => {
+  return apiFetch<DeleteApiV1TailscaleSettings200>(getDeleteApiV1TailscaleSettingsUrl(), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getPostApiV1TailscaleSignInUrl = () => {
+  return `/api/v1/tailscale/sign-in`;
+};
+
+/**
+ * @summary Sign the machine in: with an auth key (never stored or returned), or without one for a login link.
+ */
+export const postApiV1TailscaleSignIn = async (
+  postApiV1TailscaleSignInBody: PostApiV1TailscaleSignInBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostApiV1TailscaleSignIn200> => {
+  return apiFetch<PostApiV1TailscaleSignIn200>(getPostApiV1TailscaleSignInUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(postApiV1TailscaleSignInBody),
+  });
+};
+
+export const getPostApiV1TailscaleSignOutUrl = () => {
+  return `/api/v1/tailscale/sign-out`;
+};
+
+/**
+ * @summary Sign the machine out of the tailnet.
+ */
+export const postApiV1TailscaleSignOut = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostApiV1TailscaleSignOut200> => {
+  return apiFetch<PostApiV1TailscaleSignOut200>(getPostApiV1TailscaleSignOutUrl(), {
+    ...options,
+    method: "POST",
   });
 };
