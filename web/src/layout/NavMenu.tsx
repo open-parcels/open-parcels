@@ -1,7 +1,8 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useDisclosure } from "./useDisclosure";
+import { useTopLayer } from "./useTopLayer";
 
 export interface NavMenuEntry {
   readonly to: "/admin" | "/connections";
@@ -14,6 +15,8 @@ export interface NavMenuEntry {
 /** A menu entry that opens a list of its page's sections. */
 export function NavMenu({ entry }: { readonly entry: NavMenuEntry }): ReactNode {
   const { open, setOpen, root, button } = useDisclosure<HTMLLIElement>();
+  const menu = useRef<HTMLUListElement>(null);
+  useTopLayer(open, button, menu);
   const active = useMatchRoute()({ to: entry.to }) !== false;
 
   return (
@@ -32,7 +35,7 @@ export function NavMenu({ entry }: { readonly entry: NavMenuEntry }): ReactNode 
         <span>{entry.label}</span>
       </button>
       {open ? (
-        <ul className="nav-menu-list">
+        <ul ref={menu} className="nav-menu-list">
           {entry.sections.map(({ hash, label }) => (
             <li key={hash}>
               <Link

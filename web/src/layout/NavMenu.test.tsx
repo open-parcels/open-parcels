@@ -18,8 +18,13 @@ it("opens a list of sections, closes with Escape, and scrolls to the chosen one"
   const user = userEvent.setup();
   renderApp("/");
   const admin = await screen.findByRole("button", { name: "Admin" });
+  const shown = vi.spyOn(HTMLElement.prototype, "showPopover");
   await user.click(admin);
   expect(screen.getByRole("link", { name: "Status" })).toBeInTheDocument();
+  // In the top layer, so a theme's scrolling nav row cannot clip it.
+  const list = screen.getByRole("link", { name: "Status" }).closest("ul");
+  expect(list).toHaveAttribute("popover", "manual");
+  expect(shown).toHaveBeenCalledTimes(1);
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("link", { name: "Status" })).toBeNull();
   expect(admin).toHaveFocus();

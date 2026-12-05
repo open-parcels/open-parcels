@@ -26,6 +26,22 @@ if (!("ResizeObserver" in window)) {
   Object.assign(window, { ResizeObserver: NoopResizeObserver });
 }
 
+// jsdom hides [popover] elements but has no Popover API to show them; the header menus open in the
+// top layer with it. An open menu is in the DOM only while open, so it can simply stay visible.
+const popoverStyle = document.createElement("style");
+popoverStyle.textContent = "[popover] { display: block; }";
+document.head.append(popoverStyle);
+if (!("showPopover" in HTMLElement.prototype)) {
+  Object.assign(HTMLElement.prototype, {
+    showPopover(): void {
+      return undefined;
+    },
+    hidePopover(): void {
+      return undefined;
+    },
+  });
+}
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();

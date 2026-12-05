@@ -139,6 +139,12 @@ button.nav-item {
   list-style: none;
 }
 
+/* Open menus sit in the top layer (useTopLayer); undo the popover defaults the browser gives them. */
+.nav-menu-list[popover],
+.header-menu-list[popover] {
+  color: inherit;
+}
+
 .nav-menu-list a {
   display: flex;
   align-items: center;

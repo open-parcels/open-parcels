@@ -17,6 +17,7 @@ import { Flag } from "../components/Flag";
 import { chooseLanguage, LANGUAGE_CODES, LANGUAGES, storedLanguageChoice, t } from "../i18n";
 import { useAppearance, useResolvedMode } from "../lib/theme";
 import { applyChoice, currentChoice, themeChoices } from "../lib/theme-choices";
+import { useTopLayer } from "./useTopLayer";
 
 interface Entry {
   readonly key: string;
@@ -117,6 +118,7 @@ export function HeaderMenu(props: {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  useTopLayer(open, button, menu);
 
   const items = (): HTMLElement[] =>
     Array.from(menu.current?.querySelectorAll<HTMLElement>("[role^='menuitem']") ?? []);
