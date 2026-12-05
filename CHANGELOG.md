@@ -9,8 +9,9 @@
   Public, as the document is: `/api/v1/openapi.json` no longer needs a reader login. "Try it"
   takes a pasted API token as the bearer token; it stays in the browser tab, never on the server.
   Light or dark follows the web UI's mode; works under Home Assistant ingress and the sidebar
-  proxy. Scalar's fonts, telemetry, AI agent and request proxy are off; the page runs under the web
-  UI's own content security policy, unchanged. The image grows by Scalar's 4.6 MB browser build
+  proxy. Scalar's telemetry, AI agent and request proxy are off; the page runs under the web UI's
+  own content security policy, unchanged, which also blocks the web fonts Scalar declares (system
+  fonts show). The image grows by Scalar's 4.6 MB browser build
   (sent gzipped, 1.3 MB).
 
 ### Changed: menus beside a side rail

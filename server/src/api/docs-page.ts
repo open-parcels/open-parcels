@@ -31,8 +31,9 @@ const PAGE = `<!doctype html>
 /**
  * Starts Scalar. API paths start with `/api/v1`, so the server they go to is the page's base: two
  * levels up from `<base>api/v1/docs`. Light or dark follows the web UI's stored mode (the same
- * origin's local storage), else the device. Nothing reaches Scalar's services: no fonts, no
- * telemetry, no AI agent, no request proxy.
+ * origin's local storage), else the device. Nothing reaches Scalar's services: no telemetry, no AI
+ * agent, no request proxy; its web fonts, which 1.82.1 declares even with `withDefaultFonts:
+ * false`, are blocked by the CSP (`font-src 'self'`), so system fonts show.
  */
 const INIT = `"use strict";
 (function () {
