@@ -66,6 +66,7 @@
       "carrierPlugins": "Plugin dei corrieri",
       "admin": "Admin",
       "tokens": "Token API",
+      "apiDocs": "API",
       "status": "Stato",
       "settings": "Impostazioni"
     },

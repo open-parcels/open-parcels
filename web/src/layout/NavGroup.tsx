@@ -57,6 +57,15 @@ export function NavGroup({ group }: { readonly group: SectionGroup }): ReactNode
             {section.label}
           </MenuItem>
         ))}
+        {group.links?.map((link) => (
+          <MenuItem
+            key={link.href}
+            icon={<link.icon size={16} aria-hidden="true" />}
+            link={(props) => <a {...props} href={link.href} target="_blank" rel="noopener" />}
+          >
+            {link.label}
+          </MenuItem>
+        ))}
       </Menu>
     </li>
   );

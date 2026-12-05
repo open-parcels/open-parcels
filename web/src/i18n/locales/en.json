@@ -66,6 +66,7 @@
       "carrierPlugins": "Carrier plugins",
       "admin": "Admin",
       "tokens": "API tokens",
+      "apiDocs": "API",
       "status": "Status",
       "settings": "Settings"
     },

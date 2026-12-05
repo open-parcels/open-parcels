@@ -62,7 +62,11 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
   type, the entries' hover, current and chosen states, the open trigger). They are not manifest
   tokens: a theme sets them in its stylesheet on `.menu, .sheet` and leaves the parts alone. The
   web UI places a menu itself (4 px below its trigger, left-aligned, flipped at the screen's edge)
-  and draws the triggers' chevrons, so a theme adds no carets and no offsets.
+  and draws the triggers' chevrons, so a theme adds no carets and no offsets. A theme whose nav is
+  a vertical side rail sets `--menu-placement: side` on the nav (`.nav-links`, scoped to the widths
+  that show the rail): its menus then open beside the entry, to the right with the tops aligned,
+  flipped to the left at the screen's edge. The open menu carries `data-placement="below"` or
+  `"side"`.
 - **Checked on load** (`server/src/themes/loader.ts`); a theme that fails is not loaded and the
   server logs why: the manifest parses; every variant passes the contrast check (WCAG 2.2 AA, as
   the web UI's own test: text 4.5:1 on the page and on panels, text on accent buttons 4.5:1, the

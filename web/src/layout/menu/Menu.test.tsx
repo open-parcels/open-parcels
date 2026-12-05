@@ -6,7 +6,7 @@ import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import { mockApi, renderApp, SIGNED_IN } from "../../test/helpers";
 import { setCurrentSection } from "../sections";
-import { anchorGone, placeMenu } from "./placement";
+import { anchorGone, menuPlacement, placeMenu, placeMenuBeside } from "./placement";
 
 // Leaflet needs a real browser.
 vi.mock("../../map/SharedMap", () => ({ SharedMap: () => null }));
@@ -40,17 +40,25 @@ describe("section menus", () => {
     expect(toggle).toHaveAttribute("aria-controls", menu.id);
     expect(menu).toHaveAttribute("popover", "manual");
     const items = within(menu).getAllByRole("menuitem");
-    expect(items.map((item) => item.textContent)).toEqual(["Settings", "Status", "API tokens"]);
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Settings",
+      "Status",
+      "API tokens",
+      "API",
+    ]);
+    // The API reference is the server's page, relative to the base, in a new tab.
+    expect(items[3]).toHaveAttribute("href", "api/v1/docs");
+    expect(items[3]).toHaveAttribute("target", "_blank");
     expect(items[0]).toHaveFocus();
     const result = await axe.run(menu, { rules: { "color-contrast": { enabled: false } } });
     expect(result.violations.map((v) => v.id)).toEqual([]);
 
     await user.keyboard("{ArrowUp}");
-    expect(items[2]).toHaveFocus();
+    expect(items[3]).toHaveFocus();
     await user.keyboard("{ArrowDown}");
     expect(items[0]).toHaveFocus();
     await user.keyboard("{End}");
-    expect(items[2]).toHaveFocus();
+    expect(items[3]).toHaveFocus();
     await user.keyboard("{Home}");
     expect(items[0]).toHaveFocus();
     await user.keyboard("s");
@@ -60,9 +68,7 @@ describe("section menus", () => {
     expect(toggle).toHaveFocus();
 
     await user.keyboard("{ArrowUp}");
-    expect(
-      within(screen.getByRole("menu")).getByRole("menuitem", { name: "API tokens" }),
-    ).toHaveFocus();
+    expect(within(screen.getByRole("menu")).getByRole("menuitem", { name: "API" })).toHaveFocus();
     await user.keyboard("{Tab}");
     expect(screen.queryByRole("menu")).toBeNull();
   });
@@ -159,6 +165,31 @@ describe("placement", () => {
     expect(placeMenu(box(850, 10), { width: 200, height: 150 }, view).left).toBe(750);
     const spot = placeMenu(box(100, 700), { width: 200, height: 300 }, view);
     expect(spot.top).toBe(396);
+  });
+
+  it("opens beside a side rail's entry, flipped left near the right edge, moved up to fit", () => {
+    expect(placeMenuBeside(box(10, 100), { width: 200, height: 150 }, view)).toEqual({
+      left: 114,
+      top: 100,
+      maxHeight: 692,
+    });
+    expect(placeMenuBeside(box(850, 100), { width: 200, height: 150 }, view).left).toBe(646);
+    expect(placeMenuBeside(box(10, 700), { width: 200, height: 300 }, view).top).toBe(492);
+    expect(placeMenuBeside(box(10, 10), { width: 200, height: 900 }, view)).toMatchObject({
+      top: 8,
+      maxHeight: 784,
+    });
+  });
+
+  it("reads the side placement from the theme's --menu-placement", () => {
+    // Set on the entry itself: jsdom does not inherit custom properties (theme studio's menus.mjs
+    // checks the inherited one in a real browser).
+    const entry = document.createElement("li");
+    document.body.append(entry);
+    expect(menuPlacement(entry)).toBe("below");
+    entry.style.setProperty("--menu-placement", "side");
+    expect(menuPlacement(entry)).toBe("side");
+    entry.remove();
   });
 
   it("counts an anchor scrolled away or not drawn as gone", () => {

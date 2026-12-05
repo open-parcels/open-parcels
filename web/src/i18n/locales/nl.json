@@ -66,6 +66,7 @@
       "carrierPlugins": "Vervoerdersplug-ins",
       "admin": "Beheer",
       "tokens": "API-tokens",
+      "apiDocs": "API",
       "status": "Status",
       "settings": "Instellingen"
     },

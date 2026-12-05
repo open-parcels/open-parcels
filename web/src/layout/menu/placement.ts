@@ -41,6 +41,28 @@ export function placeMenu(anchor: Box, menu: Size, view: Size): Placement {
   return { left, top: Math.max(MARGIN, anchor.top - GAP - menu.height), maxHeight: above };
 }
 
+/**
+ * Beside the anchor, for a theme whose nav is a vertical rail: right of it with the tops aligned,
+ * flipped to its left when it would run off the screen, and moved up as far as needed to fit.
+ * Taller than the screen, it scrolls.
+ */
+export function placeMenuBeside(anchor: Box, menu: Size, view: Size): Placement {
+  let left = anchor.right + GAP;
+  if (left + menu.width > view.width - MARGIN) left = anchor.left - GAP - menu.width;
+  left = Math.max(MARGIN, Math.min(left, view.width - MARGIN - menu.width));
+  const top = Math.max(MARGIN, Math.min(anchor.top, view.height - MARGIN - menu.height));
+  return { left, top, maxHeight: view.height - MARGIN - top };
+}
+
+/**
+ * Where a theme wants its menus: `side` when it sets the CSS custom property
+ * `--menu-placement: side` on the nav (or any ancestor of the anchor), else below.
+ */
+export function menuPlacement(anchor: HTMLElement): "below" | "side" {
+  const value = getComputedStyle(anchor).getPropertyValue("--menu-placement").trim();
+  return value === "side" ? "side" : "below";
+}
+
 /** Scrolled out of sight, or not drawn at all at this width. */
 export function anchorGone(anchor: Box, view: Size): boolean {
   return (
@@ -60,7 +82,8 @@ const viewport = (): Size => ({
 /**
  * Shows an open menu in the top layer (Popover API), so no ancestor's overflow (a theme's scrolling
  * nav row) or stacking context can clip or cover it, placed next to its anchor by `placeMenu`. It
- * is placed again from fresh measurements on every scroll and resize, and `onGone` runs when the
+ * is placed again from fresh measurements on every scroll and resize (below the anchor, or beside it
+ * when the theme says so, `menuPlacement`), and `onGone` runs when the
  * anchor scrolls away or disappears at a new width. It stays where it is in the DOM, so focus
  * order and the themes' selectors work as before.
  */
@@ -84,7 +107,9 @@ export function useAnchoredPopover(
       menu.style.setProperty("--menu-anchor-width", `${box.width}px`);
       menu.style.setProperty("max-height", "none");
       const size = menu.getBoundingClientRect();
-      const spot = placeMenu(box, size, view);
+      const side = menuPlacement(at);
+      menu.setAttribute("data-placement", side);
+      const spot = side === "side" ? placeMenuBeside(box, size, view) : placeMenu(box, size, view);
       menu.style.setProperty("left", `${spot.left}px`);
       menu.style.setProperty("top", `${spot.top}px`);
       menu.style.setProperty("max-height", `${spot.maxHeight}px`);

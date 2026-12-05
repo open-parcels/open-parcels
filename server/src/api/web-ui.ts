@@ -42,8 +42,11 @@ const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'self'",
 ].join("; ");
 
-/** Headers for the HTML page; the hashed assets only carry caching headers. */
-const PAGE_HEADERS: Readonly<Record<string, string>> = {
+/**
+ * Headers for the HTML pages (the web UI and the API reference, `docs-page.ts`); the hashed assets
+ * only carry caching headers.
+ */
+export const PAGE_HEADERS: Readonly<Record<string, string>> = {
   "cache-control": "no-cache",
   "content-security-policy": CONTENT_SECURITY_POLICY,
   "x-content-type-options": "nosniff",

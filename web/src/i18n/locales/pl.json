@@ -66,6 +66,7 @@
       "carrierPlugins": "Wtyczki przewoźników",
       "admin": "Administracja",
       "tokens": "Tokeny API",
+      "apiDocs": "API",
       "status": "Status",
       "settings": "Ustawienia"
     },

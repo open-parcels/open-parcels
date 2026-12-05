@@ -39,6 +39,20 @@ function GroupRows(props: { readonly group: SectionGroup; readonly onGo: () => v
             </SectionLink>
           </li>
         ))}
+        {props.group.links?.map((link) => (
+          <li key={link.href}>
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener"
+              className="sheet-row"
+              onClick={props.onGo}
+            >
+              <link.icon size={18} aria-hidden="true" />
+              <span className="sheet-row-label">{link.label}</span>
+            </a>
+          </li>
+        ))}
       </ul>
     </section>
   );

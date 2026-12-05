@@ -6,10 +6,11 @@
  * Usage, from `server/` after `npm run build`: node dist/tools/bundle.js <output folder>
  * The output folder mirrors the image's /app: `server/dist/…` and `node_modules/…`.
  */
-import { cpSync, existsSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { build } from "esbuild";
+import { scalarBundlePath } from "../scalar-bundle.js";
 
 /** Loaded from `node_modules` at run time: compiled code that cannot be bundled. */
 const NATIVE = ["better-sqlite3", "sharp"];
@@ -142,6 +143,11 @@ async function main(): Promise<void> {
   for (const folder of ["themes", "starter"]) {
     cpSync(path.join(serverDir, folder), path.join(out, "server", folder), { recursive: true });
   }
+  // The API reference page's Scalar build, the same way (src/scalar-bundle.ts reads ../api-docs).
+  const scalar = scalarBundlePath();
+  if (scalar === null) throw new Error("@scalar/api-reference is not installed");
+  mkdirSync(path.join(out, "server", "api-docs"), { recursive: true });
+  cpSync(scalar, path.join(out, "server", "api-docs", "scalar.js"));
   for (const dir of runtimeClosure(root, NATIVE)) {
     cpSync(dir, path.join(out, path.relative(root, dir)), {
       recursive: true,

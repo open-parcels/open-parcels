@@ -8,8 +8,8 @@
     "node": ">=26"
   },
   "openParcelsProviders": {
-    "version": "1.0.17",
-    "sha256": "f72fdc959c1932413f75db06fc3487feb9d6451a099294ce5de9d75d5ded2281"
+    "version": "1.0.18",
+    "sha256": "e343187977dc8f8e2158abc3833fdfbcdf05be54cbd869492b936246fb3a9f9c"
   },
   "scripts": {
     "dev": "tsx watch src/main.ts",
@@ -42,6 +42,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@scalar/api-reference": "1.82.1",
     "@types/better-sqlite3": "9.6.0",
     "@types/mailparser": "3.9.0",
     "@types/node": "26.6.6",

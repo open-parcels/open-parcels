@@ -235,6 +235,17 @@ With Docker Compose, prefix the command with `docker compose exec -T open-parcel
 with `docker exec -i open-parcels` (or use the container's console). Restart open-parcels after a
 real import, so it picks up the new connections and inboxes. Back up the data folder first.
 
+## API
+
+Every path starts with `/api/v1`. The contract is [`docs/openapi.json`](docs/openapi.json); a running
+server serves the same document at `/api/v1/openapi.json`, and an interactive reference of it at
+**`/api/v1/docs`** (Admin menu → **API**). Both are public, like the document of each release: they
+hold no data. The reference is [Scalar](https://github.com/scalar/scalar), served by the server
+itself (nothing is loaded from elsewhere), light or dark as the web UI. To try a request, create a
+token under **Admin → API tokens** and paste it as the bearer token: it stays in that browser tab and
+goes only to this server, as `Authorization: Bearer …`. Under Home Assistant (ingress or the
+integration's sidebar item) the reference sends its requests through the same prefix.
+
 ## Development
 
 ```sh
@@ -242,7 +253,7 @@ npm install
 npm run gate   # format check, lint, type check, tests, build
 ```
 
-API reference: [`docs/openapi.json`](docs/openapi.json). Branding assets: [`docs/branding`](docs/branding).
+API reference: [`docs/openapi.json`](docs/openapi.json) (see [API](#api)). Branding assets: [`docs/branding`](docs/branding).
 
 ## License
 

@@ -18,7 +18,9 @@ import {
 } from "fastify-type-provider-zod";
 import type { TrustProxy } from "../config.js";
 import type { Services } from "../services.js";
+import { scalarBundlePath } from "../scalar-bundle.js";
 import { registerAuth } from "./auth-plugin.js";
+import { registerDocsPage } from "./docs-page.js";
 import { accountNames, registerAccountMasking } from "./privacy.js";
 import { registerCors } from "./cors.js";
 import { ApiError, routeNotFound, type ErrorBody } from "./errors.js";
@@ -227,7 +229,10 @@ export async function buildApp(services: Services, options: BuildAppOptions = {}
   registerInstallRoutes(typed, services);
   registerTailscaleRoutes(typed, services);
 
-  app.get("/api/v1/openapi.json", { schema: { hide: true } }, () => app.swagger());
+  // Public, as the published document is: the API reference page reads it before any login.
+  app.get("/api/v1/openapi.json", { schema: { hide: true, security: [] } }, () => app.swagger());
+  const scalar = scalarBundlePath();
+  if (scalar !== null) registerDocsPage(app, scalar);
   const servesWebUi =
     options.webDir !== undefined &&
     (await registerWebUi(app, {

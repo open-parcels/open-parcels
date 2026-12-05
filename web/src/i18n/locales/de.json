@@ -66,6 +66,7 @@
       "carrierPlugins": "Paketdienst-Plugins",
       "admin": "Admin",
       "tokens": "API-Tokens",
+      "apiDocs": "API",
       "status": "Status",
       "settings": "Einstellungen"
     },

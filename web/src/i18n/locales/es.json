@@ -66,6 +66,7 @@
       "carrierPlugins": "Plugins de transportistas",
       "admin": "Admin",
       "tokens": "Tokens de API",
+      "apiDocs": "API",
       "status": "Estado",
       "settings": "Ajustes"
     },

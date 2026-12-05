@@ -66,6 +66,7 @@
       "carrierPlugins": "Plugins de transporteurs",
       "admin": "Admin",
       "tokens": "Jetons API",
+      "apiDocs": "API",
       "status": "État",
       "settings": "Réglages"
     },

@@ -67,6 +67,7 @@ export interface Messages {
       readonly carrierPlugins: string;
       readonly admin: string;
       readonly tokens: string;
+      readonly apiDocs: string;
       readonly status: string;
       readonly settings: string;
     };

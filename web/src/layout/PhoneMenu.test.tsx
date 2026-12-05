@@ -69,7 +69,11 @@ describe("phone menu", () => {
       within(admin)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Settings", "Status", "API tokens"]);
+    ).toEqual(["Settings", "Status", "API tokens", "API"]);
+    // The API reference is the server's own page, relative to the base, in a new tab.
+    const api = within(admin).getByRole("link", { name: "API" });
+    expect(api).toHaveAttribute("href", "api/v1/docs");
+    expect(api).toHaveAttribute("target", "_blank");
     expect(within(sheet).getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 

@@ -1,6 +1,7 @@
 import {
   Activity,
   Bell,
+  BookOpen,
   Inbox,
   KeyRound,
   Plug,
@@ -25,6 +26,15 @@ export interface SectionGroup {
   readonly label: string;
   readonly icon: LucideIcon;
   readonly sections: readonly Section[];
+  /** Pages of their own listed after the sections, opened in a new tab. */
+  readonly links?: readonly GroupLink[];
+}
+
+/** A page outside the web UI; `href` is relative to the base, so it works under a prefix too. */
+interface GroupLink {
+  readonly href: string;
+  readonly label: string;
+  readonly icon: LucideIcon;
 }
 
 export const INTEGRATIONS: SectionGroup = {
@@ -48,6 +58,8 @@ export const ADMIN: SectionGroup = {
     { id: "status", label: t.shell.nav.status, icon: Activity },
     { id: "tokens", label: t.shell.nav.tokens, icon: KeyRound },
   ],
+  // The interactive API reference the server serves (server/src/api/docs-page.ts).
+  links: [{ href: "api/v1/docs", label: t.shell.nav.apiDocs, icon: BookOpen }],
 };
 
 // The section in view on the open sections page (scrollspy), shared by its own section nav and the

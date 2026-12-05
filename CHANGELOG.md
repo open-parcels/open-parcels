@@ -2,6 +2,24 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Added: interactive API reference
+
+- **`/api/v1/docs`**, linked as **API** in the Admin menu (all seven languages): the OpenAPI
+  document drawn by Scalar (`@scalar/api-reference` 1.82.1), served by the server itself, no CDN.
+  Public, as the document is: `/api/v1/openapi.json` no longer needs a reader login. "Try it"
+  takes a pasted API token as the bearer token; it stays in the browser tab, never on the server.
+  Light or dark follows the web UI's mode; works under Home Assistant ingress and the sidebar
+  proxy. Scalar's fonts, telemetry, AI agent and request proxy are off; the page runs under the web
+  UI's own content security policy, unchanged. The image grows by Scalar's 4.6 MB browser build
+  (sent gzipped, 1.3 MB).
+
+### Changed: menus beside a side rail
+
+- A theme whose nav is a vertical side rail sets `--menu-placement: side` on it, and its menus
+  open beside the entry (to the right, flipped to the left at the screen's edge) instead of below
+  it; open menus carry `data-placement` (`docs/themes.md`). Planzer, Hrvatska pošta (their nav
+  rails) and Deutsche Post (its tools rail on wide screens) use it (providers 1.0.18).
+
 ### Changed: header menus redesigned; Connections is now Integrations
 
 - **Integrations** (was Connections) holds **Sources** (connections), **Notifications**
