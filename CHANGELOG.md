@@ -2,6 +2,31 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: header menus redesigned; Connections is now Integrations
+
+- **Integrations** (was Connections) holds **Sources** (connections), **Notifications**
+  (consumers) and **Carrier plugins** (providers); **Admin** has a gear icon and lists
+  **Settings** first, then Status and API tokens. Both stay one long page each, now with a sticky
+  row of their sections that marks the one in view. New addresses: `/integrations#sources`,
+  `#notifications`, `#carrier-plugins`; `/connections`, `/consumers` and `/providers` redirect
+  there, `/status`, `/settings` and `/tokens` to the Admin page as before. Labels in all seven
+  languages.
+- In the header, Integrations and Admin are split controls: the label opens the page, the chevron
+  a menu of its sections. Choosing a section scrolls there and moves the focus to its heading;
+  only the section in view is marked current.
+- One menu for the section menus and the language list: the full menu button keyboard model
+  (arrows, Home/End, first letter, Escape back to the trigger), closes on a click outside, when the
+  focus leaves it or when its trigger scrolls away, a 120 ms fade (none with reduced motion), 4 px
+  below its trigger and left-aligned, flipped at the screen's edge. The languages are radio
+  entries.
+- Phones: the five pages are labelled entries of at least 44 px; the menu button opens a sheet
+  with the account first, then the Integrations and Admin sections, then Theme and Language as
+  lists inside it; the page behind is locked.
+- **Themes:** menus are drawn from new `--menu-*` custom properties (`docs/themes.md`); the old
+  classes `.nav-menu-list`, `.menu-option`, `.header-menu-list`, `.header-menu-item` and
+  `.header-menu-heading` are gone. The official themes are migrated (providers 1.0.17); a theme of
+  your own that styled those classes sets the tokens on `.menu, .sheet` instead.
+
 ### Added: Tailscale settings in the admin panel, applied live
 
 Settings → **Tailscale** (admins only; API tokens need the `admin` scope, so the Home Assistant

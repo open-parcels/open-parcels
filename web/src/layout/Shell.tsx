@@ -1,12 +1,10 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import {
   CalendarDays,
-  KeyRound,
   LogIn,
   LogOut,
   Map,
   Package,
-  Plug,
   Plus,
   ShoppingBag,
   type LucideIcon,
@@ -19,15 +17,15 @@ import { useSession, useSignOut } from "../auth/session";
 import { Toasts } from "../toasts/Toasts";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { apiUrl } from "../api/fetcher";
-import { useThemes } from "../api/queries";
-import { useAppearance, useResolvedMode } from "../lib/theme";
-import { applyChoice, AUTOMATIC, currentChoice, themeChoices } from "../lib/theme-choices";
+import { useAppearance } from "../lib/theme";
 import { AddParcelDialog } from "../parcels/AddParcelDialog";
 import { BRAND, t } from "../i18n";
-import { HeaderMenu } from "./HeaderMenu";
+import { useThemeOptions } from "./appearance-options";
 import { LanguagePicker } from "./LanguagePicker";
-import { NavMenu, type NavMenuEntry } from "./NavMenu";
+import { NavGroup } from "./NavGroup";
+import { PhoneMenu } from "./PhoneMenu";
 import { ReaderNotice } from "./ReaderNotice";
+import { ADMIN, INTEGRATIONS } from "./sections";
 
 const NAV = [
   { to: "/", label: t.shell.nav.parcels, icon: Package },
@@ -41,48 +39,21 @@ const NAV = [
   icon: LucideIcon;
 }[];
 
-const SOURCES: NavMenuEntry = {
-  to: "/connections",
-  label: t.shell.nav.connections,
-  icon: Plug,
-  sections: [
-    { hash: "connections", label: t.shell.nav.connections },
-    { hash: "consumers", label: t.shell.nav.consumers },
-    { hash: "providers", label: t.shell.nav.providers },
-  ],
-};
-
-/** Only the admin sees it. */
-const ADMIN: NavMenuEntry = {
-  to: "/admin",
-  label: t.shell.nav.admin,
-  icon: KeyRound,
-  sections: [
-    { hash: "status", label: t.shell.nav.status },
-    { hash: "settings", label: t.shell.nav.settings },
-    { hash: "tokens", label: t.shell.nav.tokens },
-  ],
-};
-
 const LIVE_LABELS: Readonly<Record<LiveState, string>> = t.shell.live;
 
 /** The one theme picker: Automatic, or a theme in one of its variants (`lib/theme-choices.ts`). */
 function AppearancePicker(): ReactNode {
-  const themes = useThemes();
-  const { theme, mode } = useAppearance();
-  const resolved = useResolvedMode();
-  const choices = themeChoices(themes.data ?? []);
-  const value = currentChoice(theme, mode, resolved);
+  const themes = useThemeOptions();
   return (
     <label className="theme-picker">
-      <span className="visually-hidden">{t.shell.theme}</span>
+      <span className="visually-hidden">{themes.label}</span>
       <select
-        value={choices.some((choice) => choice.value === value) ? value : AUTOMATIC}
+        value={themes.value}
         onChange={(e) => {
-          applyChoice(e.target.value);
+          themes.choose(e.target.value);
         }}
       >
-        {choices.map((choice) => (
+        {themes.options.map((choice) => (
           <option key={choice.value} value={choice.value}>
             {choice.label}
           </option>
@@ -103,6 +74,7 @@ export function Shell(): ReactNode {
   const method = session.data?.method ?? null;
   const admin = session.data?.role === "admin";
   const { logo } = useAppearance();
+  const groups = admin ? [INTEGRATIONS, ADMIN] : [INTEGRATIONS];
   const roleLabel = admin
     ? ROLE_LABELS.admin
     : method === "anonymous"
@@ -167,8 +139,9 @@ export function Shell(): ReactNode {
                 </Link>
               </li>
             ))}
-            <NavMenu entry={SOURCES} />
-            {admin ? <NavMenu entry={ADMIN} /> : null}
+            {groups.map((group) => (
+              <NavGroup key={group.to} group={group} />
+            ))}
           </ul>
         </nav>
         <div className="topbar-tools">
@@ -211,7 +184,7 @@ export function Shell(): ReactNode {
               {t.shell.logOut}
             </button>
           )}
-          <HeaderMenu onLogIn={logIn} onLogOut={logOut} />
+          <PhoneMenu groups={groups} onLogIn={logIn} onLogOut={logOut} />
         </div>
       </header>
       <main id="main" className="content">

@@ -18,7 +18,7 @@ import { ReturnsPage } from "./returns/ReturnsPage";
 // shows a map preview and is rarely opened, so it stays out of the first load too.
 const MapPage = lazy(() => import("./map/MapPage"));
 const AdminPage = lazy(() => import("./admin/AdminPage"));
-const SourcesPage = lazy(() => import("./connections/SourcesPage"));
+const IntegrationsPage = lazy(() => import("./connections/IntegrationsPage"));
 const CalendarPage = lazy(() => import("./calendar/CalendarPage"));
 
 const rootRoute = createRootRoute({ component: Shell, notFoundComponent: NotFoundPage });
@@ -56,29 +56,34 @@ function OrderRoute(): ReactNode {
   return <OrderDetailPage orderId={orderId} />;
 }
 
+/** Former pages, now sections of a sections page; old links keep working. */
 const MOVED = [
-  { to: "/admin", hash: "status" },
-  { to: "/admin", hash: "settings" },
-  { to: "/admin", hash: "tokens" },
-  { to: "/connections", hash: "consumers" },
-  { to: "/connections", hash: "providers" },
+  { from: "/status", to: "/admin", hash: "status" },
+  { from: "/settings", to: "/admin", hash: "settings" },
+  { from: "/tokens", to: "/admin", hash: "tokens" },
+  { from: "/connections", to: "/integrations", hash: "sources" },
+  { from: "/consumers", to: "/integrations", hash: "notifications" },
+  { from: "/providers", to: "/integrations", hash: "carrier-plugins" },
 ] as const;
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: "/", component: ParcelsPage }),
   parcelRoute,
   orderRoute,
-  createRoute({ getParentRoute: () => rootRoute, path: "/connections", component: SourcesPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/integrations",
+    component: IntegrationsPage,
+  }),
   createRoute({ getParentRoute: () => rootRoute, path: "/map", component: MapPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/orders", component: OrdersPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/returns", component: ReturnsPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/calendar", component: CalendarPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: AdminPage }),
-  // These sections were pages of their own; old links keep working.
-  ...MOVED.map(({ to, hash }) =>
+  ...MOVED.map(({ from, to, hash }) =>
     createRoute({
       getParentRoute: () => rootRoute,
-      path: `/${hash}`,
+      path: from,
       beforeLoad: () => {
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- how the router redirects
         throw redirect({ to, hash, replace: true });

@@ -60,15 +60,19 @@
       "orders": "Commandes",
       "returns": "Retours",
       "calendar": "Calendrier",
-      "connections": "Connexions",
-      "consumers": "Consumers",
-      "providers": "Providers",
+      "integrations": "Intégrations",
+      "sources": "Sources",
+      "notifications": "Notifications",
+      "carrierPlugins": "Plugins de transporteurs",
       "admin": "Admin",
       "tokens": "Jetons API",
       "status": "État",
       "settings": "Réglages"
     },
     "menu": "Menu",
+    "sectionsOf": "{page} : sections",
+    "onThisPage": "Sur cette page",
+    "back": "Retour",
     "mainNav": "Principal",
     "live": {
       "connecting": "Connexion…",
@@ -243,7 +247,7 @@
     "loadingMap": "Chargement de la carte…"
   },
   "connections": {
-    "title": "Connexions",
+    "title": "Sources",
     "add": "Ajouter une connexion",
     "empty": "Aucune connexion pour l’instant. Ajoutez un compte transporteur, une boutique ou une boîte mail.",
     "statConnections": "connexions",
@@ -368,7 +372,7 @@
     "carrierMessage": "Détails : {message}"
   },
   "consumers": {
-    "title": "Consumers",
+    "title": "Notifications",
     "intro": "Les Consumers envoient des notifications sur vos colis vers un service de votre choix : un sujet ntfy, une adresse e-mail, un webhook ou Apprise.",
     "add": "Ajouter un Consumer",
     "empty": "Aucun Consumer pour l’instant.",
@@ -430,7 +434,7 @@
     "never": "Rien n’a encore été remis"
   },
   "providers": {
-    "title": "Providers",
+    "title": "Plugins de transporteurs",
     "intro": "Les Providers apportent les colis et commandes, les Consumers envoient les notifications et les thèmes changent l’apparence d’open-parcels. Les éléments intégrés sont fournis avec open-parcels ; les autres s’installent depuis un dépôt git.",
     "tabs": {
       "installed": "Installés",
@@ -653,7 +657,7 @@
     },
     "data": {
       "title": "Données",
-      "intro": "Tout est conservé jusqu’à ce que vous le supprimiez ici. Pour réimporter une connexion, utilisez « Effacer les données » sur sa carte dans la page Connexions.",
+      "intro": "Tout est conservé jusqu’à ce que vous le supprimiez ici. Pour réimporter une connexion, utilisez « Effacer les données » sur sa carte dans Intégrations → Sources.",
       "database": "Base de données",
       "parcels": "Colis",
       "archivedParcels": "Colis archivés",
@@ -798,7 +802,7 @@
       "OPENPARCELS_EMAIL_ROUTING": "Transmet les e-mails provenant des domaines d’expéditeur propres à un Provider à ce Provider, une fois l’expéditeur confirmé par le serveur de messagerie destinataire (DKIM ou DMARC). Désactivé : les règles communes lisent chaque e-mail.",
       "OPENPARCELS_PROVIDER_ISOLATION": "Où s’exécutent les Providers intégrés : off les exécute dans le processus du serveur lui-même ; pool les exécute ensemble dans un processus séparé sous le modèle de permissions de Node, qui n’atteint le réseau, les données de connexion et les sessions que par le serveur, un appel à la fois. Pool coûte un processus de plus (environ 60 Mo).",
       "OPENPARCELS_PROVIDERS_REMOTE": "Lire le registre, chercher des éléments de la communauté sur GitHub, et installer ou mettre à jour des Providers, thèmes et Consumers depuis des dépôts git. Désactivé : rien n’est récupéré, pour les installations isolées du réseau ; les éléments intégrés continuent de fonctionner.",
-      "OPENPARCELS_PROVIDERS_COMMUNITY": "Lister les éléments de la communauté sur la page Providers : des dépôts GitHub avec le sujet open-parcels-provider, que personne chez open-parcels n’a vérifiés. Ils sont signalés et leur installation demande une confirmation.",
+      "OPENPARCELS_PROVIDERS_COMMUNITY": "Lister les éléments de la communauté dans Intégrations → Plugins de transporteurs : des dépôts GitHub avec le sujet open-parcels-provider, que personne chez open-parcels n’a vérifiés. Ils sont signalés et leur installation demande une confirmation.",
       "OPENPARCELS_REGISTRY_URL": "Source de l’index signé du registre (index.json et index.json.sig) ; un miroir convient, car seule la signature compte.",
       "OPENPARCELS_ARCHIVE_DAYS": "Jours après la livraison avant qu’un colis soit archivé et ses données brutes de transporteur supprimées.",
       "OPENPARCELS_DELETE_DAYS": "Jours après l’archivage avant que le colis, son historique et ses données brutes de transporteur soient supprimés ; 0 : jamais (valeur par défaut). La suppression manuelle reste toujours possible sur la page Données.",

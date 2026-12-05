@@ -51,7 +51,7 @@ async function violations(root: Element = document.body): Promise<string[]> {
 const PAGES = [
   "/",
   `/parcels/${PARCEL.id}`,
-  "/connections",
+  "/integrations",
   "/map",
   "/orders",
   "/orders/00000000-0000-4000-8000-0000000000f1",
@@ -87,7 +87,7 @@ describe("accessibility", () => {
 // use is checked. What is left for a person is listed in tasks/TODO.md §2.
 const DIALOGS = [
   { path: "/", opener: t.shell.add, title: t.parcels.track },
-  { path: "/connections", opener: t.connections.add, title: t.connections.add },
+  { path: "/integrations", opener: t.connections.add, title: t.connections.add },
   { path: "/consumers", opener: t.consumers.add, title: t.consumers.add },
 ] as const;
 

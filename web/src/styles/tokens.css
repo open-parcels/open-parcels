@@ -128,3 +128,36 @@
   --purple: #7e22ce;
   --rose: #be123c;
 }
+
+/*
+ * Menus (the header's section and language menus) and the phone menu's sheet. Derived from the
+ * tokens above, so every theme gets working menus; a theme that draws its own sets these on
+ * `.menu, .sheet` in its CSS instead of styling the menu's parts.
+ */
+:root {
+  --menu-bg: var(--panel-solid);
+  --menu-text: var(--text);
+  --menu-muted: var(--muted);
+  --menu-border: 1px solid var(--panel-border);
+  --menu-border-top: var(--menu-border);
+  --menu-radius: 12px;
+  --menu-shadow: var(--shadow-overlay);
+  --menu-padding: 4px;
+  --menu-font-size: 14px;
+  --menu-item-weight: 500;
+  --menu-item-height: 36px;
+  --menu-item-padding-block: 6px;
+  --menu-item-padding-inline: 10px;
+  --menu-item-radius: 8px;
+  --menu-item-transform: none;
+  --menu-item-decoration: none;
+  --menu-item-hover: var(--tint-strong);
+  --menu-item-hover-text: var(--menu-text);
+  --menu-item-hover-decoration: var(--menu-item-decoration);
+  --menu-item-hover-shadow: none;
+  --menu-item-current: var(--accent-soft);
+  --menu-item-current-text: var(--menu-text);
+  --menu-mark: var(--accent);
+  --menu-separator: var(--panel-border);
+  --menu-trigger-open: var(--tint-strong);
+}

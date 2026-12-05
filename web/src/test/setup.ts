@@ -25,9 +25,13 @@ class NoopResizeObserver {
 if (!("ResizeObserver" in window)) {
   Object.assign(window, { ResizeObserver: NoopResizeObserver });
 }
+// Nor IntersectionObserver, which the sections pages' scrollspy uses.
+if (!("IntersectionObserver" in window)) {
+  Object.assign(window, { IntersectionObserver: NoopResizeObserver });
+}
 
-// jsdom hides [popover] elements but has no Popover API to show them; the header menus open in the
-// top layer with it. An open menu is in the DOM only while open, so it can simply stay visible.
+// jsdom hides [popover] elements but has no Popover API to show them; menus open in the top layer
+// with it. An open menu is in the DOM only while open, so it can simply stay visible.
 const popoverStyle = document.createElement("style");
 popoverStyle.textContent = "[popover] { display: block; }";
 document.head.append(popoverStyle);

@@ -164,11 +164,11 @@ describe("settings page", () => {
       const user = userEvent.setup();
       renderApp("/settings");
       await user.click(await screen.findByRole("button", { name: "Language: English" }));
-      expect(screen.getByRole("button", { name: "Automatic (browser)" })).toHaveAttribute(
-        "aria-pressed",
+      expect(screen.getByRole("menuitemradio", { name: "Automatic (browser)" })).toHaveAttribute(
+        "aria-checked",
         "true",
       );
-      await user.click(screen.getByRole("button", { name: "Deutsch" }));
+      await user.click(screen.getByRole("menuitemradio", { name: "Deutsch" }));
       expect(localStorage.getItem("open-parcels.language")).toBe("de");
       expect(reload).toHaveBeenCalledOnce();
     } finally {

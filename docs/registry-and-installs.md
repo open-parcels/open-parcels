@@ -1,4 +1,4 @@
-# Registry, installs and the Providers page
+# Registry, installs and the Carrier plugins page
 
 What TODO §3 "Registry repo …" and "Providers page …" built on 2026-11-26, narrowing decision
 record [0002](decisions/0002-providers.md) §2.6, §2.8, §2.10 and §4 A–D. Code:
@@ -83,7 +83,7 @@ and offer to install copies of what the server already has (refused as `reserved
 third-party items are reached through the registry, not the topic. So the topic stays off
 `open-parcels/open-parcels-providers` (and off the registry repository).
 
-## The Providers page
+## The Carrier plugins page (Integrations)
 
 `/providers`, in the navigation after Consumers. Tabs Installed and Available (Verified or
 Community), tier badges (Built in, Verified, Custom, Community · unreviewed), search, "Install
@@ -111,7 +111,7 @@ A provider or consumer is installable when its built code lies next to its manif
 - **New code is tried before it replaces the old:** it must start and fit its manifest, else the
   running version stays.
 - **Updates that ask for more wait.** Auto-update never adds a host, a secret, a sender domain or
-  another permission; the Providers page names what a waiting update adds and has the button.
+  another permission; the Carrier plugins page names what a waiting update adds and has the button.
 - **Back to the previous version** switches auto-update off for that item.
 - **From a file:** an `.opp` file is a gzipped tar of the item's folder
   (`tar -czf my.opp -C providers my_provider`); it needs no network and never updates by itself.

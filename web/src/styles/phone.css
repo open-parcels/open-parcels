@@ -18,33 +18,66 @@
     height: 26px;
   }
 
-  /* The nav takes a full row below the brand and the tools, icons spread across it. */
+  /*
+   * The nav takes a full row below the brand and the tools: the five pages, each an icon over its
+   * label. Integrations and Admin are in the phone menu.
+   */
   .topbar > nav {
     order: 3;
     width: 100%;
   }
 
   .nav {
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .nav > .nav-menu {
+    display: none;
+  }
+
+  /* Raised above a theme's nav type: five labels must fit side by side. */
+  .topbar .nav > li > .nav-item,
+  .topbar .nav > li > .nav-item.active {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .topbar .nav > li > .nav-item span {
+    font-size: 11px;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   .nav-item,
   .nav-item.active {
-    padding: 8px 9px;
+    box-sizing: border-box;
+    width: 100%;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 4px 2px;
+    font-size: 11px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
   }
 
-  /* Icons only, also for the current page: there is no room for its label. */
+  .nav-item span,
   .nav-item.active span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   /*
-   * One compact row: logo, the live dot, the role badge and the menu button; Theme, Mode and
+   * One compact row: logo, the live dot, the role badge and the menu button; Theme, Language and
    * Log in/out move into the menu, labels stay for screen readers.
    */
   .topbar-tools {

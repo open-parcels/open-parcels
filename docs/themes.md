@@ -2,7 +2,7 @@
 
 Design note for TODO §3 "Themes". It narrows decision record [0002](decisions/0002-providers.md)
 owner decision 10 to what is built now: the theme format, its checks, the built-in themes and the
-theme picker. Themes also install from git repositories on the Providers page (§4).
+theme picker. Themes also install from git repositories under Integrations → Carrier plugins (§4).
 
 ## 1. One picker
 
@@ -56,6 +56,13 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
 - **Tokens:** the custom properties in `web/src/styles/tokens.css`, by name without `--`:
   surfaces, text, accents, status colours, shadows, and the map style (`map-filter` for the tiles
   in dark mode, `map-route*` for lines, `map-*` for markers). The web UI's rules use nothing else.
+- **Menus:** the header's menus (`.menu`, entries `.menu-item`, `.menu-heading`,
+  `.menu-separator`) and the phone menu's sheet (`.sheet`, rows `.sheet-row`) are drawn from the
+  `--menu-*` custom properties at the end of `tokens.css` (background, border, radius, shadow,
+  type, the entries' hover, current and chosen states, the open trigger). They are not manifest
+  tokens: a theme sets them in its stylesheet on `.menu, .sheet` and leaves the parts alone. The
+  web UI places a menu itself (4 px below its trigger, left-aligned, flipped at the screen's edge)
+  and draws the triggers' chevrons, so a theme adds no carets and no offsets.
 - **Checked on load** (`server/src/themes/loader.ts`); a theme that fails is not loaded and the
   server logs why: the manifest parses; every variant passes the contrast check (WCAG 2.2 AA, as
   the web UI's own test: text 4.5:1 on the page and on panels, text on accent buttons 4.5:1, the
@@ -85,7 +92,7 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
 ## 4. Installing from repositories
 
 Installing themes from git repositories is built (2026-11-26, `docs/registry-and-installs.md`):
-the Providers page checks a repository, downloads the theme's manifest and bundled files at the
+Carrier plugins (under Integrations) checks a repository, downloads the theme's manifest and bundled files at the
 pinned commit into `<data>/installs/themes/<id>/` and loads it with
 `loadTheme(folder, defaultTheme)`, which runs every check above; a theme that fails is not
 installed.

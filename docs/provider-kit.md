@@ -1,7 +1,7 @@
 # Write a provider for open-parcels
 
 A provider is a folder with a manifest and one built file. Put it in a git repository, tag a release,
-and anyone can install it from their server's Providers page.
+and anyone can install it from their server's Carrier plugins page (Integrations).
 
 ```
 open-parcels-repo.json                          lists the repository's providers

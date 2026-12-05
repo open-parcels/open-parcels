@@ -60,15 +60,19 @@
       "orders": "Pedidos",
       "returns": "Devoluciones",
       "calendar": "Calendario",
-      "connections": "Conexiones",
-      "consumers": "Consumers",
-      "providers": "Providers",
+      "integrations": "Integraciones",
+      "sources": "Fuentes",
+      "notifications": "Notificaciones",
+      "carrierPlugins": "Plugins de transportistas",
       "admin": "Admin",
       "tokens": "Tokens de API",
       "status": "Estado",
       "settings": "Ajustes"
     },
     "menu": "Menú",
+    "sectionsOf": "{page}: secciones",
+    "onThisPage": "En esta página",
+    "back": "Atrás",
     "mainNav": "Principal",
     "live": {
       "connecting": "Conectando…",
@@ -243,7 +247,7 @@
     "loadingMap": "Cargando mapa…"
   },
   "connections": {
-    "title": "Conexiones",
+    "title": "Fuentes",
     "add": "Añadir una conexión",
     "empty": "Aún no hay conexiones. Añade una cuenta de transportista, una tienda o un buzón.",
     "statConnections": "conexiones",
@@ -368,7 +372,7 @@
     "carrierMessage": "Detalles: {message}"
   },
   "consumers": {
-    "title": "Consumers",
+    "title": "Notificaciones",
     "intro": "Los Consumers envían notificaciones sobre tus paquetes a un servicio que elijas: un tema de ntfy, una dirección de correo, un webhook o Apprise.",
     "add": "Añadir un Consumer",
     "empty": "Aún no hay Consumers.",
@@ -430,7 +434,7 @@
     "never": "Aún no se ha entregado nada"
   },
   "providers": {
-    "title": "Providers",
+    "title": "Plugins de transportistas",
     "intro": "Los Providers traen paquetes y pedidos, los Consumers envían notificaciones y los temas cambian el aspecto de open-parcels. Los integrados vienen con open-parcels; los demás se instalan desde un repositorio git.",
     "tabs": {
       "installed": "Instalados",
@@ -653,7 +657,7 @@
     },
     "data": {
       "title": "Datos",
-      "intro": "Todo se conserva hasta que lo elimines aquí. Para volver a importar una conexión, usa «Borrar datos» en su tarjeta de la página Conexiones.",
+      "intro": "Todo se conserva hasta que lo elimines aquí. Para volver a importar una conexión, usa «Borrar datos» en su tarjeta en Integraciones → Fuentes.",
       "database": "Base de datos",
       "parcels": "Paquetes",
       "archivedParcels": "Paquetes archivados",
@@ -798,7 +802,7 @@
       "OPENPARCELS_EMAIL_ROUTING": "Entrega los correos de los dominios de remitente propios de un Provider a ese Provider, una vez que el servidor de correo receptor haya confirmado el remitente (DKIM o DMARC). Desactivado: las reglas de correo compartidas leen todos los correos.",
       "OPENPARCELS_PROVIDER_ISOLATION": "Dónde se ejecutan los Providers integrados: off los ejecuta en el propio proceso del servidor; pool los ejecuta juntos en un proceso separado con el modelo de permisos de Node, que accede a la red, a los datos de inicio de sesión y a las sesiones solo a través del servidor, una llamada cada vez. Pool cuesta un proceso más (unos 60 MB).",
       "OPENPARCELS_PROVIDERS_REMOTE": "Lee el registro, busca elementos de la comunidad en GitHub e instala o actualiza Providers, temas y Consumers desde repositorios git. Desactivado: no se descarga nada, para instalaciones aisladas de la red; los integrados siguen funcionando.",
-      "OPENPARCELS_PROVIDERS_COMMUNITY": "Lista los elementos de la comunidad en la página Providers: repositorios de GitHub con el tema open-parcels-provider, que nadie de open-parcels ha revisado. Aparecen marcados y instalar uno pide confirmación antes.",
+      "OPENPARCELS_PROVIDERS_COMMUNITY": "Lista los elementos de la comunidad en Integraciones → Plugins de transportistas: repositorios de GitHub con el tema open-parcels-provider, que nadie de open-parcels ha revisado. Aparecen marcados y instalar uno pide confirmación antes.",
       "OPENPARCELS_REGISTRY_URL": "De dónde se lee el índice firmado del registro (index.json e index.json.sig); sirve un espejo, ya que solo cuenta la firma.",
       "OPENPARCELS_ARCHIVE_DAYS": "Días tras la entrega antes de archivar un paquete y descartar sus datos en bruto del transportista.",
       "OPENPARCELS_DELETE_DAYS": "Días tras archivar antes de eliminar un paquete, su historial y sus datos en bruto del transportista; 0 nunca (por defecto). Siempre se puede eliminar a mano en la página Datos.",

@@ -60,15 +60,19 @@
       "orders": "Ordini",
       "returns": "Resi",
       "calendar": "Calendario",
-      "connections": "Connessioni",
-      "consumers": "Consumer",
-      "providers": "Provider",
+      "integrations": "Integrazioni",
+      "sources": "Fonti",
+      "notifications": "Notifiche",
+      "carrierPlugins": "Plugin dei corrieri",
       "admin": "Admin",
       "tokens": "Token API",
       "status": "Stato",
       "settings": "Impostazioni"
     },
     "menu": "Menu",
+    "sectionsOf": "{page}: sezioni",
+    "onThisPage": "In questa pagina",
+    "back": "Indietro",
     "mainNav": "Principale",
     "live": {
       "connecting": "Connessione…",
@@ -243,7 +247,7 @@
     "loadingMap": "Caricamento mappa…"
   },
   "connections": {
-    "title": "Connessioni",
+    "title": "Fonti",
     "add": "Aggiungi una connessione",
     "empty": "Ancora nessuna connessione. Aggiungi un account di un corriere, un negozio o una casella di posta.",
     "statConnections": "connessioni",
@@ -368,7 +372,7 @@
     "carrierMessage": "Dettagli: {message}"
   },
   "consumers": {
-    "title": "Consumer",
+    "title": "Notifiche",
     "intro": "I consumer inviano notifiche sui tuoi pacchi a un servizio che scegli tu: un topic ntfy, un indirizzo email, un webhook o Apprise.",
     "add": "Aggiungi un consumer",
     "empty": "Ancora nessun consumer.",
@@ -430,7 +434,7 @@
     "never": "Ancora nulla consegnato"
   },
   "providers": {
-    "title": "Provider",
+    "title": "Plugin dei corrieri",
     "intro": "I provider portano dentro pacchi e ordini, i consumer inviano notifiche all’esterno e i temi cambiano l’aspetto di open-parcels. Quelli integrati sono inclusi in open-parcels; gli altri si installano da un repository git.",
     "tabs": {
       "installed": "Installati",
@@ -653,7 +657,7 @@
     },
     "data": {
       "title": "Dati",
-      "intro": "Tutto viene conservato finché non lo elimini qui. Per reimportare una connessione, usa “Svuota dati” sulla sua scheda nella pagina Connessioni.",
+      "intro": "Tutto viene conservato finché non lo elimini qui. Per reimportare una connessione, usa “Svuota dati” sulla sua scheda in Integrazioni → Fonti.",
       "database": "Database",
       "parcels": "Pacchi",
       "archivedParcels": "Pacchi archiviati",
@@ -798,7 +802,7 @@
       "OPENPARCELS_EMAIL_ROUTING": "Passa le email dei domini mittente di un provider a quel provider, una volta che il server di posta ricevente ha confermato il mittente (DKIM o DMARC). Disattivato: le regole email condivise leggono ogni email.",
       "OPENPARCELS_PROVIDER_ISOLATION": "Dove girano i provider integrati: off li esegue nel processo del server; pool li esegue insieme in un processo separato con il modello di permessi di Node, che raggiunge la rete, i dati di accesso e le sessioni solo tramite il server, una chiamata alla volta. Il pool costa un processo in più (circa 60 MB).",
       "OPENPARCELS_PROVIDERS_REMOTE": "Legge il registro, cerca su GitHub elementi della community e installa o aggiorna provider, temi e consumer da repository git. Disattivato: non viene scaricato nulla, per installazioni isolate dalla rete; quelli integrati continuano a funzionare.",
-      "OPENPARCELS_PROVIDERS_COMMUNITY": "Elenca gli elementi della community nella pagina Provider: repository GitHub con il topic open-parcels-provider, che nessuno di open-parcels ha verificato. Sono contrassegnati e l’installazione chiede conferma.",
+      "OPENPARCELS_PROVIDERS_COMMUNITY": "Elenca gli elementi della community in Integrazioni → Plugin dei corrieri: repository GitHub con il topic open-parcels-provider, che nessuno di open-parcels ha verificato. Sono contrassegnati e l’installazione chiede conferma.",
       "OPENPARCELS_REGISTRY_URL": "Da dove si legge l’indice firmato del registro (index.json e index.json.sig); un mirror funziona, perché conta solo la firma.",
       "OPENPARCELS_ARCHIVE_DAYS": "Giorni dopo la consegna prima che un pacco venga archiviato e i suoi dati grezzi del corriere scartati.",
       "OPENPARCELS_DELETE_DAYS": "Giorni dopo l’archiviazione prima che un pacco, la sua cronologia e i dati grezzi del corriere vengano eliminati; 0 mai (predefinito). L’eliminazione a mano è sempre possibile nella pagina Dati.",

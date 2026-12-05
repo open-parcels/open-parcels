@@ -39,7 +39,7 @@ describe("connections", () => {
       "GET /api/v1/connections": () => ({ body: [disabled] }),
       "GET /api/v1/carriers": () => ({ body: [] }),
     });
-    renderApp("/connections");
+    renderApp("/integrations");
     await screen.findByRole("heading", { name: "DHL account" });
     expect(screen.getByRole("button", { name: "Enable" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sync now" })).not.toBeInTheDocument();
@@ -61,7 +61,7 @@ describe("connections", () => {
         },
       }),
     });
-    renderApp("/connections");
+    renderApp("/integrations");
     await screen.findByRole("heading", { name: "DHL account" });
     for (const value of ["7", "3", "21", "25"]) {
       expect(await screen.findByText(value, { selector: ".connection-stat-value" })).toBeVisible();
@@ -77,7 +77,7 @@ describe("connections", () => {
       }),
       "GET /api/v1/carriers": () => ({ body: [] }),
     });
-    renderApp("/connections");
+    renderApp("/integrations");
     await screen.findByRole("heading", { name: "DHL account" });
     expect(screen.getByText("Not run yet", { selector: ".badge" })).toBeInTheDocument();
     expect(
@@ -145,7 +145,7 @@ describe("connections", () => {
       }),
     });
     const user = userEvent.setup();
-    renderApp("/connections");
+    renderApp("/integrations");
     expect(await screen.findByText("Running", { selector: ".badge" })).toBeInTheDocument();
     expect(screen.getByText(/2 of 5 · 2024: page 3/)).toBeInTheDocument();
     // One job per connection: the action waits until this one ends.

@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { ConsumersPage } from "../consumers/ConsumersPage";
-import { t } from "../i18n";
 import { SectionsPage } from "../layout/SectionsPage";
+import { INTEGRATIONS } from "../layout/sections";
 import { ProvidersPage } from "../providers/ProvidersPage";
 import { ConnectionsPage } from "./ConnectionsPage";
 
-/** Where parcels come from, where news goes, and the providers behind both. */
-export default function SourcesPage(): ReactNode {
+/** Where parcels come from, where news goes, and the carrier plugins behind both. */
+export default function IntegrationsPage(): ReactNode {
   return (
-    <SectionsPage title={t.shell.nav.connections}>
+    <SectionsPage group={INTEGRATIONS}>
       <ConnectionsPage />
       <ConsumersPage />
       <ProvidersPage />

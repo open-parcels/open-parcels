@@ -63,7 +63,7 @@ function ToastCard({ toast }: { readonly toast: Toast }): ReactNode {
       ) : kind === "app" ? (
         <div className="toast-body">{body}</div>
       ) : kind === "connection" ? (
-        <Link to="/connections" onClick={close}>
+        <Link to="/integrations" hash="sources" onClick={close}>
           {body}
         </Link>
       ) : (

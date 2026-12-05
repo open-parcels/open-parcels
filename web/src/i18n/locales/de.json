@@ -60,15 +60,19 @@
       "orders": "Bestellungen",
       "returns": "Rücksendungen",
       "calendar": "Kalender",
-      "connections": "Verbindungen",
-      "consumers": "Consumer",
-      "providers": "Provider",
+      "integrations": "Integrationen",
+      "sources": "Quellen",
+      "notifications": "Benachrichtigungen",
+      "carrierPlugins": "Paketdienst-Plugins",
       "admin": "Admin",
       "tokens": "API-Tokens",
       "status": "Status",
       "settings": "Einstellungen"
     },
     "menu": "Menü",
+    "sectionsOf": "{page}: Abschnitte",
+    "onThisPage": "Auf dieser Seite",
+    "back": "Zurück",
     "mainNav": "Hauptmenü",
     "live": {
       "connecting": "Verbinde…",
@@ -243,7 +247,7 @@
     "loadingMap": "Karte wird geladen…"
   },
   "connections": {
-    "title": "Verbindungen",
+    "title": "Quellen",
     "add": "Verbindung hinzufügen",
     "empty": "Noch keine Verbindungen. Ein Konto bei einem Paketdienst, einen Shop oder ein Postfach hinzufügen.",
     "statConnections": "Verbindungen",
@@ -368,7 +372,7 @@
     "carrierMessage": "Details: {message}"
   },
   "consumers": {
-    "title": "Consumer",
+    "title": "Benachrichtigungen",
     "intro": "Consumer schicken Benachrichtigungen über deine Pakete an einen Dienst deiner Wahl: ein ntfy-Thema, eine E-Mail-Adresse, einen Webhook oder Apprise.",
     "add": "Consumer hinzufügen",
     "empty": "Noch keine Consumer.",
@@ -430,7 +434,7 @@
     "never": "Noch nichts zugestellt"
   },
   "providers": {
-    "title": "Provider",
+    "title": "Paketdienst-Plugins",
     "intro": "Provider holen Sendungen und Bestellungen herein, Consumer senden Benachrichtigungen hinaus, Themes ändern das Aussehen von open-parcels. Eingebaute kommen mit open-parcels, weitere lassen sich aus einem Git-Repository installieren.",
     "tabs": {
       "installed": "Installiert",
@@ -653,7 +657,7 @@
     },
     "data": {
       "title": "Daten",
-      "intro": "Alles bleibt gespeichert, bis du es hier löschst. Um eine Verbindung neu zu importieren, „Daten löschen“ auf ihrer Karte auf der Seite Verbindungen verwenden.",
+      "intro": "Alles bleibt gespeichert, bis du es hier löschst. Um eine Verbindung neu zu importieren, „Daten löschen“ auf ihrer Karte unter Integrationen → Quellen verwenden.",
       "database": "Datenbank",
       "parcels": "Pakete",
       "archivedParcels": "Archivierte Pakete",
@@ -798,7 +802,7 @@
       "OPENPARCELS_EMAIL_ROUTING": "E-Mails von den eigenen Absenderdomains eines Providers an diesen Provider geben, sobald der empfangende Mailserver den Absender bestätigt hat (DKIM oder DMARC). Aus: Die gemeinsamen E-Mail-Regeln lesen jede E-Mail.",
       "OPENPARCELS_PROVIDER_ISOLATION": "Wo die eingebauten Provider laufen: off lässt sie im Prozess des Servers laufen; pool lässt sie gemeinsam in einem eigenen Prozess unter dem Berechtigungsmodell von Node laufen, der Netzwerk, Anmeldedaten und Sitzungen nur über den Server erreicht, einen Aufruf nach dem anderen. Pool kostet einen weiteren Prozess (etwa 60 MB).",
       "OPENPARCELS_PROVIDERS_REMOTE": "Registry lesen, GitHub nach Community-Einträgen durchsuchen und Provider, Themes und Consumer aus Git-Repositorys installieren oder aktualisieren. Aus: nichts wird abgerufen, für Installationen ohne Internet; die eingebauten funktionieren weiter.",
-      "OPENPARCELS_PROVIDERS_COMMUNITY": "Community-Einträge auf der Provider-Seite zeigen: GitHub-Repositorys mit dem Topic open-parcels-provider, die niemand bei open-parcels geprüft hat. Sie sind markiert, und vor dem Installieren wird nachgefragt.",
+      "OPENPARCELS_PROVIDERS_COMMUNITY": "Community-Einträge unter Integrationen → Paketdienst-Plugins zeigen: GitHub-Repositorys mit dem Topic open-parcels-provider, die niemand bei open-parcels geprüft hat. Sie sind markiert, und vor dem Installieren wird nachgefragt.",
       "OPENPARCELS_REGISTRY_URL": "Woher der signierte Registry-Index (index.json und index.json.sig) gelesen wird; ein Spiegel geht auch, denn nur die Signatur zählt.",
       "OPENPARCELS_ARCHIVE_DAYS": "Tage nach der Zustellung, bis ein Paket archiviert wird und seine Rohdaten vom Paketdienst verworfen werden.",
       "OPENPARCELS_DELETE_DAYS": "Tage nach dem Archivieren, bis ein Paket mit Verlauf und Rohdaten gelöscht wird; 0 nie (Standard). Von Hand löschen geht immer auf der Datenseite.",

@@ -120,45 +120,6 @@ button.nav-item {
   }
 }
 
-.nav-menu {
-  position: relative;
-}
-
-.nav-menu-list {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 1000;
-  min-width: 11rem;
-  margin: 0;
-  padding: 6px;
-  border: 1px solid var(--panel-border);
-  border-radius: 12px;
-  background: var(--panel-solid);
-  box-shadow: var(--shadow-overlay);
-  list-style: none;
-}
-
-/* Open menus sit in the top layer (useTopLayer); undo the popover defaults the browser gives them. */
-.nav-menu-list[popover],
-.header-menu-list[popover] {
-  color: inherit;
-}
-
-.nav-menu-list a {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.nav-menu-list a:hover {
-  background: var(--tint);
-}
-
 .topbar-tools {
   display: flex;
   flex-wrap: wrap;
@@ -189,83 +150,6 @@ button.nav-item {
 .theme-picker select {
   padding: 5px 10px;
   font-size: 13px;
-}
-
-/* The phone header's menu (Theme, Mode, Log in/out); wider screens show those controls inline. */
-.header-menu {
-  display: none;
-  position: relative;
-}
-
-.header-menu-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--panel-border);
-  border-radius: 10px;
-  background: var(--tint);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.header-menu-list {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 1000;
-  min-width: 13rem;
-  padding: 6px;
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-}
-
-.header-menu-heading {
-  padding: 6px 10px 2px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.header-menu-separator {
-  height: 1px;
-  margin: 6px 4px;
-  background: var(--panel-border);
-}
-
-.header-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 8px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.header-menu-item:hover,
-.header-menu-item:focus-visible {
-  background: var(--accent-soft);
-}
-
-.header-menu-item[aria-disabled="true"] {
-  color: var(--muted);
-  cursor: default;
-}
-
-.header-menu-mark {
-  display: inline-flex;
-  width: 16px;
 }
 
 .content {
@@ -352,17 +236,13 @@ button.nav-item {
   font-size: 1.5rem;
 }
 
-/* Flags, and the header's language picker beside the theme. */
+/* Flags, and the header's language button beside the theme (its menu is in menu.css). */
 .flag {
   flex-shrink: 0;
   width: 21px;
   height: 14px;
   border-radius: 2px;
   box-shadow: 0 0 0 1px var(--panel-border);
-}
-
-.language-picker {
-  position: relative;
 }
 
 .language-button {
@@ -376,29 +256,4 @@ button.nav-item {
   background: var(--field);
   color: var(--text);
   cursor: pointer;
-}
-
-.menu-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 40px;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 8px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.menu-option:hover {
-  background: var(--tint);
-}
-
-.menu-option > span {
-  flex: 1;
-  white-space: nowrap;
 }

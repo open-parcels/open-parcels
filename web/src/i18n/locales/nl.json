@@ -60,15 +60,19 @@
       "orders": "Bestellingen",
       "returns": "Retouren",
       "calendar": "Agenda",
-      "connections": "Verbindingen",
-      "consumers": "Consumers",
-      "providers": "Providers",
+      "integrations": "Integraties",
+      "sources": "Bronnen",
+      "notifications": "Meldingen",
+      "carrierPlugins": "Vervoerdersplug-ins",
       "admin": "Beheer",
       "tokens": "API-tokens",
       "status": "Status",
       "settings": "Instellingen"
     },
     "menu": "Menu",
+    "sectionsOf": "{page}: onderdelen",
+    "onThisPage": "Op deze pagina",
+    "back": "Terug",
     "mainNav": "Hoofdmenu",
     "live": {
       "connecting": "Verbinden…",
@@ -243,7 +247,7 @@
     "loadingMap": "Kaart laden…"
   },
   "connections": {
-    "title": "Verbindingen",
+    "title": "Bronnen",
     "add": "Verbinding toevoegen",
     "empty": "Nog geen verbindingen. Voeg een vervoerdersaccount, een winkel of een postvak toe.",
     "statConnections": "verbindingen",
@@ -368,7 +372,7 @@
     "carrierMessage": "Details: {message}"
   },
   "consumers": {
-    "title": "Consumers",
+    "title": "Meldingen",
     "intro": "Consumers sturen meldingen over je pakketten naar een dienst die jij kiest: een ntfy-topic, een e-mailadres, een webhook of Apprise.",
     "add": "Consumer toevoegen",
     "empty": "Nog geen consumers.",
@@ -430,7 +434,7 @@
     "never": "Nog niets afgeleverd"
   },
   "providers": {
-    "title": "Providers",
+    "title": "Vervoerdersplug-ins",
     "intro": "Providers halen pakketten en bestellingen binnen, consumers sturen meldingen uit en thema’s veranderen hoe Open Parcels eruitziet. Ingebouwde horen bij Open Parcels; andere installeer je vanuit een git-repository.",
     "tabs": {
       "installed": "Geïnstalleerd",
@@ -653,7 +657,7 @@
     },
     "data": {
       "title": "Gegevens",
-      "intro": "Alles blijft bewaard tot je het hier verwijdert. Wil je één verbinding opnieuw importeren, gebruik dan “Gegevens wissen” op haar kaart op de pagina Verbindingen.",
+      "intro": "Alles blijft bewaard tot je het hier verwijdert. Wil je één verbinding opnieuw importeren, gebruik dan “Gegevens wissen” op haar kaart onder Integraties → Bronnen.",
       "database": "Database",
       "parcels": "Pakketten",
       "archivedParcels": "Gearchiveerde pakketten",
@@ -798,7 +802,7 @@
       "OPENPARCELS_EMAIL_ROUTING": "Geef e-mails van de eigen afzenderdomeinen van een provider aan die provider, nadat de ontvangende mailserver de afzender heeft bevestigd (DKIM of DMARC). Uit: de gedeelde e-mailregels lezen elke e-mail.",
       "OPENPARCELS_PROVIDER_ISOLATION": "Waar de ingebouwde providers draaien: off draait ze in het eigen proces van de server; pool draait ze samen in één apart proces onder het rechtenmodel van Node, dat het netwerk, de logingegevens en de sessies alleen via de server bereikt, één aanroep tegelijk. Pool kost één proces extra (ongeveer 60 MB).",
       "OPENPARCELS_PROVIDERS_REMOTE": "Het register lezen, GitHub doorzoeken op community-items en providers, thema’s en consumers installeren of bijwerken vanuit git-repositories. Uit: er wordt niets opgehaald, voor air-gapped installaties; de ingebouwde blijven werken.",
-      "OPENPARCELS_PROVIDERS_COMMUNITY": "Community-items tonen op de pagina Providers: GitHub-repositories met het topic open-parcels-provider, die niemand bij Open Parcels heeft gecontroleerd. Ze zijn gemarkeerd en bij installeren wordt eerst gevraagd.",
+      "OPENPARCELS_PROVIDERS_COMMUNITY": "Community-items tonen onder Integraties → Vervoerdersplug-ins: GitHub-repositories met het topic open-parcels-provider, die niemand bij Open Parcels heeft gecontroleerd. Ze zijn gemarkeerd en bij installeren wordt eerst gevraagd.",
       "OPENPARCELS_REGISTRY_URL": "Waar de ondertekende registerindex (index.json en index.json.sig) wordt gelezen; een mirror werkt, want alleen de handtekening telt.",
       "OPENPARCELS_ARCHIVE_DAYS": "Dagen na bezorging voordat een pakket wordt gearchiveerd en de ruwe gegevens van de vervoerder worden verwijderd.",
       "OPENPARCELS_DELETE_DAYS": "Dagen na archivering voordat een pakket, zijn geschiedenis en de ruwe gegevens van de vervoerder worden verwijderd; 0 nooit (standaard). Handmatig verwijderen kan altijd op de pagina Gegevens.",

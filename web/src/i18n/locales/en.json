@@ -60,15 +60,19 @@
       "orders": "Orders",
       "returns": "Returns",
       "calendar": "Calendar",
-      "connections": "Connections",
-      "consumers": "Consumers",
-      "providers": "Providers",
+      "integrations": "Integrations",
+      "sources": "Sources",
+      "notifications": "Notifications",
+      "carrierPlugins": "Carrier plugins",
       "admin": "Admin",
       "tokens": "API tokens",
       "status": "Status",
       "settings": "Settings"
     },
     "menu": "Menu",
+    "sectionsOf": "{page}: sections",
+    "onThisPage": "On this page",
+    "back": "Back",
     "mainNav": "Main",
     "live": {
       "connecting": "Connecting…",
@@ -243,7 +247,7 @@
     "loadingMap": "Loading map…"
   },
   "connections": {
-    "title": "Connections",
+    "title": "Sources",
     "add": "Add a connection",
     "empty": "No connections yet. Add a carrier account, a shop or an inbox.",
     "statConnections": "connections",
@@ -368,7 +372,7 @@
     "carrierMessage": "Details: {message}"
   },
   "consumers": {
-    "title": "Consumers",
+    "title": "Notifications",
     "intro": "Consumers send notifications about your parcels to a service you choose: an ntfy topic, an email address, a webhook or Apprise.",
     "add": "Add a consumer",
     "empty": "No consumers yet.",
@@ -430,7 +434,7 @@
     "never": "Nothing delivered yet"
   },
   "providers": {
-    "title": "Providers",
+    "title": "Carrier plugins",
     "intro": "Providers bring parcels and orders in, consumers send notifications out and themes change how open-parcels looks. Built-in ones come with open-parcels; others install from a git repository.",
     "tabs": {
       "installed": "Installed",
@@ -653,7 +657,7 @@
     },
     "data": {
       "title": "Data",
-      "intro": "Everything is kept until you delete it here. To re-import one connection, use “Clear data” on its card on the Connections page.",
+      "intro": "Everything is kept until you delete it here. To re-import one connection, use “Clear data” on its card under Integrations → Sources.",
       "database": "Database",
       "parcels": "Parcels",
       "archivedParcels": "Archived parcels",
@@ -798,7 +802,7 @@
       "OPENPARCELS_EMAIL_ROUTING": "Hand emails from a provider's own sender domains to that provider, once the receiving mail server confirmed the sender (DKIM or DMARC). Off: the shared email rules read every email.",
       "OPENPARCELS_PROVIDER_ISOLATION": "Where the built-in providers run: off runs them in the server's own process; pool runs them together in one separate process under Node's permission model, which reaches the network, the sign-in data and the sessions only through the server, one call at a time. Pool costs one more process (about 60 MB).",
       "OPENPARCELS_PROVIDERS_REMOTE": "Read the registry, search GitHub for community items and install or update providers, themes and consumers from git repositories. Off: nothing is fetched, for air-gapped installs; the built-in ones keep working.",
-      "OPENPARCELS_PROVIDERS_COMMUNITY": "List community items on the Providers page: GitHub repositories with the topic open-parcels-provider, which nobody at open-parcels has reviewed. They are marked and installing one asks first.",
+      "OPENPARCELS_PROVIDERS_COMMUNITY": "List community items under Integrations → Carrier plugins: GitHub repositories with the topic open-parcels-provider, which nobody at open-parcels has reviewed. They are marked and installing one asks first.",
       "OPENPARCELS_REGISTRY_URL": "Where the signed registry index (index.json and index.json.sig) is read from; a mirror works, since only the signature counts.",
       "OPENPARCELS_ARCHIVE_DAYS": "Days after delivery before a parcel is archived and its raw carrier data dropped.",
       "OPENPARCELS_DELETE_DAYS": "Days after archiving before a parcel, its history and raw carrier data are deleted; 0 never (the default). Deleting by hand is always possible on the Data page.",

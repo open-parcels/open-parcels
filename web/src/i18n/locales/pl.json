@@ -60,15 +60,19 @@
       "orders": "Zamówienia",
       "returns": "Zwroty",
       "calendar": "Kalendarz",
-      "connections": "Połączenia",
-      "consumers": "Consumery",
-      "providers": "Providery",
+      "integrations": "Integracje",
+      "sources": "Źródła",
+      "notifications": "Powiadomienia",
+      "carrierPlugins": "Wtyczki przewoźników",
       "admin": "Administracja",
       "tokens": "Tokeny API",
       "status": "Status",
       "settings": "Ustawienia"
     },
     "menu": "Menu",
+    "sectionsOf": "{page}: sekcje",
+    "onThisPage": "Na tej stronie",
+    "back": "Wstecz",
     "mainNav": "Główna",
     "live": {
       "connecting": "Łączenie…",
@@ -243,7 +247,7 @@
     "loadingMap": "Wczytywanie mapy…"
   },
   "connections": {
-    "title": "Połączenia",
+    "title": "Źródła",
     "add": "Dodaj połączenie",
     "empty": "Brak połączeń. Dodaj konto przewoźnika, sklep lub skrzynkę pocztową.",
     "statConnections": "połączeń",
@@ -368,7 +372,7 @@
     "carrierMessage": "Szczegóły: {message}"
   },
   "consumers": {
-    "title": "Consumery",
+    "title": "Powiadomienia",
     "intro": "Consumery wysyłają powiadomienia o Twoich paczkach do wybranej usługi: tematu ntfy, adresu e-mail, webhooka lub Apprise.",
     "add": "Dodaj Consumera",
     "empty": "Brak Consumerów.",
@@ -430,7 +434,7 @@
     "never": "Jeszcze nic nie dostarczono"
   },
   "providers": {
-    "title": "Providery",
+    "title": "Wtyczki przewoźników",
     "intro": "Providery sprowadzają paczki i zamówienia, Consumery wysyłają powiadomienia, a motywy zmieniają wygląd open-parcels. Wbudowane są dołączone do open-parcels; pozostałe instaluje się z repozytorium git.",
     "tabs": {
       "installed": "Zainstalowane",
@@ -653,7 +657,7 @@
     },
     "data": {
       "title": "Dane",
-      "intro": "Wszystko jest przechowywane, dopóki tego tu nie usuniesz. Aby zaimportować ponownie jedno połączenie, użyj „Wyczyść dane” na jego karcie na stronie Połączenia.",
+      "intro": "Wszystko jest przechowywane, dopóki tego tu nie usuniesz. Aby zaimportować ponownie jedno połączenie, użyj „Wyczyść dane” na jego karcie w Integracje → Źródła.",
       "database": "Baza danych",
       "parcels": "Paczki",
       "archivedParcels": "Zarchiwizowane paczki",
@@ -798,7 +802,7 @@
       "OPENPARCELS_EMAIL_ROUTING": "Przekazuj e-maile z własnych domen nadawców Providera temu Providerowi, gdy odbierający serwer poczty potwierdzi nadawcę (DKIM lub DMARC). Wyłączone: wspólne reguły e-maili czytają każdy e-mail.",
       "OPENPARCELS_PROVIDER_ISOLATION": "Gdzie działają wbudowane Providery: off uruchamia je w procesie samego serwera; pool uruchamia je razem w jednym osobnym procesie z modelem uprawnień Node, który sięga do sieci, danych logowania i sesji tylko przez serwer, jedno wywołanie naraz. Pool kosztuje jeden dodatkowy proces (około 60 MB).",
       "OPENPARCELS_PROVIDERS_REMOTE": "Czytaj rejestr, szukaj na GitHubie pozycji społeczności oraz instaluj lub aktualizuj Providery, motywy i Consumery z repozytoriów git. Wyłączone: nic nie jest pobierane, dla instalacji odciętych od sieci; wbudowane nadal działają.",
-      "OPENPARCELS_PROVIDERS_COMMUNITY": "Pokazuj pozycje społeczności na stronie Providery: repozytoria GitHub z tematem open-parcels-provider, których nikt z open-parcels nie sprawdził. Są oznaczone, a instalacja najpierw pyta o zgodę.",
+      "OPENPARCELS_PROVIDERS_COMMUNITY": "Pokazuj pozycje społeczności w Integracje → Wtyczki przewoźników: repozytoria GitHub z tematem open-parcels-provider, których nikt z open-parcels nie sprawdził. Są oznaczone, a instalacja najpierw pyta o zgodę.",
       "OPENPARCELS_REGISTRY_URL": "Skąd czytany jest podpisany indeks rejestru (index.json i index.json.sig); lustro działa, bo liczy się tylko podpis.",
       "OPENPARCELS_ARCHIVE_DAYS": "Liczba dni po doręczeniu, po których paczka jest archiwizowana, a jej surowe dane przewoźnika usuwane.",
       "OPENPARCELS_DELETE_DAYS": "Liczba dni po archiwizacji, po których paczka, jej historia i surowe dane przewoźnika są usuwane; 0 oznacza nigdy (domyślnie). Ręczne usuwanie jest zawsze możliwe na stronie Dane.",

@@ -64,6 +64,8 @@ export function Dialog(props: {
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly wide?: boolean;
+  /** On phones: a sheet along the screen's bottom edge. */
+  readonly sheet?: boolean;
 }): ReactNode {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -101,7 +103,13 @@ export function Dialog(props: {
   return (
     <dialog
       ref={ref}
-      className={props.wide === true ? "dialog dialog-wide" : "dialog"}
+      className={
+        props.sheet === true
+          ? "dialog sheet"
+          : props.wide === true
+            ? "dialog dialog-wide"
+            : "dialog"
+      }
       aria-labelledby={titleId}
       // Escape fires `cancel` and then `close`; only `cancel` is handled, so onClose runs once.
       onCancel={(event) => {

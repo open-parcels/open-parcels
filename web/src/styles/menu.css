@@ -1,0 +1,368 @@
+/*
+ * The one menu (layout/menu/Menu.tsx), its triggers, the sections pages' sticky section nav and the
+ * phone menu's sheet. Colours, shape and type come from the --menu-* tokens (tokens.css), which
+ * themes set instead of styling the parts.
+ */
+
+/* The popover: in the top layer, placed next to its anchor by placement.ts. */
+.menu {
+  position: fixed;
+  inset: auto;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  box-sizing: border-box;
+  min-width: max(var(--menu-anchor-width, 0px), 12rem);
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: var(--menu-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--menu-border);
+  border-top: var(--menu-border-top);
+  border-radius: var(--menu-radius);
+  background: var(--menu-bg);
+  box-shadow: var(--menu-shadow);
+  color: var(--menu-text);
+  font-family: inherit;
+  font-size: var(--menu-font-size);
+  animation: menu-in 120ms ease-out;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--menu-item-height);
+  padding: var(--menu-item-padding-block) var(--menu-item-padding-inline);
+  border: none;
+  border-radius: var(--menu-item-radius);
+  background: none;
+  color: var(--menu-text);
+  font: inherit;
+  font-weight: var(--menu-item-weight);
+  line-height: 1.3;
+  text-align: start;
+  text-decoration: var(--menu-item-decoration);
+  text-transform: var(--menu-item-transform);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu-item[aria-checked="true"],
+.menu-item[aria-current] {
+  background: var(--menu-item-current);
+  color: var(--menu-item-current-text);
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--menu-item-hover);
+  box-shadow: var(--menu-item-hover-shadow);
+  color: var(--menu-item-hover-text);
+  text-decoration: var(--menu-item-hover-decoration);
+}
+
+.menu-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.menu-item-icon {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 21px;
+}
+
+.menu-item-label {
+  flex: 1;
+}
+
+.menu-item-check {
+  flex: none;
+  color: currentColor;
+}
+
+.menu-heading {
+  padding: 6px var(--menu-item-padding-inline) 2px;
+  color: var(--menu-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--menu-separator);
+}
+
+/* Triggers: a chevron that turns over while the menu is open. */
+.menu-chevron {
+  flex: none;
+  transition: rotate 120ms ease;
+}
+
+[aria-expanded="true"] > .menu-chevron {
+  rotate: 180deg;
+}
+
+.language-picker {
+  display: inline-flex;
+}
+
+.language-button[aria-expanded="true"] {
+  background: var(--menu-trigger-open);
+}
+
+/* The header's split control: the label leads to the page, the chevron opens its sections. */
+.nav-menu {
+  display: flex;
+  align-items: stretch;
+}
+
+/* The two halves read as one control, however a theme draws its nav entries. */
+.nav .nav-menu > .nav-item:first-child {
+  margin-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.nav .nav-menu > .nav-menu-toggle {
+  min-width: 0;
+  margin-inline-start: 0;
+  padding-inline: 5px;
+  border-inline-start: none;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+/* Kept where a theme hides the nav's icons: without it the menu could not be opened. */
+.nav .nav-menu > .nav-menu-toggle > .menu-chevron {
+  display: inline-block;
+}
+
+.nav .nav-menu > .nav-menu-toggle[aria-expanded="true"] {
+  background: var(--menu-trigger-open);
+  color: var(--text);
+}
+
+/* Sections pages: a sticky row of the sections that marks the one in view. */
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-block: 8px;
+  background: var(--bg);
+}
+
+.section-nav ul {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.section-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.section-nav-item:hover {
+  background: var(--tint);
+  color: var(--text);
+}
+
+.section-nav-item[aria-current] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.sections-page > section {
+  scroll-margin-top: 64px;
+}
+
+.sections-page > section > .page-header h2:focus {
+  outline: none;
+}
+
+.sections-end {
+  height: 1px;
+}
+
+/* The phone header's menu button (phone.css shows it); wider screens show its controls inline. */
+.header-menu {
+  display: none;
+}
+
+.header-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.header-menu-button[aria-expanded="true"] {
+  background: var(--menu-trigger-open);
+}
+
+/* The phone menu: a sheet along the bottom edge; the page behind it does not scroll. */
+:root:has(.sheet[open]) {
+  overflow: hidden;
+}
+
+.dialog.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: auto 0 0;
+  overflow-y: auto;
+  border: var(--menu-border);
+  border-bottom: none;
+  border-radius: var(--menu-radius) var(--menu-radius) 0 0;
+  background: var(--menu-bg);
+  color: var(--menu-text);
+  animation: sheet-in 120ms ease-out;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+.dialog.sheet > .dialog-header {
+  padding: 12px 16px;
+}
+
+.dialog.sheet > :not(.dialog-header) {
+  margin: 4px 8px 16px;
+}
+
+.sheet-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-group,
+.sheet-settings {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--menu-separator);
+}
+
+.sheet-view > :first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.sheet-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px 4px;
+  color: var(--menu-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sheet-row,
+.sheet-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--menu-item-radius);
+  background: none;
+  color: var(--menu-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: var(--menu-item-weight);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sheet-row[aria-current],
+.sheet-row:has(input:checked) {
+  background: var(--menu-item-current);
+  color: var(--menu-item-current-text);
+}
+
+.sheet-row:hover,
+.sheet-back:hover,
+.sheet-row:focus-visible,
+.sheet-back:focus-visible,
+.sheet-row:has(input:focus-visible) {
+  background: var(--menu-item-hover);
+  color: var(--menu-item-hover-text);
+}
+
+.sheet-row:focus-visible,
+.sheet-back:focus-visible,
+.sheet-row:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.sheet-row-icon {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 18px;
+}
+
+.sheet-row-label {
+  flex: 1;
+}
+
+.sheet-row-value {
+  overflow: hidden;
+  max-width: 45%;
+  color: var(--menu-muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-choices {
+  margin: 0;
+  padding: 0;
+  border: none;
+}

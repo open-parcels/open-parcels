@@ -61,15 +61,19 @@ export interface Messages {
       readonly orders: string;
       readonly returns: string;
       readonly calendar: string;
-      readonly connections: string;
-      readonly consumers: string;
-      readonly providers: string;
+      readonly integrations: string;
+      readonly sources: string;
+      readonly notifications: string;
+      readonly carrierPlugins: string;
       readonly admin: string;
       readonly tokens: string;
       readonly status: string;
       readonly settings: string;
     };
     readonly menu: string;
+    readonly sectionsOf: (values: { page: string }) => string;
+    readonly onThisPage: string;
+    readonly back: string;
     readonly mainNav: string;
     readonly live: {
       readonly connecting: string;
