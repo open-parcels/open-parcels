@@ -471,6 +471,8 @@
     },
     "version": "Version {version}",
     "autoUpdate": "Automatisch aktualisieren",
+    "enableTheme": "Theme aktivieren",
+    "enableThemeHint": "Das Theme dieses Zustellers im Theme-Menü anbieten.",
     "uninstall": "Deinstallieren",
     "uninstallQuestion": "{name} deinstallieren?",
     "install": "Installieren",

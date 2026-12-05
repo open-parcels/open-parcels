@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { CarrierAction, Connection, Job } from "../api/types";
 import { ConnectionStateBadge } from "../parcels/badges";
-import { mockApi, renderApp, SIGNED_IN } from "../test/helpers";
+import { carrier, mockApi, renderApp, SIGNED_IN } from "../test/helpers";
 
 describe("a connection that ran but had nothing to do", () => {
   it("shows Idle from the server's idle state", () => {
@@ -136,6 +136,7 @@ describe("connections", () => {
             config_schema: {},
             secret_schema: {},
             actions: [importHistory],
+            theme: null,
           },
         ],
       }),
@@ -156,5 +157,41 @@ describe("connections", () => {
         `POST /api/v1/jobs/${running.id}/cancel`,
       );
     });
+  });
+
+  it("switches the provider's theme from its connection card", async () => {
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/connections": () => ({ body: [{ ...disabled, state: "ok" }] }),
+      "GET /api/v1/carriers": () => ({
+        body: [carrier("dhl", "DHL", { theme: false })],
+      }),
+      "PUT /api/v1/carriers/dhl/theme": () => ({ status: 204 }),
+    });
+    const user = userEvent.setup();
+    renderApp("/integrations");
+    const [box] = await screen.findAllByRole("checkbox", { name: "Enable theme" });
+    expect(box).not.toBeChecked();
+    if (box === undefined) throw new Error("no checkbox");
+    await user.click(box);
+    await waitFor(() => {
+      expect(
+        calls.find((call) => call.method === "PUT" && call.path === "/api/v1/carriers/dhl/theme")
+          ?.body,
+      ).toEqual({ enabled: true });
+    });
+  });
+
+  it("shows no theme switch for a provider without a theme", async () => {
+    mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/connections": () => ({ body: [{ ...disabled, state: "ok" }] }),
+      "GET /api/v1/carriers": () => ({
+        body: [carrier("dhl", "DHL", { theme: null })],
+      }),
+    });
+    renderApp("/integrations");
+    await screen.findByRole("heading", { name: "DHL account" });
+    expect(screen.queryByRole("checkbox", { name: "Enable theme" })).not.toBeInTheDocument();
   });
 });

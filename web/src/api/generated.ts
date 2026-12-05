@@ -5468,6 +5468,82 @@ export type GetApiV1Carriers200Item = {
   secret_schema: unknown;
   /** Buttons on its connection cards; `connection_kinds` says on which. */
   actions: GetApiV1Carriers200ItemActionsItem[];
+  /**
+   * Whether the theme menu offers the provider's carrier theme (its "Enable theme" switch); null: the provider has no theme.
+   * @nullable
+   */
+  theme: boolean | null;
+};
+
+export type PutApiV1CarriersIdThemeBody = {
+  enabled: boolean;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PutApiV1CarriersIdTheme404Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PutApiV1CarriersIdTheme404Params = { [key: string]: string | number };
+
+export type PutApiV1CarriersIdTheme404 = {
+  /** Stable machine-readable error code. */
+  error: PutApiV1CarriersIdTheme404Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PutApiV1CarriersIdTheme404Params;
 };
 
 export type GetApiV1InboxForm200Provider = "imap";
@@ -15286,6 +15362,27 @@ export const getApiV1Carriers = async (
   });
 };
 
+export const getPutApiV1CarriersIdThemeUrl = (id: string) => {
+  return `/api/v1/carriers/${id}/theme`;
+};
+
+/**
+ * Adding a connection of the provider switches it on, deleting its last connection off.
+ * @summary Switches whether the theme menu offers a provider's carrier theme ("Enable theme").
+ */
+export const putApiV1CarriersIdTheme = async (
+  id: string,
+  putApiV1CarriersIdThemeBody: PutApiV1CarriersIdThemeBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<null> => {
+  return apiFetch<null>(getPutApiV1CarriersIdThemeUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(putApiV1CarriersIdThemeBody),
+  });
+};
+
 export const getGetApiV1InboxFormUrl = () => {
   return `/api/v1/inbox-form`;
 };
@@ -16154,7 +16251,7 @@ export const getGetApiV1ThemesUrl = () => {
 };
 
 /**
- * @summary The default theme first, then the other built-in ones, those of the carriers in use, and the installed ones.
+ * @summary The default theme first, then the other built-in ones, the carriers' switched on, and the installed ones.
  */
 export const getApiV1Themes = async (
   options?: Parameters<typeof apiFetch>[1],

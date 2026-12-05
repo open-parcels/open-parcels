@@ -471,6 +471,8 @@
     },
     "version": "Versie {version}",
     "autoUpdate": "Automatisch bijwerken",
+    "enableTheme": "Thema inschakelen",
+    "enableThemeHint": "Het thema van deze vervoerder in het themamenu aanbieden.",
     "uninstall": "Verwijderen",
     "uninstallQuestion": "{name} verwijderen?",
     "install": "Installeren",

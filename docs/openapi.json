@@ -10856,6 +10856,11 @@
                           "additionalProperties": false
                         },
                         "description": "Buttons on its connection cards; `connection_kinds` says on which."
+                      },
+                      "theme": {
+                        "nullable": true,
+                        "description": "Whether the theme menu offers the provider's carrier theme (its \"Enable theme\" switch); null: the provider has no theme.",
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -10870,10 +10875,155 @@
                       "sign_in_flows",
                       "config_schema",
                       "secret_schema",
-                      "actions"
+                      "actions",
+                      "theme"
                     ],
                     "additionalProperties": false
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/carriers/{id}/theme": {
+      "put": {
+        "summary": "Switches whether the theme menu offers a provider's carrier theme (\"Enable theme\").",
+        "tags": [
+          "connections"
+        ],
+        "description": "Adding a connection of the provider switches it on, deleting its last connection off.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "nullable": true,
+                  "enum": [
+                    null
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -22433,7 +22583,7 @@
     },
     "/api/v1/themes": {
       "get": {
-        "summary": "The default theme first, then the other built-in ones, those of the carriers in use, and the installed ones.",
+        "summary": "The default theme first, then the other built-in ones, the carriers' switched on, and the installed ones.",
         "tags": [
           "settings"
         ],

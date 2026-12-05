@@ -2,6 +2,17 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Added: "Enable theme" per carrier
+
+- Each provider with a carrier theme has an **Enable theme** checkbox, the same server-wide
+  setting on its Carrier plugins card and on its connection cards (all seven languages); only an
+  admin changes it. The theme menu offers a carrier's theme exactly while it is on. Adding a
+  connection of the provider switches it on, deleting its last connection switches it off;
+  pausing a connection no longer takes its theme out of the menu. Migration 0043 switches it on
+  for the providers with a connection that is not paused, so the menu stays as it was.
+- API: `theme` (boolean, null without a theme) in `GET /api/v1/carriers`; new admin route
+  `PUT /api/v1/carriers/{id}/theme` with `{ "enabled": … }` (`docs/themes.md`).
+
 ### Added: interactive API reference
 
 - **`/api/v1/docs`**, linked as **API** in the Admin menu (all seven languages): the OpenAPI

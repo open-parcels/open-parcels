@@ -89,7 +89,13 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
   They are not built in: they are verified installs of the official repository in
   `<data>/installs/themes/`, seeded once from the image's starter copy and updated from the
   repository's signed package ([decision 0006](decisions/0006-starter-installs.md)). The theme
-  menu offers one while a connection of that carrier is switched on, so the menu stays short.
+  menu offers one while its provider's **Enable theme** switch is on, so the menu stays short.
+  The switch is one server-wide setting per provider, shown on the provider's card under
+  Integrations → Carrier plugins and on each of its connection cards under Sources, and only
+  for a provider that has a theme. Only an admin changes it. Adding a connection of the provider
+  switches it on, deleting its last connection switches it off (database triggers, migration
+  0043); in between the admin decides, and pausing a connection changes nothing. The setting is
+  `theme` in `GET /api/v1/carriers` (null: no theme) and `PUT /api/v1/carriers/{id}/theme`.
 - `GET /api/v1/themes` lists the loaded themes (public, like the web UI's files) with complete
   token sets; the web UI puts the chosen variant's tokens on the root element.
 

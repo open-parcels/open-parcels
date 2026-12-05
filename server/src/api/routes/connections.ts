@@ -95,6 +95,13 @@ const carrierSchema = z.object({
   actions: z
     .array(actionSchema)
     .describe("Buttons on its connection cards; `connection_kinds` says on which."),
+  theme: z
+    .boolean()
+    .nullable()
+    .describe(
+      'Whether the theme menu offers the provider\'s carrier theme (its "Enable theme" switch); ' +
+        "null: the provider has no theme.",
+    ),
 });
 
 export function toBody(view: ConnectionView): z.infer<typeof connectionSchema> {
@@ -139,10 +146,15 @@ function registerCarrierRoutes(app: TypedApp, services: Services): void {
         response: { 200: z.array(carrierSchema) },
       },
     },
-    (request) => {
+    async (request) => {
       const language = requestLanguage(request.headers["accept-language"]);
       const schema = (zod: z.ZodType): unknown =>
         localizeSchema(language, z.toJSONSchema(zod, { unrepresentable: "any" }));
+      const enabled = new Set(
+        (await services.db.selectFrom("carrier_themes").select("provider").execute()).map(
+          (row) => row.provider,
+        ),
+      );
       return services.registry.list().map((provider) => ({
         id: provider.info.id,
         name: provider.info.name,
@@ -156,7 +168,42 @@ function registerCarrierRoutes(app: TypedApp, services: Services): void {
         config_schema: schema(provider.info.configSchema),
         secret_schema: schema(provider.info.secretSchema),
         actions: provider.info.actions.map((action) => actionBody(language, provider, action)),
+        theme:
+          services.themes.ofCarrier(provider.info.id) === undefined
+            ? null
+            : enabled.has(provider.info.id),
       }));
+    },
+  );
+
+  app.put(
+    "/api/v1/carriers/:id/theme",
+    {
+      preHandler: requireScope("admin"),
+      schema: {
+        tags: ["connections"],
+        summary:
+          'Switches whether the theme menu offers a provider\'s carrier theme ("Enable theme").',
+        description:
+          "Adding a connection of the provider switches it on, deleting its last connection off.",
+        params: z.object({ id: z.string() }),
+        body: z.object({ enabled: z.boolean() }),
+        response: { 204: z.null(), 404: errorBodySchema },
+      },
+    },
+    async (request, reply) => {
+      const { id } = request.params;
+      if (services.registry.get(id) === undefined || services.themes.ofCarrier(id) === undefined) {
+        throw notFound("route");
+      }
+      await (request.body.enabled
+        ? services.db
+            .insertInto("carrier_themes")
+            .values({ provider: id })
+            .onConflict((conflict) => conflict.doNothing())
+            .execute()
+        : services.db.deleteFrom("carrier_themes").where("provider", "=", id).execute());
+      return reply.code(204).send(null);
     },
   );
 

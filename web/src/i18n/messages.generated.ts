@@ -482,6 +482,8 @@ export interface Messages {
     };
     readonly version: (values: { version: string }) => string;
     readonly autoUpdate: string;
+    readonly enableTheme: string;
+    readonly enableThemeHint: string;
     readonly uninstall: string;
     readonly uninstallQuestion: (values: { name: string }) => string;
     readonly install: string;

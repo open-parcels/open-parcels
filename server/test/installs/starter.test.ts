@@ -79,7 +79,7 @@ describe("the starter copy", () => {
     expect(existsSync(path.join(themes.installDir, "carrier_dhl"))).toBe(false);
   });
 
-  it("offers a carrier's theme while a connection of it is switched on", async () => {
+  it("offers a carrier's theme while its Enable theme switch is on", async () => {
     context = await createTestContext({ starterDir: STARTER_DIR });
     const app = await context.app();
     const themes = async () =>
@@ -100,7 +100,7 @@ describe("the starter copy", () => {
       })
       .execute();
     expect(await themes()).toEqual(["default", "paper", "carrier_dhl"]);
-    await context.services.db.updateTable("connections").set({ state: "disabled" }).execute();
+    await context.services.db.deleteFrom("connections").execute();
     expect(await themes()).toEqual(["default", "paper"]);
   });
 

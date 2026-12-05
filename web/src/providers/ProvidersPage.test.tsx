@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mockApi, renderApp, SIGNED_IN } from "../test/helpers";
+import { carrier, mockApi, renderApp, SIGNED_IN } from "../test/helpers";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -116,6 +116,26 @@ describe("providers page", () => {
     await user.click(screen.getByRole("checkbox", { name: "Update automatically" }));
     await waitFor(() => {
       expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ auto_update: true });
+    });
+  });
+
+  it("shows the Enable theme switch on a provider with a theme", async () => {
+    const user = userEvent.setup();
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/providers/installed": () => ({ body: INSTALLED }),
+      "GET /api/v1/carriers": () => ({
+        body: [carrier("dhl", "DHL", { theme: true })],
+      }),
+      "PUT /api/v1/carriers/dhl/theme": () => ({ status: 204 }),
+    });
+    renderApp("/providers");
+    const card = (await screen.findByText("DHL")).closest("li") ?? document.body;
+    const box = await within(card).findByRole("checkbox", { name: "Enable theme" });
+    expect(box).toBeChecked();
+    await user.click(box);
+    await waitFor(() => {
+      expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ enabled: false });
     });
   });
 

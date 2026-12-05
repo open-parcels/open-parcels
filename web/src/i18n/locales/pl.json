@@ -471,6 +471,8 @@
     },
     "version": "Wersja {version}",
     "autoUpdate": "Aktualizuj automatycznie",
+    "enableTheme": "Włącz motyw",
+    "enableThemeHint": "Pokaż motyw tego przewoźnika w menu motywów.",
     "uninstall": "Odinstaluj",
     "uninstallQuestion": "Odinstalować {name}?",
     "install": "Zainstaluj",

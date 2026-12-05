@@ -471,6 +471,8 @@
     },
     "version": "Versión {version}",
     "autoUpdate": "Actualizar automáticamente",
+    "enableTheme": "Activar tema",
+    "enableThemeHint": "Ofrecer el tema de este transportista en el menú de temas.",
     "uninstall": "Desinstalar",
     "uninstallQuestion": "¿Desinstalar {name}?",
     "install": "Instalar",

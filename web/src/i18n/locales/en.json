@@ -471,6 +471,8 @@
     },
     "version": "Version {version}",
     "autoUpdate": "Update automatically",
+    "enableTheme": "Enable theme",
+    "enableThemeHint": "Offer this carrier's theme in the theme menu.",
     "uninstall": "Uninstall",
     "uninstallQuestion": "Uninstall {name}?",
     "install": "Install",

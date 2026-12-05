@@ -420,6 +420,11 @@ interface InstallTable {
   blocked: string | null;
 }
 
+/** A provider whose carrier theme the theme menu offers. See migration 0043. */
+interface CarrierThemeTable {
+  provider: string;
+}
+
 interface ConsumerTable {
   id: string;
   /** The consumer's id (`ntfy`, `email`, …). */
@@ -470,6 +475,7 @@ export interface Database {
   /** OPENPARCELS_* values saved in the UI; same shape as `settings`. See migration 0011. */
   setting_overrides: SettingTable;
   connections: ConnectionTable;
+  carrier_themes: CarrierThemeTable;
   orders: OrderTable;
   parcels: ParcelTable;
   order_parcels: OrderParcelTable;

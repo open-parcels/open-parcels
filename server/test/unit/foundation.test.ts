@@ -212,6 +212,7 @@ describe("migrations", () => {
         "0040-courier-positions",
         "0041-carrier-themes",
         "0042-status-timeline",
+        "0043-carrier-theme-switch",
       ]);
       expect(await migrateToLatest(db)).toEqual([]);
       // Every table rebuild kept its references whole (OP-025).

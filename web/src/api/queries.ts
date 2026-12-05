@@ -59,6 +59,7 @@ import {
   postApiV1JobsIdRestart,
   postApiV1JobsIdResume,
   postApiV1Tokens,
+  putApiV1CarriersIdTheme,
   type PatchApiV1OrdersIdBody,
   type PostApiV1DataClearBody,
   type PatchApiV1ParcelsIdBody,
@@ -186,6 +187,20 @@ export function useCarriers() {
     queryKey: keys.carriers,
     queryFn: ({ signal }) => getApiV1Carriers({ signal }),
     staleTime: 5 * 60_000,
+  });
+}
+
+/** Switches whether the theme menu offers a provider's carrier theme ("Enable theme"). */
+export function useSetCarrierTheme() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { provider: string; enabled: boolean }) =>
+      putApiV1CarriersIdTheme(input.provider, { enabled: input.enabled }),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: keys.carriers }),
+        client.invalidateQueries({ queryKey: keys.themes }),
+      ]),
   });
 }
 
@@ -397,11 +412,20 @@ export function useDeleteOrder() {
   });
 }
 
+/** Adding or deleting a connection can switch its provider's carrier theme on or off. */
+async function invalidateConnectionsAndThemes(client: QueryClient): Promise<void> {
+  await Promise.all([
+    client.invalidateQueries({ queryKey: keys.connections }),
+    client.invalidateQueries({ queryKey: keys.carriers }),
+    client.invalidateQueries({ queryKey: keys.themes }),
+  ]);
+}
+
 export function useAddConnection() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: PostApiV1ConnectionsBody) => postApiV1Connections(body),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.connections }),
+    onSuccess: () => invalidateConnectionsAndThemes(client),
   });
 }
 
@@ -418,7 +442,7 @@ export function useDeleteConnection() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteApiV1ConnectionsId(id),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.connections }),
+    onSuccess: () => invalidateConnectionsAndThemes(client),
   });
 }
 

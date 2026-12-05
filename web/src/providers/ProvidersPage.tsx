@@ -18,6 +18,7 @@ import { LogoTile } from "../components/CarrierLogo";
 import { Segmented } from "../components/Segmented";
 import { ErrorNotice, ReadOnlyHint, Spinner } from "../components/ui";
 import { t } from "../i18n";
+import { CarrierThemeToggle } from "./CarrierThemeToggle";
 import { InstallDialog } from "./InstallDialog";
 
 type Tab = "installed" | "available";
@@ -94,6 +95,9 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
             {t.providers.autoUpdate}
           </label>
         )}
+        {item.kind === "provider" ? (
+          <CarrierThemeToggle provider={item.id} admin={props.admin} />
+        ) : null}
         {props.admin && item.update !== null && item.repository !== null ? (
           <button
             type="button"

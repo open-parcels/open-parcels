@@ -471,6 +471,8 @@
     },
     "version": "Versione {version}",
     "autoUpdate": "Aggiorna automaticamente",
+    "enableTheme": "Attiva tema",
+    "enableThemeHint": "Offri il tema di questo corriere nel menu dei temi.",
     "uninstall": "Disinstalla",
     "uninstallQuestion": "Disinstallare {name}?",
     "install": "Installa",

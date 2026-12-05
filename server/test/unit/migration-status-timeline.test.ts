@@ -23,7 +23,10 @@ it("keeps the timeline and starts the 8 hours of parcels out for delivery now (0
     await sql`insert into timeline_entries (parcel_id, at, kind, value, stops_away)
       values ('p-out', ${at}, 'live', 'en_route', 3)`.execute(db);
 
-    expect(await migrateToLatest(db)).toEqual(["0042-status-timeline"]);
+    expect(await migrateToLatest(db)).toEqual([
+      "0042-status-timeline",
+      "0043-carrier-theme-switch",
+    ]);
 
     const rows = await db
       .selectFrom("timeline_entries")

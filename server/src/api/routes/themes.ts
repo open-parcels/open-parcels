@@ -62,19 +62,14 @@ export function registerThemeRoutes(app: TypedApp, services: Services): void {
       schema: {
         tags: ["settings"],
         summary:
-          "The default theme first, then the other built-in ones, those of the carriers in use, and the installed ones.",
+          "The default theme first, then the other built-in ones, the carriers' switched on, and the installed ones.",
         security: [],
         response: { 200: z.array(themeSchema) },
       },
     },
     async () => {
-      const inUse = await services.db
-        .selectFrom("connections")
-        .select("provider")
-        .distinct()
-        .where("state", "!=", "disabled")
-        .execute();
-      return services.themes.available(new Set(inUse.map((row) => row.provider))).map(view);
+      const enabled = await services.db.selectFrom("carrier_themes").select("provider").execute();
+      return services.themes.available(new Set(enabled.map((row) => row.provider))).map(view);
     },
   );
 

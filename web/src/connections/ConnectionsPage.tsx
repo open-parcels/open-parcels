@@ -24,6 +24,7 @@ import { StateCause } from "./StateCause";
 import { SignInDialog } from "./SignInDialog";
 import { ConnectionDialog } from "./ConnectionDialog";
 import { ConnectionJobs } from "./ConnectionJobs";
+import { CarrierThemeToggle } from "../providers/CarrierThemeToggle";
 import { t } from "../i18n";
 import { formatNumber } from "../lib/locale";
 
@@ -124,7 +125,9 @@ function ConnectionRow(props: {
       </dl>
       {connection.provider === INBOX_PROVIDER ? (
         <InboxReaders connection={connection} admin={props.admin} />
-      ) : null}
+      ) : (
+        <CarrierThemeToggle provider={connection.provider} admin={props.admin} />
+      )}
       <ConnectionJobs
         connection={connection}
         actions={props.actions}
