@@ -71,10 +71,11 @@
 }
 
 /*
- * Settings and Status: cards flow down columns (one on small screens, two on wide, three on very wide), so a
- * short card never leaves a tall card's height of empty space beside it as grid rows would.
+ * Settings and Status: cards flow down columns of at least 36rem, as many as fit (one on phones, three on Full HD,
+ * five on ultrawide), so a short card never leaves a tall card's height of empty space beside it as grid rows would.
  */
 .card-grid {
+  columns: 36rem;
   column-gap: 1rem;
 }
 
@@ -83,19 +84,8 @@
   margin: 0 0 1rem;
 }
 
-@media (min-width: 1100px) {
-  .card-grid {
-    column-count: 2;
-  }
-}
-
-@media (min-width: 1800px) {
-  .card-grid {
-    column-count: 3;
-  }
-}
-
 .setting-list {
+  container-type: inline-size;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -103,7 +93,7 @@
   flex-direction: column;
 }
 
-/* Text on the left, the edit field beside it on the right; it drops below on narrow cards. */
+/* Text on the left, the edit field beside it on the right; it drops below when the list is narrow. */
 .setting {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -124,7 +114,7 @@
   width: 18rem;
 }
 
-@media (max-width: 640px) {
+@container (max-width: 40rem) {
   .setting {
     grid-template-columns: minmax(0, 1fr);
   }

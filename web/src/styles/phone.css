@@ -201,6 +201,12 @@
     font-size: 0.85rem;
   }
 
+  /* The list view's time wraps onto two lines, so the event's title keeps most of the row. */
+  .calendar .fc .fc-list-event-time {
+    width: 5.5rem;
+    white-space: normal;
+  }
+
   /* Map style menu and Leaflet's zoom buttons keep clear of each other on a narrow map. */
   .map-layer-control {
     top: 8px;

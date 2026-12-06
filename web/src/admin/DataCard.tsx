@@ -77,7 +77,7 @@ export function DataCard(): ReactNode {
         <Spinner />
       ) : (
         <div className="card-table-scroll">
-          <table className="data-table">
+          <table>
             <tbody>
               <Row
                 label={t.settings.data.database}

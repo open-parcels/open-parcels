@@ -60,6 +60,11 @@
   padding: 0;
 }
 
+/* A wide table or the calendar scrolls inside its card even when a theme clips its cards (.card { overflow: hidden }). */
+.card:is(.table-scroll, .calendar) {
+  overflow-x: auto;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -139,9 +144,11 @@ tbody tr:hover {
   color: var(--muted);
 }
 
+/* A long name keeps a readable width; on a phone the table scrolls inside its card instead. */
 .cell-title {
   display: flex;
   flex-direction: column;
+  min-width: 11rem;
   line-height: 1.3;
 }
 

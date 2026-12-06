@@ -8,6 +8,12 @@
   overflow-wrap: anywhere;
 }
 
+/* A table in a card wraps its cells and buttons (file names, times, long labels) rather than scrolling sideways in a narrow column; this
+   beats a theme's plain th/td nowrap whatever the load order. */
+.card-table-scroll :is(th, td, .button) {
+  white-space: normal;
+}
+
 /* Providers page: tier badges; community items are yellow with a warning (0002 owner decision 3). */
 .badge.tier-verified {
   color: var(--ok);

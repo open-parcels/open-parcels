@@ -36,9 +36,7 @@
 .connection-title h2 {
   margin: 0;
   font-size: 1rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .connection-title .muted {

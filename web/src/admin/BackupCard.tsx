@@ -59,7 +59,7 @@ export function BackupCard(): ReactNode {
           )}
           {data.files.length === 0 ? null : (
             <div className="card-table-scroll">
-              <table className="data-table">
+              <table>
                 <tbody>
                   {data.files.slice(0, LISTED).map((file) => (
                     <tr key={file.name}>
