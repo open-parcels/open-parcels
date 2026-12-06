@@ -2,6 +2,18 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Fixed: the container filling its memory limit under many page loads
+
+- Node's heap is sized to a third of the container's memory limit (170 MB at 512 MiB) instead
+  of Node's own ~70 %, so the server collects in time and leaves room for the provider sandbox,
+  tailscaled and the page cache. A `--max-old-space-size` in `NODE_OPTIONS` still wins.
+- The provider sandbox's child stops after ten minutes without a call and starts again with the
+  next; calls in flight and live tracking's polls keep it up.
+- The Docker health check runs in bash instead of starting Node (about 40 MB) every 30 seconds.
+- Collages: sharp keeps no operation cache and uses one thread; glibc gets two malloc arenas
+  (`MALLOC_ARENA_MAX=2`). `/api/v1/openapi.json` is serialized once, not per request.
+- Recommended container limit: 512 MiB.
+
 ### Added: "Enable theme" per carrier
 
 - Each provider with a carrier theme has an **Enable theme** checkbox, the same server-wide

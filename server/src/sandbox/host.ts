@@ -35,7 +35,15 @@ export interface SandboxOptions {
   readonly clock: Clock;
   /** Rebuilds an error that crossed the boundary (the provider API's classes, say). */
   readonly rebuildError: (wire: WireError) => Error;
+  /**
+   * After this long without a call the child is stopped to give its memory back; the next call
+   * starts it again. Default `SANDBOX_IDLE_MS`.
+   */
+  readonly idleMs?: number;
 }
+
+/** How long an unused child stays up: live tracking polls every 30 s and keeps it running. */
+const SANDBOX_IDLE_MS = 10 * 60_000;
 
 /** The child did not answer in time; it was stopped and starts again with the next call. */
 export class SandboxTimeoutError extends Error {
@@ -81,6 +89,9 @@ export class Sandbox {
   readonly #pending = new Map<number, Pending>();
   #crashes: number[] = [];
   #disabled = false;
+  /** Calls not finished yet, those still waiting for the child to start included. */
+  #active = 0;
+  #idle: NodeJS.Timeout | undefined;
 
   constructor(private readonly options: SandboxOptions) {}
 
@@ -89,6 +100,34 @@ export class Sandbox {
     if (this.#disabled) {
       throw new SandboxDisabledError("The sandbox crashed too often and is switched off.");
     }
+    this.#clearIdle();
+    this.#active += 1;
+    try {
+      return await this.#run(method, args, options);
+    } finally {
+      this.#active -= 1;
+      if (this.#active === 0) this.#armIdle();
+    }
+  }
+
+  /** Stops the child once nothing ran for `idleMs`; a call in between starts the wait again. */
+  #armIdle(): void {
+    this.#clearIdle();
+    if (this.#child === undefined) return;
+    this.#idle = setTimeout(() => {
+      this.#idle = undefined;
+      if (this.#active === 0) this.#kill();
+    }, this.options.idleMs ?? SANDBOX_IDLE_MS);
+    // The wait alone never keeps the server's process alive.
+    this.#idle.unref();
+  }
+
+  #clearIdle(): void {
+    clearTimeout(this.#idle);
+    this.#idle = undefined;
+  }
+
+  async #run(method: string, args: unknown, options: CallOptions): Promise<unknown> {
     const child = await this.#start();
     const id = this.#nextCall++;
     return new Promise((resolve, reject) => {
@@ -230,6 +269,7 @@ export class Sandbox {
    * old one's exit arrives; calls still running in it fail as crashed. Never counts as a crash.
    */
   #kill(): void {
+    this.#clearIdle();
     const child = this.#child;
     if (child === undefined) return;
     this.#child = undefined;

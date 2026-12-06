@@ -23,13 +23,14 @@ import { fakeShop, FakeWorld } from "../fakes/carriers.js";
 
 const started: Sandbox[] = [];
 
-function sandbox(): Sandbox {
+function sandbox(idleMs?: number): Sandbox {
   const box = new Sandbox({
     child: new URL("../../src/sandbox/child.ts", import.meta.url),
     guest: new URL("../fakes/sandbox-guest.ts", import.meta.url),
     memoryMb: 64,
     clock: new FakeClock(),
     rebuildError: (wire) => Object.assign(new Error(wire.message), wire),
+    ...(idleMs === undefined ? {} : { idleMs }),
   });
   started.push(box);
   return box;
@@ -122,6 +123,43 @@ describe("sandbox", () => {
     await expect(box.call("echo", 1, none)).rejects.toBeInstanceOf(SandboxDisabledError);
     box.enable();
     await expect(box.call("echo", 2, none)).resolves.toBe(2);
+  });
+});
+
+const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+describe("sandbox when idle", () => {
+  it("stops the child after the idle time and starts a new one with the next call", async () => {
+    const box = sandbox(300);
+    const first = await box.call("pid", null, none);
+    await pause(700);
+    const second = await box.call("pid", null, none);
+    expect(second).not.toBe(first);
+  });
+
+  it("keeps the child while calls come more often than the idle time", async () => {
+    const box = sandbox(600);
+    const first = await box.call("pid", null, none);
+    for (let poll = 0; poll < 4; poll += 1) {
+      await pause(250);
+      await expect(box.call("pid", null, none)).resolves.toBe(first);
+    }
+  });
+
+  it("never stops a call that runs longer than the idle time", async () => {
+    const box = sandbox(300);
+    const first = await box.call("pid", null, none);
+    await expect(box.call("wait", 900, none)).resolves.toBeUndefined();
+    await expect(box.call("pid", null, none)).resolves.toBe(first);
+  });
+
+  it("waits for every call in flight, not only the last one to start", async () => {
+    const box = sandbox(300);
+    const first = await box.call("pid", null, none);
+    const long = box.call("wait", 900, none);
+    await expect(box.call("pid", null, none)).resolves.toBe(first);
+    await expect(long).resolves.toBeUndefined();
+    await expect(box.call("pid", null, none)).resolves.toBe(first);
   });
 });
 

@@ -66,8 +66,12 @@ RUN apt-get update \
  && chown node:node /data /var/lib/tailscale
 WORKDIR /app
 COPY --chmod=755 docker/tailscale-entrypoint.sh /usr/local/bin/tailscale-entrypoint.sh
+COPY --chmod=755 docker/healthcheck.sh /usr/local/bin/healthcheck.sh
 
+# MALLOC_ARENA_MAX: glibc gives every thread (libuv, libvips, sqlite) its own arena, which keeps
+# freed memory around; two arenas keep the server's native memory near what it uses.
 ENV NODE_ENV=production \
+    MALLOC_ARENA_MAX=2 \
     OPENPARCELS_COMMIT=${OPENPARCELS_COMMIT} \
     OPENPARCELS_DATA_DIR=/data \
     OPENPARCELS_PORT=3000
@@ -79,9 +83,9 @@ USER node
 VOLUME ["/data"]
 EXPOSE 3000
 
-# Probes the address the server listens on; a wildcard (the default) is reached on loopback.
+# Bash, not Node: a Node probe would take about 40 MB of the container's memory limit every time.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["node", "-e", "const h=process.env.OPENPARCELS_HOST||'';const a=['','0.0.0.0','::'].includes(h)?'127.0.0.1':h.includes(':')?'['+h+']':h;fetch('http://'+a+':'+(process.env.OPENPARCELS_PORT||3000)+'/api/v1/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+  CMD ["/usr/local/bin/healthcheck.sh"]
 
 # The entrypoint installs Tailscale when TS_STATE_DIR is set, then execs the server, which runs
 # tailscaled itself; without it, it only execs the server.

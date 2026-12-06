@@ -111,6 +111,9 @@ Providers are its first user; consumers its second.
   child never holds a socket.
 - **Limits:** a timeout per call (kill and restart the child, the call fails as transient), and
   three crashes in ten minutes disable the sandbox until it is started again.
+- **Idle:** a child that ran no call for ten minutes is stopped to give its memory back; the next
+  call starts it again. A call in flight, however long, keeps it up, and live tracking's 30-second
+  polls keep it running.
 - **Providers in it:** the provider guest (`sandbox/provider-guest.ts`) holds the built-in
   providers and serves `fetchAccount`, `track`, `readLive` and sign-in turns; the core keeps a
   `RegisteredProvider` per provider whose four calls go to the guest (`sandbox/providers.ts`),

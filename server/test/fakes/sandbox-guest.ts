@@ -19,6 +19,10 @@ async function outcome(attempt: () => Promise<unknown>): Promise<string> {
 const methods: GuestMethods = {
   echo: (args) => Promise.resolve(args),
 
+  pid: () => Promise.resolve(process.pid),
+
+  wait: (args) => new Promise((resolve) => setTimeout(resolve, args as number)),
+
   ask: (args, broker) => {
     const { capability, payload } = args as { capability: string; payload: unknown };
     return broker.request(capability, payload);

@@ -230,7 +230,12 @@ export async function buildApp(services: Services, options: BuildAppOptions = {}
   registerTailscaleRoutes(typed, services);
 
   // Public, as the published document is: the API reference page reads it before any login.
-  app.get("/api/v1/openapi.json", { schema: { hide: true, security: [] } }, () => app.swagger());
+  // Serialized once: the document is over 1 MB, and each docs page load would build it again.
+  let openapi: string | undefined;
+  app.get("/api/v1/openapi.json", { schema: { hide: true, security: [] } }, (_request, reply) => {
+    openapi ??= JSON.stringify(app.swagger());
+    return reply.type("application/json; charset=utf-8").send(openapi);
+  });
   const scalar = scalarBundlePath();
   if (scalar !== null) registerDocsPage(app, scalar);
   const servesWebUi =

@@ -20,6 +20,22 @@ TS_VERSION=1.104.7
 TS_SHA256_amd64=e56693ff74a64f2591b7e819c280635a100aae1ddfb0ef058fcd052b7cd8d16c
 TS_SHA256_arm64=d6bed2720310b328b861f943d7b4016c5358a9bad60575eb51e8143b79068484
 
+# Node sizes its heap to about 70 % of the container's memory limit and collects late, but the
+# limit also holds the provider sandbox, tailscaled and the page cache of the code it runs: under
+# load the heap pushed them out and the container thrashed at its limit. A third of the limit makes
+# the server collect in time. A heap size the user set in NODE_OPTIONS wins; no limit, no change.
+size_heap() {
+  local limit
+  [[ "${NODE_OPTIONS:-}" == *max-old-space-size* ]] && return 0
+  limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || true)
+  [[ "$limit" =~ ^[0-9]+$ ]] || return 0
+  local heap=$((limit / 3 / 1048576))
+  ((heap < 96)) && heap=96
+  ((heap > 1024)) && heap=1024
+  export NODE_OPTIONS="--max-old-space-size=$heap${NODE_OPTIONS:+ $NODE_OPTIONS}"
+}
+size_heap
+
 if [[ -z "${TS_STATE_DIR:-}" ]]; then
   exec "$@"
 fi

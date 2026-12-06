@@ -3,6 +3,12 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path";
 import sharp from "sharp";
 
+// libvips keeps up to 50 MB of finished operations and one worker thread per core by default,
+// each with its own malloc arena: under many page loads that filled the container's memory limit.
+// Collages are small and cached on disk, so neither the cache nor the threads are needed.
+sharp.cache(false);
+sharp.concurrency(1);
+
 /** Width and height of a parcel or order picture, in pixels. */
 const COLLAGE_SIZE = 256;
 const MAX_TILES = 9;
