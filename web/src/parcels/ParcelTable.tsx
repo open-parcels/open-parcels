@@ -8,6 +8,7 @@ import type { Parcel } from "../api/types";
 import { ProviderName, useProviderNames } from "../components/CarrierLogo";
 import { DataTable, type TableSearch } from "../components/DataTable";
 import { formatExpected } from "../lib/format";
+import { timeMark } from "../lib/time-mark";
 import { ArchivedBadge, LookupBadge, StatusBadge } from "./badges";
 import { t } from "../i18n";
 
@@ -66,11 +67,21 @@ const COLUMNS = [
     header: t.parcels.columnCarrier,
     cell: (info) => <ProviderName id={info.getValue()} />,
   }),
-  column.accessor((parcel) => parcel.expected_from ?? parcel.expected_to ?? "", {
-    id: "expected",
-    header: t.parcels.columnEta,
-    cell: (info) => formatExpected(info.row.original),
-  }),
+  column.accessor(
+    (parcel) =>
+      (parcel.delivered ? parcel.delivered_at : (parcel.expected_from ?? parcel.expected_to)) ?? "",
+    {
+      id: "expected",
+      header: t.parcels.columnEta,
+      // Delivered: when it arrived; otherwise the expected window.
+      cell: (info) => {
+        const parcel = info.row.original;
+        return parcel.delivered
+          ? t.parcels.deliveredAgo({ relative: timeMark(parcel.delivered_at) })
+          : formatExpected(parcel);
+      },
+    },
+  ),
   column.accessor("updated_at", {
     id: "updated_at",
     header: t.parcels.columnUpdated,

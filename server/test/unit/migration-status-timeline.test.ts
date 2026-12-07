@@ -26,6 +26,8 @@ it("keeps the timeline and starts the 8 hours of parcels out for delivery now (0
     expect(await migrateToLatest(db)).toEqual([
       "0042-status-timeline",
       "0043-carrier-theme-switch",
+      "0044-placeholder-delivery-photos",
+      "0045-delivery-sort-index",
     ]);
 
     const rows = await db

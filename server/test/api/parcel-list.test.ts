@@ -74,6 +74,29 @@ describe("the parcel list in SQL", () => {
     expect(bad.statusCode).toBe(400);
   });
 
+  it("sorts the delivery column by arrival once delivered, else by the expected window", async () => {
+    const early = await add("dhl", "00340434161094000011", "Early");
+    const late = await add("dhl", "00340434161094000012", "Late");
+    const coming = await add("dhl", "00340434161094000013", "Coming");
+    const db = context.services.db;
+    const deliver = (id: string, at: string) =>
+      db
+        .updateTable("parcels")
+        .set({ delivered: 1, delivered_at: at })
+        .where("id", "=", id)
+        .execute();
+    await deliver(early, "2026-12-02T10:00:00.000Z");
+    await deliver(late, "2026-12-07T12:40:00.000Z");
+    await db
+      .updateTable("parcels")
+      .set({ expected_from: "2026-12-05T08:00:00.000Z" })
+      .where("id", "=", coming)
+      .execute();
+
+    expect(await names("sort=-expected&active=false")).toEqual(["Late", "Early"]);
+    expect(await names("sort=expected")).toEqual(["Early", "Coming", "Late"]);
+  });
+
   it("counts parcels on the way, delivered and archived, per carrier", async () => {
     const book = await add("dhl", "00340434161094000002", "Book");
     const lamp = await add("dhl", "00340434161094000003", "Lamp");

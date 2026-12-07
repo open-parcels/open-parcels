@@ -146,7 +146,7 @@ describe("query plans at scale", () => {
     expect(detail).toContain("LIST SUBQUERY");
   });
 
-  it("sorts expected dates by the matching expression index", async () => {
+  it("sorts the delivery column by the matching expression index", async () => {
     const detail = await plan(
       parcelPageQuery(
         context.services.db,
@@ -154,7 +154,7 @@ describe("query plans at scale", () => {
         "tracking_number",
       ),
     );
-    expect(detail).toContain("USING INDEX parcels_expected_desc");
+    expect(detail).toContain("USING INDEX parcels_delivery_desc");
   });
 
   it("pages orders along the placed-date index", async () => {

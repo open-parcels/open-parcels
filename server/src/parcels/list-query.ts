@@ -37,6 +37,13 @@ const EFFECTIVE_STATUS = sql<string>`coalesce(parcels.manual_status, parcels.sta
 const EFFECTIVE_DELIVERED = sql<number>`(case when parcels.manual_status is null
   then parcels.delivered else parcels.manual_status = 'delivered' end)`;
 
+/**
+ * The delivery column's sort key: when it arrived once delivered, else when it is expected. The
+ * text matches the `parcels_delivery_desc` expression index (migration 0045) word for word, so
+ * keep the two in step.
+ */
+const DELIVERY_KEY = sql`(case when (case when manual_status is null then delivered else manual_status = 'delivered' end) = 1 then delivered_at else coalesce(expected_from, expected_to) end)`;
+
 /** `text` for a LIKE pattern: its own `%`, `_` and `\` match only themselves. */
 function likePattern(text: string): string {
   return `%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
@@ -100,7 +107,7 @@ function sortKey(key: ParcelSortKey, mode: ParcelLabelMode): RawBuilder<unknown>
     case "carrier":
       return sql`parcels.carrier`;
     case "expected":
-      return sql`coalesce(parcels.expected_from, parcels.expected_to)`;
+      return DELIVERY_KEY;
   }
 }
 

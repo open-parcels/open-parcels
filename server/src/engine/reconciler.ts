@@ -551,14 +551,21 @@ export class Reconciler {
         )
         .execute();
     } else {
+      const state = stateColumns(after);
+      // "Last change" moves only on a change: a run that sees the parcel as it was leaves it be.
+      const changed =
+        before === null ||
+        JSON.stringify(state) !== JSON.stringify(stateColumns(before)) ||
+        existing.tracking_number !== key.trackingNumber ||
+        existing.removed_at !== null;
       await trx
         .updateTable("parcels")
         .set({
-          ...stateColumns(after),
+          ...state,
           // Found by its listing under a new number: the parcel takes the number it has now.
           tracking_number: key.trackingNumber,
           last_seen_at: now,
-          updated_at: now,
+          updated_at: changed ? now : existing.updated_at,
           removed_at: null,
         })
         .where("id", "=", parcelId)
