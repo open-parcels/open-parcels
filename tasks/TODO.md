@@ -7,14 +7,15 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 
 ## 0a. Owner requests (2026-12-06 – 2026-12-08)
 
-- [ ] Publish (owner: "you decide"; decided to publish together when the owner is back, not while
-      AFK): `7b6a848`, `5fa7655`, `5f88f3b` and earlier NAS-only commits;
-      providers v1.0.13–v1.0.19 (tags local); HA integration 0.14.1–0.14.3. The NAS template
-      still pulls the old `latest`: no Unraid Update/Apply until published
+- [x] Published 2026-12-08 (Fable decision while the owner slept, owner had said "you decide"):
+      server `45c96db` as `latest` (Docker Hub + both GHCR, amd64 + arm64), HA app 2.0.0.3+;
+      providers v1.0.13–v1.0.20 releases; HA integration v0.14.0–v0.14.3 releases; the NAS runs
+      the template's `latest` again. Deutsche Post (rules dev.18/19, providers 1.0.21) held back
 - [x] Quickpac framed box (owner: "you decide", 2026-12-08): kept full width. The 1470 px box only
       framed empty space at wide screens, which the width audit set out to remove (`c93c860`)
 - [ ] Load test of live at width-check load when the NAS is quiet
-- [ ] HA sidebar: browser check (sidebar, Tailscale section, checkbox); Funnel switch-on (owner)
+- [x] Browser checks 2026-12-08: HA sidebar panel, Tailscale section (Funnel is on), Enable-theme
+      switches, delivery column (fixed in `45c96db`), delivery photo, API docs
 - [ ] Carrier themes: Fable review against the real sites when the account allows
 - [ ] No providers or themes in the image anymore (owner 2026-12-08; reverses the 2026-12-04
       starter copy, `server/starter/`): image = core only, providers and themes only from the
