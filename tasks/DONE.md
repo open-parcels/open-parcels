@@ -4,6 +4,10 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-08
 
+- Audit items OP-098 and OP-119 tested: myDPD stops when the session ends mid-run, Mój DHL
+  says when its observed list is missing, the OP-087 tests pin the provider's own settings error,
+  and a parcel no run asked about is never archived (OP-080); providers branch
+  `test/audit-098-119`, not released
 - Delivery column shows when a delivered parcel arrived and sorts by it (index
   `parcels_delivery_desc`, migration 0045); a sync that sees a parcel unchanged no longer moves
   "Last change"; migration 0044 drops Amazon's grey-pixel placeholder kept as a delivery photo
