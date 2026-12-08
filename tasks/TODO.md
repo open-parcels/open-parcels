@@ -13,7 +13,10 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       the template's `latest` again. Deutsche Post (rules dev.18/19, providers 1.0.21) held back
 - [x] Quickpac framed box (owner: "you decide", 2026-12-08): kept full width. The 1470 px box only
       framed empty space at wide screens, which the width audit set out to remove (`c93c860`)
-- [ ] Load test of live at width-check load when the NAS is quiet
+- [x] Load test of live (2026-12-08, `~/scripts/op-loadtest.sh` on the NAS, temporary read token):
+      30 rounds × 12 parallel over every parcel, its picture, lists, status and docs, 4 open
+      event streams: memory 192–203 MiB of 512, no growth, healthy throughout. Orders and order
+      pictures were not exercised (the script found no order ids)
 - [x] Browser checks 2026-12-08: HA sidebar panel, Tailscale section (Funnel is on), Enable-theme
       switches, delivery column (fixed in `45c96db`), delivery photo, API docs
 - [ ] Carrier themes: Fable review against the real sites when the account allows
