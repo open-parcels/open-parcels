@@ -2,6 +2,29 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2026-12-08
+
+- Delivery column shows when a delivered parcel arrived and sorts by it (index
+  `parcels_delivery_desc`, migration 0045); a sync that sees a parcel unchanged no longer moves
+  "Last change"; migration 0044 drops Amazon's grey-pixel placeholder kept as a delivery photo
+  (`5f88f3b`, on the NAS, not published)
+
+## 2026-12-03 – 2026-12-06 (on the NAS, not published; owner looks first)
+
+- Email routing follow-ups, 87 carrier themes and briefs, installed code in sandboxes, provider
+  kit, return reminder, orders↔parcels many-to-many (0039) (`114f411`)
+- HA sidebar panel through the integration proxy, admins auto-signed-in (`87e7147`, integration
+  0.14.0–0.14.3); real client address via `OPENPARCELS_TRUST_PROXY` (`17be0c9`)
+- Server-side live tracking every 30 s while out for delivery, stopped after 8 h; status changes
+  as timeline entries (`792c383`, `17be0c9`)
+- Provider split: carrier themes (`a1886d8`) and providers (`e74c1bd`) as verified installs in
+  `/data`; never-downgrade guard (`7af34f2`)
+- German header overlap fixed in all themes (`16644f7`, providers 1.0.14); Tailscale admin
+  section (`0a732b7`); menu clipping (`e6f9993`) and menu redesign (`af0c194`); API docs page,
+  Scalar (`e108cf3`); per-provider "Enable theme" switch, migration 0043 (`02d096b`)
+- Memory: heap a third of the limit, bash health check, sandbox stops after 10 min idle, limit
+  512 MiB (`7b6a848`); width audit, 90/90 pages (`5fa7655`, providers 1.0.19)
+
 ## 2026-12-02
 
 Owner requests of 2026-12-02 (`4d5b4cc`):

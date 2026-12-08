@@ -5,6 +5,16 @@ users. Work top to bottom; move an item to `WIP.md` when starting it and to `DON
 commit) when it is shipped. Ids refer to the audits (`OP-` server, `RU-` rules, `HA-` Home
 Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website, `GH-` org profile).
 
+## 0a. Owner requests (2026-12-06 – 2026-12-08)
+
+- [ ] Owner looks, then publish: `7b6a848`, `5fa7655`, `5f88f3b` and earlier NAS-only commits;
+      providers v1.0.13–v1.0.19 (tags local); HA integration 0.14.1–0.14.3. The NAS template
+      still pulls the old `latest`: no Unraid Update/Apply until published
+- [ ] Quickpac theme lost its framed box in the width fix: owner to look
+- [ ] Load test of live at width-check load when the NAS is quiet
+- [ ] HA sidebar: browser check (sidebar, Tailscale section, checkbox); Funnel switch-on (owner)
+- [ ] Carrier themes: Fable review against the real sites when the account allows
+
 ## 0. Owner requests (2026-12-02, evening)
 
 - [x] Theming: one dropdown (Automatic or one fixed look per theme and variant), `b942ad1`
