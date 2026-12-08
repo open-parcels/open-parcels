@@ -129,13 +129,11 @@ image are shipped (see `DONE.md`). Left:
   - OP-093: record one real answer per carrier (BRT history with `eventDateAndTimeZoneId`, GOFO's
     European routes, CTT, CTT Express, GLS DE/NA, Better Trucks, Poste Italiane, Pošta Slovenije,
     Posten Bring, Nova Post), decide the zone and write the evidence into the comment
-  - OP-098: tests for the myDPD session ending mid-run and Mój DHL's missing observed list
   - OP-099, OP-116: status literals and tracking-link templates into `open-parcels-rules`
   - OP-110, OP-111, OP-112, OP-113, OP-114: kit `oauthToken`/`BoundSession`,
     `trackEach`/`trackBatches` everywhere, `readTables` options, `readObject`/`mergeSnapshots`,
     time and unit helpers, `postcodeSchema` (with a config migration `postcode` → `postalCode`);
     best done while moving the providers into the official providers repository
-  - OP-119: the tests that pin OP-080 and OP-087 (the Amazon off-storefront link test is done)
 
 - [x] Consumers (decision record 0005, [`docs/consumers.md`](../docs/consumers.md)): `consumers:`
       in the repo manifest, notification rules in the core (events, direction, connections,

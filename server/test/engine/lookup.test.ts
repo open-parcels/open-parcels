@@ -110,6 +110,48 @@ describe("carrier lookups", () => {
     expect(await lookupOf(waiting)).toMatchObject({ state: "pending" });
   });
 
+  it("never archives a parcel no run asked about, however long that lasts (OP-080)", async () => {
+    // The harm OP-080 named: a carrier that asks one code per run turned every other parcel
+    // "not found" on each run, and retention archived them after 30 days.
+    const policy = { ...POLICY, notFoundArchiveDays: 30 };
+    const runDaily = async (days: number): Promise<number> => {
+      let archived = 0;
+      for (let day = 0; day < days; day += 1) {
+        const [connection] = await context.services.connections.list();
+        await context.services.connections.requestRun(connection?.id ?? "");
+        await context.services.scheduler.runDue();
+        context.clock.advance(DAY);
+        archived += (await applyRetention(context.services.db, context.clock, policy))
+          .notFoundArchived;
+      }
+      return archived;
+    };
+    post.complete = false;
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP5001",
+        status: "in_transit",
+        rawStatus: "x",
+      }),
+    ];
+    post.asked = ["FP5001"];
+    const waiting = await track("FP5002");
+    await track("FP5001");
+
+    expect(await runDaily(31)).toBe(0);
+    expect(await lookupOf(waiting)).toEqual({ state: "pending", since: null, checked_at: null });
+    const active = async () =>
+      (await context.services.parcels.repository.list({}, false)).map((parcel) => parcel.id);
+    expect(await active()).toContain(waiting);
+
+    // The same runs without `asked` judge every code: the check above can fail for its reason.
+    post.asked = undefined;
+    expect(await runDaily(32)).toBe(1);
+    expect(await active()).not.toContain(waiting);
+    expect(await lookupOf(waiting)).toMatchObject({ state: "not_found" });
+  });
+
   it("archives a parcel the carrier has not known for the configured days, unless set by hand", async () => {
     const lost = await track("FP2001");
     const kept = await track("FP2002");
