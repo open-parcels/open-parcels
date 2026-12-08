@@ -9,6 +9,7 @@ import { ProviderName, useProviderNames } from "../components/CarrierLogo";
 import { DataTable, type TableSearch } from "../components/DataTable";
 import { formatExpected } from "../lib/format";
 import { timeMark } from "../lib/time-mark";
+import { Timed } from "../components/Time";
 import { ArchivedBadge, LookupBadge, StatusBadge } from "./badges";
 import { t } from "../i18n";
 
@@ -76,9 +77,11 @@ const COLUMNS = [
       // Delivered: when it arrived; otherwise the expected window.
       cell: (info) => {
         const parcel = info.row.original;
-        return parcel.delivered
-          ? t.parcels.deliveredAgo({ relative: timeMark(parcel.delivered_at) })
-          : formatExpected(parcel);
+        return parcel.delivered ? (
+          <Timed text={t.parcels.deliveredAgo({ relative: timeMark(parcel.delivered_at) })} />
+        ) : (
+          formatExpected(parcel)
+        );
       },
     },
   ),

@@ -94,7 +94,24 @@ describe("the parcel list in SQL", () => {
       .execute();
 
     expect(await names("sort=-expected&active=false")).toEqual(["Late", "Early"]);
-    expect(await names("sort=expected")).toEqual(["Early", "Coming", "Late"]);
+
+    // Marked delivered by hand, no carrier's time: dated and sorted by when it was marked.
+    const marked = await add("dhl", "00340434161094000014", "Marked");
+    await db
+      .updateTable("parcels")
+      .set({ manual_status: "delivered", manual_at: "2026-12-05T09:00:00.000Z" })
+      .where("id", "=", marked)
+      .execute();
+    expect(await names("sort=-expected&active=false")).toEqual(["Late", "Marked", "Early"]);
+    const listed = await app.inject({
+      url: "/api/v1/parcels?active=false&sort=-expected",
+      headers,
+    });
+    const shown = listed.json<{ display_name: string; delivered_at: string | null }[]>();
+    expect(shown.find((parcel) => parcel.display_name === "Marked")?.delivered_at).toBe(
+      "2026-12-05T09:00:00.000Z",
+    );
+    expect(await names("sort=expected")).toEqual(["Early", "Coming", "Marked", "Late"]);
   });
 
   it("counts parcels on the way, delivered and archived, per carrier", async () => {

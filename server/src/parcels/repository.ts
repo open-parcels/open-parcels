@@ -514,7 +514,8 @@ export class ParcelRepository {
       status: effectiveStatus({ status: carrierStatus, manual_status: manual }),
       raw_status: row.raw_status,
       delivered: effectiveDelivered(carrierDelivered, manual),
-      delivered_at: row.delivered_at,
+      // Marked delivered by hand without a carrier's time: when it was marked.
+      delivered_at: row.delivered_at ?? (manual === "delivered" ? row.manual_at : null),
       expected_from: row.expected_from,
       expected_to: row.expected_to,
       expected_days: expectedDays(row.expected_from, row.expected_to, this.presentation.timeZone),

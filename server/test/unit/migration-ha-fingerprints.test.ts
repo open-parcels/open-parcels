@@ -56,6 +56,7 @@ describe("migration 0032-ha-marker-fingerprints", () => {
         "0043-carrier-theme-switch",
         "0044-placeholder-delivery-photos",
         "0045-delivery-sort-index",
+        "0046-delivery-sort-manual",
       ]);
 
       const stored = await db.selectFrom("settings").select(["key", "value"]).execute();
