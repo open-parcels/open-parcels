@@ -168,8 +168,9 @@ image are shipped (see `DONE.md`). Left:
 - [x] Berrybase, sertronics.shop: email rules (orders, shipping, delivery; sertronics.shop is
       BerryBase's sender). Its credit notes ("Gutschrift GU-…") carry no order number in the
       text (PDF only), so they cannot be filed
-- [ ] Banggood: needs sample emails before rules can be written. The live mail (2026-11-26) has
-      only Banggood newsletters, no order email
+- [ ] Banggood: needs sample emails before rules can be written. Searched both live mailboxes
+      again 2026-12-08: newsletters, a 2023 sign-up and cart reminders only, no order was ever
+      placed. Blocked until a real Banggood order arrives
 - [x] Fallback services on a private network: per-connection opt-in "Allow an address on your
       own network" (universal lookup; manifest `private_network_opt_in`)
 - [x] Unkeyed fingerprints of Home Assistant import markers: migration 0032 turns them into
