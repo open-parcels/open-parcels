@@ -41,9 +41,10 @@ async function list(view: string): Promise<Order[]> {
 async function onePage(
   view: string,
   offset: string,
+  sort = "-placed",
 ): Promise<{ orders: Order[]; next: string | null }> {
   const response = await app.inject({
-    url: `/api/v1/orders?view=${view}&limit=1&offset=${offset}`,
+    url: `/api/v1/orders?view=${view}&sort=${sort}&limit=1&offset=${offset}`,
     headers,
   });
   const next = response.headers["x-next-offset"];
@@ -153,6 +154,26 @@ describe("orders API", () => {
       expect(paged).toEqual(whole);
     }
     expect((await list("all")).length).toBeGreaterThan(1);
+  });
+
+  it("sorts by a column and pages along that sort", async () => {
+    const response = await app.inject({ url: "/api/v1/orders?view=all&sort=-total", headers });
+    expect(response.statusCode).toBe(200);
+    const whole = response.json<Order[]>();
+    const totals = whole.map((order) => order.total?.amount ?? null);
+    const priced = totals.filter((amount) => amount !== null);
+    expect(priced).toEqual([...priced].sort((a, b) => b - a));
+    // Orders without a total come last.
+    expect(totals.slice(priced.length).every((amount) => amount === null)).toBe(true);
+    const paged: Order[] = [];
+    for (let offset: string | null = "0"; offset !== null;) {
+      const page = await onePage("all", offset, "-total");
+      paged.push(...page.orders);
+      offset = page.next;
+    }
+    expect(paged).toEqual(whole);
+    const unknown = await app.inject({ url: "/api/v1/orders?sort=-colour", headers });
+    expect(unknown.statusCode).toBe(400);
   });
 
   it("answers 404 for unknown orders", async () => {

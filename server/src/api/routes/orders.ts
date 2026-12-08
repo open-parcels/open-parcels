@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ORDER_VIEWS, orderSchema } from "../../domain/order-lifecycle.js";
+import { ORDER_SORT_KEYS, type OrderSortKey } from "../../orders/list-query.js";
 import { ORDER_PAGE_DEFAULT } from "../../orders/service.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
@@ -19,6 +20,14 @@ const LIFECYCLE =
   "never got a parcel is archived 30 days after it was placed. The owner can " +
   "archive by hand (`archived`) or keep an order out of the archive (`kept`).";
 
+/** `total` sorts ascending, `-total` descending. */
+const sortQuery = z
+  .enum([...ORDER_SORT_KEYS, ...ORDER_SORT_KEYS.map((key) => `-${key}` as const)])
+  .transform((value) => ({
+    key: value.replace(/^-/, "") as OrderSortKey,
+    desc: value.startsWith("-"),
+  }));
+
 export function registerOrderRoutes(app: TypedApp, services: Services): void {
   const read = requireScope("read");
   const write = requireScope("write");
@@ -29,14 +38,18 @@ export function registerOrderRoutes(app: TypedApp, services: Services): void {
       preHandler: read,
       schema: {
         tags: ["orders"],
-        summary: "List orders with their items and parcels, newest first.",
+        summary: "List orders with their items and parcels, newest first unless sorted.",
         description:
           `${LIFECYCLE} \`view\`: \`open\` (default; not delivered, not archived), ` +
-          "`delivered` (all parcels delivered, not archived), `archived`, or `all`. Pages of " +
-          "`limit` orders (default 100) from `offset`; when another page follows, the response " +
-          "carries the `X-Next-Offset` header.",
+          "`delivered` (all parcels delivered, not archived), `archived`, or `all`. `sort` " +
+          "(default `-placed`): `placed`, `name` (label, else the first line's title, else the " +
+          "order number), `status` (in the order an order goes through them), `total` or " +
+          "`return_until`; a leading `-` sorts descending, orders without a value come last. " +
+          "Pages of `limit` orders (default 100) from `offset`; when another page follows, the " +
+          "response carries the `X-Next-Offset` header.",
         querystring: z.object({
           view: z.enum(ORDER_VIEWS).default("open"),
+          sort: sortQuery.optional(),
           ...pageQuery(500),
         }),
         response: { 200: z.array(orderSchema) },
@@ -45,7 +58,13 @@ export function registerOrderRoutes(app: TypedApp, services: Services): void {
     async (request, reply) => {
       const limit = request.query.limit ?? ORDER_PAGE_DEFAULT;
       const offset = request.query.offset ?? 0;
-      const page = await services.orders.list({ view: request.query.view, limit, offset });
+      const { view, sort } = request.query;
+      const page = await services.orders.list({
+        view,
+        limit,
+        offset,
+        ...(sort === undefined ? {} : { sort }),
+      });
       markNextPage(reply, offset, limit, page.more);
       return page.orders;
     },

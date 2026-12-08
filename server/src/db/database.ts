@@ -47,6 +47,7 @@ import * as m0043 from "./migrations/0043-carrier-theme-switch.js";
 import * as m0044 from "./migrations/0044-placeholder-delivery-photos.js";
 import * as m0045 from "./migrations/0045-delivery-sort-index.js";
 import * as m0046 from "./migrations/0046-delivery-sort-manual.js";
+import * as m0047 from "./migrations/0047-order-return-sort-index.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -100,6 +101,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0044-placeholder-delivery-photos": m0044,
   "0045-delivery-sort-index": m0045,
   "0046-delivery-sort-manual": m0046,
+  "0047-order-return-sort-index": m0047,
 };
 
 const staticProvider: MigrationProvider = {

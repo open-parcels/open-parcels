@@ -60,6 +60,9 @@ describe("10,000 parcels and 5,000 orders", () => {
     "/api/v1/parcels/counts",
     "/api/v1/orders?limit=100",
     "/api/v1/orders?view=all&limit=100&offset=2000",
+    "/api/v1/orders?view=all&sort=name&limit=100&offset=2000",
+    "/api/v1/orders?view=all&sort=-total&limit=100",
+    "/api/v1/orders?view=all&sort=-status&limit=100",
     "/api/v1/returns",
     "/api/v1/sync?since=50000",
   ])("answers %s within the budget", async (url) => {
@@ -166,6 +169,17 @@ describe("query plans at scale", () => {
       ),
     );
     expect(detail).toContain("USING INDEX orders_placed_desc");
+  });
+
+  it("sorts orders by return deadline along its index", async () => {
+    const detail = await plan(
+      orderPageQuery(
+        context.services.db,
+        { view: "all", limit: 100, offset: 0, sort: { key: "return_until", desc: false } },
+        new Date("2026-11-20T12:00:00Z"),
+      ),
+    );
+    expect(detail).toContain("USING INDEX orders_return_until");
   });
 
   it("checks order visibility once per query", async () => {

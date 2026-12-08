@@ -3,6 +3,58 @@ import type { Database } from "../db/schema.js";
 import { orderVisible, parcelVisible } from "../db/visibility.js";
 import { PARCELLESS_ARCHIVE_DAYS, type OrderView } from "../domain/order-lifecycle.js";
 
+/** The columns the order list can be sorted by; `-` before one sorts it descending. */
+export const ORDER_SORT_KEYS = ["placed", "name", "status", "total", "return_until"] as const;
+export type OrderSortKey = (typeof ORDER_SORT_KEYS)[number];
+
+export interface OrderPage {
+  readonly view: OrderView;
+  readonly limit: number;
+  readonly offset: number;
+  /** Newest placed first when not given. */
+  readonly sort?: { readonly key: OrderSortKey; readonly desc: boolean };
+}
+
+/** When the order was placed; the `orders_placed_desc` index (migration 0034) holds this order. */
+const PLACED = sql`coalesce(orders.placed_at, orders.created_at)`;
+
+/**
+ * The order's name as the list shows it: its label, else its first line's title, else its number.
+ * The shop's name is left out, as the list shows it on its own line.
+ */
+const NAME_KEY = sql`coalesce(orders.label, (select order_items.title from order_items
+  where order_items.order_id = orders.id and trim(order_items.title) != ''
+  order by order_items.position limit 1), orders.order_number) collate nocase`;
+
+/**
+ * The total as `toOrder` shows it: the one an email stated, else the sum of the priced lines
+ * while they share one currency (`orderTotal`). Amounts in different currencies compare as numbers.
+ */
+const TOTAL_KEY = sql`(case when orders.total_amount is not null
+  and orders.total_currency is not null then orders.total_amount
+  else (select case when count(distinct order_items.currency) = 1
+    then sum(round(order_items.price * 100) * coalesce(order_items.quantity, 1)) / 100.0 end
+    from order_items where order_items.order_id = orders.id
+    and order_items.price is not null and order_items.currency is not null) end)`;
+
+function sortKey(key: OrderSortKey, status: RawBuilder<string>): RawBuilder<unknown> {
+  switch (key) {
+    case "placed":
+      return PLACED;
+    case "name":
+      return NAME_KEY;
+    case "status":
+      // The order an order goes through its statuses, then the ones it ends in.
+      return sql`case (${status}) when 'ordered' then 0
+        when 'partly_shipped' then 1 when 'shipped' then 2 when 'partly_delivered' then 3
+        when 'delivered' then 4 when 'problem' then 5 when 'cancelled' then 6 else 7 end`;
+    case "total":
+      return TOTAL_KEY;
+    case "return_until":
+      return sql`orders.return_until`;
+  }
+}
+
 /** The order page's query: one more id than the page holds, so the caller knows whether more follow. */
 export type OrderPageQuery = Compilable<{ id: string }> & {
   execute(): Promise<{ id: string }[]>;
@@ -14,12 +66,10 @@ export type OrderPageQuery = Compilable<{ id: string }> & {
  * (`order-lifecycle.ts`; a test holds the two to the same answers), then filtered by view, sorted
  * newest first and paged. Nothing is stored, so it cannot drift from the parcels; the database
  * reads the parcels' states once per request instead of handing every order to JavaScript.
+ * Another sort comes first when asked for; orders without a value for it come last either way,
+ * and ties stay newest first, then by id, so pages never repeat or skip an order.
  */
-export function orderPageQuery(
-  db: Kysely<Database>,
-  page: { readonly view: OrderView; readonly limit: number; readonly offset: number },
-  now: Date,
-): OrderPageQuery {
+export function orderPageQuery(db: Kysely<Database>, page: OrderPage, now: Date): OrderPageQuery {
   // The parcels' effective states: a manual status wins over the carrier's (`effectiveStatus`).
   const status = sql<string>`coalesce(parcels.manual_status, parcels.status)`;
   const delivered = sql<number>`(case when parcels.manual_status is null then parcels.delivered
@@ -60,14 +110,20 @@ export function orderPageQuery(
     when ${total} = 0 then coalesce(orders.placed_at, orders.created_at) <= ${parcellessDue}
     else p.unarchived = 0 end`;
 
-  return db
+  let query = db
     .selectFrom("orders")
     .leftJoin(parcels.as("p"), "p.order_id", "orders.id")
     .where("orders.deleted_at", "is", null)
     .where(orderVisible)
     .where(() => inView(page.view, derived, archived))
-    .select("orders.id")
-    .orderBy(sql`coalesce(orders.placed_at, orders.created_at)`, "desc")
+    .select("orders.id");
+  const sort = page.sort ?? { key: "placed", desc: true };
+  if (sort.key !== "placed") {
+    const key = sortKey(sort.key, derived);
+    query = query.orderBy(sql`${key} is null`).orderBy(key, sort.desc ? "desc" : "asc");
+  }
+  return query
+    .orderBy(PLACED, sort.key === "placed" && !sort.desc ? "asc" : "desc")
     .orderBy("orders.id")
     .limit(page.limit + 1)
     .offset(page.offset);
@@ -75,7 +131,7 @@ export function orderPageQuery(
 
 export async function orderPage(
   db: Kysely<Database>,
-  page: { readonly view: OrderView; readonly limit: number; readonly offset: number },
+  page: OrderPage,
   now: Date,
 ): Promise<{ readonly ids: string[]; readonly more: boolean }> {
   const rows = await orderPageQuery(db, page, now).execute();

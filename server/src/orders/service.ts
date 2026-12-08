@@ -9,7 +9,6 @@ import {
   orderTotal,
   type Order,
   type OrderStatus,
-  type OrderView,
   type ParcelState as OrderParcelState,
 } from "../domain/order-lifecycle.js";
 import { asReportedOrderStatus, isDigitalShop } from "../domain/order.js";
@@ -23,13 +22,7 @@ import {
 } from "../parcels/repository.js";
 import type { Return } from "../domain/return.js";
 import type { ReturnService } from "../returns/service.js";
-import { orderPage } from "./list-query.js";
-
-export interface OrderFilter {
-  readonly view: OrderView;
-  readonly limit: number;
-  readonly offset: number;
-}
+import { orderPage, type OrderPage } from "./list-query.js";
 
 export interface OrderPatch {
   readonly label?: string | null;
@@ -150,10 +143,10 @@ export class OrderService {
   }
 
   /**
-   * Orders in the view, newest first; `more` says another page follows. The page is chosen in SQL
+   * Orders in the view, newest first unless sorted otherwise; `more` says another page follows. The page is chosen in SQL
    * (`list-query.ts`); only its orders are built with their lines, parcels and returns.
    */
-  async list(filter: OrderFilter): Promise<{ orders: Order[]; more: boolean }> {
+  async list(filter: OrderPage): Promise<{ orders: Order[]; more: boolean }> {
     const page = await orderPage(this.db, filter, this.clock.now());
     const built = new Map((await this.byIds(page.ids)).map((order) => [order.id, order]));
     return {

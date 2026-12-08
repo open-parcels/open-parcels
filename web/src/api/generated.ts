@@ -4097,6 +4097,7 @@ export type PostApiV1ParcelsIdCheck404 = {
 
 export type GetApiV1OrdersParams = {
   view?: GetApiV1OrdersView;
+  sort?: GetApiV1OrdersSort;
   /**
    * @minimum 1
    * @maximum 500
@@ -4110,6 +4111,17 @@ export type GetApiV1OrdersParams = {
 };
 
 export type GetApiV1OrdersView = "open" | "delivered" | "archived" | "all";
+export type GetApiV1OrdersSort =
+  | "placed"
+  | "name"
+  | "status"
+  | "total"
+  | "return_until"
+  | "-placed"
+  | "-name"
+  | "-status"
+  | "-total"
+  | "-return_until";
 export type GetApiV1Orders200ItemStatus =
   | "ordered"
   | "partly_shipped"
@@ -15200,8 +15212,8 @@ export const getGetApiV1OrdersUrl = (params?: GetApiV1OrdersParams) => {
 };
 
 /**
- * An order's `status` is derived from its parcels: `ordered` (nothing shipped yet), `partly_shipped`, `shipped`, `partly_delivered`, `delivered`, or `problem` (a parcel not yet delivered reports a problem or is returning); and from the shop's emails: `cancelled` (nothing of it arrived), `refunded` (money back without a return), and for an order without parcels `shipped` or `delivered` as the shop reports it. `digital` orders (shops of digital goods) are delivered when bought. Cancelled and refunded orders are archived. Archiving is automatic (`archive_mode: automatic`): an order is archived once all its parcels are archived, and parcels archive themselves after the retention window (`archiveAfterDays`) once delivered; an order that never got a parcel is archived 30 days after it was placed. The owner can archive by hand (`archived`) or keep an order out of the archive (`kept`). `view`: `open` (default; not delivered, not archived), `delivered` (all parcels delivered, not archived), `archived`, or `all`. Pages of `limit` orders (default 100) from `offset`; when another page follows, the response carries the `X-Next-Offset` header.
- * @summary List orders with their items and parcels, newest first.
+ * An order's `status` is derived from its parcels: `ordered` (nothing shipped yet), `partly_shipped`, `shipped`, `partly_delivered`, `delivered`, or `problem` (a parcel not yet delivered reports a problem or is returning); and from the shop's emails: `cancelled` (nothing of it arrived), `refunded` (money back without a return), and for an order without parcels `shipped` or `delivered` as the shop reports it. `digital` orders (shops of digital goods) are delivered when bought. Cancelled and refunded orders are archived. Archiving is automatic (`archive_mode: automatic`): an order is archived once all its parcels are archived, and parcels archive themselves after the retention window (`archiveAfterDays`) once delivered; an order that never got a parcel is archived 30 days after it was placed. The owner can archive by hand (`archived`) or keep an order out of the archive (`kept`). `view`: `open` (default; not delivered, not archived), `delivered` (all parcels delivered, not archived), `archived`, or `all`. `sort` (default `-placed`): `placed`, `name` (label, else the first line's title, else the order number), `status` (in the order an order goes through them), `total` or `return_until`; a leading `-` sorts descending, orders without a value come last. Pages of `limit` orders (default 100) from `offset`; when another page follows, the response carries the `X-Next-Offset` header.
+ * @summary List orders with their items and parcels, newest first unless sorted.
  */
 export const getApiV1Orders = async (
   params?: GetApiV1OrdersParams,

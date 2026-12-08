@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ORDER_VIEWS, inView, type Order } from "../../src/domain/order-lifecycle.js";
 import { linkOrderParcel } from "../../src/engine/order-parcels.js";
+import type { OrderSortKey } from "../../src/orders/list-query.js";
 import { newParcelRow } from "../../src/parcels/new-row.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
@@ -103,5 +104,108 @@ describe("the order list's SQL page", () => {
         view,
       ).toEqual(expected.map((order) => order.id));
     }
+  });
+});
+
+describe("the order list's sort", () => {
+  /** Made-up orders: a, b and c have values for every column, d has none of them. */
+  async function seed(): Promise<void> {
+    const db = context.services.db;
+    const rows = [
+      {
+        n: "a",
+        placed: "2026-11-03",
+        label: null,
+        title: "Desk lamp",
+        total: 30,
+        until: "2026-12-20",
+      },
+      {
+        n: "b",
+        placed: "2026-11-01",
+        label: "Kitchen",
+        title: "Pan",
+        total: null,
+        until: "2026-12-10",
+      },
+      {
+        n: "c",
+        placed: "2026-11-02",
+        label: null,
+        title: "bike bell",
+        total: 5,
+        until: "2027-01-05",
+      },
+      { n: "d", placed: "2026-11-04", label: null, title: null, total: null, until: null },
+    ];
+    for (const row of rows) {
+      const id = `00000000-0000-4000-8000-00000000000${row.n}`;
+      await db
+        .insertInto("orders")
+        .values({
+          id,
+          shop: "example",
+          order_number: `Z-${row.n}`,
+          placed_at: `${row.placed}T10:00:00.000Z`,
+          status: row.n === "c" ? "delivered" : null,
+          created_at: `${row.placed}T10:00:00.000Z`,
+          updated_at: `${row.placed}T10:00:00.000Z`,
+          label: row.label,
+          return_until: row.until,
+          total_amount: row.n === "c" ? row.total : null,
+          total_currency: row.n === "c" ? "EUR" : null,
+        })
+        .execute();
+      if (row.title === null) continue;
+      // Order a's total is the sum of its priced lines: 2 × 10 + 10.
+      const lines = row.n === "a" ? [row.title, "Bulb"] : [row.title];
+      for (const [position, title] of lines.entries()) {
+        await db
+          .insertInto("order_items")
+          .values({
+            order_id: id,
+            position,
+            title,
+            image_ref: null,
+            url: null,
+            external_id: null,
+            quantity: row.n === "a" && position === 0 ? 2 : null,
+            price: row.n === "a" ? 10 : null,
+            currency: row.n === "a" ? "EUR" : null,
+            parcel_id: null,
+          })
+          .execute();
+      }
+    }
+  }
+
+  async function sorted(key: string): Promise<string[]> {
+    const desc = key.startsWith("-");
+    const page = await context.services.orders.list({
+      view: "all",
+      limit: 100,
+      offset: 0,
+      sort: { key: key.replace(/^-/, "") as OrderSortKey, desc },
+    });
+    return page.orders.map((order) => order.order_number.replace("Z-", ""));
+  }
+
+  it("sorts by each column both ways, orders without a value last", async () => {
+    await seed();
+    expect(await sorted("-placed")).toEqual(["d", "a", "c", "b"]);
+    expect(await sorted("placed")).toEqual(["b", "c", "a", "d"]);
+    // Label, else first line, else number; case does not matter.
+    expect(await sorted("name")).toEqual(["c", "a", "b", "d"]);
+    expect(await sorted("-name")).toEqual(["d", "b", "a", "c"]);
+    // Ordered (a, b, d by placed date) before delivered (c).
+    expect(await sorted("status")).toEqual(["d", "a", "b", "c"]);
+    expect(await sorted("total")).toEqual(["c", "a", "d", "b"]);
+    expect(await sorted("-total")).toEqual(["a", "c", "d", "b"]);
+    expect(await sorted("return_until")).toEqual(["b", "a", "c", "d"]);
+    expect(await sorted("-return_until")).toEqual(["c", "a", "b", "d"]);
+    const totals = (await context.services.orders.list({ view: "all", limit: 9, offset: 0 }))
+      .orders;
+    // The SQL total is the one the order shows.
+    expect(totals.find((order) => order.order_number === "Z-a")?.total?.amount).toBe(30);
   });
 });
