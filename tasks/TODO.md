@@ -16,7 +16,7 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [ ] Carrier themes: Fable review against the real sites when the account allows
 - [ ] No providers or themes in the image anymore (owner 2026-12-08; reverses the 2026-12-04
       starter copy, `server/starter/`): image = core only, providers and themes only from the
-      repository install. Ask the owner first about first start without network, the vendored
+      repository install; first start without network starts empty (owner: useless offline anyway). Ask the owner first about the vendored
       providers tarball/pin and tests that rely on the starter copy
 - [x] A newer image's starter copy does not update installed items (owner 2026-12-08: keep as is)
 
