@@ -18,7 +18,8 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       starter copy, `server/starter/`): image = core only, providers and themes only from the
       repository install. Owner answers: first start without network starts empty (useless
       offline anyway); the vendored providers tarball and the `openParcelsProviders` pin go;
-      tests use fixtures; tests and fixtures never ship in the image (none do today, `f07f944`)
+      tests use fixtures; tests and fixtures never ship in the image (none do today, `f07f944`);
+      providers keep their own tests, and the test suite deploys all providers and runs them
 - [x] A newer image's starter copy does not update installed items (owner 2026-12-08: keep as is)
 
 ## 0. Owner requests (2026-12-02, evening)
