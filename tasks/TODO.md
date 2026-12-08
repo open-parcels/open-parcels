@@ -148,14 +148,13 @@ image are shipped (see `DONE.md`). Left:
       2.0.0-dev.17: `generic-return`; refunds by invoice id, else by purchase total and payee)
 - [x] Move return detail reading (deadline, drop-off, cost) from the server into the rules/providers
       (`EmailParseResult.return`, rules `src/mail/returns.ts`)
-- [ ] Verify Amazon "Import history" on the live account after deploying providers 1.0.3: the
-      job runs past the plan, which years it reads (time filter or year by year,
-      `history_no_year_filter` in the unknown reports) and that the "next" link pages
-      (`page=<n>`); check whether the mobile page lists the years some other way
-- [ ] Verify the Amazon return-window parsing on a live account run (needs a live account run and
-      the owner's go-ahead). Providers 1.0.2 reads the order cards of the current orders page
-      ("Return window closed on …", "Eligible through …", EN/DE) from synthetic fixtures; tick
-      once one live poll after deploy fills `return_until`
+- [x] Amazon "Import history" verified live: the 2026-12-01 run finished, 419 orders back to 2019
+- [x] Amazon return windows verified live 2026-12-08: the server gets Amazon's MOBILE pages (iPhone
+      User-Agent), whose list has no deadline or total; providers 1.0.23 reads the mobile
+      order-details page (up to 10 recent orders per run, each once). First run: 7 orders got
+      `return_until`, 8 a total, no unknown shapes. Follow-ups (Fable, for the owner to confirm):
+      a details captcha pauses the connection, a refused sign-in there fails the run, the list's
+      per-item window parsing goes; the mobile list's paging is unverified
 - [x] Re-read old emails on demand so past returns appear: the inbox job "Read old emails again"
       (`docs/connection-actions-and-jobs.md` §8)
 - [x] PayPal refund emails name no order number (rule `return-paypal`): match them to orders by
