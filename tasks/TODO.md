@@ -28,6 +28,20 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       providers keep their own tests, and the test suite deploys all providers and runs them
 - [x] A newer image's starter copy does not update installed items (owner 2026-12-08: keep as is)
 
+## 0b. Orders pages (owner 2026-12-09)
+
+- [ ] Order details page: three switchable layouts (a segmented control like the list filters):
+      A compact header + two columns (items/parcels left, facts box right), B compact header + one
+      column with one facts line, C like the parcel page (header card + detail cards). Default A.
+      One title instead of two, the item title once, "Open at <shop>" link to the shop's own order
+      page in the header
+- [ ] Orders overview: switchable table (default) or today's cards. Table = mockup 3: item titles
+      first (order number as second line), status, parcels, total, return deadline, placed, a
+      "↗ open at the shop" link per row; sortable like the parcels table
+- [ ] The chosen layouts are remembered per browser
+- [ ] Old orders (11–13 months) still "Versandt"/"Bestellt" after the history import: find out why
+      and fix
+
 ## 0. Owner requests (2026-12-02, evening)
 
 - [x] Theming: one dropdown (Automatic or one fixed look per theme and variant), `b942ad1`
