@@ -42,6 +42,17 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [ ] Old orders (11–13 months) still "Versandt"/"Bestellt" after the history import: find out why
       and fix
 
+## 0c. DHL & Deutsche Post as one provider (owner 2026-12-09)
+
+- [ ] Merge the `dhl` provider and the (unreleased) `deutsche_post` provider into ONE provider
+      "DHL & Deutsche Post", new id `dhl_deutsche_post`, with a migration of every existing `dhl`
+      parcel, connection, setting and theme switch to the new id
+- [ ] The provider routes tracking numbers itself (DHL APIs or deutschepost.de); the shared rules
+      know only one carrier `dhl_deutsche_post` (Deutsche Post names, `deutschepost.de`, the letter
+      formats). The unreleased rules dev.18/dev.19 `deutsche_post` carrier work is reworked
+- [ ] It ships both themes (DHL and Deutsche Post), each with its own "Enable theme" switch
+- [ ] DHL theme: title on the left, filter buttons on one row, a shorter banner (orders page wraps)
+
 ## 0. Owner requests (2026-12-02, evening)
 
 - [x] Theming: one dropdown (Automatic or one fixed look per theme and variant), `b942ad1`
