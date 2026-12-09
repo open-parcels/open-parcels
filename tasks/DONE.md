@@ -4,6 +4,12 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-09
 
+- Core-only image (decision 0007): no providers or themes in the image; a fresh server installs the
+  official set (177 items in 38 s, 5 at a time, with progress); upgrade keeps installs
+  (`starter.json` → `official-set.json`); flaky Menu test fixed (`258241b`, `318488d`), published
+- Amazon: history import pages every year, old orders delivered after 90 days, details captcha
+  pauses, refused sign-in fails (providers 1.0.29, migration 0050: 404 of 436 orders delivered;
+  `497db29`), published
 - DHL & Deutsche Post as one provider `dhl_deutsche_post` (migration 0049: 17 parcels, 2 connections,
   theme switches; account stayed signed in, synced 17:15 UTC), both themes, one switch per theme,
   OP-099/OP-116; parcels without a carrier link get the rules' public tracking page; providers
