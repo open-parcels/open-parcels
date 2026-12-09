@@ -48,6 +48,12 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [ ] Old orders (11–13 months) still "Versandt"/"Bestellt" after the history import: find out why
       and fix
 
+- [ ] Orders follow-ups from the browser check (2026-12-09, live in `04c113c`):
+      parcel card repeats the item title; layout B leaves the right half empty; layout C leaves
+      Parcels alone in a second row; phone: order number breaks mid-number and the rename pencil
+      drops to its own line; ↗ off-screen in the phone table; "Return by" date wraps on desktop.
+      Open questions: icons for the overview's Table/Cards switch? search and ↗ in the cards view?
+
 ## 0c. DHL & Deutsche Post as one provider (owner 2026-12-09)
 
 - [ ] Merge the `dhl` provider and the (unreleased) `deutsche_post` provider into ONE provider

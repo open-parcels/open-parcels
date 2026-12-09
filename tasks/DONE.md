@@ -4,6 +4,9 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-09
 
+- Orders pages: table (sortable, search, ↗ shop link) and order page layouts A/B/C, shop link
+  from providers 1.0.25 (`ba2ee0a`), migrations 0047/0048; server `04c113c`, browser-checked on the PC,
+  published
 - Providers 1.0.24: filter rows on one line in DHL, Shopee Xpress, Slovenská pošta, Swiss Post,
   Ukrposhta (`216a0c3`, server `0f1b577`; released, NAS on it, all 89 providers and 87 themes updated)
 - NAS instance: every installed carrier theme switched on by hand (owner 2026-12-09)
