@@ -55,7 +55,9 @@
   white-space: nowrap;
 }
 
+/* Positioned, so a visually hidden header text scrolls with the table instead of widening the page. */
 .table-scroll {
+  position: relative;
   overflow-x: auto;
   padding: 0;
 }

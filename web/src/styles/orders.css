@@ -19,6 +19,11 @@
   margin-left: auto;
 }
 
+/* A and C: how many parcels arrived, with room before the parcels. */
+.order-page .detail-section .order-progress {
+  margin: 4px 0 12px;
+}
+
 .order-head-side .order-head-actions {
   width: auto;
 }
