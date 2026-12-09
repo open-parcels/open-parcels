@@ -4,6 +4,9 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-09
 
+- Audit OP-110 to OP-114: kit helpers (oauthToken/BoundSession, trackEach/trackBatches, readTables
+  options, readObject/mergeSnapshots, dates/weights, postcodeSchema) in 57 providers, migration 0051
+  (`b7893f9`, providers 1.0.30 `60acceb…`), published
 - Core-only image (decision 0007): no providers or themes in the image; a fresh server installs the
   official set (177 items in 38 s, 5 at a time, with progress); upgrade keeps installs
   (`starter.json` → `official-set.json`); flaky Menu test fixed (`258241b`, `318488d`), published
