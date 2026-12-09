@@ -1,6 +1,9 @@
 # 0006: The provider split: packages, the official tier and the starter copy
 
 - **Status:** accepted 2026-12-04 (owner). Deploy 1 (themes) and deploy 2 (providers) built.
+  **The starter copy is reversed by [0007](0007-core-only-image.md)** (2026-12-08): the image
+  carries no providers or themes; a server installs the official set from the repository's
+  releases. The rest of this record stands.
 - **Builds on:** 0002 (installable providers, tiers, registry, sandbox), 0005 (consumers),
   [`registry-and-installs.md`](../registry-and-installs.md), [`themes.md`](../themes.md).
 - **Goal (owner):** an image needs a rebuild only when the core server or web code changes.

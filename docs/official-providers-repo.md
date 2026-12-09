@@ -4,7 +4,9 @@ TODO §3 "One repo with a folder per provider for the official providers; repo m
 them". It narrows decision record [0002](decisions/0002-providers.md) §3.1 step 4 and P5 to the
 owner decisions of 2026-11-23 (one repo, one folder per provider, a repo manifest, no
 per-provider tags) and 2026-11-26 (below). **Built on 2026-11-26:** the repository exists, the
-built-in providers live only there, and the server takes a pinned release.
+built-in providers live only there. Since [decision 0007](decisions/0007-core-only-image.md)
+(2026-12-08) the server takes nothing of it into the image: servers install the official set
+from its releases, and the tests lay out a checkout.
 
 ## Owner decisions (2026-11-26)
 
@@ -29,31 +31,33 @@ built-in providers live only there, and the server takes a pinned release.
 - **One version for the repo**, tags `vX.Y.Z` (`tools/release.sh` there tags and builds the
   tarball with `git archive --prefix=open-parcels-providers/`). GitHub Actions: one release
   workflow, `workflow_dispatch` only.
-- **No built-in tier any more** (decision record 0006, deploy 2): the image takes a pinned
-  release as its starter copy, seeded once into the data folder, so the HA app, the HA Pi and
-  air-gapped installs still have every official carrier without installing anything.
+- **No built-in tier any more** (decision record 0006, deploy 2), **and nothing in the image**
+  (0007): a server installs the official set (every provider and theme of the newest release) on
+  its first start with network, as verified installs; a first start without network starts empty
+  and installs it once the repository answers.
 
-## How the server takes them (mechanism)
+## How the server's tests take them (mechanism)
 
-- **A vendored, pinned release:** `server/vendor/open-parcels-providers-<version>.tgz`, pinned by
-  `openParcelsProviders: { version, sha256 }` in `server/package.json`, the same way the rules
-  package is vendored. A tarball with another digest is refused.
-- **`npm run providers`** (`server/src/tools/providers.ts`, plain Node, run by the root
-  `postinstall`, so every `npm ci` does it, and again in the Dockerfile after the sources are
-  copied) lays the release out where the server builds and tests it: `providers/<name>/` to
-  `server/src/carriers/<name>/`, `test/` to `server/test/carriers/<name>/`, `fixtures/<kind>/` to
-  `server/test/fixtures/<kind>/<name>/`. Those paths are git-ignored; nothing of the providers
-  is committed here. `server/test/unit/builtin-providers.test.ts` checks that every listed
-  provider is registered, none is missing, and the layout is the pinned release.
+- **A checkout, not a vendored release** (0007; the vendored tarball and the
+  `openParcelsProviders` pin are gone): `OPENPARCELS_PROVIDERS_DIR=<checkout>`, else
+  `../open-parcels-providers` next to this repository. The gate exports the providers
+  repository's newest release tag, so the suite runs what servers install.
+- **`npm run providers`** (`server/src/tools/providers.ts`, plain Node; run it after `npm ci` and
+  whenever the checkout changed, no `postinstall` runs it) lays the checkout out where the server
+  tests it: `providers/<name>/` to `server/src/carriers/<name>/`, `test/` to
+  `server/test/carriers/<name>/`, `fixtures/<kind>/` to `server/test/fixtures/<kind>/<name>/`,
+  and the signed package with its items' files to `server/test/official-release/` (served by the
+  install tests as a fake release). Those paths are git-ignored and kept out of the image context
+  (`.dockerignore`); nothing of the providers is committed here.
+  `server/test/unit/builtin-providers.test.ts` checks that every listed provider is registered
+  and none is missing.
 - **Checks:** format (`--ignore-path .prettierignore`, so the git-ignored layout is checked),
   ESLint (the provider API boundary), knip (`--no-gitignore`), tsc and vitest cover the providers
   as before: the server's gate is the providers' gate.
-- **Working on a provider:** `OPENPARCELS_PROVIDERS_DIR=../open-parcels-providers npm run
-  providers` lays out a local checkout instead; the pin test is skipped until `npm ci` restores
-  the release.
-- **Updating:** in the providers repo, commit, `tools/release.sh X.Y.Z`, push the tag, create the
-  GitHub release with the tarball; here, copy the tarball to `server/vendor/`, set the version and
-  SHA-256, remove the old tarball, run the gate, commit.
+- **Working on a provider:** `npm run providers` with `OPENPARCELS_PROVIDERS_DIR` at the working
+  copy, then the server's tests.
+- **Releasing:** in the providers repo, commit, `tools/release.sh X.Y.Z`, push the tag, create the
+  GitHub release. Servers pick it up with their next update pass; nothing changes here.
 
 **Why not the plan's bundles yet:** bundles need the provider SDK package (precondition 2 below)
 so that a bundle shares the core's error classes and kit instead of carrying copies. Until then
@@ -84,8 +88,8 @@ it, and the server migrates its data.
 - **A server with the migration** (0049 and later): the migration moves parcels, returns,
   connections (their sign-in data is bound to the connection's id, so a signed-in account stays
   signed in), jobs, unknown status texts, inboxes' muted providers and the theme switch to the new
-  id, and deletes the old provider's install row. On the same start the starter copy seeds the new
-  id (it is new to `starter.json`), and the install service removes provider folders that no
+  id, and deletes the old provider's install row. The official set's pass installs the new id (it
+  is new to `official-set.json`, formerly `starter.json`), and the install service removes provider folders that no
   install row names (the old `providers/dhl/`). Names and ids users or older API clients send
   ("DHL", "Deutsche Post", "dhl") resolve to the new id through the provider's aliases
   (`POST /api/v1/parcels`, the `carrier` filter of `GET /api/v1/parcels`,

@@ -489,6 +489,8 @@
     "registryStale": "La liste signée du registre a dépassé sa date d’expiration de {days, plural, one {# jour} other {# jours}} ; elle est quand même utilisée.",
     "registryError": "Le registre n’a pas pu être lu : {error}",
     "remoteOff": "L’installation est désactivée sur ce serveur (OPENPARCELS_PROVIDERS_REMOTE).",
+    "officialSetInstalling": "Installation des fournisseurs et thèmes officiels…",
+    "officialSetUnreachable": "Le dépôt officiel est injoignable ({error}). Les fournisseurs et thèmes s'installeront dès qu'il répondra ; prochain essai {retry}.",
     "communityOff": "La découverte de la communauté est désactivée sur ce serveur.",
     "communityChecked": "Résultats de GitHub, recherchés {when}.",
     "communityError": "GitHub n’a pas pu être interrogé : {error}",
@@ -851,7 +853,8 @@
         "scheduler": "Planificateur",
         "event_stream": "Flux d’événements en direct",
         "backups": "Sauvegardes",
-        "consumers": "Consumers"
+        "consumers": "Consumers",
+        "official_set": "Fournisseurs officiels"
       },
       "service": "Service",
       "version": "Version {version}{commit, select, none {} other { ({commit})}}, en service depuis {since}",
@@ -864,6 +867,7 @@
       "backupsOff": "sauvegardes automatiques désactivées",
       "backupsNone": ", aucune pour l’instant",
       "backupsLast": ", dernière {when} ({ok, select, true {réussie} other {échouée}})",
+      "officialSet": "{state, select, off {téléchargement désactivé (OPENPARCELS_PROVIDERS_REMOTE)} checking {vérification du dépôt officiel…} installing {installation des fournisseurs et thèmes officiels…} unreachable {dépôt injoignable, prochain essai {retry}} other {à jour{version, select, none {} other { avec {version}}}}}",
       "consumerQueue": "{pending, plural, =0 {} other {, # en attente}}{failed, plural, =0 {} other {, # abandonné(s)}}",
       "noneYet": "Aucune pour l’instant.",
       "watching": "surveille les nouveaux e-mails",

@@ -20,7 +20,8 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [x] Browser checks 2026-12-08: HA sidebar panel, Tailscale section (Funnel is on), Enable-theme
       switches, delivery column (fixed in `45c96db`), delivery photo, API docs
 - [ ] Carrier themes: Fable review against the real sites when the account allows
-- [ ] No providers or themes in the image anymore (owner 2026-12-08; reverses the 2026-12-04
+- [x] No providers or themes in the image anymore (owner 2026-12-08; built 2026-12-09 on
+      `feat/core-image`, decision record 0007, waits for the owner's review; reverses the 2026-12-04
       starter copy, `server/starter/`): image = core only, providers and themes only from the
       repository install. Owner answers: first start without network starts empty (useless
       offline anyway); the vendored providers tarball and the `openParcelsProviders` pin go;
@@ -68,8 +69,10 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       the tallest in their row; "All orders" back link drops the list's filter
       (`fix/orders-polish`; layouts B/C obsolete: one two-column layout)
 
-- [ ] Flaky web test under load: `Menu.test.tsx` "mark only the section in view…" got
-      ['Settings'] instead of ['Status'] in the full gate (2026-12-09), passes alone
+- [x] Flaky web test under load: `Menu.test.tsx` "mark only the section in view…" got
+      ['Settings'] instead of ['Status'] in the full gate (2026-12-09), passes alone. Fixed on
+      `feat/core-image`: the scrollspy's mount effect could still be pending and overwrite the
+      section the test set; the test now waits for it
 
 ## 0c. DHL & Deutsche Post as one provider (owner 2026-12-09)
 

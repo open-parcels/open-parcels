@@ -489,6 +489,8 @@
     "registryStale": "La lista firmada del registro lleva {days, plural, one {# día} other {# días}} caducada; se sigue usando.",
     "registryError": "No se pudo leer el registro: {error}",
     "remoteOff": "La instalación está desactivada en este servidor (OPENPARCELS_PROVIDERS_REMOTE).",
+    "officialSetInstalling": "Instalando los proveedores y temas oficiales…",
+    "officialSetUnreachable": "No se pudo acceder al repositorio oficial ({error}). Los proveedores y temas se instalarán en cuanto responda; próximo intento {retry}.",
     "communityOff": "El descubrimiento de la comunidad está desactivado en este servidor.",
     "communityChecked": "Resultados de GitHub, buscados {when}.",
     "communityError": "No se pudo buscar en GitHub: {error}",
@@ -851,7 +853,8 @@
         "scheduler": "Planificador",
         "event_stream": "Flujo de eventos en vivo",
         "backups": "Copias de seguridad",
-        "consumers": "Consumers"
+        "consumers": "Consumers",
+        "official_set": "Proveedores oficiales"
       },
       "service": "Servicio",
       "version": "Versión {version}{commit, select, none {} other { ({commit})}}, en marcha desde {since}",
@@ -864,6 +867,7 @@
       "backupsOff": "copias automáticas desactivadas",
       "backupsNone": ", ninguna aún",
       "backupsLast": ", última {when} ({ok, select, true {correcta} other {fallida}})",
+      "officialSet": "{state, select, off {la descarga está desactivada (OPENPARCELS_PROVIDERS_REMOTE)} checking {comprobando el repositorio oficial…} installing {instalando los proveedores y temas oficiales…} unreachable {no se pudo acceder al repositorio, próximo intento {retry}} other {al día{version, select, none {} other { con {version}}}}}",
       "consumerQueue": "{pending, plural, =0 {} other {, # en espera}}{failed, plural, =0 {} other {, # abandonados}}",
       "noneYet": "Aún no hay ninguno.",
       "watching": "pendiente de correos nuevos",

@@ -8,6 +8,11 @@ Items being worked on right now, with who is on it. Move them to `DONE.md` when 
   days without an open parcel delivered). Waits for the owner: sign and release providers 1.0.29,
   pin it, gate. Release order: the server's API change ships with or before the provider.
 
+- Core-only image (TODO §0a, decision record 0007), branch `feat/core-image` (worktree
+  `/workspace/work/op-core-image`): built and gated, waits for the owner's review. Not shipped,
+  pushed or published. Needs the gate scripts to lay out a providers checkout (see the branch's
+  report: `op-gate-nas.sh`, `op-gate.sh` on the PC, `op-quick.sh`; `op-pin-providers.sh` retires).
+
 - TODO §2 provider logos: reviewed official logo-use policies (USPS, UPS, Canada Post, FedEx, DHL)
   on 2026-11-29. None grants clear general permission for an app's carrier-identification picker;
   do not add without permission. Continue checking other providers' terms, recording sources.

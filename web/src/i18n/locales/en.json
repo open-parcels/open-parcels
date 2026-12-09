@@ -489,6 +489,8 @@
     "registryStale": "The registry’s signed list is {days, plural, one {# day} other {# days}} past its expiry; it is still used.",
     "registryError": "The registry could not be read: {error}",
     "remoteOff": "Installing is switched off on this server (OPENPARCELS_PROVIDERS_REMOTE).",
+    "officialSetInstalling": "Installing the official providers and themes…",
+    "officialSetUnreachable": "Couldn't reach the official repository ({error}). The providers and themes install as soon as it answers; next try {retry}.",
     "communityOff": "Community discovery is switched off on this server.",
     "communityChecked": "Results from GitHub, searched {when}.",
     "communityError": "GitHub could not be searched: {error}",
@@ -851,7 +853,8 @@
         "scheduler": "Scheduler",
         "event_stream": "Live event stream",
         "backups": "Backups",
-        "consumers": "Consumers"
+        "consumers": "Consumers",
+        "official_set": "Official providers"
       },
       "service": "Service",
       "version": "Version {version}{commit, select, none {} other { ({commit})}}, running since {since}",
@@ -864,6 +867,7 @@
       "backupsOff": "automatic backups off",
       "backupsNone": ", none yet",
       "backupsLast": ", last {when} ({ok, select, true {succeeded} other {failed}})",
+      "officialSet": "{state, select, off {fetching is off (OPENPARCELS_PROVIDERS_REMOTE)} checking {checking the official repository…} installing {installing the official providers and themes…} unreachable {couldn't reach the repository, next try {retry}} other {up to date{version, select, none {} other { with {version}}}}}",
       "consumerQueue": "{pending, plural, =0 {} other {, # waiting}}{failed, plural, =0 {} other {, # given up}}",
       "noneYet": "None yet.",
       "watching": "watching for new email",

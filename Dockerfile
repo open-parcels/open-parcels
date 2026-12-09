@@ -22,14 +22,13 @@ WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY server/package.json server/
 COPY web/package.json web/
-# The shared rules ship as a vendored, integrity-pinned tarball (no install scripts), the built-in
-# providers as the pinned open-parcels-providers release, laid out by the root postinstall.
+# The shared rules ship as a vendored, integrity-pinned tarball (no install scripts). The image
+# carries no providers or themes but the built-in ones (decision record 0007): a server installs
+# the official set from its repository.
 COPY server/vendor/ server/vendor/
-COPY server/src/tools/providers.ts server/src/tools/
 RUN npm ci --workspace server --workspace web --include-workspace-root
+# A local provider layout for the tests never reaches the context (.dockerignore).
 COPY server/ server/
-# Again after the sources: a context with a local provider layout never reaches the image.
-RUN npm run providers
 RUN npm run build --workspace server
 
 # --- Bundle: the server and its tools as ESM bundles, plus only the native modules ---------------
@@ -38,7 +37,8 @@ RUN cd server && node dist/tools/bundle.js /out \
  && cp package.json /out/server/package.json
 # The bundled layout must start: a missing native module or a misplaced file fails the build here.
 # The second start runs the providers in the sandbox: the server refuses to start unless the
-# bundled child comes up under the permission model and its guest serves every built-in provider.
+# bundled child comes up under the permission model and its guest serves every built-in provider
+# (the demo ones; the official set comes from its repository).
 RUN cd /out && node --input-type=module \
     -e "await import('sharp'); const { default: Db } = await import('better-sqlite3'); new Db(':memory:').close()" \
  && node /app/server/dist/tools/smoke.js /out/server/dist/main.js \

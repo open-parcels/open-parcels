@@ -72,8 +72,6 @@ export interface TestOptions {
   readonly env?: Readonly<Record<string, string>>;
   /** An existing data folder, e.g. one holding an older database; removed on close. */
   readonly dataDir?: string;
-  /** The starter copy to seed (decision record 0006); none by default. */
-  readonly starterDir?: string;
   /** A fake Tailscale (client, daemon, TS_* defaults); none by default. */
   readonly tailscaleEnv?: TailscaleEnv;
 }
@@ -105,7 +103,6 @@ export async function createTestContext(options: TestOptions = {}): Promise<Test
       ? {}
       : { mailClientFactory: options.mailClientFactory }),
     ...(options.sandboxFiles === undefined ? {} : { sandboxFiles: options.sandboxFiles }),
-    starterDir: options.starterDir ?? path.join(dataDir, "no-starter"),
     ...(options.mailInterpreter === undefined ? {} : { mailInterpreter: options.mailInterpreter }),
     ...(options.tailscaleEnv === undefined ? {} : { tailscaleEnv: options.tailscaleEnv }),
   });

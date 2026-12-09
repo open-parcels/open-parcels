@@ -500,6 +500,8 @@ export interface Messages {
     readonly registryStale: (values: { days: number }) => string;
     readonly registryError: (values: { error: string }) => string;
     readonly remoteOff: string;
+    readonly officialSetInstalling: string;
+    readonly officialSetUnreachable: (values: { error: string; retry: string }) => string;
     readonly communityOff: string;
     readonly communityChecked: (values: { when: string }) => string;
     readonly communityError: (values: { error: string }) => string;
@@ -867,6 +869,7 @@ export interface Messages {
         readonly event_stream: string;
         readonly backups: string;
         readonly consumers: string;
+        readonly official_set: string;
       };
       readonly service: string;
       readonly version: (values: {
@@ -892,6 +895,11 @@ export interface Messages {
       readonly backupsOff: string;
       readonly backupsNone: string;
       readonly backupsLast: (values: { when: string; ok: boolean }) => string;
+      readonly officialSet: (values: {
+        state: string;
+        retry: string;
+        version: string | null;
+      }) => string;
       readonly consumerQueue: (values: { pending: number; failed: number }) => string;
       readonly noneYet: string;
       readonly watching: string;

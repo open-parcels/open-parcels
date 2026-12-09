@@ -40,9 +40,12 @@ record [0002](decisions/0002-providers.md) §2.6, §2.8, §2.10 and §4 A–D. C
 - **The official repository** (`open-parcels/open-parcels-providers`) is verified by its signed
   package manifest instead of the registry: an item installs only when
   `open-parcels-package.json.sig` (registry key, namespace `open-parcels-package`) and every
-  file's SHA-256 match. Its providers and carrier themes are seeded once from the image's starter
-  copy and recorded in `<data>/installs/starter.json`; an uninstalled one never comes back
-  ([decision 0006](decisions/0006-starter-installs.md)). Auto-update reads its newest release tag
+  file's SHA-256 match. Its providers and carrier themes are installed once from its newest
+  release (the image carries none) and recorded in `<data>/installs/official-set.json`; an
+  uninstalled one never comes back, an id new in a later release is installed once
+  ([decision 0007](decisions/0007-core-only-image.md)). A fresh server without network starts
+  empty and retries with backoff; `official_set` in `/api/v1/status` and
+  `/api/v1/providers/installed` says where it stands. Auto-update reads its newest release tag
   and signed package once for all of its installs, and only when that tag is newer than an
   install (one info line names the installs it keeps); a tag or package it cannot read is one
   warning per pass, not one per install. Its providers share one sandbox process;
@@ -56,7 +59,7 @@ record [0002](decisions/0002-providers.md) §2.6, §2.8, §2.10 and §4 A–D. C
   hourly maintenance runs a pass every 12 hours (jittered): verified installs move to the
   registry's newest reviewed commit, the others to the newest release tag. Never a downgrade: a
   release version (`vX.Y.Z`) that is not newer than the installed one is skipped (for example
-  1.0.15 from a newer image's starter copy while the newest pushed tag is v1.0.9); versions
+  an install of a newer commit while the newest pushed tag lags behind); versions
   without an order (`sha-…`, `commit-…`) do not block a move.
 - **Table `installs`** (migration 0033): `kind`, `id`, `name`, `tier`, `repository`, `folder`,
   `version`, `commit`, `auto_update`, `installed_at`, `updated_at`; built-in items have no row.

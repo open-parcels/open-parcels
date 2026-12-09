@@ -489,6 +489,8 @@
     "registryStale": "L’elenco firmato del registro è scaduto da {days, plural, one {# giorno} other {# giorni}}; viene comunque usato.",
     "registryError": "Impossibile leggere il registro: {error}",
     "remoteOff": "L’installazione è disattivata su questo server (OPENPARCELS_PROVIDERS_REMOTE).",
+    "officialSetInstalling": "Installazione dei provider e dei temi ufficiali…",
+    "officialSetUnreachable": "Impossibile raggiungere il repository ufficiale ({error}). Provider e temi verranno installati appena risponde; prossimo tentativo {retry}.",
     "communityOff": "La ricerca nella community è disattivata su questo server.",
     "communityChecked": "Risultati da GitHub, cercati {when}.",
     "communityError": "Impossibile cercare su GitHub: {error}",
@@ -851,7 +853,8 @@
         "scheduler": "Pianificatore",
         "event_stream": "Flusso di eventi live",
         "backups": "Backup",
-        "consumers": "Consumer"
+        "consumers": "Consumer",
+        "official_set": "Provider ufficiali"
       },
       "service": "Servizio",
       "version": "Versione {version}{commit, select, none {} other { ({commit})}}, in esecuzione da {since}",
@@ -864,6 +867,7 @@
       "backupsOff": "backup automatici disattivati",
       "backupsNone": ", ancora nessuno",
       "backupsLast": ", ultimo {when} ({ok, select, true {riuscito} other {non riuscito}})",
+      "officialSet": "{state, select, off {download disattivato (OPENPARCELS_PROVIDERS_REMOTE)} checking {controllo del repository ufficiale…} installing {installazione dei provider e dei temi ufficiali…} unreachable {repository non raggiungibile, prossimo tentativo {retry}} other {aggiornato{version, select, none {} other { a {version}}}}}",
       "consumerQueue": "{pending, plural, =0 {} other {, # in attesa}}{failed, plural, =0 {} other {, # abbandonate}}",
       "noneYet": "Ancora nessuno.",
       "watching": "in attesa di nuove email",

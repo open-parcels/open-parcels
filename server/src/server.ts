@@ -131,6 +131,9 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
   services.courierAddresses.start();
   await services.mail.start();
   services.notifications.start();
+  // In the background, retried until the repository answers: the image carries no providers or
+  // themes, a fresh server installs the official set from its repository (decision record 0007).
+  services.installs.beginOfficialSet();
   // In the background: tailscale may take a while, and the server is reachable without it.
   services.tailscale.start().catch((error: unknown) => {
     logger.warn({ err: error }, "Tailscale: applying the saved settings at start failed.");

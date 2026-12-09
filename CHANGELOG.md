@@ -17,6 +17,29 @@
   open; unread line statuses are reported; a refused sign-in on an order-details page fails the
   run; the list's per-item return-window parsing is gone.
 
+### Changed: the image carries no providers or themes
+
+- **The image is core only** ([decision 0007](docs/decisions/0007-core-only-image.md)): the
+  providers and carrier themes are no longer in it (no starter copy, `server/starter/`). A fresh
+  server installs the official set (every provider and theme of the newest release of
+  `open-parcels/open-parcels-providers`) from the repository after it starts, as verified
+  installs; a first start without network starts with the built-in themes and demo providers
+  only, and installs the set as soon as the repository answers (retried after 1, 2, 4 … minutes,
+  at most hourly). The Providers page says "Installing the official providers and themes…" or
+  that the repository could not be reached; the Status page shows it under Background work.
+  `official_set` in `GET /api/v1/status` and `GET /api/v1/providers/installed` carries it.
+- **An existing server keeps everything it installed** and keeps updating it from the releases.
+  Its `installs/starter.json` becomes `installs/official-set.json` (same content: an uninstalled
+  item never comes back); ids new in a later release are installed once by the update pass.
+- **The import tools** serve the official providers installed in the data folder.
+- **Development:** the vendored providers tarball and the `openParcelsProviders` pin are gone, and
+  `npm ci` no longer lays out providers. `npm run providers` lays out an
+  `open-parcels-providers` checkout (`OPENPARCELS_PROVIDERS_DIR`, else
+  `../open-parcels-providers`) for the tests, including the signed release they serve as a fake
+  repository (`server/test/official-release/`); none of it reaches the image.
+- **Test:** the admin menu's "mark only the section in view" test waits for the page's scrollspy
+  before it sets a section, so it no longer fails under load.
+
 ### Changed: DHL & Deutsche Post are one provider
 
 - **A parcel no lookup has found yet** links to its carrier's public tracking page from the

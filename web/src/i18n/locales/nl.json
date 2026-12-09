@@ -489,6 +489,8 @@
     "registryStale": "De ondertekende lijst van het register is {days, plural, one {# dag} other {# dagen}} verlopen; ze wordt nog steeds gebruikt.",
     "registryError": "Het register kon niet worden gelezen: {error}",
     "remoteOff": "Installeren is uitgeschakeld op deze server (OPENPARCELS_PROVIDERS_REMOTE).",
+    "officialSetInstalling": "De officiële providers en thema's worden geïnstalleerd…",
+    "officialSetUnreachable": "De officiële repository was niet bereikbaar ({error}). De providers en thema's worden geïnstalleerd zodra die antwoordt; volgende poging {retry}.",
     "communityOff": "Communityontdekking is uitgeschakeld op deze server.",
     "communityChecked": "Resultaten van GitHub, doorzocht {when}.",
     "communityError": "GitHub kon niet worden doorzocht: {error}",
@@ -851,7 +853,8 @@
         "scheduler": "Planner",
         "event_stream": "Livegebeurtenissenstroom",
         "backups": "Back-ups",
-        "consumers": "Consumers"
+        "consumers": "Consumers",
+        "official_set": "Officiële providers"
       },
       "service": "Dienst",
       "version": "Versie {version}{commit, select, none {} other { ({commit})}}, actief sinds {since}",
@@ -864,6 +867,7 @@
       "backupsOff": "automatische back-ups uit",
       "backupsNone": ", nog geen",
       "backupsLast": ", laatste {when} ({ok, select, true {gelukt} other {mislukt}})",
+      "officialSet": "{state, select, off {ophalen staat uit (OPENPARCELS_PROVIDERS_REMOTE)} checking {officiële repository wordt gecontroleerd…} installing {officiële providers en thema's worden geïnstalleerd…} unreachable {repository niet bereikbaar, volgende poging {retry}} other {bijgewerkt{version, select, none {} other { tot {version}}}}}",
       "consumerQueue": "{pending, plural, =0 {} other {, # wachtend}}{failed, plural, =0 {} other {, # opgegeven}}",
       "noneYet": "Nog geen.",
       "watching": "let op nieuwe e-mail",

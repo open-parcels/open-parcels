@@ -7,10 +7,6 @@
   "engines": {
     "node": ">=26"
   },
-  "openParcelsProviders": {
-    "version": "1.0.29",
-    "sha256": "6c4b8bb6d3a32ff390b99dcd91ed488fa58d62c888fa8a1c246b94c290a4083f"
-  },
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "build": "tsc -p tsconfig.build.json",

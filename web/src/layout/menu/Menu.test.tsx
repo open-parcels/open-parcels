@@ -98,6 +98,15 @@ describe("section menus", () => {
     const heading = await screen.findByRole("heading", { name: "API tokens", level: 2 });
     // Only the page's link is the current page, not every link to one of its sections.
     expect(screen.getByRole("link", { name: "Admin" })).toHaveAttribute("aria-current", "page");
+    // The page marks its first section once its scrollspy effect ran. Under load that effect could
+    // still be pending here and then overwrite the section set below (got Settings, not Status).
+    const nav = screen.getByRole("navigation", { name: "On this page" });
+    await waitFor(() => {
+      expect(within(nav).getByRole("link", { name: "Settings" })).toHaveAttribute(
+        "aria-current",
+        "location",
+      );
+    });
     act(() => {
       setCurrentSection("status");
     });

@@ -14,14 +14,14 @@ parsed_mails.json
 *.eml
 *.har
 
-# The built-in providers, laid out from the pinned open-parcels-providers release by
+# The official providers for the tests, laid out from an open-parcels-providers checkout by
 # `npm run providers` (server/src/tools/providers.ts); that repository is their only source.
 /server/src/carriers/*
 !/server/src/carriers/demo/
 !/server/src/carriers/demo_shop/
 /server/test/carriers/*/
 /server/test/fixtures/
-/server/starter/
+/server/test/official-release/
 
 # Local research material and scratch space
 .references/

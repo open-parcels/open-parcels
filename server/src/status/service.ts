@@ -5,6 +5,7 @@ import { databaseError, type DatabaseError } from "./database-error.js";
 import { SCHEDULER_STALL_MS, type SchedulerError } from "../engine/scheduler.js";
 import type { Services } from "../services.js";
 import { COMMIT, VERSION } from "../version.js";
+import { officialSetView, type OfficialSetView } from "../installs/official-set.js";
 
 /** When this process started, for the status page and diagnostics. */
 export const STARTED_AT = new Date();
@@ -97,6 +98,7 @@ export interface StatusReport {
     readonly next_at: string | null;
   };
   readonly consumers: ConsumerStatusLine[];
+  readonly official_set: OfficialSetView;
 }
 
 async function consumerLines(services: Services): Promise<ConsumerStatusLine[]> {
@@ -191,6 +193,7 @@ export async function collectStatus(services: Services): Promise<StatusReport> {
       },
       backups: { enabled: false, last_ok: null, last_at: null, last_error: null, next_at: null },
       consumers: [],
+      official_set: officialSetView(services.installs.officialSet),
     };
   }
 
@@ -271,5 +274,6 @@ export async function collectStatus(services: Services): Promise<StatusReport> {
       next_at: backups.next_at,
     },
     consumers,
+    official_set: officialSetView(services.installs.officialSet),
   };
 }

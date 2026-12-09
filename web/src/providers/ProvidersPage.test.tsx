@@ -76,6 +76,13 @@ const INSTALLED = {
   registry: { checked_at: "2026-11-18T12:00:00.000Z", stale_days: 0, error: null },
   remote: true,
   community: true,
+  official_set: {
+    state: "ready",
+    error: null,
+    checked_at: "2026-11-18T12:00:00.000Z",
+    retry_at: null,
+    version: "v1.0.28",
+  },
 };
 
 const COMMUNITY = {
@@ -134,6 +141,34 @@ function section(name: string): HTMLElement {
 }
 
 describe("providers page", () => {
+  it("says while the official providers install, and when the repository is unreachable", async () => {
+    const official = (state: string) => ({
+      ...INSTALLED,
+      official_set: {
+        ...INSTALLED.official_set,
+        state,
+        error: state === "unreachable" ? "fetch failed" : null,
+        retry_at: state === "unreachable" ? "2026-11-18T12:05:00.000Z" : null,
+      },
+    });
+    let state = "installing";
+    mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/providers/installed": () => ({ body: official(state) }),
+    });
+    const { unmount } = renderApp("/providers");
+    expect(
+      (await screen.findAllByText("Installing the official providers and themes…")).length,
+    ).toBeGreaterThan(0);
+    unmount();
+    state = "unreachable";
+    renderApp("/providers");
+    expect(
+      (await screen.findAllByText(/Couldn't reach the official repository \(fetch failed\)/))
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
   it("shows tiers and switches auto-update of an installed item", async () => {
     const user = userEvent.setup();
     const calls = mockApi({

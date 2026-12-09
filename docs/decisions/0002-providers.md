@@ -986,7 +986,9 @@ few additions:
    in the server repository); every change is tagged as a release, with one version `vX.Y.Z`
    for the whole repository (no per-provider versions or tags such as `hermes_de@1.4.2`). Done
    on 2026-11-26 with release `1.0.0`, vendored and pinned by digest
-   ([`official-providers-repo.md`](../official-providers-repo.md)).
+   ([`official-providers-repo.md`](../official-providers-repo.md)). Since
+   [0007](0007-core-only-image.md) (2026-12-08) the image keeps no release: servers install the
+   official set from the repository.
 
 ### 3.2 `open-parcels-rules`: shrink it to a shared library
 

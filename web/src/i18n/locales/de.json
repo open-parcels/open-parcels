@@ -489,6 +489,8 @@
     "registryStale": "Die signierte Liste der Registry ist seit {days, plural, one {# Tag} other {# Tagen}} abgelaufen; sie wird weiter verwendet.",
     "registryError": "Die Registry war nicht lesbar: {error}",
     "remoteOff": "Installieren ist auf diesem Server ausgeschaltet (OPENPARCELS_PROVIDERS_REMOTE).",
+    "officialSetInstalling": "Die offiziellen Anbieter und Themes werden installiert …",
+    "officialSetUnreachable": "Das offizielle Repository war nicht erreichbar ({error}). Die Anbieter und Themes werden installiert, sobald es antwortet; nächster Versuch {retry}.",
     "communityOff": "Die Community-Suche ist auf diesem Server ausgeschaltet.",
     "communityChecked": "Ergebnisse von GitHub, gesucht {when}.",
     "communityError": "GitHub war nicht durchsuchbar: {error}",
@@ -851,7 +853,8 @@
         "scheduler": "Planer",
         "event_stream": "Live-Ereignisstrom",
         "backups": "Sicherungen",
-        "consumers": "Consumer"
+        "consumers": "Consumer",
+        "official_set": "Offizielle Anbieter"
       },
       "service": "Dienst",
       "version": "Version {version}{commit, select, none {} other { ({commit})}}, läuft seit {since}",
@@ -864,6 +867,7 @@
       "backupsOff": "automatische Sicherungen aus",
       "backupsNone": ", noch keine",
       "backupsLast": ", letzte {when} ({ok, select, true {erfolgreich} other {fehlgeschlagen}})",
+      "officialSet": "{state, select, off {Abrufen ist aus (OPENPARCELS_PROVIDERS_REMOTE)} checking {offizielles Repository wird geprüft …} installing {offizielle Anbieter und Themes werden installiert …} unreachable {Repository nicht erreichbar, nächster Versuch {retry}} other {aktuell{version, select, none {} other { mit {version}}}}}",
       "consumerQueue": "{pending, plural, =0 {} other {, # wartend}}{failed, plural, =0 {} other {, # aufgegeben}}",
       "noneYet": "Noch keine.",
       "watching": "wartet auf neue E-Mails",

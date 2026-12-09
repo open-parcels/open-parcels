@@ -86,6 +86,13 @@ const STATUS = {
       failed: 0,
     },
   ],
+  official_set: {
+    state: "unreachable",
+    error: "api.github.com answered HTTP 503",
+    checked_at: "2026-11-25T09:58:00.000Z",
+    retry_at: "2026-11-25T10:02:00.000Z",
+    version: null,
+  },
 };
 
 describe("status page", () => {
@@ -113,6 +120,12 @@ describe("status page", () => {
     expect(within(inboxes).getByText(/reconnecting/)).toBeInTheDocument();
     const background = screen.getByRole("region", { name: "Background work" });
     expect(within(background).getByText("The disk is full.")).toBeInTheDocument();
+    // A fresh server that could not reach the official repository yet says so.
+    expect(within(background).getByText("Official providers")).toBeInTheDocument();
+    expect(
+      within(background).getByText(/couldn't reach the repository, next try/),
+    ).toBeInTheDocument();
+    expect(within(background).getByText("api.github.com answered HTTP 503")).toBeInTheDocument();
     const consumers = screen.getByRole("region", { name: "Consumers" });
     expect(
       within(consumers).getByText(

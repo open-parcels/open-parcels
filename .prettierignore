@@ -1,5 +1,6 @@
-# Used instead of .gitignore (format:check passes --ignore-path): the built-in providers laid out
-# from the open-parcels-providers release are git-ignored but checked like any other source.
+# Used instead of .gitignore (format:check passes --ignore-path): the official providers laid out
+# from an open-parcels-providers checkout for the tests are git-ignored but checked like any other
+# source.
 node_modules
 dist
 coverage
@@ -18,5 +19,5 @@ docs/decisions
 docs/openapi.json
 *.md
 # Signed as published: reformatting would break the signature.
-server/starter
+server/test/official-release
 server/test/installs/index.json

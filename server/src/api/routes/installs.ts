@@ -7,6 +7,8 @@ import type { TypedApp } from "../app.js";
 import { themeFileUrl } from "./themes.js";
 import { requireScope } from "../auth-plugin.js";
 import { ApiError, errorBodySchema, notFound } from "../errors.js";
+import { officialSetView } from "../../installs/official-set.js";
+import { officialSetSchema } from "../schemas.js";
 
 /**
  * The Providers page (decision record 0002 §2.8, §4 A–D): what is installed, what the registry and
@@ -259,6 +261,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
             community: z
               .boolean()
               .describe("Community discovery is on (OPENPARCELS_PROVIDERS_COMMUNITY)."),
+            official_set: officialSetSchema,
           }),
         },
       },
@@ -276,6 +279,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
         registry: { checked_at: state.checkedAt, stale_days: state.staleDays, error: state.error },
         remote: installs.remote,
         community: installs.community,
+        official_set: officialSetView(installs.officialSet),
       };
     },
   );

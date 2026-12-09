@@ -139,10 +139,8 @@ async function main(): Promise<void> {
   // The rules read their bundle next to their own module, which is now one of these files.
   const resolver = createRequire(path.join(serverDir, "package.json"));
   cpSync(resolver.resolve("open-parcels-rules/bundle.json"), path.join(outDir, "bundle.json"));
-  // The built-in themes and the starter copy, the same way (src/builtin-themes.ts reads ../themes).
-  for (const folder of ["themes", "starter"]) {
-    cpSync(path.join(serverDir, folder), path.join(out, "server", folder), { recursive: true });
-  }
+  // The built-in themes, the same way (src/builtin-themes.ts reads ../themes).
+  cpSync(path.join(serverDir, "themes"), path.join(out, "server", "themes"), { recursive: true });
   // The API reference page's Scalar build, the same way (src/scalar-bundle.ts reads ../api-docs).
   const scalar = scalarBundlePath();
   if (scalar === null) throw new Error("@scalar/api-reference is not installed");

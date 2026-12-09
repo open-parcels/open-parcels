@@ -28,7 +28,6 @@
     "build": "npm run build --workspaces",
     "hooks": "git config core.hooksPath tools/hooks",
     "providers": "node server/src/tools/providers.ts",
-    "postinstall": "node server/src/tools/providers.ts",
     "gate": "npm run format:check && npm run lint && npm run knip && npm run typecheck && npm run test && npm run build"
   },
   "allowScripts": {

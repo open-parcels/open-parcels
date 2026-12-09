@@ -3,6 +3,21 @@ import { z } from "zod";
 import { STATE_REASONS } from "../engine/state-reason.js";
 import { CONNECTION_KINDS } from "../provider/api.js";
 
+/** Installing the official set of providers and themes (decision record 0007). */
+export const officialSetSchema = z
+  .object({
+    state: z
+      .enum(["off", "checking", "installing", "ready", "unreachable"])
+      .describe(
+        "off: nothing is fetched (OPENPARCELS_PROVIDERS_REMOTE); unreachable: the official repository could not be read, tried again at retry_at.",
+      ),
+    error: z.string().nullable(),
+    checked_at: z.string().nullable(),
+    retry_at: z.string().nullable(),
+    version: z.string().nullable().describe("The official release read last."),
+  })
+  .describe("Installing the official providers and themes from their repository.");
+
 /** `/:id` of a parcel, order or connection. */
 export const idParams = z.object({ id: z.uuid() });
 

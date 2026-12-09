@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { OFFICIAL_CARRIERS } from "../official-carriers.js";
 import { parseRepoManifest } from "../../src/provider/repo-manifest.js";
 
-/** Laid out from the pinned open-parcels-providers release by `npm run providers`. */
+/** Laid out from an open-parcels-providers checkout by `npm run providers`. */
 const CARRIERS = new URL("../../src/carriers/", import.meta.url);
 /** The demo providers live in the server (made-up data), not in the providers repo. */
 const SERVER_PROVIDERS = ["demo", "demo_shop"];
@@ -15,7 +15,7 @@ function vendored() {
   return parseRepoManifest(raw, "open-parcels-providers").providers;
 }
 
-describe("built-in providers from open-parcels-providers", () => {
+describe("the official providers laid out from open-parcels-providers", () => {
   it("registers every provider the repo manifest lists, and no other", () => {
     const listed = vendored().map((entry) => entry.id);
     const registered = OFFICIAL_CARRIERS.map((provider) => provider.manifest.id).filter(
@@ -34,17 +34,5 @@ describe("built-in providers from open-parcels-providers", () => {
       expect(entry.kind).toBe("code");
       expect(entry.folder).toMatch(/^providers\//);
     }
-  });
-
-  const stamp = readFileSync(new URL(".providers-release", CARRIERS), "utf8").trim();
-  // A local checkout laid out with OPENPARCELS_PROVIDERS_DIR; `npm ci` restores the release.
-  it.skipIf(stamp.startsWith("dir "))("is the pinned release", () => {
-    const pkg = JSON.parse(
-      readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
-    ) as {
-      openParcelsProviders: { version: string; sha256: string };
-    };
-    const pin = pkg.openParcelsProviders;
-    expect(stamp).toBe(`${pin.version} ${pin.sha256}`);
   });
 });

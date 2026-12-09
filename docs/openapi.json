@@ -839,6 +839,48 @@
                         "additionalProperties": false
                       },
                       "description": "Each configured consumer's last delivery."
+                    },
+                    "official_set": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "checking",
+                            "installing",
+                            "ready",
+                            "unreachable"
+                          ],
+                          "description": "off: nothing is fetched (OPENPARCELS_PROVIDERS_REMOTE); unreachable: the official repository could not be read, tried again at retry_at."
+                        },
+                        "error": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "checked_at": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "retry_at": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "version": {
+                          "nullable": true,
+                          "description": "The official release read last.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "error",
+                        "checked_at",
+                        "retry_at",
+                        "version"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Installing the official providers and themes from their repository."
                     }
                   },
                   "required": [
@@ -855,7 +897,8 @@
                     "scheduler",
                     "event_stream",
                     "backups",
-                    "consumers"
+                    "consumers",
+                    "official_set"
                   ],
                   "additionalProperties": false
                 }
@@ -23397,13 +23440,56 @@
                     "community": {
                       "type": "boolean",
                       "description": "Community discovery is on (OPENPARCELS_PROVIDERS_COMMUNITY)."
+                    },
+                    "official_set": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "checking",
+                            "installing",
+                            "ready",
+                            "unreachable"
+                          ],
+                          "description": "off: nothing is fetched (OPENPARCELS_PROVIDERS_REMOTE); unreachable: the official repository could not be read, tried again at retry_at."
+                        },
+                        "error": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "checked_at": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "retry_at": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "version": {
+                          "nullable": true,
+                          "description": "The official release read last.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "error",
+                        "checked_at",
+                        "retry_at",
+                        "version"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Installing the official providers and themes from their repository."
                     }
                   },
                   "required": [
                     "items",
                     "registry",
                     "remote",
-                    "community"
+                    "community",
+                    "official_set"
                   ],
                   "additionalProperties": false
                 }

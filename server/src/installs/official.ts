@@ -94,7 +94,7 @@ export class OfficialProviders {
     return this.serve(new Map(ids.map((id) => [id, this.folder(id)])));
   }
 
-  /** As `start`, for providers in other folders (the import tools serve the starter copy). */
+  /** As `start`, for providers in other folders (the import tools serve a data folder's installs). */
   async serve(folders: ReadonlyMap<string, string>): Promise<readonly string[]> {
     this.stop();
     if (folders.size === 0) return [];

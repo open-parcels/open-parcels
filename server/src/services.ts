@@ -66,7 +66,6 @@ import { ConsumerDispatcher } from "./consumers/dispatcher.js";
 import { ConsumerStore } from "./consumers/store.js";
 import { InstallService } from "./installs/service.js";
 import { ThemeCatalog } from "./installs/themes.js";
-import { STARTER_DIR } from "./builtin-themes.js";
 import { guardedFetch } from "./net/guarded-fetch.js";
 import { tailscaleEnv } from "./tailscale/env.js";
 import { TailscaleService, type TailscaleEnv } from "./tailscale/service.js";
@@ -149,8 +148,6 @@ export interface ServiceDeps {
   readonly fetchImpl?: FetchLike;
   readonly sleep?: Sleep;
   readonly sandboxFiles?: SandboxFiles;
-  /** The starter copy of the official repository (decision record 0006). */
-  readonly starterDir?: string;
   readonly mailClientFactory?: MailboxClientFactory;
   readonly mailInterpreter?: MailInterpreter;
   /** The TS_* variables and the entrypoint's tailscale client; unset: no Tailscale. */
@@ -323,7 +320,6 @@ function installServices(
     official,
     logger,
     builtinIds: (kind) => builtin[kind](),
-    starterDir: deps.starterDir ?? STARTER_DIR,
   });
   return { themes, installs };
 }

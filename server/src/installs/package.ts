@@ -19,7 +19,7 @@ import type { ThemeCatalog } from "./themes.js";
  * signature and every hash match: its themes (deploy 1) and its providers (deploy 2).
  */
 
-export const PACKAGE_FILE = "open-parcels-package.json";
+const PACKAGE_FILE = "open-parcels-package.json";
 const PACKAGE_NAMESPACE = "open-parcels-package";
 /** The official providers repository: its signed package is the official tier. */
 export const OFFICIAL_REPOSITORY = parseRepositoryUrl(
@@ -100,7 +100,7 @@ export async function fetchItemFiles(
 }
 
 /** Every file of the item, each matching its hash in the signed package. */
-export function checkFiles(item: PackageItem, files: ReadonlyMap<string, Buffer>): void {
+function checkFiles(item: PackageItem, files: ReadonlyMap<string, Buffer>): void {
   for (const [name, hash] of Object.entries(item.files)) {
     const body = files.get(name);
     if (body === undefined || createHash("sha256").update(body).digest("hex") !== hash) {
@@ -129,7 +129,7 @@ export interface PlacedProvider {
 /**
  * Installs a provider item of a verified package into `<root>/<id>/` (decision record 0006):
  * every file must match its hash; with `check`, the new files must also start in a sandbox of
- * their own before they replace the installed ones (the starter copy skips it: the shared child
+ * their own before they replace the installed ones (a first install of the official set skips it: the shared child
  * describes every provider when it starts, and one that fails stays off).
  */
 export async function placePackageProvider(

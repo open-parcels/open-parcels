@@ -489,6 +489,8 @@
     "registryStale": "Podpisana lista rejestru wygasła {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} temu; nadal jest używana.",
     "registryError": "Nie udało się odczytać rejestru: {error}",
     "remoteOff": "Instalowanie jest wyłączone na tym serwerze (OPENPARCELS_PROVIDERS_REMOTE).",
+    "officialSetInstalling": "Instalowanie oficjalnych dostawców i motywów…",
+    "officialSetUnreachable": "Nie udało się połączyć z oficjalnym repozytorium ({error}). Dostawcy i motywy zostaną zainstalowani, gdy tylko odpowie; następna próba {retry}.",
     "communityOff": "Wyszukiwanie pozycji społeczności jest wyłączone na tym serwerze.",
     "communityChecked": "Wyniki z GitHuba, wyszukane {when}.",
     "communityError": "Nie udało się przeszukać GitHuba: {error}",
@@ -851,7 +853,8 @@
         "scheduler": "Harmonogram",
         "event_stream": "Strumień zdarzeń na żywo",
         "backups": "Kopie zapasowe",
-        "consumers": "Consumery"
+        "consumers": "Consumery",
+        "official_set": "Oficjalni dostawcy"
       },
       "service": "Usługa",
       "version": "Wersja {version}{commit, select, none {} other { ({commit})}}, działa od {since}",
@@ -864,6 +867,7 @@
       "backupsOff": "automatyczne kopie zapasowe wyłączone",
       "backupsNone": ", jeszcze żadnej",
       "backupsLast": ", ostatnia {when} ({ok, select, true {udana} other {nieudana}})",
+      "officialSet": "{state, select, off {pobieranie jest wyłączone (OPENPARCELS_PROVIDERS_REMOTE)} checking {sprawdzanie oficjalnego repozytorium…} installing {instalowanie oficjalnych dostawców i motywów…} unreachable {repozytorium niedostępne, następna próba {retry}} other {aktualne{version, select, none {} other { ({version})}}}}",
       "consumerQueue": "{pending, plural, =0 {} one {, oczekuje: #} few {, oczekuje: #} many {, oczekuje: #} other {, oczekuje: #}}{failed, plural, =0 {} one {, porzucono: #} few {, porzucono: #} many {, porzucono: #} other {, porzucono: #}}",
       "noneYet": "Jeszcze brak.",
       "watching": "czeka na nowe e-maile",

@@ -153,6 +153,21 @@ function Background({ status }: { readonly status: GetApiV1Status200 }): ReactNo
             <div className="muted">{t.admin.backupErrors[backups.last_error]}</div>
           )}
         </li>
+        <li>
+          <strong>{t.admin.status.checks.official_set}</strong>{" "}
+          <span className="muted">
+            <Timed
+              text={t.admin.status.officialSet({
+                state: status.official_set.state,
+                version: status.official_set.version ?? "none",
+                retry: timeMark(status.official_set.retry_at),
+              })}
+            />
+          </span>
+          {status.official_set.error === null ? null : (
+            <div className="muted">{status.official_set.error}</div>
+          )}
+        </li>
       </ul>
     </section>
   );

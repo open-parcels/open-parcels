@@ -339,6 +339,30 @@ export type GetApiV1Status200ConsumersItem = {
   failed: number;
 };
 
+/**
+ * off: nothing is fetched (OPENPARCELS_PROVIDERS_REMOTE); unreachable: the official repository could not be read, tried again at retry_at.
+ */
+export type GetApiV1Status200OfficialSetState =
+  "off" | "checking" | "installing" | "ready" | "unreachable";
+/**
+ * Installing the official providers and themes from their repository.
+ */
+export type GetApiV1Status200OfficialSet = {
+  /** off: nothing is fetched (OPENPARCELS_PROVIDERS_REMOTE); unreachable: the official repository could not be read, tried again at retry_at. */
+  state: GetApiV1Status200OfficialSetState;
+  /** @nullable */
+  error: string | null;
+  /** @nullable */
+  checked_at: string | null;
+  /** @nullable */
+  retry_at: string | null;
+  /**
+   * The official release read last.
+   * @nullable
+   */
+  version: string | null;
+};
+
 export type GetApiV1Status200 = {
   /** `ok`; `degraded`: it works, but something needs attention (a connection or inbox in error or needing sign-in, a failing backup, a stalled scheduler); `unavailable`: the database does not answer. */
   status: GetApiV1Status200Status;
@@ -362,6 +386,8 @@ export type GetApiV1Status200 = {
   backups: GetApiV1Status200Backups;
   /** Each configured consumer's last delivery. */
   consumers: GetApiV1Status200ConsumersItem[];
+  /** Installing the official providers and themes from their repository. */
+  official_set: GetApiV1Status200OfficialSet;
 };
 
 /**
@@ -11997,6 +12023,30 @@ export type GetApiV1ProvidersInstalled200Registry = {
   error: string | null;
 };
 
+/**
+ * off: nothing is fetched (OPENPARCELS_PROVIDERS_REMOTE); unreachable: the official repository could not be read, tried again at retry_at.
+ */
+export type GetApiV1ProvidersInstalled200OfficialSetState =
+  "off" | "checking" | "installing" | "ready" | "unreachable";
+/**
+ * Installing the official providers and themes from their repository.
+ */
+export type GetApiV1ProvidersInstalled200OfficialSet = {
+  /** off: nothing is fetched (OPENPARCELS_PROVIDERS_REMOTE); unreachable: the official repository could not be read, tried again at retry_at. */
+  state: GetApiV1ProvidersInstalled200OfficialSetState;
+  /** @nullable */
+  error: string | null;
+  /** @nullable */
+  checked_at: string | null;
+  /** @nullable */
+  retry_at: string | null;
+  /**
+   * The official release read last.
+   * @nullable
+   */
+  version: string | null;
+};
+
 export type GetApiV1ProvidersInstalled200 = {
   items: GetApiV1ProvidersInstalled200ItemsItem[];
   registry: GetApiV1ProvidersInstalled200Registry;
@@ -12004,6 +12054,8 @@ export type GetApiV1ProvidersInstalled200 = {
   remote: boolean;
   /** Community discovery is on (OPENPARCELS_PROVIDERS_COMMUNITY). */
   community: boolean;
+  /** Installing the official providers and themes from their repository. */
+  official_set: GetApiV1ProvidersInstalled200OfficialSet;
 };
 
 export type GetApiV1ProvidersAvailableParams = {

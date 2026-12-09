@@ -100,8 +100,9 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
   A provider ships the themes its manifest lists in `themes` (unset: the one named after it,
   `carrier_<provider id>`); DHL & Deutsche Post ships two, `carrier_dhl` and
   `carrier_deutsche_post`. They are not built in: they are verified installs of the official
-  repository in `<data>/installs/themes/`, seeded once from the image's starter copy and updated
-  from the repository's signed package ([decision 0006](decisions/0006-starter-installs.md)). The
+  repository in `<data>/installs/themes/`, installed once from the repository's newest release and
+  updated from its signed package ([decisions 0006](decisions/0006-starter-installs.md),
+  [0007](decisions/0007-core-only-image.md)). The
   theme menu offers one while its **Enable theme** switch is on, so the menu stays short.
   The switch is one server-wide setting per carrier theme, shown on the theme's card under
   Integrations → Themes and on each of its provider's connection cards under Sources (named after

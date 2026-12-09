@@ -9,8 +9,13 @@
 packages
 docs
 unraid
-# Tests and their fixtures are not part of the image.
+# Tests and their fixtures are not part of the image, nor the official providers laid out for
+# them (`npm run providers`): the image carries only the demo providers (decision record 0007).
 server/test
+server/src/carriers/*
+!server/src/carriers/demo
+!server/src/carriers/demo_shop
+server/starter
 # Local data, secrets and mail exports, wherever they lie in a working copy: without the **/
 # prefix these would match only at the context root and be copied into the build stage.
 data/

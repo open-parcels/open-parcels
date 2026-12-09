@@ -12,26 +12,22 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { sql } from "kysely";
 import { z } from "zod";
-import { STARTER_DIR } from "../../src/builtin-themes.js";
 import type { RegisteredProvider } from "../../src/engine/registry.js";
 import { providerText } from "../../src/i18n/translate.js";
 import { OFFICIAL_REPOSITORY } from "../../src/installs/package.js";
-import {
-  readStarterCopy,
-  seedKey,
-  STARTER_RECORD,
-  writeSeeded,
-} from "../../src/installs/starter.js";
+import { OFFICIAL_SET_RECORD, seedKey, writeSeeded } from "../../src/installs/official-set.js";
 import { openDatabase } from "../../src/db/database.js";
 import type { SandboxFiles } from "../../src/sandbox/providers.js";
 import { createTestContext, migrateBefore, type TestContext } from "../helpers.js";
 import { OFFICIAL_CARRIERS } from "../official-carriers.js";
+import { FakeRemote, serveRealIndex } from "./fake-remote.js";
+import { RELEASE_DIR, releaseManifest, serveOfficialRelease } from "./official-release.js";
 import { buildSandboxFiles } from "./sandbox-build.js";
 
 /**
- * The official providers as the image runs them (decision record 0006): seeded from the starter
- * copy's signed bundles into the data folder and served from one shared sandbox. Each bundle must
- * describe itself exactly as its sources do.
+ * The official providers as a server runs them (decision records 0006, 0007): installed from the
+ * official release's signed bundles into the data folder and served from one shared sandbox. Each
+ * bundle must describe itself exactly as its sources do.
  */
 
 let root: string;
@@ -87,6 +83,22 @@ async function flowIds(provider: RegisteredProvider, config: unknown): Promise<u
   }
 }
 
+/** A server (with the sandbox unless `sources`) that installed the official set from a release. */
+async function serverWithOfficialSet(
+  options: { dataDir?: string; sources?: boolean } = {},
+): Promise<TestContext> {
+  const remote = new FakeRemote();
+  serveRealIndex(remote);
+  serveOfficialRelease(remote, "v1.0.0", "a".repeat(40));
+  const made = await createTestContext({
+    fetchImpl: remote.fetch,
+    ...(options.sources === true ? {} : { sandboxFiles: files }),
+    ...(options.dataDir === undefined ? {} : { dataDir: options.dataDir }),
+  });
+  await made.services.installs.syncOfficialSet();
+  return made;
+}
+
 const installedProviders = async (): Promise<string[]> =>
   ((await context?.services.installs.list()) ?? [])
     .filter((record) => record.kind === "provider")
@@ -95,7 +107,7 @@ const installedProviders = async (): Promise<string[]> =>
 
 describe("the official providers", () => {
   it("are verified installs that describe themselves as their sources do", async () => {
-    context = await createTestContext({ starterDir: STARTER_DIR, sandboxFiles: files });
+    context = await serverWithOfficialSet();
     const { installs, registry } = context.services;
     const ids = OFFICIAL_CARRIERS.map((provider) => provider.info.id).sort();
     expect(await installedProviders()).toEqual(ids);
@@ -113,7 +125,7 @@ describe("the official providers", () => {
       expect(existsSync(path.join(installsDir, "providers", id, "provider.mjs"))).toBe(true);
     }
     const seeded = (
-      JSON.parse(readFileSync(path.join(installsDir, STARTER_RECORD), "utf8")) as {
+      JSON.parse(readFileSync(path.join(installsDir, OFFICIAL_SET_RECORD), "utf8")) as {
         seeded: string[];
       }
     ).seeded;
@@ -139,7 +151,7 @@ describe("the official providers", () => {
   }, 120_000);
 
   it("stay uninstalled when uninstalled, and start again the same way", async () => {
-    context = await createTestContext({ starterDir: STARTER_DIR, sandboxFiles: files });
+    context = await serverWithOfficialSet();
     const { installs, registry } = context.services;
     const before = await installedProviders();
     expect(await installs.uninstall("provider", "hermes")).toBe(true);
@@ -155,7 +167,7 @@ describe("the official providers", () => {
 
   it("take an older server's DHL over as DHL & Deutsche Post (migration 0049)", async () => {
     // An older server: a DHL connection with its theme switch on, the old dhl provider and the
-    // DHL theme installed from an older starter copy that knew neither new id.
+    // DHL theme installed from an older release that knew neither new id.
     const dataDir = mkdtempSync(path.join(tmpdir(), "open-parcels-upgrade-"));
     const { db } = openDatabase(path.join(dataDir, "openparcels.db"));
     await migrateBefore(db, "0049");
@@ -176,24 +188,24 @@ describe("the official providers", () => {
     mkdirSync(oldProvider, { recursive: true });
     writeFileSync(path.join(oldProvider, "provider.mjs"), "export default {};\n");
     cpSync(
-      path.join(STARTER_DIR, "themes", "dhl"),
+      path.join(RELEASE_DIR, "themes", "dhl"),
       path.join(installsDir, "themes", "carrier_dhl"),
       {
         recursive: true,
       },
     );
-    const copy = readStarterCopy(STARTER_DIR);
-    if (copy === null) throw new Error("no starter copy: run npm run providers");
     const fresh = new Set(["provider/dhl_deutsche_post", "theme/carrier_deutsche_post"]);
     writeSeeded(
       installsDir,
       new Set([
         "provider/dhl",
-        ...copy.manifest.items.map(seedKey).filter((key) => !fresh.has(key)),
+        ...releaseManifest()
+          .items.map(seedKey)
+          .filter((key) => !fresh.has(key)),
       ]),
     );
 
-    context = await createTestContext({ dataDir, starterDir: STARTER_DIR, sandboxFiles: files });
+    context = await serverWithOfficialSet({ dataDir });
     const { connections, registry } = context.services;
     expect(await installedProviders()).toEqual(["dhl_deutsche_post"]);
     expect(registry.get("dhl")).toBeUndefined();
@@ -216,19 +228,22 @@ describe("the official providers", () => {
     await db.destroy();
     const installsDir = path.join(dataDir, "installs");
     mkdirSync(installsDir, { recursive: true });
-    const copy = readStarterCopy(STARTER_DIR);
-    if (copy === null) throw new Error("no starter copy: run npm run providers");
     const fresh = new Set(["provider/dhl_deutsche_post", "theme/carrier_deutsche_post"]);
     // Every item seeded, dhl too; none installed (the user uninstalled them).
     writeSeeded(
       installsDir,
-      new Set(["provider/dhl", ...copy.manifest.items.map(seedKey).filter((k) => !fresh.has(k))]),
+      new Set([
+        "provider/dhl",
+        ...releaseManifest()
+          .items.map(seedKey)
+          .filter((k) => !fresh.has(k)),
+      ]),
     );
-    context = await createTestContext({ dataDir, starterDir: STARTER_DIR, sandboxFiles: files });
+    context = await serverWithOfficialSet({ dataDir });
     expect(await installedProviders()).toEqual([]);
     expect(context.services.registry.get("dhl_deutsche_post")).toBeUndefined();
     const seeded = (
-      JSON.parse(readFileSync(path.join(installsDir, STARTER_RECORD), "utf8")) as {
+      JSON.parse(readFileSync(path.join(installsDir, OFFICIAL_SET_RECORD), "utf8")) as {
         seeded: string[];
       }
     ).seeded;
@@ -238,7 +253,7 @@ describe("the official providers", () => {
   }, 120_000);
 
   it("stay off from the sources, where the shared sandbox cannot start", async () => {
-    context = await createTestContext({ starterDir: STARTER_DIR });
+    context = await serverWithOfficialSet({ sources: true });
     expect((await installedProviders()).length).toBe(OFFICIAL_CARRIERS.length);
     expect(context.services.registry.get("dhl_deutsche_post")).toBeUndefined();
   }, 120_000);

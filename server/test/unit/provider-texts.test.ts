@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { ALL_CARRIERS } from "../official-carriers.js";
 import { requestLanguage } from "../../src/i18n/language.js";
-import { STARTER_DIR } from "../../src/builtin-themes.js";
+import { RELEASE_DIR } from "../installs/official-release.js";
 import {
   hasProviderText,
   localizeSchema,
@@ -73,9 +73,9 @@ function literalTexts(): string[] {
 }
 
 // The official providers bring their own texts (`i18n/<lang>.json`, decision record 0006).
-const STARTER_PROVIDERS = path.join(STARTER_DIR, "providers");
-for (const id of readdirSync(STARTER_PROVIDERS)) {
-  setProviderTexts(id, readProviderTexts(path.join(STARTER_PROVIDERS, id)));
+const RELEASE_PROVIDERS = path.join(RELEASE_DIR, "providers");
+for (const id of readdirSync(RELEASE_PROVIDERS)) {
+  setProviderTexts(id, readProviderTexts(path.join(RELEASE_PROVIDERS, id)));
 }
 
 describe("provider texts", () => {

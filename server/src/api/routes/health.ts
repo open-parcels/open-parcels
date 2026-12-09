@@ -6,7 +6,7 @@ import { SCHEDULER_ERRORS } from "../../engine/scheduler.js";
 import type { Services } from "../../services.js";
 import { CHECK_NAMES, CHECK_STATES, collectStatus, type CheckName } from "../../status/service.js";
 import type { TypedApp } from "../app.js";
-import { carrierMessageSchema, stateReasonSchema } from "../schemas.js";
+import { carrierMessageSchema, officialSetSchema, stateReasonSchema } from "../schemas.js";
 
 const healthSchema = z.object({ status: z.enum(["ok", "unavailable"]) });
 const checkState = z.enum(CHECK_STATES);
@@ -101,6 +101,7 @@ const statusSchema = summarySchema.extend({
       }),
     )
     .describe("Each configured consumer's last delivery."),
+  official_set: officialSetSchema,
 });
 
 /**

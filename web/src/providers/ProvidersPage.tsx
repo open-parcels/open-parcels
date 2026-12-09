@@ -12,6 +12,7 @@ import {
   useUploadItem,
 } from "../api/installs";
 import type { AvailableItem, InstalledItem, InstallSource } from "../api/types";
+import type { GetApiV1ProvidersInstalled200 } from "../api/generated";
 import { useIsAdmin } from "../auth/session";
 import { useCarriers } from "../api/queries";
 import { LogoTile } from "../components/CarrierLogo";
@@ -187,6 +188,7 @@ function InstalledTab(props: {
   return (
     <div className="stack">
       {data.remote ? null : <p className="notice notice-warning">{t.providers.remoteOff}</p>}
+      <OfficialSetNotice status={data.official_set} />
       {data.registry.error === null ? null : (
         <p className="notice notice-warning">
           {t.providers.registryError({ error: data.registry.error })}
@@ -474,4 +476,26 @@ export function ProvidersPage(): ReactNode {
 /** The themes: one card per theme, with its picture and where it comes from. */
 export function ThemesSection(): ReactNode {
   return <InstallsSection shelf="themes" />;
+}
+
+/** Installing the official set from its repository (decision record 0007), while it matters. */
+function OfficialSetNotice({
+  status,
+}: {
+  readonly status: GetApiV1ProvidersInstalled200["official_set"];
+}): ReactNode {
+  if (status.state === "checking" || status.state === "installing") {
+    return <p className="notice">{t.providers.officialSetInstalling}</p>;
+  }
+  if (status.state !== "unreachable") return null;
+  return (
+    <p className="notice notice-warning">
+      <Timed
+        text={t.providers.officialSetUnreachable({
+          error: status.error ?? "",
+          retry: timeMark(status.retry_at),
+        })}
+      />
+    </p>
+  );
 }

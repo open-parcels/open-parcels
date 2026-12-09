@@ -50,12 +50,12 @@ import {
 } from "./package.js";
 import {
   readSeeded,
-  readStarterCopy,
+  RETRY_FIRST_MS,
+  RETRY_MAX_MS,
   seedKey,
-  starterFiles,
   writeSeeded,
-  type StarterCopy,
-} from "./starter.js";
+  type OfficialSetStatus,
+} from "./official-set.js";
 import { keepRetiredUninstalled } from "./retired.js";
 import type { ThemeCatalog } from "./themes.js";
 
@@ -136,8 +136,6 @@ export interface InstallDeps {
   readonly logger: Logger;
   /** Built-in ids per kind, which installs may not take. */
   readonly builtinIds: (kind: InstallKind) => ReadonlySet<string>;
-  /** The image's starter copy (`server/starter/`, decision record 0006). */
-  readonly starterDir: string;
 }
 
 export class InstallService {
@@ -148,6 +146,18 @@ export class InstallService {
   readonly #waiting = new Map<string, WaitingUpdate>();
   /** `kind/id` of every item of the official package: no other repository may take these ids. */
   #officialKeys = new Set<string>();
+  /** Installing the official set (decision record 0007). */
+  #officialSet: OfficialSetStatus = {
+    state: "ready",
+    error: null,
+    checkedAt: null,
+    retryAt: null,
+    version: null,
+  };
+  /** The running pass over the official set, so two never overlap. */
+  #officialSetRun: Promise<number> | null = null;
+  #retryTimer: NodeJS.Timeout | undefined;
+  #stopped = false;
 
   constructor(deps: InstallDeps) {
     this.deps = deps;
@@ -192,14 +202,14 @@ export class InstallService {
   }
 
   /**
-   * Seeds the starter copy, then runs the installed providers and consumers; one that fails stays
-   * off and is logged.
+   * Runs the installed providers and consumers; one that fails stays off and is logged. Without
+   * network: the official set is installed later, by `beginOfficialSet`.
    */
   async start(): Promise<void> {
-    const seededNow = await this.seedStarter();
+    this.#officialKeys = readSeeded(this.installsDir);
     const records = await this.list();
     this.sweepProviderFolders(records);
-    await this.startOfficial(records, seededNow);
+    await this.startOfficial(records);
     for (const { kind, id, blocked: reason, repository } of records) {
       if (kind === "theme" || reason !== null) continue;
       if (kind === "provider" && repository === OFFICIAL_REPOSITORY) continue;
@@ -232,6 +242,8 @@ export class InstallService {
   }
 
   stop(): void {
+    this.#stopped = true;
+    clearTimeout(this.#retryTimer);
     this.deps.code.stop();
     this.deps.official.stop();
   }
@@ -239,7 +251,7 @@ export class InstallService {
   /**
    * (Re)starts the shared sandbox of the official providers that are installed and not blocked.
    * A provider seeded just now that does not start is taken out again and stays unseeded, so a
-   * fixed image installs it (as for themes).
+   * fixed release installs it.
    */
   private async startOfficial(
     records?: readonly InstalledRecord[],
@@ -258,7 +270,7 @@ export class InstallService {
     }
     const undo = failed.filter((id) => seededNow.has(id));
     if (undo.length === 0) return;
-    const dir = path.dirname(this.deps.themes.installDir);
+    const dir = this.installsDir;
     const seeded = readSeeded(dir);
     for (const id of undo) {
       await this.deps.db
@@ -637,6 +649,8 @@ export class InstallService {
     const records = (await this.list()).filter((record) => record.autoUpdate);
     const official = records.filter((record) => record.repository === OFFICIAL_REPOSITORY);
     const results = [...(await this.updateOfficial(official))];
+    // Ids new in the newest release join once; a failure is logged and shown on the status.
+    await this.syncOfficialSet().catch(() => 0);
     for (const record of records) {
       if (record.repository === UPLOADED || record.repository === OFFICIAL_REPOSITORY) continue;
       try {
@@ -673,7 +687,8 @@ export class InstallService {
   /**
    * Places one item of the official package from its files (checked against the signed hashes)
    * and stores its record. A provider's new code is tried in a sandbox of its own first, unless it
-   * comes from the image's starter copy; the caller restarts the shared sandbox.
+   * is a first install of the official set (the shared sandbox checks those when it starts); the
+   * caller restarts the shared sandbox.
    */
   private async placeOfficial(
     item: PackageItem,
@@ -743,8 +758,8 @@ export class InstallService {
   /**
    * Auto-update of the official repository's installs: one read of its newest release tag and
    * signed package for all of them, then the files of each item that changed. Never a downgrade:
-   * an install whose version is not older than the tag (say, from a newer image's starter copy)
-   * stays. A provider whose new version asks for more waits for the owner, as for any installed
+   * an install whose version is not older than the tag (say, while the newest tag lags behind a
+   * manual install of a newer commit) stays. A provider whose new version asks for more waits for the owner, as for any installed
    * code; the shared sandbox restarts once when a provider changed. A failure to read the tag or
    * package is one warning for the pass, not one per install.
    */
@@ -820,49 +835,92 @@ export class InstallService {
     throw new InstallError("new_permissions", `It asks for more: ${adds.join(", ")}.`);
   }
 
-  /** Installs one item of the starter copy; false (and logged) when it fails. */
-  private async seedItem(copy: StarterCopy, item: PackageItem): Promise<boolean> {
-    try {
-      const { version, commit } = copy;
-      await this.placeOfficial(item, starterFiles(copy, item), { version, commit }, false);
-      return true;
-    } catch (error) {
-      this.deps.logger.warn(
-        { install: item.id, error: (error as Error).message },
-        "A starter item could not be installed.",
-      );
-      return false;
-    }
+  /** `<data>/installs/`. */
+  private get installsDir(): string {
+    return path.dirname(this.deps.themes.installDir);
+  }
+
+  /** Where installing the official set stands (decision record 0007). */
+  get officialSet(): OfficialSetStatus {
+    return this.deps.remote ? this.#officialSet : { ...this.#officialSet, state: "off" };
   }
 
   /**
-   * Installs the starter copy's items not seeded yet (decision record 0006), from the image's
-   * files, without network. An item that fails stays unseeded and is tried again next start.
-   * Returns the providers seeded now (the shared sandbox checks them when it starts).
+   * Installs the official set in the background after the server started: one pass now, and
+   * while the repository cannot be read, again after 1, 2, 4 … minutes (at most an hour) until
+   * one pass read it. A fresh server without network starts empty and fills up once it can reach
+   * the repository; the update pass (`updateAll`) runs it again for ids new in later releases.
    */
-  private async seedStarter(): Promise<ReadonlySet<string>> {
-    const seededNow = new Set<string>();
-    let copy: StarterCopy | null;
+  beginOfficialSet(): void {
+    if (!this.deps.remote) return;
+    const attempt = (delay: number): void => {
+      this.#retryTimer = undefined;
+      if (this.#stopped) return;
+      this.syncOfficialSet().catch(() => {
+        if (this.#stopped) return;
+        const retryAt = new Date(this.deps.clock.now().getTime() + delay).toISOString();
+        this.#officialSet = { ...this.#officialSet, retryAt };
+        this.#retryTimer = setTimeout(() => {
+          attempt(Math.min(delay * 2, RETRY_MAX_MS));
+        }, delay);
+        this.#retryTimer.unref();
+      });
+    };
+    attempt(RETRY_FIRST_MS);
+  }
+
+  /**
+   * One pass over the official set: reads the official repository's newest release and its signed
+   * package, and installs every item the record has not offered yet (all of them on a fresh
+   * server). An item the user installed already is only recorded; one that fails its checks is
+   * logged and stays unrecorded, so the next pass tries it again. Returns how many it installed;
+   * throws when the release could not be read (the status then says `unreachable`).
+   */
+  syncOfficialSet(): Promise<number> {
+    this.#officialSetRun ??= this.runOfficialSet().finally(() => {
+      this.#officialSetRun = null;
+    });
+    return this.#officialSetRun;
+  }
+
+  private async runOfficialSet(): Promise<number> {
+    this.requireRemote();
+    const repo = this.repository(OFFICIAL_REPOSITORY);
+    const status = (state: OfficialSetStatus["state"], more: Partial<OfficialSetStatus> = {}) => {
+      this.#officialSet = { ...this.#officialSet, state, ...more };
+    };
+    status("checking");
+    let tag: { name: string; commit: string };
+    let manifest: PackageManifest;
     try {
-      copy = readStarterCopy(this.deps.starterDir);
+      const newest = (await releaseTags(this.deps.fetch, repo))[0];
+      if (newest === undefined) throw new Error("the official repository has no release");
+      tag = newest;
+      manifest = await fetchPackage(this.deps.fetch, repo, tag.commit);
     } catch (error) {
-      this.deps.logger.warn({ error: (error as Error).message }, "The starter copy is unusable.");
-      return seededNow;
+      const message = (error as Error).message;
+      status("unreachable", { error: message, checkedAt: this.deps.clock.now().toISOString() });
+      this.deps.logger.warn({ error: message }, "Reading the official repository failed.");
+      throw error;
     }
-    if (copy === null) return seededNow;
-    this.#officialKeys = new Set(copy.manifest.items.map(seedKey));
-    const dir = path.dirname(this.deps.themes.installDir);
+    for (const item of manifest.items) this.#officialKeys.add(seedKey(item));
+    const dir = this.installsDir;
+    mkdirSync(dir, { recursive: true });
     const seeded = readSeeded(dir);
     await keepRetiredUninstalled(this.deps.db, seeded);
     const installed = new Set((await this.list()).map(seedKey));
+    // Consumers stay built in (owner, decision record 0006).
+    const due = manifest.items.filter(
+      (item) => !seeded.has(seedKey(item)) && item.kind !== "consumer",
+    );
+    if (due.some((item) => !installed.has(seedKey(item)))) status("installing");
+    const providersNow = new Set<string>();
     let added = 0;
-    for (const item of copy.manifest.items) {
+    for (const item of due) {
       const key = seedKey(item);
-      // Consumers stay built in (owner, decision record 0006).
-      if (seeded.has(key) || item.kind === "consumer") continue;
       if (!installed.has(key)) {
-        if (!(await this.seedItem(copy, item))) continue;
-        if (item.kind === "provider") seededNow.add(item.id);
+        if (!(await this.installSetItem(repo, tag, item))) continue;
+        if (item.kind === "provider") providersNow.add(item.id);
         added += 1;
       }
       seeded.add(key);
@@ -870,9 +928,35 @@ export class InstallService {
     writeSeeded(dir, seeded);
     if (added > 0) {
       this.deps.themes.reload();
-      this.deps.logger.info({ added, version: copy.version }, "Installed the starter copy.");
+      if (providersNow.size > 0) await this.startOfficial(undefined, providersNow);
+      this.deps.logger.info({ added, version: tag.name }, "Installed the official set.");
     }
-    return seededNow;
+    status("ready", {
+      error: null,
+      checkedAt: this.deps.clock.now().toISOString(),
+      retryAt: null,
+      version: tag.name,
+    });
+    return added;
+  }
+
+  /** Installs one item of the official set; false (and logged) when it fails. */
+  private async installSetItem(
+    repo: Repository,
+    tag: { name: string; commit: string },
+    item: PackageItem,
+  ): Promise<boolean> {
+    try {
+      const files = await fetchItemFiles(this.deps.fetch, repo, tag.commit, item);
+      await this.placeOfficial(item, files, { version: tag.name, commit: tag.commit }, false);
+      return true;
+    } catch (error) {
+      this.deps.logger.warn(
+        { install: item.id, error: (error as Error).message },
+        "An item of the official set could not be installed.",
+      );
+      return false;
+    }
   }
 }
 

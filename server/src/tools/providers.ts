@@ -1,69 +1,35 @@
 /**
- * Unpacks the built-in providers from the pinned release of `open-parcels/open-parcels-providers`
- * (`docs/official-providers-repo.md`). The release is vendored as
- * `server/vendor/open-parcels-providers-<version>.tgz` and pinned by `openParcelsProviders` in
- * `server/package.json` (version and SHA-256); a tarball with another digest is refused.
+ * Lays out the official providers of an `open-parcels/open-parcels-providers` checkout for the
+ * server's tests (`docs/official-providers-repo.md`, decision record 0007). Nothing of it reaches
+ * the image: a server installs the official providers and themes from the repository's releases.
  *
- * Every provider folder the repo manifest lists is laid out where the server builds and tests it:
- *   providers/<name>/          -> server/src/carriers/<name>/        (sources, manifest, email rules;
- *                                                                    for the tests only)
+ * The checkout is `OPENPARCELS_PROVIDERS_DIR`, else `open-parcels-providers` next to this
+ * repository. Every provider folder its repo manifest lists is laid out where the tests use it:
+ *   providers/<name>/          -> server/src/carriers/<name>/        (sources, manifest, email rules)
  *   providers/<name>/test/     -> server/test/carriers/<name>/       (its tests)
  *   providers/<name>/fixtures/ -> server/test/fixtures/<kind>/<name>/ (made-up fixtures)
  *   open-parcels-package.json(.sig) and the files of the items it lists
- *                              -> server/starter/                    (the starter copy)
- * Nothing of it is built in: the image keeps the providers (manifest, bundle, translations) and
- * the themes as a starter copy, installed once into the data folder as verified installs that
- * update from the repository (decision record 0006). The sources serve the tests.
- * `server/starter/open-parcels-starter.json` names the repository, version and commit they are of.
- * These paths are git-ignored: the providers repo is the only source. `npm ci` runs this
- * (root `postinstall`); `OPENPARCELS_PROVIDERS_DIR=<checkout>` lays out a local checkout of the
- * providers repo instead, to work on providers against this server.
+ *                              -> server/test/official-release/      (served as a release by the
+ *                                                                    install tests)
+ * These paths are git-ignored: the providers repository is the only source. The gate lays out a
+ * checkout of the providers' newest release tag; a provider developer points it at their working
+ * copy. Run it after `npm ci` and whenever the checkout changed: `npm run providers`.
  *
  * Runs on plain Node (type stripping), before anything is compiled: node: built-ins only.
  */
-import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
-import { gunzipSync } from "node:zlib";
 
 /** Server folders that stay in this repo: the demo providers (made-up data, used by tests). */
 const KEPT_CARRIERS = new Set(["demo", "demo_shop"]);
-/** The starter copy: installed once into the data folder (`installs/starter.ts`). */
-const STARTER = "starter";
+/** The release the install tests serve (`test/installs/official-release.ts`). */
+const RELEASE = path.join("test", "official-release");
 /** The signed package manifest of the providers repository (`installs/package.ts`). */
 const PACKAGE = "open-parcels-package.json";
-const ORIGIN = "open-parcels-starter.json";
-const REPOSITORY = "https://github.com/open-parcels/open-parcels-providers";
-const STAMP = ".providers-release";
-
-interface Pin {
-  readonly version: string;
-  readonly sha256: string;
-}
 
 interface Entry {
   readonly id: string;
   readonly folder: string;
-}
-
-function readPin(serverDir: string): Pin {
-  const raw: unknown = JSON.parse(readFileSync(path.join(serverDir, "package.json"), "utf8"));
-  const pin = (raw as { openParcelsProviders?: Partial<Pin> }).openParcelsProviders;
-  if (typeof pin?.version !== "string" || typeof pin.sha256 !== "string") {
-    throw new Error("server/package.json has no openParcelsProviders { version, sha256 }");
-  }
-  return { version: pin.version, sha256: pin.sha256 };
 }
 
 function readEntries(root: string): readonly Entry[] {
@@ -94,54 +60,43 @@ function clean(serverDir: string): void {
     if (entry.isDirectory()) rmSync(path.join(tests, entry.name), { recursive: true });
   }
   rmSync(path.join(serverDir, "test", "fixtures"), { recursive: true, force: true });
-  rmSync(path.join(serverDir, STARTER), { recursive: true, force: true });
+  rmSync(path.join(serverDir, RELEASE), { recursive: true, force: true });
+  // Left by servers before decision record 0007, which carried a starter copy.
+  rmSync(path.join(serverDir, "starter"), { recursive: true, force: true });
 }
 
-/** What the starter copy is: the repository, version and commit it was taken from. */
-interface StarterOrigin {
-  readonly repository: string;
-  readonly version: string;
-  readonly commit: string;
-}
-
-/** The signed package manifest's items: kind, id, folder and the files it takes. */
-function packageItems(root: string): readonly (Entry & { readonly files: readonly string[] })[] {
+/** The signed package manifest's items: the folder and the files each takes. */
+function packageItems(root: string): readonly { folder: string; files: readonly string[] }[] {
   const raw: unknown = JSON.parse(readFileSync(path.join(root, PACKAGE), "utf8"));
   const items = (raw as { items?: unknown }).items;
   if (!Array.isArray(items)) throw new Error(`${PACKAGE} lists no items`);
   return items.map((item: unknown) => {
-    const { id, folder, files } = item as { id?: unknown; folder?: unknown; files?: unknown };
+    const { folder, files } = item as { folder?: unknown; files?: unknown };
     const names = typeof files === "object" && files !== null ? Object.keys(files) : [];
     const bad = (name: string) => name.split("/").some((part) => part === ".." || part === "");
-    if (typeof id !== "string" || typeof folder !== "string" || bad(folder) || names.some(bad)) {
+    if (typeof folder !== "string" || bad(folder) || names.some(bad)) {
       throw new Error(`${PACKAGE} has a bad item`);
     }
-    return { id, folder, files: names };
+    return { folder, files: names };
   });
 }
 
-/**
- * The starter copy: the signed package manifest and the files of every item it lists, at the
- * same paths as in the repository, and where they come from. Nothing else of a theme's folder.
- */
-function layOutStarter(serverDir: string, root: string, origin: StarterOrigin): number {
-  const starter = path.join(serverDir, STARTER);
-  mkdirSync(starter, { recursive: true });
+/** The signed package manifest and the files of every item it lists, at their repository paths. */
+function layOutRelease(serverDir: string, root: string): void {
+  const release = path.join(serverDir, RELEASE);
+  mkdirSync(release, { recursive: true });
   for (const file of [PACKAGE, `${PACKAGE}.sig`]) {
-    cpSync(path.join(root, file), path.join(starter, file));
+    cpSync(path.join(root, file), path.join(release, file));
   }
-  const items = packageItems(root);
-  for (const { folder, files } of items) {
+  for (const { folder, files } of packageItems(root)) {
     for (const file of files) {
-      mkdirSync(path.dirname(path.join(starter, folder, file)), { recursive: true });
-      cpSync(path.join(root, folder, file), path.join(starter, folder, file));
+      mkdirSync(path.dirname(path.join(release, folder, file)), { recursive: true });
+      cpSync(path.join(root, folder, file), path.join(release, folder, file));
     }
   }
-  writeFileSync(path.join(starter, ORIGIN), `${JSON.stringify(origin, null, 2)}\n`);
-  return items.length;
 }
 
-function layOut(serverDir: string, root: string, stamp: string, origin: StarterOrigin): number {
+function layOut(serverDir: string, root: string): number {
   const entries = readEntries(root);
   clean(serverDir);
   for (const { folder } of entries) {
@@ -153,7 +108,7 @@ function layOut(serverDir: string, root: string, stamp: string, origin: StarterO
     }
     cpSync(from, path.join(serverDir, "src", "carriers", name), {
       recursive: true,
-      // Sources only: the bundle and the translations reach the server as the starter copy.
+      // Sources only: the bundle and the translations reach the tests as the release.
       filter: (file) => {
         const rel = path.relative(from, file).split(path.sep)[0];
         return !["test", "fixtures", "i18n", "provider.mjs"].includes(rel ?? "");
@@ -170,74 +125,29 @@ function layOut(serverDir: string, root: string, stamp: string, origin: StarterO
       });
     }
   }
-  layOutStarter(serverDir, root, origin);
+  layOutRelease(serverDir, root);
   const carriers = path.join(serverDir, "src", "carriers");
   cpSync(path.join(root, "open-parcels-repo.json"), path.join(carriers, "open-parcels-repo.json"));
-  writeFileSync(path.join(carriers, STAMP), `${stamp}\n`);
   return entries.length;
-}
-
-/** Whether every folder the laid-out repo manifest lists is there (a copy may have lost some). */
-function complete(carriers: string): boolean {
-  if (!existsSync(path.join(carriers, "open-parcels-repo.json"))) return false;
-  return readEntries(carriers).every(({ folder }) =>
-    existsSync(path.join(carriers, path.basename(folder), "open-parcels-provider.json")),
-  );
-}
-
-/** The commit `git archive` wrote into the tarball's first (pax global) header. */
-function tarCommit(tarball: string): string {
-  const header = gunzipSync(readFileSync(tarball)).subarray(0, 1024).toString("latin1");
-  const commit = /comment=([0-9a-f]{40})\n/u.exec(header)?.[1];
-  if (commit === undefined) throw new Error(`${path.basename(tarball)} names no commit`);
-  return commit;
-}
-
-/** The commit of a local checkout (`OPENPARCELS_PROVIDERS_DIR`). */
-function checkoutCommit(root: string): string {
-  return execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-}
-
-function fromRelease(serverDir: string): string {
-  const pin = readPin(serverDir);
-  const tarball = path.join(serverDir, "vendor", `open-parcels-providers-${pin.version}.tgz`);
-  const digest = createHash("sha256").update(readFileSync(tarball)).digest("hex");
-  if (digest !== pin.sha256) {
-    throw new Error(`${path.basename(tarball)} has SHA-256 ${digest}, pinned is ${pin.sha256}`);
-  }
-  const stamp = `${pin.version} ${digest}`;
-  const stampFile = path.join(serverDir, "src", "carriers", STAMP);
-  if (
-    existsSync(stampFile) &&
-    readFileSync(stampFile, "utf8").trim() === stamp &&
-    complete(path.join(serverDir, "src", "carriers")) &&
-    existsSync(path.join(serverDir, STARTER, ORIGIN))
-  ) {
-    return `providers ${pin.version} already laid out`;
-  }
-  const temp = mkdtempSync(path.join(tmpdir(), "open-parcels-providers-"));
-  try {
-    execFileSync("tar", ["-xzf", tarball, "-C", temp]);
-    const origin = { repository: REPOSITORY, version: pin.version, commit: tarCommit(tarball) };
-    const count = layOut(serverDir, path.join(temp, "open-parcels-providers"), stamp, origin);
-    return `laid out ${String(count)} providers from open-parcels-providers ${pin.version}`;
-  } finally {
-    rmSync(temp, { recursive: true, force: true });
-  }
 }
 
 function main(): void {
   const serverDir = path.resolve(import.meta.dirname, "..", "..");
-  const local = process.env["OPENPARCELS_PROVIDERS_DIR"];
-  if (local !== undefined && local !== "") {
-    const root = path.resolve(local);
-    const origin = { repository: REPOSITORY, version: "local", commit: checkoutCommit(root) };
-    const count = layOut(serverDir, root, `dir ${root}`, origin);
-    process.stdout.write(`laid out ${String(count)} providers from ${root}\n`);
-    return;
+  const given = process.env["OPENPARCELS_PROVIDERS_DIR"];
+  const root = path.resolve(
+    given !== undefined && given !== ""
+      ? given
+      : path.join(serverDir, "..", "..", "open-parcels-providers"),
+  );
+  if (!existsSync(path.join(root, "open-parcels-repo.json"))) {
+    process.stderr.write(
+      `No open-parcels-providers checkout at ${root}: clone it next to this repository or set ` +
+        "OPENPARCELS_PROVIDERS_DIR. The tests need it (decision record 0007).\n",
+    );
+    process.exit(1);
   }
-  mkdirSync(path.join(serverDir, "src", "carriers"), { recursive: true });
-  process.stdout.write(`${fromRelease(serverDir)}\n`);
+  const count = layOut(serverDir, root);
+  process.stdout.write(`laid out ${String(count)} providers from ${root}\n`);
 }
 
 main();
