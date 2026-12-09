@@ -870,6 +870,28 @@
                           "nullable": true,
                           "description": "The official release read last.",
                           "type": "string"
+                        },
+                        "progress": {
+                          "nullable": true,
+                          "description": "While installing: items done of those to install.",
+                          "type": "object",
+                          "properties": {
+                            "done": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "total": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "done",
+                            "total"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -877,7 +899,8 @@
                         "error",
                         "checked_at",
                         "retry_at",
-                        "version"
+                        "version",
+                        "progress"
                       ],
                       "additionalProperties": false,
                       "description": "Installing the official providers and themes from their repository."
@@ -23471,6 +23494,28 @@
                           "nullable": true,
                           "description": "The official release read last.",
                           "type": "string"
+                        },
+                        "progress": {
+                          "nullable": true,
+                          "description": "While installing: items done of those to install.",
+                          "type": "object",
+                          "properties": {
+                            "done": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "total": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "done",
+                            "total"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -23478,7 +23523,8 @@
                         "error",
                         "checked_at",
                         "retry_at",
-                        "version"
+                        "version",
+                        "progress"
                       ],
                       "additionalProperties": false,
                       "description": "Installing the official providers and themes from their repository."

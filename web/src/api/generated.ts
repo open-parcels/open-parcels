@@ -345,6 +345,23 @@ export type GetApiV1Status200ConsumersItem = {
 export type GetApiV1Status200OfficialSetState =
   "off" | "checking" | "installing" | "ready" | "unreachable";
 /**
+ * While installing: items done of those to install.
+ * @nullable
+ */
+export type GetApiV1Status200OfficialSetProgress = {
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  done: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  total: number;
+} | null;
+
+/**
  * Installing the official providers and themes from their repository.
  */
 export type GetApiV1Status200OfficialSet = {
@@ -361,6 +378,11 @@ export type GetApiV1Status200OfficialSet = {
    * @nullable
    */
   version: string | null;
+  /**
+   * While installing: items done of those to install.
+   * @nullable
+   */
+  progress: GetApiV1Status200OfficialSetProgress;
 };
 
 export type GetApiV1Status200 = {
@@ -12029,6 +12051,23 @@ export type GetApiV1ProvidersInstalled200Registry = {
 export type GetApiV1ProvidersInstalled200OfficialSetState =
   "off" | "checking" | "installing" | "ready" | "unreachable";
 /**
+ * While installing: items done of those to install.
+ * @nullable
+ */
+export type GetApiV1ProvidersInstalled200OfficialSetProgress = {
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  done: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  total: number;
+} | null;
+
+/**
  * Installing the official providers and themes from their repository.
  */
 export type GetApiV1ProvidersInstalled200OfficialSet = {
@@ -12045,6 +12084,11 @@ export type GetApiV1ProvidersInstalled200OfficialSet = {
    * @nullable
    */
   version: string | null;
+  /**
+   * While installing: items done of those to install.
+   * @nullable
+   */
+  progress: GetApiV1ProvidersInstalled200OfficialSetProgress;
 };
 
 export type GetApiV1ProvidersInstalled200 = {

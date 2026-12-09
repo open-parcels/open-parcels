@@ -92,6 +92,7 @@ const STATUS = {
     checked_at: "2026-11-25T09:58:00.000Z",
     retry_at: "2026-11-25T10:02:00.000Z",
     version: null,
+    progress: null,
   },
 };
 

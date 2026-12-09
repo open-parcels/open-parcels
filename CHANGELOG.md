@@ -28,6 +28,8 @@
   at most hourly). The Providers page says "Installing the official providers and themes…" or
   that the repository could not be reached; the Status page shows it under Background work.
   `official_set` in `GET /api/v1/status` and `GET /api/v1/providers/installed` carries it.
+- **The official set installs five items at a time** instead of one after another, and the
+  Providers page and `official_set.progress` show how far it got ("12 of 180 done").
 - **An existing server keeps everything it installed** and keeps updating it from the releases.
   Its `installs/starter.json` becomes `installs/official-set.json` (same content: an uninstalled
   item never comes back); ids new in a later release are installed once by the update pass.

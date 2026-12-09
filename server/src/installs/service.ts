@@ -153,6 +153,7 @@ export class InstallService {
     checkedAt: null,
     retryAt: null,
     version: null,
+    progress: null,
   };
   /** The running pass over the official set, so two never overlap. */
   #officialSetRun: Promise<number> | null = null;
@@ -899,7 +900,11 @@ export class InstallService {
       manifest = await fetchPackage(this.deps.fetch, repo, tag.commit);
     } catch (error) {
       const message = (error as Error).message;
-      status("unreachable", { error: message, checkedAt: this.deps.clock.now().toISOString() });
+      status("unreachable", {
+        error: message,
+        checkedAt: this.deps.clock.now().toISOString(),
+        progress: null,
+      });
       this.deps.logger.warn({ error: message }, "Reading the official repository failed.");
       throw error;
     }
@@ -913,29 +918,38 @@ export class InstallService {
     const due = manifest.items.filter(
       (item) => !seeded.has(seedKey(item)) && item.kind !== "consumer",
     );
-    if (due.some((item) => !installed.has(seedKey(item)))) status("installing");
+    for (const item of due) if (installed.has(seedKey(item))) seeded.add(seedKey(item));
+    const missing = due.filter((item) => !installed.has(seedKey(item)));
+    const progress = { done: 0, total: missing.length };
+    if (missing.length > 0) status("installing", { progress: { ...progress } });
     const providersNow = new Set<string>();
-    let added = 0;
-    for (const item of due) {
-      const key = seedKey(item);
-      if (!installed.has(key)) {
-        if (!(await this.installSetItem(repo, tag, item))) continue;
-        if (item.kind === "provider") providersNow.add(item.id);
-        added += 1;
-      }
-      seeded.add(key);
-    }
+    const started = Date.now();
+    // A few items at a time: the release is ~180 items of a few files each, and one at a time
+    // took minutes on a slow link; more than this would not be polite to GitHub.
+    await eachLimited(missing, SET_CONCURRENCY, async (item) => {
+      const ok = await this.installSetItem(repo, tag, item);
+      progress.done += 1;
+      this.#officialSet = { ...this.#officialSet, progress: { ...progress } };
+      if (!ok) return;
+      if (item.kind === "provider") providersNow.add(item.id);
+      seeded.add(seedKey(item));
+    });
+    const added = missing.filter((item) => seeded.has(seedKey(item))).length;
     writeSeeded(dir, seeded);
     if (added > 0) {
       this.deps.themes.reload();
       if (providersNow.size > 0) await this.startOfficial(undefined, providersNow);
-      this.deps.logger.info({ added, version: tag.name }, "Installed the official set.");
+      this.deps.logger.info(
+        { added, of: missing.length, version: tag.name, ms: Date.now() - started },
+        "Installed the official set.",
+      );
     }
     status("ready", {
       error: null,
       checkedAt: this.deps.clock.now().toISOString(),
       retryAt: null,
       version: tag.name,
+      progress: null,
     });
     return added;
   }
@@ -958,6 +972,26 @@ export class InstallService {
       return false;
     }
   }
+}
+
+/** Items of the official set installed at once. */
+const SET_CONCURRENCY = 5;
+
+/** Runs `work` over `items`, at most `limit` at a time. */
+async function eachLimited<T>(
+  items: readonly T[],
+  limit: number,
+  work: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  const lane = async (): Promise<void> => {
+    while (next < items.length) {
+      const item = items[next] as T;
+      next += 1;
+      await work(item);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
 }
 
 function isOfficialProvider(record: Pick<InstalledRecord, "kind" | "repository">): boolean {

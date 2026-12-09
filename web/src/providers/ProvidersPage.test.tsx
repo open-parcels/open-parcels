@@ -82,6 +82,7 @@ const INSTALLED = {
     checked_at: "2026-11-18T12:00:00.000Z",
     retry_at: null,
     version: "v1.0.28",
+    progress: null,
   },
 };
 
@@ -149,6 +150,7 @@ describe("providers page", () => {
         state,
         error: state === "unreachable" ? "fetch failed" : null,
         retry_at: state === "unreachable" ? "2026-11-18T12:05:00.000Z" : null,
+        progress: state === "installing" ? { done: 12, total: 180 } : null,
       },
     });
     let state = "installing";
@@ -158,7 +160,8 @@ describe("providers page", () => {
     });
     const { unmount } = renderApp("/providers");
     expect(
-      (await screen.findAllByText("Installing the official providers and themes…")).length,
+      (await screen.findAllByText("Installing the official providers and themes… 12 of 180 done"))
+        .length,
     ).toBeGreaterThan(0);
     unmount();
     state = "unreachable";

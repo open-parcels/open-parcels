@@ -490,6 +490,7 @@
     "registryError": "Nie udało się odczytać rejestru: {error}",
     "remoteOff": "Instalowanie jest wyłączone na tym serwerze (OPENPARCELS_PROVIDERS_REMOTE).",
     "officialSetInstalling": "Instalowanie oficjalnych dostawców i motywów…",
+    "officialSetProgress": "{done} z {total} gotowe",
     "officialSetUnreachable": "Nie udało się połączyć z oficjalnym repozytorium ({error}). Dostawcy i motywy zostaną zainstalowani, gdy tylko odpowie; następna próba {retry}.",
     "communityOff": "Wyszukiwanie pozycji społeczności jest wyłączone na tym serwerze.",
     "communityChecked": "Wyniki z GitHuba, wyszukane {when}.",

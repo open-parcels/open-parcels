@@ -105,7 +105,12 @@ describe("the official set", () => {
     serveOfficialRelease(remote, "v1.0.0", OLD);
     const added = await installs.syncOfficialSet();
     expect(added).toBe(releaseManifest().items.filter((item) => item.kind !== "consumer").length);
-    expect(installs.officialSet).toMatchObject({ state: "ready", error: null, version: "v1.0.0" });
+    expect(installs.officialSet).toMatchObject({
+      state: "ready",
+      error: null,
+      version: "v1.0.0",
+      progress: null,
+    });
     expect(await installedThemes()).toEqual(themeIds());
     const dhl = (await installs.list()).find((record) => record.id === "carrier_dhl");
     expect(dhl).toMatchObject({

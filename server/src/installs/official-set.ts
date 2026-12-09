@@ -53,6 +53,8 @@ export interface OfficialSetStatus {
   readonly retryAt: string | null;
   /** The release read last, e.g. `v1.0.28`. */
   readonly version: string | null;
+  /** While installing: items done (installed or failed) of those to install. */
+  readonly progress: { readonly done: number; readonly total: number } | null;
 }
 
 /** The first retry after a failed read, doubled each time up to the cap. */
@@ -66,6 +68,7 @@ export interface OfficialSetView {
   readonly checked_at: string | null;
   readonly retry_at: string | null;
   readonly version: string | null;
+  readonly progress: { readonly done: number; readonly total: number } | null;
 }
 
 export function officialSetView(status: OfficialSetStatus): OfficialSetView {
@@ -75,5 +78,6 @@ export function officialSetView(status: OfficialSetStatus): OfficialSetView {
     checked_at: status.checkedAt,
     retry_at: status.retryAt,
     version: status.version,
+    progress: status.progress,
   };
 }

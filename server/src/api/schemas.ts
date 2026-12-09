@@ -15,6 +15,10 @@ export const officialSetSchema = z
     checked_at: z.string().nullable(),
     retry_at: z.string().nullable(),
     version: z.string().nullable().describe("The official release read last."),
+    progress: z
+      .object({ done: z.number().int(), total: z.number().int() })
+      .nullable()
+      .describe("While installing: items done of those to install."),
   })
   .describe("Installing the official providers and themes from their repository.");
 

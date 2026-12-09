@@ -490,6 +490,7 @@
     "registryError": "The registry could not be read: {error}",
     "remoteOff": "Installing is switched off on this server (OPENPARCELS_PROVIDERS_REMOTE).",
     "officialSetInstalling": "Installing the official providers and themes…",
+    "officialSetProgress": "{done} of {total} done",
     "officialSetUnreachable": "Couldn't reach the official repository ({error}). The providers and themes install as soon as it answers; next try {retry}.",
     "communityOff": "Community discovery is switched off on this server.",
     "communityChecked": "Results from GitHub, searched {when}.",

@@ -501,6 +501,7 @@ export interface Messages {
     readonly registryError: (values: { error: string }) => string;
     readonly remoteOff: string;
     readonly officialSetInstalling: string;
+    readonly officialSetProgress: (values: { done: string; total: string }) => string;
     readonly officialSetUnreachable: (values: { error: string; retry: string }) => string;
     readonly communityOff: string;
     readonly communityChecked: (values: { when: string }) => string;

@@ -490,6 +490,7 @@
     "registryError": "Die Registry war nicht lesbar: {error}",
     "remoteOff": "Installieren ist auf diesem Server ausgeschaltet (OPENPARCELS_PROVIDERS_REMOTE).",
     "officialSetInstalling": "Die offiziellen Anbieter und Themes werden installiert …",
+    "officialSetProgress": "{done} von {total} erledigt",
     "officialSetUnreachable": "Das offizielle Repository war nicht erreichbar ({error}). Die Anbieter und Themes werden installiert, sobald es antwortet; nächster Versuch {retry}.",
     "communityOff": "Die Community-Suche ist auf diesem Server ausgeschaltet.",
     "communityChecked": "Ergebnisse von GitHub, gesucht {when}.",

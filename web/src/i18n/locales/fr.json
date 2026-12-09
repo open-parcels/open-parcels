@@ -490,6 +490,7 @@
     "registryError": "Le registre n’a pas pu être lu : {error}",
     "remoteOff": "L’installation est désactivée sur ce serveur (OPENPARCELS_PROVIDERS_REMOTE).",
     "officialSetInstalling": "Installation des fournisseurs et thèmes officiels…",
+    "officialSetProgress": "{done} sur {total} terminés",
     "officialSetUnreachable": "Le dépôt officiel est injoignable ({error}). Les fournisseurs et thèmes s'installeront dès qu'il répondra ; prochain essai {retry}.",
     "communityOff": "La découverte de la communauté est désactivée sur ce serveur.",
     "communityChecked": "Résultats de GitHub, recherchés {when}.",

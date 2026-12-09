@@ -485,7 +485,14 @@ function OfficialSetNotice({
   readonly status: GetApiV1ProvidersInstalled200["official_set"];
 }): ReactNode {
   if (status.state === "checking" || status.state === "installing") {
-    return <p className="notice">{t.providers.officialSetInstalling}</p>;
+    return (
+      <p className="notice">
+        {t.providers.officialSetInstalling}
+        {status.progress === null
+          ? null
+          : ` ${t.providers.officialSetProgress({ done: String(status.progress.done), total: String(status.progress.total) })}`}
+      </p>
+    );
   }
   if (status.state !== "unreachable") return null;
   return (

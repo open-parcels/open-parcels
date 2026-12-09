@@ -490,6 +490,7 @@
     "registryError": "Het register kon niet worden gelezen: {error}",
     "remoteOff": "Installeren is uitgeschakeld op deze server (OPENPARCELS_PROVIDERS_REMOTE).",
     "officialSetInstalling": "De officiële providers en thema's worden geïnstalleerd…",
+    "officialSetProgress": "{done} van {total} klaar",
     "officialSetUnreachable": "De officiële repository was niet bereikbaar ({error}). De providers en thema's worden geïnstalleerd zodra die antwoordt; volgende poging {retry}.",
     "communityOff": "Communityontdekking is uitgeschakeld op deze server.",
     "communityChecked": "Resultaten van GitHub, doorzocht {when}.",
