@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { SignInRejectedError, TransientError, UnexpectedResponseError } from "../../src/provider/errors.js";
+import {
+  SignInRejectedError,
+  TransientError,
+  UnexpectedResponseError,
+} from "../../src/provider/errors.js";
 import { ProviderHttp } from "../../src/provider/http.js";
 import { readTables } from "../../src/provider/kit/html.js";
 import { mergeSnapshots } from "../../src/provider/kit/merge.js";
@@ -37,7 +41,11 @@ function answering(status: number, body: unknown): { http: ProviderHttp; sent: S
 
 const TOKEN_URL = new URL("https://auth.example-post.example/oauth/token");
 // Made-up credentials, assembled from parts.
-const GRANT = { grant_type: "client_credentials", client_id: "id", client_secret: ["made", "up"].join("-") };
+const GRANT = {
+  grant_type: "client_credentials",
+  client_id: "id",
+  client_secret: ["made", "up"].join("-"),
+};
 
 describe("oauthToken (OP-110)", () => {
   it("posts the grant as a form and reads the tokens", async () => {
@@ -100,7 +108,11 @@ describe("BoundSession (OP-110)", () => {
     const bound = new BoundSession(session, schema, "refresh-1");
     expect(bound.load()).toBeNull();
     await bound.save({ accessToken: "a", expiresAt: 5 });
-    expect(session.current()).toEqual({ base: bindingOf("refresh-1"), accessToken: "a", expiresAt: 5 });
+    expect(session.current()).toEqual({
+      base: bindingOf("refresh-1"),
+      accessToken: "a",
+      expiresAt: 5,
+    });
     expect(new BoundSession(session, schema, "refresh-1").load()).toEqual({
       accessToken: "a",
       expiresAt: 5,
@@ -137,7 +149,9 @@ describe("trackBatches (OP-111)", () => {
       (codes) => {
         batches.push(codes);
         return Promise.resolve(
-          new Map(codes.filter((code) => code !== "AB2").map((code) => [code, parcel(`X-${code}`)])),
+          new Map(
+            codes.filter((code) => code !== "AB2").map((code) => [code, parcel(`X-${code}`)]),
+          ),
         );
       },
     );
@@ -167,7 +181,12 @@ describe("trackBatches (OP-111)", () => {
 });
 
 describe("mergeSnapshots (OP-113)", () => {
-  const event = (at: string, rawStatus: string) => ({ at, status: null, rawStatus, location: null });
+  const event = (at: string, rawStatus: string) => ({
+    at,
+    status: null,
+    rawStatus,
+    location: null,
+  });
   const older = parcel("C1", {
     history: [event("2026-11-01T10:00:00.000Z", "Label")],
     weightKg: 2,
@@ -179,7 +198,10 @@ describe("mergeSnapshots (OP-113)", () => {
     status: "delivered",
     delivered: true,
     deliveredAt: "2026-11-04T10:00:00.000Z",
-    history: [event("2026-11-01T10:00:00.000Z", "Label"), event("2026-11-04T10:00:00.000Z", "Delivered")],
+    history: [
+      event("2026-11-01T10:00:00.000Z", "Label"),
+      event("2026-11-04T10:00:00.000Z", "Delivered"),
+    ],
     raw: { side: "b" },
   });
 
@@ -236,13 +258,13 @@ describe("readTables options (OP-112)", () => {
     const outer = read.tables[0];
     expect(outer?.heading).toBe("events");
     expect(outer?.details[0]?.attrs.get("class")).toBe("row");
-    expect(outer?.details[0]?.cells.map((cell) => [cell.header, cell.attrs.get("headers")])).toEqual(
-      [
-        [true, undefined],
-        [false, "h"],
-        [false, undefined],
-      ],
-    );
+    expect(
+      outer?.details[0]?.cells.map((cell) => [cell.header, cell.attrs.get("headers")]),
+    ).toEqual([
+      [true, undefined],
+      [false, "h"],
+      [false, undefined],
+    ]);
     expect(read.paragraphs).toEqual(["A note"]);
   });
 
