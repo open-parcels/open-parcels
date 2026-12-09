@@ -302,3 +302,65 @@ export function epoch(iso: string | null): number {
 export function newestFirst<T extends { readonly at: string }>(events: readonly T[]): T[] {
   return [...events].sort((a, b) => epoch(b.at) - epoch(a.at));
 }
+
+/** The order of a date's day, month and year fields. */
+export type DateOrder = "DMY" | "MDY" | "YMD";
+
+const DATE_FORMS: Readonly<Record<DateOrder, RegExp>> = {
+  DMY: /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/,
+  MDY: /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/,
+  YMD: /^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/,
+};
+const CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AP])\.?M\.?)?$/i;
+
+/** A whole date in the given field order (`18.11.2026`, `11/18/2026`, `2026-11-18`), or null. */
+export function readDate(
+  value: string | null | undefined,
+  order: DateOrder,
+): { year: number; month: number; day: number } | null {
+  const match = DATE_FORMS[order].exec(value?.trim() ?? "");
+  if (match === null) {
+    return null;
+  }
+  const [a, b, c] = [match[1], match[2], match[3]].map(Number) as [number, number, number];
+  if (order === "YMD") return { year: a, month: b, day: c };
+  return order === "DMY" ? { year: c, month: b, day: a } : { year: c, month: a, day: b };
+}
+
+/**
+ * A time of day, `14:30`, `14:30:05` or with a 12-hour clock `2:30 PM` (`12 AM` is midnight), or
+ * null. Hours past 23, or past 12 on a 12-hour clock, give null.
+ */
+export function readClock(
+  value: string | null | undefined,
+): { hour: number; minute: number; second: number } | null {
+  const match = CLOCK.exec(value?.trim() ?? "");
+  if (match === null) {
+    return null;
+  }
+  const hour = Number(match[1]);
+  const half = match[4]?.toUpperCase();
+  if (half !== undefined && (hour < 1 || hour > 12)) {
+    return null;
+  }
+  return {
+    hour: half === undefined ? hour : (hour % 12) + (half === "P" ? 12 : 0),
+    minute: Number(match[2]),
+    second: Number(match[3] ?? 0),
+  };
+}
+
+/**
+ * A date and a time of day sent as two fields, read as wall-clock time in `zone` (OP-114). Either part unreadable, or a time that does not
+ * exist there: null.
+ */
+export function localDateTime(
+  date: string | null | undefined,
+  time: string | null | undefined,
+  zone: string,
+  order: DateOrder,
+): string | null {
+  const day = readDate(date, order);
+  const clock = readClock(time);
+  return day === null || clock === null ? null : zonedIso({ ...day, ...clock }, zone);
+}

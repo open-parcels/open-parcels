@@ -11,9 +11,12 @@ export * from "./actions.js";
 export * from "./errors.js";
 export * from "./kit/html.js";
 export * from "./kit/json.js";
+export * from "./kit/merge.js";
+export * from "./kit/oauth.js";
 export * from "./kit/recheck.js";
 export * from "./kit/time.js";
 export * from "./kit/track.js";
+export * from "./kit/units.js";
 export * from "./rules.js";
 export * from "./snapshot.js";
 export type { Clock } from "../clock.js";
@@ -224,4 +227,4 @@ export function defineCarrier<Config, Secret>(
 ): CarrierProvider<Config, Secret> {
   return provider;
 }
-export { recipientPostcode } from "./postcode.js";
+export { postcodeSchema, recipientPostcode, type PostcodeOptions } from "./postcode.js";

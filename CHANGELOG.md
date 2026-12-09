@@ -2,6 +2,20 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: provider kit helpers (audit items OP-110 … OP-114)
+
+- **New in the provider API** (`docs/provider-kit.md`, "Kit helpers"): `oauthToken` (one OAuth
+  token request; only the carrier's refusal is a sign-in problem), `BoundSession` and `bindingOf`
+  (a stored session bound to the sign-in it came from), `trackBatches` (the batch variant of
+  `trackEach`), `mergeSnapshots` (one parcel as several back ends saw it), `readTables` options
+  (`nested`, `headings`, `paragraphs`; every table also gives `details` with cell and row
+  attributes), `readDate`, `readClock` and `localDateTime` (a date and a time of day as two
+  fields, 12-hour clocks too), `weightKg` and `postcodeSchema`.
+- **Migration 0051:** a connection whose settings still say `postcode` gets it as `postalCode`,
+  whatever its provider (0036 renamed Mondial Relay's only).
+- **Providers 1.0.30** use them (57 providers, behaviour unchanged; `docs/audit-rewrite-items.md`). Their bundles carry the new helpers themselves,
+  so they run on servers before this one too.
+
 ### Fixed: old Amazon orders no longer read as ordered or shipped
 
 - **Migration 0050:** order statuses from before the reported-status words take their meaning

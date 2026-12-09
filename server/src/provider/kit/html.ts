@@ -118,102 +118,171 @@ export function walkHtml(html: string, handler: HtmlHandler): void {
   }
 }
 
-/** One table on a page: its classes, id, the last `h3` before it, and its rows of cell text. */
+/** One cell: its text, whether it is a header cell (`th`), and its attributes. */
+export interface HtmlCell {
+  readonly text: string;
+  readonly header: boolean;
+  readonly attrs: ReadonlyMap<string, string>;
+}
+
+/** One row's cells and the row's own attributes. */
+export interface HtmlRow {
+  readonly attrs: ReadonlyMap<string, string>;
+  readonly cells: readonly HtmlCell[];
+}
+
+/**
+ * One table on a page: its classes, id, the last heading before it, its rows of cell text, and
+ * the same rows with attributes and header marks (`details`).
+ */
 export interface HtmlTable {
   readonly classes: ReadonlySet<string>;
   readonly id: string | null;
   readonly heading: string;
   readonly rows: string[][];
+  readonly details: HtmlRow[];
 }
 
 export interface HtmlTables {
   readonly tables: readonly HtmlTable[];
   /** All visible text, whitespace collapsed. */
   readonly text: string;
+  /** The text of every paragraph (`p`), with `paragraphs: true`; else empty. */
+  readonly paragraphs: readonly string[];
+}
+
+export interface ReadTablesOptions {
+  /**
+   * A table inside a table: `reject` (default) throws `UnexpectedResponseError`; `allow` reads it
+   * as a table of its own, listed after the one around it, which goes on after it closes.
+   */
+  readonly nested?: "reject" | "allow";
+  /** Tags whose text is the heading of the tables after them. Default `["h3"]`. */
+  readonly headings?: readonly string[];
+  /** Collect each paragraph's text in `paragraphs`. Default false. */
+  readonly paragraphs?: boolean;
+}
+
+interface OpenCell {
+  readonly header: boolean;
+  readonly attrs: ReadonlyMap<string, string>;
+  readonly parts: string[];
+}
+
+interface OpenTable {
+  readonly table: HtmlTable;
+  row: { readonly attrs: ReadonlyMap<string, string>; readonly cells: HtmlCell[] } | null;
+  cell: OpenCell | null;
 }
 
 /** Mutable state of the scan; kept in one object so each step stays small. */
 interface Scan {
   readonly carrier: string;
+  readonly options: ReadTablesOptions;
   heading: string;
   headingParts: string[] | null;
-  table: HtmlTable | null;
-  row: string[] | null;
-  cell: string[] | null;
+  /** The tables open around the current point, innermost last. */
+  readonly open: OpenTable[];
+  paragraph: string[] | null;
   readonly tables: HtmlTable[];
   readonly text: string[];
+  readonly paragraphs: string[];
 }
 
-function closeCell(scan: Scan): void {
-  if (scan.cell !== null && scan.row !== null) {
-    scan.row.push(cleanText(scan.cell.join("")));
+function closeCell(open: OpenTable): void {
+  if (open.cell !== null && open.row !== null) {
+    const { header, attrs, parts } = open.cell;
+    open.row.cells.push({ text: cleanText(parts.join("")), header, attrs });
   }
-  scan.cell = null;
+  open.cell = null;
 }
 
-function closeRow(scan: Scan): void {
-  closeCell(scan);
-  if (scan.row !== null && scan.table !== null) {
-    scan.table.rows.push(scan.row);
+function closeRow(open: OpenTable | undefined): void {
+  if (open === undefined) {
+    return;
   }
-  scan.row = null;
+  closeCell(open);
+  if (open.row !== null) {
+    open.table.rows.push(open.row.cells.map((cell) => cell.text));
+    open.table.details.push(open.row);
+  }
+  open.row = null;
 }
 
 function addText(scan: Scan, value: string): void {
   scan.text.push(value);
-  scan.cell?.push(value);
+  scan.open.at(-1)?.cell?.parts.push(value);
   scan.headingParts?.push(value);
+  scan.paragraph?.push(value);
+}
+
+function openTable(scan: Scan, attrs: Map<string, string>): void {
+  if (scan.open.length > 0 && scan.options.nested !== "allow") {
+    throw new UnexpectedResponseError(`${scan.carrier} page has a nested table.`);
+  }
+  const classes = new Set((attrs.get("class") ?? "").split(/\s+/));
+  const table: HtmlTable = { classes, id: attrs.get("id") ?? null, heading: scan.heading, rows: [], details: [] };
+  scan.tables.push(table);
+  scan.open.push({ table, row: null, cell: null });
 }
 
 function openTag(scan: Scan, tag: string, attrs: Map<string, string>): void {
+  const current = scan.open.at(-1);
   if (tag === "table") {
-    if (scan.table !== null) {
-      throw new UnexpectedResponseError(`${scan.carrier} page has a nested table.`);
-    }
-    const classes = new Set((attrs.get("class") ?? "").split(/\s+/));
-    scan.table = { classes, id: attrs.get("id") ?? null, heading: scan.heading, rows: [] };
-    scan.tables.push(scan.table);
-  } else if (tag === "tr" && scan.table !== null) {
-    closeRow(scan);
-    scan.row = [];
-  } else if ((tag === "td" || tag === "th") && scan.row !== null) {
-    closeCell(scan);
-    scan.cell = [];
-  } else if (tag === "h3") {
+    openTable(scan, attrs);
+  } else if (tag === "tr" && current !== undefined) {
+    closeRow(current);
+    current.row = { attrs, cells: [] };
+  } else if ((tag === "td" || tag === "th") && current !== undefined && current.row !== null) {
+    closeCell(current);
+    current.cell = { header: tag === "th", attrs, parts: [] };
+  } else if ((scan.options.headings ?? ["h3"]).includes(tag)) {
     scan.headingParts = [];
+  } else if (tag === "p" && scan.options.paragraphs === true) {
+    scan.paragraph = [];
   } else if (tag === "br") {
     addText(scan, " ");
   }
 }
 
 function closeTag(scan: Scan, tag: string): void {
-  if (tag === "td" || tag === "th") {
-    closeCell(scan);
+  const current = scan.open.at(-1);
+  if ((tag === "td" || tag === "th") && current !== undefined) {
+    closeCell(current);
   } else if (tag === "tr") {
-    closeRow(scan);
-  } else if (tag === "table" && scan.table !== null) {
-    closeRow(scan);
-    scan.table = null;
-  } else if (tag === "h3" && scan.headingParts !== null) {
+    closeRow(current);
+  } else if (tag === "table" && current !== undefined) {
+    closeRow(current);
+    scan.open.pop();
+  } else if (scan.headingParts !== null && (scan.options.headings ?? ["h3"]).includes(tag)) {
     scan.heading = cleanText(scan.headingParts.join("")).toLowerCase();
     scan.headingParts = null;
+  } else if (tag === "p" && scan.paragraph !== null) {
+    scan.paragraphs.push(cleanText(scan.paragraph.join("")));
+    scan.paragraph = null;
   }
 }
 
 /**
- * Collects every table (rows of cell text) and the visible text of a page. Scripts, styles and
- * comments are skipped. A nested table is an unexpected response naming `carrier`.
+ * Collects every table (rows of cell text, and the same rows with attributes) and the visible
+ * text of a page. Scripts, styles and comments are skipped. A nested table is an unexpected
+ * response naming `carrier`, unless `options.nested` allows it (OP-112).
  */
-export function readTables(html: string, carrier: string): HtmlTables {
+export function readTables(
+  html: string,
+  carrier: string,
+  options: ReadTablesOptions = {},
+): HtmlTables {
   const scan: Scan = {
     carrier,
+    options,
     heading: "",
     headingParts: null,
-    table: null,
-    row: null,
-    cell: null,
+    open: [],
+    paragraph: null,
     tables: [],
     text: [],
+    paragraphs: [],
   };
   walkHtml(html, {
     start: (tag, attrs) => {
@@ -226,6 +295,8 @@ export function readTables(html: string, carrier: string): HtmlTables {
       addText(scan, data);
     },
   });
-  closeRow(scan);
-  return { tables: scan.tables, text: cleanText(scan.text.join(" ")) };
+  for (const open of scan.open) {
+    closeRow(open);
+  }
+  return { tables: scan.tables, text: cleanText(scan.text.join(" ")), paragraphs: scan.paragraphs };
 }

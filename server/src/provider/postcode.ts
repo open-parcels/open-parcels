@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 import type { HomePostcode } from "./api.js";
 import { InvalidConfigError } from "./errors.js";
 
@@ -31,4 +31,37 @@ export function recipientPostcode(
     );
   }
   return parsed.data;
+}
+
+export interface PostcodeOptions {
+  /** What a cleaned postcode must look like. Default: 3 to 10 letters, digits, spaces or dashes. */
+  readonly pattern?: RegExp;
+  /**
+   * How the value is cleaned before it is checked: `trim` (default), `none`, `upper` (trimmed,
+   * upper case), `compact` (no spaces, upper case) or `spaced` (one space between parts, upper
+   * case).
+   */
+  readonly clean?: "trim" | "none" | "upper" | "compact" | "spaced";
+}
+
+const GENERIC_POSTCODE = /^[A-Z0-9 -]{3,10}$/i;
+
+/** Cleaners that change the value's shape; `trim` and `none` keep the pattern in the form's schema. */
+const CLEANERS: Readonly<Record<"upper" | "compact" | "spaced", (value: string) => string>> = {
+  upper: (value) => value.trim().toUpperCase(),
+  compact: (value) => value.replace(/\s+/g, "").toUpperCase(),
+  spaced: (value) => value.trim().toUpperCase().replace(/\s+/g, " "),
+};
+
+/**
+ * The schema of a postcode setting (OP-114): cleaned, then checked. Use it for the connection's
+ * `postalCode` field and pass it to `recipientPostcode`, so Home's postcode goes through the
+ * same check. The field is always called `postalCode` (OP-115; migration 0051 renamed the rest).
+ */
+export function postcodeSchema(options: PostcodeOptions = {}): z.ZodType<string, string> {
+  const pattern = options.pattern ?? GENERIC_POSTCODE;
+  const clean = options.clean ?? "trim";
+  if (clean === "none") return z.string().regex(pattern);
+  if (clean === "trim") return z.string().trim().regex(pattern);
+  return z.string().transform(CLEANERS[clean]).pipe(z.string().regex(pattern));
 }

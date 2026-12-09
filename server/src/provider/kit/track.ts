@@ -102,6 +102,51 @@ export async function trackEach(
 }
 
 /**
+ * Looks codes up `size` at a time, for carriers that answer several codes in one request
+ * (OP-111). The batches go out one after the other, so the host limiter paces them and the first
+ * error stops the run. `lookUp` gets the codes as sent and returns the answers it found, keyed by
+ * the code as sent; a code it leaves out (or maps to null) was not found. Each answer is filed
+ * under the code as tracked, as with `trackEach`.
+ *
+ * Passing just a pattern checks and sends codes exactly as given; a code listed twice is asked
+ * for once either way, since one batch cannot carry it twice.
+ */
+export async function trackBatches(
+  trackingNumbers: readonly string[],
+  options: RegExp | TrackOptions,
+  size: number,
+  lookUp: (codes: readonly string[]) => Promise<ReadonlyMap<string, ParcelSnapshot | null>>,
+): Promise<FetchResult> {
+  if (!Number.isInteger(size) || size < 1) {
+    throw new RangeError("trackBatches needs a batch size of at least 1.");
+  }
+  const settings: TrackOptions =
+    options instanceof RegExp ? { plausible: options, normalize: asGiven } : options;
+  const normalize = settings.normalize ?? defaultNormalize;
+  /** Code as sent → code as tracked (the first spelling listed). */
+  const tracked = new Map<string, string>();
+  for (const trackingNumber of trackingNumbers) {
+    const code = normalize(trackingNumber);
+    if (!tracked.has(code) && settings.plausible.test(code)) {
+      tracked.set(code, trackingNumber);
+    }
+  }
+  const codes = [...tracked.keys()];
+  const snapshots: ParcelSnapshot[] = [];
+  for (let start = 0; start < codes.length; start += size) {
+    const batch = codes.slice(start, start + size);
+    const found = await lookUp(batch);
+    for (const code of batch) {
+      const snapshot = found.get(code) ?? null;
+      if (snapshot !== null) {
+        snapshots.push(asTracked(snapshot, tracked.get(code) ?? code));
+      }
+    }
+  }
+  return { snapshots, complete: false };
+}
+
+/**
  * Sends one request and returns the parsed JSON of a 200 answer. Statuses in `notFound` give
  * null; every other status is a transient failure (rate limits are raised by the HTTP layer).
  */

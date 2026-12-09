@@ -62,7 +62,11 @@ it("moves everything of dhl and deutsche_post to dhl_deutsche_post (0049)", asyn
       db,
     );
 
-    expect(await migrateToLatest(db)).toEqual(["0049-dhl-deutsche-post", "0050-old-order-status"]);
+    expect(await migrateToLatest(db)).toEqual([
+      "0049-dhl-deutsche-post",
+      "0050-old-order-status",
+      "0051-config-postal-code",
+    ]);
 
     const connections = await sql<{
       id: string;
@@ -172,7 +176,11 @@ it("merges parcels of the old ids that share a tracking number into the first on
       values ('o-1', 'amazon', 'TEST-1', ${AT}, ${AT})`.execute(db);
     await sql`insert into order_parcels (order_id, parcel_id) values ('o-1', 'p-new')`.execute(db);
 
-    expect(await migrateToLatest(db)).toEqual(["0049-dhl-deutsche-post", "0050-old-order-status"]);
+    expect(await migrateToLatest(db)).toEqual([
+      "0049-dhl-deutsche-post",
+      "0050-old-order-status",
+      "0051-config-postal-code",
+    ]);
 
     const parcels = await sql`select id, carrier, label from parcels`.execute(db);
     expect(parcels.rows).toEqual([{ id: "p-old", carrier: "dhl_deutsche_post", label: "Letter" }]);

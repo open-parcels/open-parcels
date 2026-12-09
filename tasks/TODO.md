@@ -225,8 +225,8 @@ image are shipped (see `DONE.md`). Left:
   - OP-093: record one real answer per carrier (BRT history with `eventDateAndTimeZoneId`, GOFO's
     European routes, CTT, CTT Express, GLS DE/NA, Better Trucks, Poste Italiane, Pošta Slovenije,
     Posten Bring, Nova Post), decide the zone and write the evidence into the comment
-  - OP-099, OP-116: status literals and tracking-link templates into `open-parcels-rules`
-  - OP-110, OP-111, OP-112, OP-113, OP-114: kit `oauthToken`/`BoundSession`,
+  - [x] OP-099, OP-116: status literals and tracking-link templates into `open-parcels-rules`
+  - [x] OP-110, OP-111, OP-112, OP-113, OP-114 (branch `feat/kit-helpers`, providers 1.0.30): kit `oauthToken`/`BoundSession`,
     `trackEach`/`trackBatches` everywhere, `readTables` options, `readObject`/`mergeSnapshots`,
     time and unit helpers, `postcodeSchema` (with a config migration `postcode` → `postalCode`);
     best done while moving the providers into the official providers repository
