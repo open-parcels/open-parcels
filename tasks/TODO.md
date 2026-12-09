@@ -30,20 +30,20 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 
 ## 0b. Orders pages (owner 2026-12-09)
 
-- [ ] Order details page: three switchable layouts (a segmented control like the list filters):
+- [x] Order details page: three switchable layouts (later reduced to one by the owner, `b1832ff`) (a segmented control like the list filters):
       A compact header + two columns (items/parcels left, facts box right), B compact header + one
       column with one facts line, C like the parcel page (header card + detail cards). Default A.
       One title instead of two, the item title once, "Open at <shop>" link to the shop's own order
       page in the header
-- [ ] Orders overview: switchable table (default) or today's cards. Table = mockup 3: item titles
+- [x] Orders overview: switchable table (default) or today's cards. Table = mockup 3: item titles
       first (order number as second line), status, parcels, total, return deadline, placed, a
       "↗ open at the shop" link per row; sortable like the parcels table
-- [ ] The chosen layouts are remembered per browser
-- [ ] Shop link (owner 2026-12-09): providers report an optional order URL, stored as `orders.url`
+- [x] The chosen layouts are remembered per browser
+- [x] Shop link (owner 2026-12-09): providers report an optional order URL, stored as `orders.url`
       and returned by the API; Amazon fills it from its storefront; a migration backfills existing
       Amazon orders from their connection's storefront
-- [ ] Orders get server-side search like the parcels table (order number, item titles, label)
-- [ ] Bug: an unlabelled parcel shows its tracking number twice in an order's parcel list
+- [x] Orders get server-side search like the parcels table (order number, item titles, label)
+- [x] Bug: an unlabelled parcel shows its tracking number twice in an order's parcel list
 - [ ] Old orders (11–13 months) still "Versandt"/"Bestellt" after the history import: find out why
       and fix
 
