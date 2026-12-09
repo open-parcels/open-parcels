@@ -54,6 +54,11 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       layouts via a custom theme); the overview's Table/Cards switch shows icons; the cards view
       gets the search box and the ↗ shop link (`feat/order-one-layout`)
 
+- [ ] Orders cosmetics from the second browser check (2026-12-09): order card headed "Amazon
+      <number>" while its table row shows the product; item thumbnail an empty square until it
+      loads; search panel 25 px wider in cards view with no gap above the cards; cards stretch to
+      the tallest in their row; "All orders" back link drops the list's filter
+
 ## 0c. DHL & Deutsche Post as one provider (owner 2026-12-09)
 
 - [ ] Merge the `dhl` provider and the (unreleased) `deutsche_post` provider into ONE provider
