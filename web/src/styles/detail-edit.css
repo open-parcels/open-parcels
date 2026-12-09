@@ -12,6 +12,19 @@
   flex-wrap: wrap;
 }
 
+/* A page title and its pencil: the title wraps, the pencil stays beside its last line. */
+.inline-title-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.inline-title-row h1 {
+  min-width: 0;
+}
+
 .icon-button.pencil {
   width: 26px;
   height: 26px;

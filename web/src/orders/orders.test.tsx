@@ -105,10 +105,11 @@ describe("orders page", () => {
     const user = userEvent.setup();
     renderApp("/orders");
     // Shop keys and carrier ids are shown by their provider's display name.
-    const card = await screen.findByRole("region", { name: "Demo shop" });
+    // Named like its table row: the first item, then how many more.
+    const card = await screen.findByRole("region", { name: /^Desk lamp/ });
     expect(within(card).getByText(/Demo courier · DEMO0000000002/)).toBeInTheDocument();
     expect(within(card).getByText("Partly delivered")).toBeInTheDocument();
-    expect(within(card).getByText("DEMO-1001")).toBeInTheDocument();
+    expect(within(card).getByText("Demo shop · DEMO-1001")).toBeInTheDocument();
     expect(within(card).getByText("Lamp parcel")).toBeInTheDocument();
     expect(within(card).getByText("Sorting centre")).toBeInTheDocument();
     // The order's picture, drawn by the server from its items' pictures, goes through the web
@@ -138,6 +139,7 @@ describe("orders page", () => {
         order({
           id: `00000000-0000-4000-8000-${String(offset + n).padStart(12, "0")}`,
           shop: `shop_${String(offset + n)}`,
+          display_name: `shop_${String(offset + n)} DEMO-1001`,
           parcels: [],
           items: [],
         }),
@@ -152,10 +154,11 @@ describe("orders page", () => {
     });
     const user = userEvent.setup();
     renderApp("/orders");
-    expect(await screen.findByText("200+")).toBeInTheDocument();
+    // The page's count and the toolbar's, as in the table.
+    expect(await screen.findAllByText("200+")).toHaveLength(2);
     await user.click(screen.getByRole("button", { name: "Show more" }));
-    expect(await screen.findByRole("region", { name: "shop_202" })).toBeInTheDocument();
-    expect(screen.getByText("203")).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "shop_202 DEMO-1001" })).toBeInTheDocument();
+    expect(screen.getAllByText("203")).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
     expect(
       calls.filter((call) => call.path === "/api/v1/orders").map((c) => c.query.get("offset")),

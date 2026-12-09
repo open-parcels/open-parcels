@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Order } from "../api/types";
@@ -85,6 +85,7 @@ function serve(current: Order) {
 
 afterEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe("an order's page", () => {
@@ -107,8 +108,11 @@ describe("an order's page", () => {
     await screen.findByRole("heading", { name: "Demo shop DEMO-2002", level: 1 });
     // Before: the shop and number stood above a title that said the same.
     expect(screen.getAllByText(/DEMO-2002/)).toHaveLength(1);
-    // The item, and the parcel named after it: never "In Travel kettle" under the item.
-    expect(screen.getAllByText("Travel kettle")).toHaveLength(2);
+    // The item once: the parcel named after it goes by its tracking number, never "In Travel kettle".
+    expect(screen.getAllByText("Travel kettle")).toHaveLength(1);
+    const parcel = document.querySelector<HTMLElement>(".parcel-card");
+    if (parcel === null) throw new Error("no parcel card");
+    expect(within(parcel).getByText("DEMO0000000011")).toHaveClass("parcel-card-title");
     expect(screen.queryByText(/^In /)).not.toBeInTheDocument();
     // Archive and Delete sit in the header.
     const header = document.querySelector<HTMLElement>(".order-head-compact");
@@ -190,15 +194,7 @@ describe("the orders table", () => {
     const headers = within(table)
       .getAllByRole("columnheader")
       .map((cell) => cell.textContent);
-    expect(headers).toEqual([
-      "Order",
-      "Status",
-      "Parcels",
-      "Total",
-      "Return by",
-      "Placed",
-      "Shop page",
-    ]);
+    expect(headers).toEqual(["Order", "Status", "Parcels", "Total", "Return by", "Placed"]);
     const [, row] = within(table).getAllByRole("row");
     if (row === undefined) throw new Error("no order row");
     const [name, status, parcels, total, deadline] = within(row).getAllByRole("cell");
@@ -212,10 +208,13 @@ describe("the orders table", () => {
     expect(parcels).toHaveTextContent("1/1");
     expect(total).toHaveTextContent("€8.10");
     expect(deadline).toHaveTextContent("Fri, Jan 15, 2027");
-    expect(within(row).getByRole("link", { name: "Open at Demo shop" })).toHaveAttribute(
+    // The shop link sits in the name cell, so a phone's scrolling table never hides it.
+    if (name === undefined) throw new Error("no name cell");
+    expect(within(name).getByRole("link", { name: "Open at Demo shop" })).toHaveAttribute(
       "href",
       SHOP_PAGE,
     );
+    expect(deadline?.querySelector(".cell-date")).not.toBeNull();
     expect(screen.getByLabelText("Table")).toBeChecked();
     // Icons only: each name is the tooltip and the radio's accessible name.
     const displays = screen.getByRole("group", { name: "View as" });
@@ -267,7 +266,7 @@ describe("the orders table", () => {
       expect(searches()).toContain("kettle");
     });
     await user.click(screen.getByLabelText("Cards"));
-    await screen.findByRole("region", { name: "Demo shop" });
+    await screen.findByRole("region", { name: /^Travel kettle/ });
     expect(screen.getByRole("searchbox", { name: "Search orders" })).toHaveValue("kettle");
     expect(searches().filter((q) => q !== "kettle" && q !== null)).toEqual([]);
 
@@ -284,7 +283,7 @@ describe("the orders table", () => {
     renderApp("/orders");
     await screen.findByRole("table", { name: "Orders" });
     await user.click(screen.getByLabelText("Cards"));
-    const card = await screen.findByRole("region", { name: "Demo shop" });
+    const card = await screen.findByRole("region", { name: /^Travel kettle/ });
     const link = within(card).getByRole("link", { name: "Open at Demo shop" });
     expect(link).toHaveAttribute("href", SHOP_PAGE);
     expect(link).toHaveAttribute("target", "_blank");
@@ -297,7 +296,7 @@ describe("the orders table", () => {
     renderApp("/orders");
     await screen.findByRole("table", { name: "Orders" });
     await user.click(screen.getByLabelText("Cards"));
-    const card = await screen.findByRole("region", { name: "Demo shop" });
+    const card = await screen.findByRole("region", { name: /^Travel kettle/ });
     expect(within(card).queryByRole("link", { name: /Open at/ })).not.toBeInTheDocument();
   });
 
@@ -307,13 +306,13 @@ describe("the orders table", () => {
     const first = renderApp("/orders");
     await screen.findByRole("table", { name: "Orders" });
     await user.click(screen.getByLabelText("Cards"));
-    expect(await screen.findByRole("region", { name: "Demo shop" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: /^Travel kettle/ })).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(localStorage.getItem(ORDER_DISPLAY_KEY)).toBe("cards");
     first.unmount();
 
     renderApp("/orders");
-    expect(await screen.findByRole("region", { name: "Demo shop" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: /^Travel kettle/ })).toBeInTheDocument();
     expect(screen.getByLabelText("Cards")).toBeChecked();
   });
 
@@ -338,8 +337,67 @@ describe("the orders table", () => {
     renderApp("/orders");
     await screen.findByRole("table", { name: "Orders" });
     await user.click(screen.getByLabelText("Cards"));
-    expect(await screen.findByRole("region", { name: "Demo shop" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: /^Travel kettle/ })).toBeInTheDocument();
     expect(read).toHaveBeenCalledWith(ORDER_DISPLAY_KEY);
     expect(write).toHaveBeenCalledWith(ORDER_DISPLAY_KEY, "cards");
+  });
+
+  it("heads a card like its table row, under the table's own toolbar", async () => {
+    serve(order({ items: [KETTLE, { ...KETTLE, title: "Spare lid", parcel_id: null }] }));
+    const user = userEvent.setup();
+    renderApp("/orders");
+    await screen.findByRole("table", { name: "Orders" });
+    await user.click(screen.getByLabelText("Cards"));
+    const card = await screen.findByRole("region", { name: /^Travel kettle/ });
+    expect(card).toHaveTextContent("Travel kettle +1");
+    expect(card).toHaveTextContent("Demo shop · DEMO-2002");
+    // Same toolbar as the table: search and count in one panel inside .data-table.
+    const toolbar = document.querySelector(".data-table > .table-toolbar");
+    expect(toolbar?.querySelector(".count")).toHaveTextContent("1");
+    expect(within(toolbar as HTMLElement).getByRole("searchbox")).toBeInTheDocument();
+  });
+});
+
+describe("a parcel card beside the items", () => {
+  it("goes by its tracking number when it is named after an item, also shortened", async () => {
+    serve(order({ parcels: [orderParcel({ display_name: "Travel ket..." })] }));
+    renderApp(`/orders/${ORDER_ID}`);
+    await screen.findByRole("heading", { name: "Demo shop DEMO-2002", level: 1 });
+    expect(screen.getByText("DEMO0000000011")).toHaveClass("parcel-card-title");
+    expect(screen.queryByText("Travel ket...")).not.toBeInTheDocument();
+  });
+
+  it("keeps its own name", async () => {
+    serve(order({ parcels: [orderParcel({ display_name: "Gift for Sam" })] }));
+    renderApp(`/orders/${ORDER_ID}`);
+    expect(await screen.findByText("Gift for Sam")).toHaveClass("parcel-card-title");
+  });
+});
+
+describe("an item's picture", () => {
+  it("shows a placeholder until it loads", async () => {
+    serve(order({ items: [{ ...KETTLE, image_url: "api/v1/images/kettle.jpg" }] }));
+    renderApp(`/orders/${ORDER_ID}`);
+    await screen.findByRole("heading", { name: "Demo shop DEMO-2002", level: 1 });
+    const picture = document.querySelector<HTMLImageElement>(".items img");
+    if (picture === null) throw new Error("no item picture");
+    expect(picture).toHaveClass("picture-loading");
+    fireEvent.load(picture);
+    expect(picture).not.toHaveClass("picture-loading");
+  });
+});
+
+describe("the back link", () => {
+  it("returns to the list with its view, sort and search", async () => {
+    serve(order());
+    const user = userEvent.setup();
+    renderApp("/orders?view=all&q=kettle");
+    await screen.findByRole("table", { name: "Orders" });
+    await user.click(screen.getByRole("link", { name: /Travel kettle/ }));
+    const back = await screen.findByRole("link", { name: "All orders" });
+    expect(back).toHaveAttribute("href", "/orders?view=all&q=kettle");
+    await user.click(back);
+    expect(await screen.findByRole("searchbox", { name: "Search orders" })).toHaveValue("kettle");
+    expect(screen.getByLabelText("All")).toBeChecked();
   });
 });

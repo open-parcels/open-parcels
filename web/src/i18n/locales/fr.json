@@ -1004,8 +1004,7 @@
       "parcels": "Colis",
       "total": "Total",
       "returnUntil": "Retour avant le",
-      "placed": "Passée",
-      "shopPage": "Page de la boutique"
+      "placed": "Passée"
     },
     "moreItems": "+{count, number}",
     "archiveFact": "Archive"

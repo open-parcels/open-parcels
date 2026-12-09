@@ -120,15 +120,18 @@ export function InlineTitle(props: InlineTitleProps): ReactNode {
   }
   return (
     <div className="inline-edit">
-      <h1 id={props.titleId}>{props.shown}</h1>
-      {canEdit ? (
-        <PencilButton
-          label={t.common.rename}
-          onClick={() => {
-            setDraft(props.label ?? "");
-          }}
-        />
-      ) : null}
+      {/* The pencil stays beside the title's last line instead of dropping to its own. */}
+      <span className="inline-title-row">
+        <h1 id={props.titleId}>{props.shown}</h1>
+        {canEdit ? (
+          <PencilButton
+            label={t.common.rename}
+            onClick={() => {
+              setDraft(props.label ?? "");
+            }}
+          />
+        ) : null}
+      </span>
       <ErrorNotice error={props.error} />
     </div>
   );

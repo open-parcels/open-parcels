@@ -75,7 +75,28 @@
   padding-right: 0;
 }
 
-/* Amounts line up by their digits. */
+/* An order number breaks at its dashes, never inside a run of digits. */
+.order-head-compact h1 {
+  overflow-wrap: break-word;
+}
+
+/* The table's name cell: the order and its shop link (↗) beside it, never scrolled off a phone. */
+.order-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The name takes the cell, so every row's ↗ lines up at its end. */
+.order-cell .row-link {
+  flex: 1;
+}
+
+/* Amounts line up by their digits; a date stays on one line. */
+.cell-date {
+  white-space: nowrap;
+}
+
 .cell-number {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

@@ -1004,8 +1004,7 @@
       "parcels": "Paquetes",
       "total": "Total",
       "returnUntil": "Devolver antes de",
-      "placed": "Realizado",
-      "shopPage": "Página de la tienda"
+      "placed": "Realizado"
     },
     "moreItems": "+{count, number}",
     "archiveFact": "Archivo"

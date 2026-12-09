@@ -1004,8 +1004,7 @@
       "parcels": "Paczki",
       "total": "Suma",
       "returnUntil": "Zwrot do",
-      "placed": "Złożono",
-      "shopPage": "Strona sklepu"
+      "placed": "Złożono"
     },
     "moreItems": "+{count, number}",
     "archiveFact": "Archiwum"

@@ -1004,8 +1004,7 @@
       "parcels": "Pacchi",
       "total": "Totale",
       "returnUntil": "Reso entro",
-      "placed": "Effettuato",
-      "shopPage": "Pagina del negozio"
+      "placed": "Effettuato"
     },
     "moreItems": "+{count, number}",
     "archiveFact": "Archivio"

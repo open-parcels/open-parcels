@@ -3,7 +3,7 @@
  * only layout; a custom theme can rearrange it.
  */
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { keys, useDeleteOrder, useOrder, useUpdateOrder } from "../api/queries";
@@ -17,6 +17,7 @@ import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
 import { timeMark } from "../lib/time-mark";
 import { InlineTitle } from "../parcels/InlineEdit";
+import { useOrdersListLink } from "./list-return";
 import { OrderBadges, OrderShopLink } from "./parts";
 import { OrderFacts, OrderItems, OrderParcelsSection, OrderReturns } from "./sections";
 
@@ -111,12 +112,13 @@ function Header({ order }: { readonly order: Order }): ReactNode {
 export function OrderDetailPage({ orderId }: { readonly orderId: string }): ReactNode {
   const query = useOrder(orderId);
   const order = query.data;
+  const back = useOrdersListLink();
   return (
     <section aria-labelledby="order-title" className="stack">
       <div className="detail-bar">
-        <Link to="/orders" className="back-link">
+        <a href={back.href} onClick={back.onClick} className="back-link">
           <ArrowLeft size={20} aria-hidden="true" /> {t.orders.allOrders}
-        </Link>
+        </a>
       </div>
       <ErrorNotice error={query.error} />
       {order === undefined ? (

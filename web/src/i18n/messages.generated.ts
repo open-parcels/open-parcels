@@ -1033,7 +1033,6 @@ export interface Messages {
       readonly total: string;
       readonly returnUntil: string;
       readonly placed: string;
-      readonly shopPage: string;
     };
     readonly moreItems: (values: { count: number }) => string;
     readonly archiveFact: string;

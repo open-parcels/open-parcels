@@ -12,6 +12,23 @@ function hasPictures(items: readonly PicturedItem[]): boolean {
 }
 
 /**
+ * Whether the picture at `src` has loaded: until then it carries `picture-loading`, a neutral
+ * placeholder instead of an empty square. A new `src` starts over.
+ */
+export function usePictureLoad(src: string): {
+  readonly loadingClass: string;
+  readonly onLoad: () => void;
+} {
+  const [loaded, setLoaded] = useState<string | null>(null);
+  return {
+    loadingClass: loaded === src ? "" : "picture-loading",
+    onLoad: () => {
+      setLoaded(src);
+    },
+  };
+}
+
+/**
  * The server's picture made from item pictures (`/api/v1/{parcels,orders}/:id/picture`: one alone,
  * two side by side, three as two on top and one across the bottom, …); `fallback` while there is
  * none or it does not load.
@@ -22,13 +39,15 @@ function Picture(props: {
   readonly fallback: ReactNode;
 }): ReactNode {
   const [failed, setFailed] = useState<string | null>(null);
+  const load = usePictureLoad(props.path ?? "");
   if (props.path === null || failed === props.path) return props.fallback;
   const path = props.path;
   // Decoration: the name is always written out next to it.
   return (
     <img
-      className="entity-picture"
+      className={`entity-picture ${load.loadingClass}`.trim()}
       src={apiUrl(path)}
+      onLoad={load.onLoad}
       alt=""
       width={props.size}
       height={props.size}

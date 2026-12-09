@@ -1004,8 +1004,7 @@
       "parcels": "Pakketten",
       "total": "Totaal",
       "returnUntil": "Retour tot",
-      "placed": "Geplaatst",
-      "shopPage": "Winkelpagina"
+      "placed": "Geplaatst"
     },
     "moreItems": "+{count, number}",
     "archiveFact": "Archief"

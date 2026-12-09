@@ -47,17 +47,18 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [ ] Old orders (11–13 months) still "Versandt"/"Bestellt" after the history import: find out why
       and fix
 
-- [ ] Orders follow-ups from the browser check (2026-12-09, live in `04c113c`):
+- [x] Orders follow-ups from the browser check (2026-12-09, live in `04c113c`):
       parcel card repeats the item title; phone: order number breaks mid-number and the rename
       pencil drops to its own line; ↗ off-screen in the phone table; "Return by" date wraps on
       desktop. Decided (owner 2026-12-09): the order page keeps only the two-column layout (other
       layouts via a custom theme); the overview's Table/Cards switch shows icons; the cards view
       gets the search box and the ↗ shop link (`feat/order-one-layout`)
 
-- [ ] Orders cosmetics from the second browser check (2026-12-09): order card headed "Amazon
+- [x] Orders cosmetics from the second browser check (2026-12-09): order card headed "Amazon
       <number>" while its table row shows the product; item thumbnail an empty square until it
       loads; search panel 25 px wider in cards view with no gap above the cards; cards stretch to
       the tallest in their row; "All orders" back link drops the list's filter
+      (`fix/orders-polish`; layouts B/C obsolete: one two-column layout)
 
 ## 0c. DHL & Deutsche Post as one provider (owner 2026-12-09)
 

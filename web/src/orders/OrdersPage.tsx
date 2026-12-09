@@ -16,14 +16,17 @@ import type { Order, OrderSort, OrderView } from "../api/types";
 import { SearchBox, type TableSearch, useTableSearch, useTableSort } from "../components/DataTable";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
+import { formatNumber } from "../lib/locale";
 import {
   OrderBadges,
   OrderParcels,
   OrderProgress,
   OrderShopLink,
   orderSummary,
+  orderTitle,
   ORDER_VIEW_TABS,
 } from "./parts";
+import { useRememberOrdersList } from "./list-return";
 import { ORDER_DEFAULT_SORT, ORDER_SORT_COLUMNS, OrderTable } from "./OrderTable";
 
 function OrderCard({ order }: { readonly order: Order }): ReactNode {
@@ -31,6 +34,8 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
   const summary = orderSummary(order);
   const shop = useProviderName(order.shop);
   const pictured = order.items.some((item) => item.image_url !== null);
+  // Named like its table row: the label or the first item, the shop and number under it.
+  const { title, more } = orderTitle(order);
   return (
     <section className="glass-panel order-card" aria-labelledby={titleId}>
       <div className="order-head">
@@ -38,11 +43,14 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
         <div className="order-head-text">
           <h2 id={titleId}>
             <Link to="/orders/$orderId" params={{ orderId: order.id }}>
-              {order.label ?? shop}
+              {title}
             </Link>
+            {more === 0 ? null : (
+              <span className="muted"> {t.orders.moreItems({ count: more })}</span>
+            )}
           </h2>
           <span className="mono muted">
-            {order.label === null ? order.order_number : `${shop} ${order.order_number}`}
+            {shop} · {order.order_number}
           </span>
         </div>
         <OrderBadges order={order} />
@@ -59,7 +67,10 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
   );
 }
 
-/** The cards with the table's search box above them, so switching keeps the search. */
+/**
+ * The cards under the table's own toolbar (search and count, same panel and spacing), so
+ * switching keeps the search and nothing moves.
+ */
 function OrderCards(props: {
   readonly orders: Order[];
   readonly search: TableSearch;
@@ -69,9 +80,13 @@ function OrderCards(props: {
   readonly onMore: () => void;
 }): ReactNode {
   return (
-    <>
+    <div className="data-table">
       <div className="table-toolbar glass-panel">
         <SearchBox search={props.search} label={t.orders.searchOrders} />
+        <span className="count" aria-live="polite">
+          {formatNumber(props.orders.length)}
+          {props.hasMore ? "+" : ""}
+        </span>
       </div>
       {props.orders.length === 0 ? (
         <div className="glass-panel empty-state">
@@ -95,7 +110,7 @@ function OrderCards(props: {
           {t.common.loadMore}
         </button>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -113,6 +128,7 @@ export const ORDER_DISPLAY_KEY = "open-parcels.orders-display";
 
 /** Linkable: `?view=open|delivered|archived|all`, `?sort=-total`, `?q=…` (the search). */
 export function OrdersPage(): ReactNode {
+  useRememberOrdersList();
   const [viewParam, setViewParam] = useUrlParam("view");
   const view = pickOne(viewParam, VIEWS, "open");
   const setView = (next: OrderView): void => {

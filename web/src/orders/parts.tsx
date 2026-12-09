@@ -75,6 +75,30 @@ export function OrderShopLink(props: {
   );
 }
 
+/**
+ * What names an order in a list, the table's row and a card alike: its own label, else its first
+ * item's title (and how many more), else its name ("Amazon 304-…").
+ */
+export function orderTitle(order: Order): { readonly title: string; readonly more: number } {
+  const first = order.items[0]?.title;
+  if (order.label !== null || first === undefined) return { title: order.display_name, more: 0 };
+  return { title: first, more: order.items.length - 1 };
+}
+
+/**
+ * A parcel card's title beside the order's items: a parcel named after one of them (as parcels
+ * are by default) would only repeat it, so it goes by its tracking number then.
+ */
+function parcelCardTitle(parcel: Order["parcels"][number], items: Order["items"]): string {
+  // Mails shorten titles ("UGREEN USB WLAN Stick for PC…"): a shortened one counts as well.
+  const name = parcel.display_name.replace(/\s*(\.\.\.|…)$/u, "");
+  const shortened = name !== parcel.display_name;
+  const repeats = items.some((item) =>
+    shortened ? name.length >= 8 && item.title.startsWith(name) : item.title === name,
+  );
+  return repeats ? parcel.tracking_number : parcel.display_name;
+}
+
 export function formatTotal(total: Order["total"]): string | null {
   if (total === null) return null;
   const amount = formatMoney(total.amount, total.currency);
@@ -138,6 +162,7 @@ export function OrderParcels({ order }: { readonly order: Order }): ReactNode {
       {order.parcels.map((parcel) => {
         const line = deliveryLine(parcel);
         const place = parcel.location?.name ?? null;
+        const title = parcelCardTitle(parcel, order.items);
         return (
           <li key={parcel.id}>
             <Link to="/parcels/$parcelId" params={{ parcelId: parcel.id }} className="parcel-card">
@@ -149,13 +174,11 @@ export function OrderParcels({ order }: { readonly order: Order }): ReactNode {
                 }}
               />
               <div className="parcel-card-body">
-                <div className="parcel-card-title">{parcel.display_name}</div>
+                <div className="parcel-card-title">{title}</div>
                 <div className="parcel-card-meta">
                   <ProviderName id={parcel.carrier} />
-                  {/* An unlabelled parcel's name is its tracking number already. */}
-                  {parcel.display_name === parcel.tracking_number
-                    ? null
-                    : ` · ${parcel.tracking_number}`}
+                  {/* The title is its tracking number already. */}
+                  {title === parcel.tracking_number ? null : ` · ${parcel.tracking_number}`}
                 </div>
                 {line === null ? null : (
                   <div className="parcel-card-eta">

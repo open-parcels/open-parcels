@@ -1004,8 +1004,7 @@
       "parcels": "Parcels",
       "total": "Total",
       "returnUntil": "Return by",
-      "placed": "Placed",
-      "shopPage": "Shop page"
+      "placed": "Placed"
     },
     "moreItems": "+{count, number}",
     "archiveFact": "Archive"

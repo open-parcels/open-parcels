@@ -11,44 +11,41 @@ import { t } from "../i18n";
 import { formatNumber } from "../lib/locale";
 import { ArchivedBadge } from "../parcels/badges";
 import { formatDay } from "../returns/parts";
-import { formatTotal, OrderShopLink, OrderStatusBadge } from "./parts";
+import { formatTotal, orderTitle, OrderShopLink, OrderStatusBadge } from "./parts";
 
 /** The columns the server sorts by (`sort` of `GET /api/v1/orders`). */
 export const ORDER_SORT_COLUMNS = ["name", "status", "total", "return_until", "placed"] as const;
 
 export const ORDER_DEFAULT_SORT: SortingState = [{ id: "placed", desc: true }];
 
-/** The order's own label, else its first item's title (and how many more), else its name. */
-function orderTitle(order: Order): { readonly title: string; readonly more: number } {
-  const first = order.items[0]?.title;
-  if (order.label !== null || first === undefined) return { title: order.display_name, more: 0 };
-  return { title: first, more: order.items.length - 1 };
-}
-
 function OrderCell({ order }: { readonly order: Order }): ReactNode {
   const shop = useProviderName(order.shop);
   const { title, more } = orderTitle(order);
+  // The shop link sits beside the name, so a phone's scrolling table never hides it off-screen.
   return (
-    <Link to="/orders/$orderId" params={{ orderId: order.id }} className="row-link">
-      <OrderPicture order={order} size={40} />
-      <span className="cell-title">
-        <span>
-          <strong>{title}</strong>
-          {more === 0 ? null : (
-            <span className="muted"> {t.orders.moreItems({ count: more })}</span>
-          )}
-          {order.archived ? (
-            <>
-              {" "}
-              <ArchivedBadge />
-            </>
-          ) : null}
+    <div className="order-cell">
+      <Link to="/orders/$orderId" params={{ orderId: order.id }} className="row-link">
+        <OrderPicture order={order} size={40} />
+        <span className="cell-title">
+          <span>
+            <strong>{title}</strong>
+            {more === 0 ? null : (
+              <span className="muted"> {t.orders.moreItems({ count: more })}</span>
+            )}
+            {order.archived ? (
+              <>
+                {" "}
+                <ArchivedBadge />
+              </>
+            ) : null}
+          </span>
+          <span className="mono">
+            {shop} · {order.order_number}
+          </span>
         </span>
-        <span className="mono">
-          {shop} · {order.order_number}
-        </span>
-      </span>
-    </Link>
+      </Link>
+      <OrderShopLink order={order} iconOnly />
+    </div>
   );
 }
 
@@ -91,7 +88,7 @@ const COLUMNS = [
     header: t.orders.columns.returnUntil,
     cell: (info) => {
       const day = info.getValue();
-      return day === null ? NONE : formatDay(day);
+      return day === null ? NONE : <span className="cell-date">{formatDay(day)}</span>;
     },
   }),
   column.accessor("placed_at", {
@@ -101,11 +98,6 @@ const COLUMNS = [
       const at = info.getValue();
       return at === null ? NONE : <Time at={at} />;
     },
-  }),
-  column.display({
-    id: "shop_link",
-    header: () => <span className="visually-hidden">{t.orders.columns.shopPage}</span>,
-    cell: (info) => <OrderShopLink order={info.row.original} iconOnly />,
   }),
 ];
 
