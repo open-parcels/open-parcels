@@ -69,6 +69,8 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [ ] Back to two pickers: theme, and design (Automatic / Light / Dark), as two dropdowns, moved
       to the footer (reverses the single combined dropdown of 2026-12-02)
 - [ ] Header: drop the "Admin" text; the "Log out" button is enough
+- [x] Switch on every installed theme on the deployed instance (NAS; done by hand 2026-12-09,
+      89 in the menu). HA and Pi run no instance
 
 ## 0e. Follow-ups and decisions to confirm (2026-12-08/09)
 

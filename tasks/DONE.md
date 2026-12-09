@@ -4,6 +4,9 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-09
 
+- Providers 1.0.24: filter rows on one line in DHL, Shopee Xpress, Slovenská pošta, Swiss Post,
+  Ukrposhta (`216a0c3`, server `0f1b577`; released, NAS on it, all 89 providers and 87 themes updated)
+- NAS instance: every installed carrier theme switched on by hand (owner 2026-12-09)
 - minimatch 11.0.12, Dependabot alert 164 fixed (`d884364`, published)
 
 ## 2026-12-08
