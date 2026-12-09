@@ -87,18 +87,23 @@ const PAGES: readonly Row[] = [
   ["dao", undefined, undefined, `https://dao.as/find-din-pakke/#q=${E}`],
   ["delhivery", undefined, undefined, `https://www.delhivery.com/track-v2/package/${E}`],
   [
-    "dhl",
+    "dhl_deutsche_post",
     undefined,
     undefined,
     `https://www.dhl.com/global-en/home/tracking.html?tracking-id=${E}`,
   ],
   [
-    "dhl",
+    "dhl_deutsche_post",
     "de",
     undefined,
     `https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${E}`,
   ],
-  ["dhl", "nl", { postcode: "1234AB" }, `https://my.dhlecommerce.nl/portal/tracktrace/${E}/1234AB`],
+  [
+    "dhl_deutsche_post",
+    "nl",
+    { postcode: "1234AB" },
+    `https://my.dhlecommerce.nl/portal/tracktrace/${E}/1234AB`,
+  ],
   ["dpd", "de", undefined, `https://tracking.dpd.de/status/de_DE/parcel/${E}`],
   [
     "dragonfly",

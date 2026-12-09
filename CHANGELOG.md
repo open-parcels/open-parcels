@@ -2,6 +2,27 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: DHL & Deutsche Post are one provider
+
+- **DHL and Deutsche Post** become one provider, "DHL & Deutsche Post" (`dhl_deutsche_post`,
+  providers 1.0.27, rules 2.0.0-dev.20). It tracks DHL's parcels as before and Deutsche Post's
+  letters (Einschreiben, Warenpost International, Matrixcode and Prio letters) through
+  deutschepost.de, choosing by the number; it reads both companies' emails. **Migration 0049**
+  moves every parcel, return, connection, job, unknown status text, inbox's muted provider and the
+  theme switch of `dhl` to it; a DHL account stays signed in. The old provider's folder is removed
+  on the next start, and the new one is installed from the starter copy.
+- **Old names keep working:** "DHL", "Deutsche Post" and `dhl` given as a carrier in
+  `POST /api/v1/parcels`, the `carrier` filter of `GET /api/v1/parcels` or as the provider of
+  `POST /api/v1/connections` resolve to `dhl_deutsche_post` (any provider's name and aliases do).
+- **Two themes, two switches:** the provider ships the DHL theme (`carrier_dhl`, unchanged) and a
+  Deutsche Post theme (`carrier_deutsche_post`), each with its own "Enable theme" switch; a server
+  whose DHL theme was on gets both on. A provider manifest lists its themes in `themes`.
+- API (breaking, the web UI changes with it): `GET /api/v1/carriers` returns `themes`
+  (`[{ id, name, enabled }]`) instead of `theme`, and `PUT /api/v1/carriers/{id}/themes/{theme}`
+  replaces `PUT /api/v1/carriers/{id}/theme`.
+- Status knowledge the providers kept in code moved into the shared tables, and tracking links
+  providers built by hand come from the rules (audit items OP-099, OP-116).
+
 ### Changed: themes
 
 - **Integrations → Themes**: themes leave Carrier plugins for a section of their own (same

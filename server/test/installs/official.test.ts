@@ -1,15 +1,30 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { sql } from "kysely";
 import { z } from "zod";
 import { STARTER_DIR } from "../../src/builtin-themes.js";
 import type { RegisteredProvider } from "../../src/engine/registry.js";
 import { providerText } from "../../src/i18n/translate.js";
 import { OFFICIAL_REPOSITORY } from "../../src/installs/package.js";
-import { STARTER_RECORD } from "../../src/installs/starter.js";
+import {
+  readStarterCopy,
+  seedKey,
+  STARTER_RECORD,
+  writeSeeded,
+} from "../../src/installs/starter.js";
+import { openDatabase } from "../../src/db/database.js";
 import type { SandboxFiles } from "../../src/sandbox/providers.js";
-import { createTestContext, type TestContext } from "../helpers.js";
+import { createTestContext, migrateBefore, type TestContext } from "../helpers.js";
 import { OFFICIAL_CARRIERS } from "../official-carriers.js";
 import { buildSandboxFiles } from "./sandbox-build.js";
 
@@ -94,7 +109,7 @@ describe("the official providers", () => {
       expect(record.digest).toMatch(/^[0-9a-f]{64}$/);
     }
     const installsDir = path.join(context.dataDir, "installs");
-    for (const id of ["dhl", "amazon", "hermes"]) {
+    for (const id of ["dhl_deutsche_post", "amazon", "hermes"]) {
       expect(existsSync(path.join(installsDir, "providers", id, "provider.mjs"))).toBe(true);
     }
     const seeded = (
@@ -102,7 +117,7 @@ describe("the official providers", () => {
         seeded: string[];
       }
     ).seeded;
-    expect(seeded).toContain("provider/dhl");
+    expect(seeded).toContain("provider/dhl_deutsche_post");
 
     for (const source of OFFICIAL_CARRIERS) {
       const installed = registry.get(source.info.id);
@@ -111,8 +126,8 @@ describe("the official providers", () => {
       expect(facts(installed, seen), source.info.id).toEqual(facts(source, crossed));
     }
     // Conditional flows are the provider's call, made in the sandbox.
-    const dhl = registry.get("dhl");
-    const source = OFFICIAL_CARRIERS.find((provider) => provider.info.id === "dhl");
+    const dhl = registry.get("dhl_deutsche_post");
+    const source = OFFICIAL_CARRIERS.find((provider) => provider.info.id === "dhl_deutsche_post");
     if (dhl === undefined || source === undefined) throw new Error("no DHL");
     for (const config of [{}, { account: "nl" }, { account: "pl" }, { account: 7 }]) {
       expect(await flowIds(dhl, config)).toEqual(await flowIds(source, config));
@@ -129,18 +144,74 @@ describe("the official providers", () => {
     const before = await installedProviders();
     expect(await installs.uninstall("provider", "hermes")).toBe(true);
     expect(registry.get("hermes")).toBeUndefined();
-    expect(registry.get("dhl")).toBeDefined();
+    expect(registry.get("dhl_deutsche_post")).toBeDefined();
     await installs.start();
     await installs.start();
     expect(await installedProviders()).toEqual(before.filter((id) => id !== "hermes"));
     expect(registry.get("hermes")).toBeUndefined();
-    expect(registry.get("dhl")).toBeDefined();
+    expect(registry.get("dhl_deutsche_post")).toBeDefined();
     expect(existsSync(path.join(context.dataDir, "installs", "providers", "hermes"))).toBe(false);
+  }, 120_000);
+
+  it("take an older server's DHL over as DHL & Deutsche Post (migration 0049)", async () => {
+    // An older server: a DHL connection with its theme switch on, the old dhl provider and the
+    // DHL theme installed from an older starter copy that knew neither new id.
+    const dataDir = mkdtempSync(path.join(tmpdir(), "open-parcels-upgrade-"));
+    const { db } = openDatabase(path.join(dataDir, "openparcels.db"));
+    await migrateBefore(db, "0049");
+    const at = "2026-12-01T00:00:00.000Z";
+    await sql`insert into connections (id, provider, kind, label, config, state, created_at,
+        updated_at)
+      values ('c-dhl', 'dhl', 'tracking', 'DHL tracking', '{}', 'ok', ${at}, ${at})`.execute(db);
+    const install = (kind: string, id: string, folder: string) =>
+      sql`insert into installs (kind, id, name, tier, repository, folder, version, "commit",
+          auto_update, installed_at, updated_at)
+        values (${kind}, ${id}, ${id}, 'verified', ${OFFICIAL_REPOSITORY}, ${folder}, 'v1.0.26',
+          ${"0".repeat(40)}, 1, ${at}, ${at})`.execute(db);
+    await install("provider", "dhl", "providers/dhl");
+    await install("theme", "carrier_dhl", "themes/dhl");
+    await db.destroy();
+    const installsDir = path.join(dataDir, "installs");
+    const oldProvider = path.join(installsDir, "providers", "dhl");
+    mkdirSync(oldProvider, { recursive: true });
+    writeFileSync(path.join(oldProvider, "provider.mjs"), "export default {};\n");
+    cpSync(
+      path.join(STARTER_DIR, "themes", "dhl"),
+      path.join(installsDir, "themes", "carrier_dhl"),
+      {
+        recursive: true,
+      },
+    );
+    const copy = readStarterCopy(STARTER_DIR);
+    if (copy === null) throw new Error("no starter copy: run npm run providers");
+    const fresh = new Set(["provider/dhl_deutsche_post", "theme/carrier_deutsche_post"]);
+    writeSeeded(
+      installsDir,
+      new Set([
+        "provider/dhl",
+        ...copy.manifest.items.map(seedKey).filter((key) => !fresh.has(key)),
+      ]),
+    );
+
+    context = await createTestContext({ dataDir, starterDir: STARTER_DIR, sandboxFiles: files });
+    const { connections, registry } = context.services;
+    expect(await installedProviders()).toEqual(["dhl_deutsche_post"]);
+    expect(registry.get("dhl")).toBeUndefined();
+    expect(registry.get("dhl_deutsche_post")?.info.name).toBe("DHL & Deutsche Post");
+    expect(existsSync(oldProvider)).toBe(false);
+    expect((await connections.list()).map((c) => [c.id, c.provider])).toEqual([
+      ["c-dhl", "dhl_deutsche_post"],
+    ]);
+    const app = await context.app();
+    const themes = (await app.inject({ url: "/api/v1/themes" })).json<{ id: string }[]>();
+    expect(themes.map((theme) => theme.id)).toEqual(
+      expect.arrayContaining(["carrier_dhl", "carrier_deutsche_post"]),
+    );
   }, 120_000);
 
   it("stay off from the sources, where the shared sandbox cannot start", async () => {
     context = await createTestContext({ starterDir: STARTER_DIR });
     expect((await installedProviders()).length).toBe(OFFICIAL_CARRIERS.length);
-    expect(context.services.registry.get("dhl")).toBeUndefined();
+    expect(context.services.registry.get("dhl_deutsche_post")).toBeUndefined();
   }, 120_000);
 });

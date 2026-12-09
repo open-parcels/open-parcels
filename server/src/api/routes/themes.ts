@@ -4,6 +4,7 @@ import type { Theme } from "../../themes/loader.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
 import { notFound } from "../errors.js";
+import { carrierThemeSwitches } from "../../installs/theme-switches.js";
 
 const variantSchema = z
   .object(Object.fromEntries(VARIANT_TOKENS.map((token) => [token, z.string()])))
@@ -73,8 +74,9 @@ export function registerThemeRoutes(app: TypedApp, services: Services): void {
       },
     },
     async () => {
-      const enabled = await services.db.selectFrom("carrier_themes").select("provider").execute();
-      return services.themes.available(new Set(enabled.map((row) => row.provider))).map(view);
+      const switches = await carrierThemeSwitches(services.db, services.registry, services.themes);
+      const enabled = switches.filter((entry) => entry.enabled).map((entry) => entry.theme.id);
+      return services.themes.available(new Set(enabled)).map(view);
     },
   );
 

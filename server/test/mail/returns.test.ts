@@ -74,8 +74,12 @@ describe("return mails", () => {
     });
     expect(report?.labelUrl).toMatch(/^https:\/\/www\.amazon\.de\/spr\/returns\/prep\?/);
     expect(report?.dropOff).toEqual([
-      { carrier: "dhl", kind: "any", description: "Any DHL Drop Off" },
-      { carrier: "dhl", kind: "shop", description: "DHL Drop off – no printer required" },
+      { carrier: "dhl_deutsche_post", kind: "any", description: "Any DHL Drop Off" },
+      {
+        carrier: "dhl_deutsche_post",
+        kind: "shop",
+        description: "DHL Drop off – no printer required",
+      },
     ]);
   });
 
@@ -93,7 +97,7 @@ describe("return mails", () => {
     });
     expect(report?.dropOff).toEqual([
       {
-        carrier: "dhl",
+        carrier: "dhl_deutsche_post",
         kind: "parcel_locker",
         description: "Abgabe in einer Packstation von DHL",
       },

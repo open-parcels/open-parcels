@@ -10916,10 +10916,30 @@
                         },
                         "description": "Buttons on its connection cards; `connection_kinds` says on which."
                       },
-                      "theme": {
-                        "nullable": true,
-                        "description": "Whether the theme menu offers the provider's carrier theme (its \"Enable theme\" switch); null: the provider has no theme.",
-                        "type": "boolean"
+                      "themes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "enabled": {
+                              "type": "boolean",
+                              "description": "Whether the theme menu offers it (its \"Enable theme\" switch)."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "enabled"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "The installed carrier themes the provider ships; empty: none."
                       }
                     },
                     "required": [
@@ -10935,7 +10955,7 @@
                       "config_schema",
                       "secret_schema",
                       "actions",
-                      "theme"
+                      "themes"
                     ],
                     "additionalProperties": false
                   }
@@ -10946,13 +10966,13 @@
         }
       }
     },
-    "/api/v1/carriers/{id}/theme": {
+    "/api/v1/carriers/{id}/themes/{theme}": {
       "put": {
-        "summary": "Switches whether the theme menu offers a provider's carrier theme (\"Enable theme\").",
+        "summary": "Switches whether the theme menu offers one of a provider's carrier themes (\"Enable theme\").",
         "tags": [
           "connections"
         ],
-        "description": "Adding a connection of the provider switches it on, deleting its last connection off.",
+        "description": "Adding a connection of the provider switches all its themes on, deleting its last connection off.",
         "requestBody": {
           "required": true,
           "content": {
@@ -10978,6 +10998,14 @@
             },
             "in": "path",
             "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "theme",
             "required": true
           }
         ],

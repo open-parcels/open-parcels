@@ -57,6 +57,11 @@ export class OfficialProviders {
 
   constructor(private readonly deps: OfficialDeps) {}
 
+  /** `<data>/installs/providers/`: every installed provider's folder. */
+  get dir(): string {
+    return this.deps.dir;
+  }
+
   folder(id: string): string {
     return path.join(this.deps.dir, id);
   }

@@ -95,18 +95,22 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
 - **`default`:** the web UI's own look. Its manifest holds the same values as the stylesheet, and a
   test keeps both equal; the stylesheet paints the page before the theme list arrives.
 - **`paper`:** an example with one light variant, its own font stack, radius, spacing and logo.
-- **Carrier themes** (`carrier_<provider id>`): one per carrier, after its website, written by
+- **Carrier themes** (`carrier_<name>`): one per carrier look, after its website, written by
   hand in the providers repository's `themes/<id>/` (stylesheet, tokens and its own drawings).
-  They are not built in: they are verified installs of the official repository in
-  `<data>/installs/themes/`, seeded once from the image's starter copy and updated from the
-  repository's signed package ([decision 0006](decisions/0006-starter-installs.md)). The theme
-  menu offers one while its provider's **Enable theme** switch is on, so the menu stays short.
-  The switch is one server-wide setting per provider, shown on the provider's card under
-  Integrations → Carrier plugins and on each of its connection cards under Sources, and only
-  for a provider that has a theme. Only an admin changes it. Adding a connection of the provider
-  switches it on, deleting its last connection switches it off (database triggers, migration
-  0043); in between the admin decides, and pausing a connection changes nothing. The setting is
-  `theme` in `GET /api/v1/carriers` (null: no theme) and `PUT /api/v1/carriers/{id}/theme`.
+  A provider ships the themes its manifest lists in `themes` (unset: the one named after it,
+  `carrier_<provider id>`); DHL & Deutsche Post ships two, `carrier_dhl` and
+  `carrier_deutsche_post`. They are not built in: they are verified installs of the official
+  repository in `<data>/installs/themes/`, seeded once from the image's starter copy and updated
+  from the repository's signed package ([decision 0006](decisions/0006-starter-installs.md)). The
+  theme menu offers one while its **Enable theme** switch is on, so the menu stays short.
+  The switch is one server-wide setting per carrier theme, shown on the theme's card under
+  Integrations → Themes and on each of its provider's connection cards under Sources (named after
+  the theme when the provider ships several). Only an admin changes it. Adding a connection of the
+  provider switches all its themes on, deleting its last connection switches them off (database
+  triggers, migrations 0043 and 0049: the provider's row in `carrier_themes`, and per theme an
+  override in `carrier_theme_overrides` that the triggers clear); in between the admin decides,
+  and pausing a connection changes nothing. The setting is `themes` in `GET /api/v1/carriers`
+  (empty: no theme) and `PUT /api/v1/carriers/{id}/themes/{theme}`.
 - `GET /api/v1/themes` lists the loaded themes (public, like the web UI's files) with complete
   token sets; the web UI puts the chosen variant's tokens on the root element.
 

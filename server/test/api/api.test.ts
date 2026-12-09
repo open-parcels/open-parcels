@@ -134,7 +134,7 @@ describe("sessions", () => {
 
   it("requires the CSRF token for state-changing requests made with a cookie", async () => {
     const session = await signIn(context, app);
-    const payload = { carrier: "dhl", tracking_number: "00340434000000000001" };
+    const payload = { carrier: "dhl_deutsche_post", tracking_number: "00340434000000000001" };
     const withoutCsrf = await app.inject({
       method: "POST",
       url: "/api/v1/parcels",
@@ -159,7 +159,7 @@ describe("sessions", () => {
       method: "POST",
       url: "/api/v1/parcels",
       headers: { cookie: session.cookie, "x-csrf-token": session.csrf },
-      payload: { carrier: "dhl", tracking_number: "00340434000000000001" },
+      payload: { carrier: "dhl_deutsche_post", tracking_number: "00340434000000000001" },
     });
     expect(response.statusCode).toBe(401);
   });
@@ -189,7 +189,7 @@ describe("API tokens", () => {
       method: "POST",
       url: "/api/v1/parcels",
       headers: { authorization: `Bearer ${readOnly}` },
-      payload: { carrier: "dhl", tracking_number: "00340434000000000001" },
+      payload: { carrier: "dhl_deutsche_post", tracking_number: "00340434000000000001" },
     });
     expect(denied.statusCode).toBe(403);
   });
@@ -241,7 +241,7 @@ describe("Home Assistant ingress", () => {
       method: "POST",
       url: "/api/v1/parcels",
       remoteAddress: HA_INGRESS_ADDRESS,
-      payload: { carrier: "dhl", tracking_number: "00340434000000000001" },
+      payload: { carrier: "dhl_deutsche_post", tracking_number: "00340434000000000001" },
     });
     expect(response.statusCode).toBe(401);
   });
@@ -282,7 +282,11 @@ describe("parcels", () => {
       method: "POST",
       url: "/api/v1/parcels",
       headers,
-      payload: { carrier: "dhl", tracking_number: "00340434000000000001", label: "Socks" },
+      payload: {
+        carrier: "dhl_deutsche_post",
+        tracking_number: "00340434000000000001",
+        label: "Socks",
+      },
     });
     expect(created.statusCode).toBe(201);
     const parcel = created.json<{
@@ -298,7 +302,7 @@ describe("parcels", () => {
       method: "POST",
       url: "/api/v1/parcels",
       headers,
-      payload: { carrier: "dhl", tracking_number: "00340434000000000001" },
+      payload: { carrier: "dhl_deutsche_post", tracking_number: "00340434000000000001" },
     });
     expect(duplicate.statusCode).toBe(409);
 

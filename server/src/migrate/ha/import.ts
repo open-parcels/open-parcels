@@ -371,12 +371,14 @@ async function importPlans(
   const reports: HaConnectionReport[] = [];
   for (const plan of order(plans)) {
     const written = await writeConnection(ctx, plan);
-    if (plan.provider === "dhl" && plan.kind === "tracking") {
+    if (plan.provider === "dhl_deutsche_post" && plan.kind === "tracking") {
       dhlTracking ??= written.id;
     }
     if (plan.parcels.length > 0) {
       const target =
-        plan.parcelTarget === "self" ? written.id : (dhlTracking ??= await trackingFor("dhl"));
+        plan.parcelTarget === "self"
+          ? written.id
+          : (dhlTracking ??= await trackingFor("dhl_deutsche_post"));
       if (target !== undefined) {
         await writeParcels(ctx, plan, target, counts);
       }

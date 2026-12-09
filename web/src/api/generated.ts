@@ -5470,6 +5470,13 @@ export type GetApiV1Carriers200ItemActionsItem = {
   input_required: boolean;
 };
 
+export type GetApiV1Carriers200ItemThemesItem = {
+  id: string;
+  name: string;
+  /** Whether the theme menu offers it (its "Enable theme" switch). */
+  enabled: boolean;
+};
+
 export type GetApiV1Carriers200Item = {
   id: string;
   name: string;
@@ -5494,21 +5501,18 @@ export type GetApiV1Carriers200Item = {
   secret_schema: unknown;
   /** Buttons on its connection cards; `connection_kinds` says on which. */
   actions: GetApiV1Carriers200ItemActionsItem[];
-  /**
-   * Whether the theme menu offers the provider's carrier theme (its "Enable theme" switch); null: the provider has no theme.
-   * @nullable
-   */
-  theme: boolean | null;
+  /** The installed carrier themes the provider ships; empty: none. */
+  themes: GetApiV1Carriers200ItemThemesItem[];
 };
 
-export type PutApiV1CarriersIdThemeBody = {
+export type PutApiV1CarriersIdThemesThemeBody = {
   enabled: boolean;
 };
 
 /**
  * Stable machine-readable error code.
  */
-export type PutApiV1CarriersIdTheme404Error =
+export type PutApiV1CarriersIdThemesTheme404Error =
   | "unauthorized"
   | "forbidden"
   | "csrf"
@@ -5561,15 +5565,15 @@ export type PutApiV1CarriersIdTheme404Error =
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
-export type PutApiV1CarriersIdTheme404Params = { [key: string]: string | number };
+export type PutApiV1CarriersIdThemesTheme404Params = { [key: string]: string | number };
 
-export type PutApiV1CarriersIdTheme404 = {
+export type PutApiV1CarriersIdThemesTheme404 = {
   /** Stable machine-readable error code. */
-  error: PutApiV1CarriersIdTheme404Error;
+  error: PutApiV1CarriersIdThemesTheme404Error;
   /** English explanation, for logs and scripts. */
   message: string;
   /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
-  params: PutApiV1CarriersIdTheme404Params;
+  params: PutApiV1CarriersIdThemesTheme404Params;
 };
 
 export type GetApiV1InboxForm200Provider = "imap";
@@ -15417,24 +15421,25 @@ export const getApiV1Carriers = async (
   });
 };
 
-export const getPutApiV1CarriersIdThemeUrl = (id: string) => {
-  return `/api/v1/carriers/${id}/theme`;
+export const getPutApiV1CarriersIdThemesThemeUrl = (id: string, theme: string) => {
+  return `/api/v1/carriers/${id}/themes/${theme}`;
 };
 
 /**
- * Adding a connection of the provider switches it on, deleting its last connection off.
- * @summary Switches whether the theme menu offers a provider's carrier theme ("Enable theme").
+ * Adding a connection of the provider switches all its themes on, deleting its last connection off.
+ * @summary Switches whether the theme menu offers one of a provider's carrier themes ("Enable theme").
  */
-export const putApiV1CarriersIdTheme = async (
+export const putApiV1CarriersIdThemesTheme = async (
   id: string,
-  putApiV1CarriersIdThemeBody: PutApiV1CarriersIdThemeBody,
+  theme: string,
+  putApiV1CarriersIdThemesThemeBody: PutApiV1CarriersIdThemesThemeBody,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<null> => {
-  return apiFetch<null>(getPutApiV1CarriersIdThemeUrl(id), {
+  return apiFetch<null>(getPutApiV1CarriersIdThemesThemeUrl(id, theme), {
     ...options,
     method: "PUT",
     headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    body: JSON.stringify(putApiV1CarriersIdThemeBody),
+    body: JSON.stringify(putApiV1CarriersIdThemesThemeBody),
   });
 };
 

@@ -24,7 +24,7 @@ import { correos } from "../src/carriers/correos/index.js";
 import { ctt } from "../src/carriers/ctt/index.js";
 import { dao } from "../src/carriers/dao/index.js";
 import { delhivery } from "../src/carriers/delhivery/index.js";
-import { dhl } from "../src/carriers/dhl/index.js";
+import { dhlDeutschePost } from "../src/carriers/dhl_deutsche_post/index.js";
 import { dpd } from "../src/carriers/dpd/index.js";
 import { dragonfly } from "../src/carriers/dragonfly/index.js";
 import { dynalogic } from "../src/carriers/dynalogic/index.js";
@@ -113,7 +113,7 @@ import mCorreos from "../src/carriers/correos/open-parcels-provider.json" with {
 import mCtt from "../src/carriers/ctt/open-parcels-provider.json" with { type: "json" };
 import mDao from "../src/carriers/dao/open-parcels-provider.json" with { type: "json" };
 import mDelhivery from "../src/carriers/delhivery/open-parcels-provider.json" with { type: "json" };
-import mDhl from "../src/carriers/dhl/open-parcels-provider.json" with { type: "json" };
+import mDhlDeutschePost from "../src/carriers/dhl_deutsche_post/open-parcels-provider.json" with { type: "json" };
 import mDpd from "../src/carriers/dpd/open-parcels-provider.json" with { type: "json" };
 import mDragonfly from "../src/carriers/dragonfly/open-parcels-provider.json" with { type: "json" };
 import mDynalogic from "../src/carriers/dynalogic/open-parcels-provider.json" with { type: "json" };
@@ -222,7 +222,7 @@ export const OFFICIAL_CARRIERS: readonly RegisteredProvider[] = [
   official(ctt, mCtt, "ctt"),
   official(dao, mDao, "dao"),
   official(delhivery, mDelhivery, "delhivery"),
-  official(dhl, mDhl, "dhl"),
+  official(dhlDeutschePost, mDhlDeutschePost, "dhl_deutsche_post"),
   official(dpd, mDpd, "dpd"),
   official(dragonfly, mDragonfly, "dragonfly"),
   official(dynalogic, mDynalogic, "dynalogic"),

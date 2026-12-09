@@ -1,8 +1,8 @@
 import { loadRules } from "open-parcels-rules";
 import { describe, expect, it } from "vitest";
 import { ampereSnapshot } from "../../src/carriers/ampere/page.js";
-import { normalizeDe } from "../../src/carriers/dhl/de-normalize.js";
-import { finishSignIn } from "../../src/carriers/dhl/de-session.js";
+import { normalizeDe } from "../../src/carriers/dhl_deutsche_post/de-normalize.js";
+import { finishSignIn } from "../../src/carriers/dhl_deutsche_post/de-session.js";
 import { slovakTime } from "../../src/carriers/slovak_parcel_service/parse.js";
 import { verificationToken } from "../../src/carriers/vinted_go/account.js";
 import { isPlausibleOrder } from "../../src/domain/order.js";

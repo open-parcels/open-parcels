@@ -84,7 +84,9 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
         {
           ...(query.active === undefined ? {} : { active: query.active }),
           ...(query.status === undefined ? {} : { status: query.status }),
-          ...(query.carrier === undefined ? {} : { carrier: query.carrier }),
+          ...(query.carrier === undefined
+            ? {}
+            : { carrier: services.registry.resolve(query.carrier) }),
           ...(query.include_archived === undefined
             ? {}
             : { includeArchived: query.include_archived }),
@@ -150,7 +152,9 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
       const { tracking_number: trackingNumber, direction, label } = request.body;
       // No provider recognises the number: a fallback tracking service, if added.
       const carrier =
-        request.body.carrier ??
+        (request.body.carrier === undefined
+          ? undefined
+          : services.registry.resolve(request.body.carrier)) ??
         detectCarrier(services.registry, trackingNumber, null) ??
         (await fallbackCarrier(services.db, services.registry));
       if (carrier === undefined) {

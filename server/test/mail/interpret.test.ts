@@ -7,7 +7,7 @@ import {
   senderName,
   subjectAsStatus,
 } from "../../src/mail/interpret.js";
-import { DHL_EMAIL_RULES } from "../../src/carriers/dhl/email-rules.js";
+import { DHL_EMAIL_RULES } from "../../src/carriers/dhl_deutsche_post/email-rules.js";
 import { TO_FALLBACK_SERVICE } from "../../src/mail/types.js";
 
 const rules = loadRules();
@@ -26,7 +26,7 @@ describe("mail interpretation with email rules", () => {
       date: new Date("2026-11-18T07:00:00Z"),
     });
     expect(snapshots.map((s) => [s.carrier, s.trackingNumber])).toEqual([
-      ["dhl", "00340434000000000017"],
+      ["dhl_deutsche_post", "00340434000000000017"],
     ]);
   });
 
@@ -106,7 +106,7 @@ describe("mail interpretation details (OP-142)", () => {
       orderNumbers: [],
     } as const;
     expect(carrierFor(rules, { ...result, carrier: "gls" }, "anything", undefined)).toBe("gls");
-    expect(carrierFor(rules, result, "00340434000000000017", "dhl.de")).toBe("dhl");
+    expect(carrierFor(rules, result, "00340434000000000017", "dhl.de")).toBe("dhl_deutsche_post");
     expect(carrierFor(rules, result, "RR123456785CN", undefined)).not.toBe("upu");
   });
 

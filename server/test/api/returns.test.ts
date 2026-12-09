@@ -49,7 +49,7 @@ const requested = returnSnapshot({
   externalRef: "R-1",
   status: "requested",
   returnBy: "2026-11-25",
-  dropOff: [{ carrier: "dhl", kind: "any", description: "Any DHL drop-off point" }],
+  dropOff: [{ carrier: "dhl_deutsche_post", kind: "any", description: "Any DHL drop-off point" }],
   cost: { free: true, amount: null, currency: null },
   labelUrl: "https://shop.example.invalid/returns/label/R-1",
   items: ["Example kettle..."],
@@ -75,7 +75,9 @@ describe("returns API", () => {
       order_number: ORDER.orderNumber,
       status: "requested",
       return_by: "2026-11-25",
-      drop_off: [{ carrier: "dhl", kind: "any", description: "Any DHL drop-off point" }],
+      drop_off: [
+        { carrier: "dhl_deutsche_post", kind: "any", description: "Any DHL drop-off point" },
+      ],
       cost: { free: true, amount: null, currency: null },
       label_url: "https://shop.example.invalid/returns/label/R-1",
       items: [{ title: "Example kettle...", order_item_position: null }],
@@ -115,7 +117,7 @@ describe("returns API", () => {
   it("tracks the return's parcel as an outgoing parcel", async () => {
     await report({
       ...requested,
-      tracking: { carrier: "dhl", trackingNumber: "00340000000000000099" },
+      tracking: { carrier: "dhl_deutsche_post", trackingNumber: "00340000000000000099" },
     });
     const [entry] = await list();
     const parcel = await app.inject({ url: `/api/v1/parcels/${entry?.parcel_id ?? ""}`, headers });

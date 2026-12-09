@@ -161,6 +161,17 @@ const providerManifestSchema = z.strictObject({
       priority: z.number().int().min(0).max(100).optional(),
     })
     .optional(),
+  /**
+   * The carrier themes it ships (`docs/themes.md`), each with its own "Enable theme" switch.
+   * Unset: the one named after it, `carrier_<id>`.
+   */
+  themes: z
+    .array(z.string().regex(/^carrier_[a-z0-9_]{2,40}$/))
+    .min(1)
+    .refine((themes) => new Set(themes).size === themes.length, {
+      message: "a theme is listed twice",
+    })
+    .optional(),
   /** Buttons on its connection cards: links, and tasks that run as jobs. */
   actions: z
     .array(actionSchema)
@@ -170,6 +181,13 @@ const providerManifestSchema = z.strictObject({
     }),
 });
 export type ProviderManifest = z.infer<typeof providerManifestSchema>;
+
+/** The ids of the carrier themes a provider ships: its manifest's `themes`, else `carrier_<id>`. */
+export function carrierThemeIds(
+  manifest: Pick<ProviderManifest, "id" | "themes">,
+): readonly string[] {
+  return manifest.themes ?? [`carrier_${manifest.id}`];
+}
 
 /**
  * A link action's URL for one connection: its `{field}` placeholders filled from the config, or

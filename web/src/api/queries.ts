@@ -59,7 +59,7 @@ import {
   postApiV1JobsIdRestart,
   postApiV1JobsIdResume,
   postApiV1Tokens,
-  putApiV1CarriersIdTheme,
+  putApiV1CarriersIdThemesTheme,
   type PatchApiV1OrdersIdBody,
   type PostApiV1DataClearBody,
   type PatchApiV1ParcelsIdBody,
@@ -195,8 +195,8 @@ export function useCarriers() {
 export function useSetCarrierTheme() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: { provider: string; enabled: boolean }) =>
-      putApiV1CarriersIdTheme(input.provider, { enabled: input.enabled }),
+    mutationFn: (input: { provider: string; theme: string; enabled: boolean }) =>
+      putApiV1CarriersIdThemesTheme(input.provider, input.theme, { enabled: input.enabled }),
     onSuccess: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: keys.carriers }),

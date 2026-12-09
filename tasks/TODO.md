@@ -62,13 +62,15 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 
 ## 0c. DHL & Deutsche Post as one provider (owner 2026-12-09)
 
-- [ ] Merge the `dhl` provider and the (unreleased) `deutsche_post` provider into ONE provider
+- [x] Merge the `dhl` provider and the (unreleased) `deutsche_post` provider into ONE provider
       "DHL & Deutsche Post", new id `dhl_deutsche_post`, with a migration of every existing `dhl`
-      parcel, connection, setting and theme switch to the new id
-- [ ] The provider routes tracking numbers itself (DHL APIs or deutschepost.de); the shared rules
+      parcel, connection, setting and theme switch to the new id (migration 0049; branches
+      `feat/dhl-deutsche-post` in all three repositories, waiting for the owner's release: rules
+      2.0.0-dev.20, providers 1.0.27 signed, then the server pin)
+- [x] The provider routes tracking numbers itself (DHL APIs or deutschepost.de); the shared rules
       know only one carrier `dhl_deutsche_post` (Deutsche Post names, `deutschepost.de`, the letter
       formats). The unreleased rules dev.18/dev.19 `deutsche_post` carrier work is reworked
-- [ ] It ships both themes (DHL and Deutsche Post), each with its own "Enable theme" switch
+- [x] It ships both themes (DHL and Deutsche Post), each with its own "Enable theme" switch
 - [ ] DHL theme: title on the left, filter buttons on one row, a shorter banner (orders page wraps)
 
 ## 0d. Themes section, theme pickers, header (owner 2026-12-09)
@@ -93,7 +95,8 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [ ] Amazon order-details follow-ups (Fable for the owner): a captcha on a details page pauses
       the connection at once (small server API change); a refused sign-in there fails the run;
       remove the mobile list's per-item return-window parsing; check how the mobile list pages
-- [ ] OP-099/OP-116 ship with the DHL & Deutsche Post merge (rules release after its rules work)
+- [x] OP-099/OP-116 ship with the DHL & Deutsche Post merge (rules release after its rules work):
+      merged into the `feat/dhl-deutsche-post` branches, released with them
 - [ ] Owner to confirm decisions Fable made while the owner slept (2026-12-08):
   - published everything except Deutsche Post
   - wider status matching kept (table decides), with per-carrier scope and pinning tests

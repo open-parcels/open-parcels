@@ -172,7 +172,7 @@ function dhlAccountPlan(entry: HaEntry): EntryPlan {
   const country = text(entry.data["country"])?.toUpperCase() ?? "DE";
   const parcels = codes(entry.options["tracked_codes"], "tracking_code");
   const common = {
-    provider: "dhl",
+    provider: "dhl_deutsche_post",
     kind: "account" as const,
     session: null,
     parcels,
@@ -230,7 +230,7 @@ function dhlPlan(entry: HaEntry): EntryPlan {
     type: "connection",
     plan: {
       ...base(entry, "DHL tracking"),
-      provider: "dhl",
+      provider: "dhl_deutsche_post",
       kind: "tracking",
       config: {},
       secret: null,

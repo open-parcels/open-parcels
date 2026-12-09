@@ -4,12 +4,12 @@ import type { Logger } from "pino";
 import { loadBuiltInThemes } from "../builtin-themes.js";
 import { loadTheme, type Theme } from "../themes/loader.js";
 
-/** A carrier's theme is named after its provider: `carrier_<provider id>`. */
+/** A carrier theme's id starts so; its provider lists it (`carrierThemeIds`). */
 const CARRIER_PREFIX = "carrier_";
 
 /**
  * The themes the web UI can wear: the built-in ones, then those installed into
- * `<data>/installs/themes/<id>/` (`docs/themes.md`), carriers' themes only while their provider's
+ * `<data>/installs/themes/<id>/` (`docs/themes.md`), carriers' themes only while their
  * "Enable theme" switch is on. Installed themes are checked again on every load; one that fails is skipped with a
  * warning.
  */
@@ -57,19 +57,20 @@ export class ThemeCatalog {
     this.installed = themes;
   }
 
-  /** The default theme first, then the switched-on carriers' by name, then the other installed. */
-  available(providers: ReadonlySet<string>): readonly Theme[] {
+  /**
+   * The default theme first, then the switched-on carrier themes (ids in `enabled`) by name, then
+   * the other installed.
+   */
+  available(enabled: ReadonlySet<string>): readonly Theme[] {
     const isCarrier = (theme: Theme) => theme.id.startsWith(CARRIER_PREFIX);
-    const carriers = this.installed.filter(
-      (theme) => isCarrier(theme) && providers.has(theme.id.slice(CARRIER_PREFIX.length)),
-    );
+    const carriers = this.installed.filter((theme) => isCarrier(theme) && enabled.has(theme.id));
     carriers.sort((a, b) => a.name.localeCompare(b.name));
     return [...this.builtin, ...carriers, ...this.installed.filter((theme) => !isCarrier(theme))];
   }
 
-  /** A provider's carrier theme, switched on or not. */
-  ofCarrier(provider: string): Theme | undefined {
-    return this.installed.find((theme) => theme.id === CARRIER_PREFIX + provider);
+  /** An installed theme, switched on or not; never a built-in one. */
+  installedTheme(id: string): Theme | undefined {
+    return this.installed.find((theme) => theme.id === id);
   }
 
   /** Any theme, also of a carrier not in use. */

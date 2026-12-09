@@ -535,4 +535,30 @@ export class ProviderRegistry {
   list(): RegisteredProvider[] {
     return [...this.#providers.values()].sort((a, b) => a.info.name.localeCompare(b.info.name));
   }
+
+  /**
+   * The id of the provider a user or an older API client names: its id, else the one whose id,
+   * name or an alias matches ignoring case, spaces and punctuation ("dhl" and "Deutsche Post"
+   * name `dhl_deutsche_post`). The input itself when none does, so an unknown carrier stays
+   * as given.
+   */
+  resolve(name: string): string {
+    if (this.#providers.has(name)) return name;
+    const wanted = foldName(name);
+    if (wanted === "") return name;
+    for (const provider of this.list()) {
+      const names = [provider.info.id, provider.info.name, ...provider.info.aliases];
+      if (names.some((candidate) => foldName(candidate) === wanted)) return provider.info.id;
+    }
+    return name;
+  }
+}
+
+/** Lower case, without accents, spaces or punctuation. */
+function foldName(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "");
 }

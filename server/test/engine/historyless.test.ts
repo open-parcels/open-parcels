@@ -23,7 +23,12 @@ const SCANNED: ParcelState = {
 };
 
 const bare = (status: "in_transit" | "delivered") =>
-  snapshot({ carrier: "dhl", trackingNumber: "JVGL0000000000000009", status, rawStatus: status });
+  snapshot({
+    carrier: "dhl_deutsche_post",
+    trackingNumber: "JVGL0000000000000009",
+    status,
+    rawStatus: status,
+  });
 
 describe("a connection without history", () => {
   it("does not take back a status a timed scan set", () => {

@@ -170,9 +170,13 @@ describe("providers page", () => {
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
       "GET /api/v1/providers/installed": () => ({ body: INSTALLED }),
       "GET /api/v1/carriers": () => ({
-        body: [carrier("dhl", "DHL Paket", { theme: true })],
+        body: [
+          carrier("dhl", "DHL Paket", {
+            themes: [{ id: "carrier_dhl", name: "DHL", enabled: true }],
+          }),
+        ],
       }),
-      "PUT /api/v1/carriers/dhl/theme": () => ({ status: 204 }),
+      "PUT /api/v1/carriers/dhl/themes/carrier_dhl": () => ({ status: 204 }),
     });
     renderApp("/providers");
     await screen.findByText("Paper copy");

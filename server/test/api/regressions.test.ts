@@ -26,7 +26,7 @@ afterEach(async () => {
 
 async function parcel(trackingNumber: string, columns: Record<string, string | number | null>) {
   const created = await context.services.parcels.create({
-    carrier: "dhl",
+    carrier: "dhl_deutsche_post",
     trackingNumber,
     direction: "receiving",
     label: `Parcel ${trackingNumber}`,

@@ -127,7 +127,7 @@ function run(dryRun: boolean, legacyKeyHex: string | null = legacyKey.toString("
 
 describe("legacy courier names", () => {
   it("map to provider ids, rules ids first", () => {
-    expect(carrierId(registry, "DHL Express")).toBe("dhl");
+    expect(carrierId(registry, "DHL Express")).toBe("dhl_deutsche_post");
     expect(carrierId(registry, "Canada Post")).toBe("canadapost");
     expect(carrierId(registry, "Poczta Polska")).toBe("poczta_polska");
     expect(carrierId(registry, "BOX NOW")).toBe("box_now");
@@ -142,7 +142,7 @@ describe("legacy courier names", () => {
     resolveLegacyCarrier(registry, { courier, trackingNumber, shop });
 
   it("keep a named courier a provider tracks", () => {
-    expect(resolve("DHL", "XX")).toBe("dhl");
+    expect(resolve("DHL", "XX")).toBe("dhl_deutsche_post");
     expect(resolve("Cainiao", "XX")).toBe("cainiao");
   });
 
@@ -241,7 +241,7 @@ describe("legacy import", () => {
     const parcels = await context.services.parcels.repository.list({ includeArchived: true }, true);
     const byTrackingNumber = new Map(parcels.map((parcel) => [parcel.tracking_number, parcel]));
     expect(byTrackingNumber.get("00340434000000000001")).toMatchObject({
-      carrier: "dhl",
+      carrier: "dhl_deutsche_post",
       status: "in_transit",
       label: "Socks",
       orders: [{ shop: "amazon", order_number: "000-0000000-0000001" }],
@@ -317,7 +317,7 @@ describe("legacy import", () => {
     expect(report).toMatchObject({
       parcels: 6,
       inboxes: 1,
-      carriers: { dhl: 1, hermes: 1, dpd: 1, cainiao: 2, unknown: 1 },
+      carriers: { dhl_deutsche_post: 1, hermes: 1, dpd: 1, cainiao: 2, unknown: 1 },
       // p1 (dhl), p3 (dpd), p4 and p5 (cainiao); hermes is delivered and "unknown" has no provider.
       linkedParcels: 4,
       skippedCredentials: [{ service: "AliExpress" }, { service: "Amazon" }],
@@ -327,7 +327,7 @@ describe("legacy import", () => {
     );
     expect(tracking.map((connection) => connection.provider).sort()).toEqual([
       "cainiao",
-      "dhl",
+      "dhl_deutsche_post",
       "dpd",
     ]);
     expect(tracking.every((connection) => connection.nextRunAt !== null)).toBe(true);
@@ -360,7 +360,7 @@ describe("legacy import", () => {
     expect(await run(false)).toMatchObject({ correctedCarriers: 1, skippedDuplicateParcels: 1 });
     expect(
       await context.services.parcels.repository.get("00000000-0000-4000-8000-000000000009"),
-    ).toMatchObject({ carrier: "dhl" });
+    ).toMatchObject({ carrier: "dhl_deutsche_post" });
   });
 
   it("skips parcels that already exist when run twice", async () => {

@@ -59,6 +59,7 @@ describe("migration 0032-ha-marker-fingerprints", () => {
         "0046-delivery-sort-manual",
         "0047-order-return-sort-index",
         "0048-order-url",
+        "0049-dhl-deutsche-post",
       ]);
 
       const stored = await db.selectFrom("settings").select(["key", "value"]).execute();

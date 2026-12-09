@@ -53,7 +53,7 @@ describe("10,000 parcels and 5,000 orders", () => {
   it.each([
     "/api/v1/parcels?limit=100",
     "/api/v1/parcels?include_archived=true&limit=100&offset=5000",
-    "/api/v1/parcels?include_archived=true&carrier=dhl&limit=100",
+    "/api/v1/parcels?include_archived=true&carrier=dhl_deutsche_post&limit=100",
     "/api/v1/parcels?status=in_transit&limit=100",
     "/api/v1/parcels?include_archived=true&q=SC0000&sort=name&limit=200&offset=4000",
     "/api/v1/parcels?include_archived=true&sort=-expected&limit=200",

@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Kysely } from "kysely";
 import type { Logger } from "pino";
@@ -197,6 +197,7 @@ export class InstallService {
   async start(): Promise<void> {
     const seededNow = await this.seedStarter();
     const records = await this.list();
+    this.sweepProviderFolders(records);
     await this.startOfficial(records, seededNow);
     for (const { kind, id, blocked: reason, repository } of records) {
       if (kind === "theme" || reason !== null) continue;
@@ -209,6 +210,23 @@ export class InstallService {
           "An installed item could not start.",
         );
       }
+    }
+  }
+
+  /**
+   * Removes provider folders no install row names: those of a provider a migration retired (as
+   * `dhl` became `dhl_deutsche_post`, migration 0049). Staging folders start with a dot.
+   */
+  private sweepProviderFolders(records: readonly InstalledRecord[]): void {
+    const dir = this.deps.official.dir;
+    if (!existsSync(dir)) return;
+    const installed = new Set(
+      records.filter((record) => record.kind === "provider").map((record) => record.id),
+    );
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith(".") || installed.has(entry.name)) continue;
+      rmSync(path.join(dir, entry.name), { recursive: true, force: true });
+      this.deps.logger.info({ provider: entry.name }, "Removed the folder of a retired provider.");
     }
   }
 

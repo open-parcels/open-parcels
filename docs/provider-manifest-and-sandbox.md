@@ -47,6 +47,9 @@ parsed into the same schema then. The schema moves to the engine package with th
   the sender domains whose emails the provider reads (§3), with `parseEmail` or with email rules
   (`emailRules`, [`rules-split.md`](rules-split.md)). Exact or a leading-dot suffix, as
   `network` hosts; webmail domains (`gmail.com`, `web.de`, …) are refused.
+- **Themes** (`themes`, optional): the ids of the carrier themes the provider ships
+  (`carrier_<name>`), each with its own "Enable theme" switch ([`themes.md`](themes.md)). Unset:
+  the one named after it, `carrier_<id>`.
 - **Actions** (`actions`, optional): buttons on the provider's connection cards, links and tasks
   that run as jobs ([`connection-actions-and-jobs.md`](connection-actions-and-jobs.md) §1).
   Registration checks that the manifest's tasks are exactly the code's `actions`.

@@ -93,7 +93,7 @@ async function parcelEvent(type: EventType, status: string, connection = 0): Pro
     direction: "receiving",
     url: "https://tracking.example/ABC123",
     tracking_number: "ABC123",
-    carrier: "dhl",
+    carrier: "dhl_deutsche_post",
     items: [{ title: "Desk lamp" }],
     orders: [],
     pickup_point: null,

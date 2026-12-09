@@ -37,7 +37,7 @@ function endpoints(now: number): readonly (readonly [string, string])[] {
     ["parcels, status filter", "/api/v1/parcels?status=in_transit&limit=100"],
     [
       "parcels + archived, carrier filter",
-      "/api/v1/parcels?include_archived=true&carrier=dhl&limit=100",
+      "/api/v1/parcels?include_archived=true&carrier=dhl_deutsche_post&limit=100",
     ],
     ["parcels, active (map)", "/api/v1/parcels?active=true&limit=1000"],
     ["orders, open (100)", "/api/v1/orders?limit=100"],

@@ -24,7 +24,7 @@ async function parcelWithWindow(
   to: string | null,
 ): Promise<string> {
   const parcel = await context.services.parcels.create({
-    carrier: "dhl",
+    carrier: "dhl_deutsche_post",
     trackingNumber,
     direction: "receiving",
     label: `Parcel ${trackingNumber}`,
@@ -93,7 +93,7 @@ describe("calendar entries", () => {
   it("mark late parcels and keep delivered ones on their delivery day", async () => {
     await parcelWithWindow("00340434000000000002", "2026-11-17T10:00:00Z", "2026-11-17T12:00:00Z");
     const delivered = await context.services.parcels.create({
-      carrier: "dhl",
+      carrier: "dhl_deutsche_post",
       trackingNumber: "00340434000000000003",
       direction: "receiving",
       label: null,
@@ -191,7 +191,7 @@ describe("calendar entries", () => {
 describe("archived parcels", () => {
   it("keep their delivery in the calendar and the feed; archived undelivered ones do not show", async () => {
     const delivered = await context.services.parcels.create({
-      carrier: "dhl",
+      carrier: "dhl_deutsche_post",
       trackingNumber: "00340434000000000011",
       direction: "receiving",
       label: "Archived delivery",

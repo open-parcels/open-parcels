@@ -136,7 +136,7 @@ describe("connections", () => {
             config_schema: {},
             secret_schema: {},
             actions: [importHistory],
-            theme: null,
+            themes: [],
           },
         ],
       }),
@@ -164,9 +164,11 @@ describe("connections", () => {
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
       "GET /api/v1/connections": () => ({ body: [{ ...disabled, state: "ok" }] }),
       "GET /api/v1/carriers": () => ({
-        body: [carrier("dhl", "DHL", { theme: false })],
+        body: [
+          carrier("dhl", "DHL", { themes: [{ id: "carrier_dhl", name: "DHL", enabled: false }] }),
+        ],
       }),
-      "PUT /api/v1/carriers/dhl/theme": () => ({ status: 204 }),
+      "PUT /api/v1/carriers/dhl/themes/carrier_dhl": () => ({ status: 204 }),
     });
     const user = userEvent.setup();
     renderApp("/integrations");
@@ -176,8 +178,45 @@ describe("connections", () => {
     await user.click(box);
     await waitFor(() => {
       expect(
-        calls.find((call) => call.method === "PUT" && call.path === "/api/v1/carriers/dhl/theme")
-          ?.body,
+        calls.find(
+          (call) =>
+            call.method === "PUT" && call.path === "/api/v1/carriers/dhl/themes/carrier_dhl",
+        )?.body,
+      ).toEqual({ enabled: true });
+    });
+  });
+
+  it("names each theme's switch when the provider ships several", async () => {
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/connections": () => ({ body: [{ ...disabled, state: "ok" }] }),
+      "GET /api/v1/carriers": () => ({
+        body: [
+          carrier("dhl", "DHL", {
+            themes: [
+              { id: "carrier_dhl", name: "DHL", enabled: true },
+              { id: "carrier_deutsche_post", name: "Deutsche Post", enabled: false },
+            ],
+          }),
+        ],
+      }),
+      "PUT /api/v1/carriers/dhl/themes/carrier_deutsche_post": () => ({ status: 204 }),
+    });
+    const user = userEvent.setup();
+    renderApp("/integrations");
+    const [dhl] = await screen.findAllByRole("checkbox", { name: "Enable theme (DHL)" });
+    expect(dhl).toBeChecked();
+    const [post] = screen.getAllByRole("checkbox", { name: "Enable theme (Deutsche Post)" });
+    if (post === undefined) throw new Error("no checkbox");
+    expect(post).not.toBeChecked();
+    await user.click(post);
+    await waitFor(() => {
+      expect(
+        calls.find(
+          (call) =>
+            call.method === "PUT" &&
+            call.path === "/api/v1/carriers/dhl/themes/carrier_deutsche_post",
+        )?.body,
       ).toEqual({ enabled: true });
     });
   });
@@ -187,7 +226,7 @@ describe("connections", () => {
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
       "GET /api/v1/connections": () => ({ body: [{ ...disabled, state: "ok" }] }),
       "GET /api/v1/carriers": () => ({
-        body: [carrier("dhl", "DHL", { theme: null })],
+        body: [carrier("dhl", "DHL", { themes: [] })],
       }),
     });
     renderApp("/integrations");

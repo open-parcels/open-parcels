@@ -54,7 +54,7 @@ describe("mail false-positive cleanup", () => {
     });
     const portal = await mailParcel(
       connection.id,
-      "dhl",
+      "dhl_deutsche_post",
       "1795000000",
       "Account details for someone at DHL API Developer Portal",
     );

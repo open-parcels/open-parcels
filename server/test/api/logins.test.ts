@@ -14,7 +14,7 @@ import {
 
 const NEW_PASSWORD = ["another", "made", "up", "admin", "secret"].join(" ");
 const UI_ORIGIN = "https://parcels-ui.example";
-const PARCEL = { carrier: "dhl", tracking_number: "00340434000000000002" };
+const PARCEL = { carrier: "dhl_deutsche_post", tracking_number: "00340434000000000002" };
 
 interface Issued {
   access_token: string;

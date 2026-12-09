@@ -80,7 +80,7 @@ async function track(trackingNumber: string): Promise<void> {
   const response = await fetch(`${baseUrl}/api/v1/parcels`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ carrier: "dhl", tracking_number: trackingNumber }),
+    body: JSON.stringify({ carrier: "dhl_deutsche_post", tracking_number: trackingNumber }),
   });
   expect(response.status).toBe(201);
 }

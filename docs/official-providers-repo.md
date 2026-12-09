@@ -24,7 +24,7 @@ built-in providers live only there, and the server takes a pinned release.
 - **The repo manifest** (`open-parcels-repo.json` at the root) lists every provider (`id`,
   `kind` (`code` or `declarative`), `folder`), themes and consumers (0002 owner decision 10,
   0005). Its schema is `server/src/provider/repo-manifest.ts`; a folder may be two segments
-  (`providers/dhl`). The id is the provider's manifest id, so `17track` lives in
+  (`providers/dhl_deutsche_post`). The id is the provider's manifest id, so `17track` lives in
   `providers/seventeen_track`.
 - **One version for the repo**, tags `vX.Y.Z` (`tools/release.sh` there tags and builds the
   tarball with `git archive --prefix=open-parcels-providers/`). GitHub Actions: one release
@@ -74,6 +74,32 @@ for verified installs in the data folder. Deploy 1 moved the carrier themes (sig
 `open-parcels-package.json`, starter copy in `server/starter/`); deploy 2 moved the providers:
 bundles (`tools/build-bundles.mjs`), their translations and the shared sandbox. The sources are
 still laid out into `server/src/carriers/`, for the tests only.
+
+## Renaming or retiring an official provider (DHL & Deutsche Post, 2026-12-09)
+
+`dhl` and the unreleased `deutsche_post` became one provider, `dhl_deutsche_post` (TODO §0c). A
+provider id is never renamed in place: the new one is a new id in the package, the old one leaves
+it, and the server migrates its data.
+
+- **A server with the migration** (0049 and later): the migration moves parcels, returns,
+  connections (their sign-in data is bound to the connection's id, so a signed-in account stays
+  signed in), jobs, unknown status texts, inboxes' muted providers and the theme switch to the new
+  id, and deletes the old provider's install row. On the same start the starter copy seeds the new
+  id (it is new to `starter.json`), and the install service removes provider folders that no
+  install row names (the old `providers/dhl/`). Names and ids users or older API clients send
+  ("DHL", "Deutsche Post", "dhl") resolve to the new id through the provider's aliases
+  (`POST /api/v1/parcels`, the `carrier` filter of `GET /api/v1/parcels`,
+  `POST /api/v1/connections`). The DHL theme keeps its id, `carrier_dhl`, so a browser that wears
+  it keeps it.
+- **An older server** (without the migration) keeps its installed `dhl` and its data as they
+  are: its update pass finds no `dhl` in the newer package, reports "the signed package no longer
+  lists it" for that install and leaves it at its last version, which still works with the rules
+  that server bundles. It never installs `dhl_deutsche_post` on its own (an update touches only
+  installed ids; installing it by hand would fail the older manifest check of the `themes` field).
+  The `carrier_dhl` theme keeps updating. Upgrading the server image then migrates as above.
+- **No withdrawal through the package:** format 1 has no way to withdraw an item; leaving it out
+  is the withdrawal. The registry's blocklist would uninstall it, which is not wanted while the
+  older server has no successor.
 
 ## Preconditions left for bundles (in this order)
 

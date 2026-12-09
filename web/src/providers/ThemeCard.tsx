@@ -6,11 +6,9 @@ import type { InstalledItem } from "../api/types";
 import { BRAND, t } from "../i18n";
 import { CarrierThemeToggle } from "./CarrierThemeToggle";
 
-/** A carrier's theme is named after its provider: `carrier_<provider id>`. */
-const CARRIER_PREFIX = "carrier_";
-
-function carrierOf(theme: string): string | null {
-  return theme.startsWith(CARRIER_PREFIX) ? theme.slice(CARRIER_PREFIX.length) : null;
+/** The provider that ships a carrier theme, or undefined for any other theme. */
+function useThemeProvider(theme: string): { id: string; name: string } | undefined {
+  return useCarriers().data?.find((carrier) => carrier.themes.some((entry) => entry.id === theme));
 }
 
 /** `owner/repository` of a repository URL, else the URL as it is. */
@@ -27,9 +25,8 @@ function repositoryName(url: string): string {
  * built-in one, else its repository (author and name).
  */
 function useOrigin(item: InstalledItem): string {
-  const carrier = carrierOf(item.id);
-  const provider = useCarriers().data?.find((entry) => entry.id === carrier)?.name;
-  if (carrier !== null) return provider ?? item.name;
+  const provider = useThemeProvider(item.id);
+  if (provider !== undefined) return provider.name;
   if (item.tier === "builtin" || item.repository === null) return BRAND;
   return repositoryName(item.repository);
 }
@@ -86,6 +83,8 @@ export function ThemeHead(props: {
 
 /** A carrier theme's "Enable theme" switch on its card; nothing for other themes. */
 export function ThemeSwitch(props: { readonly theme: string; readonly admin: boolean }): ReactNode {
-  const carrier = carrierOf(props.theme);
-  return carrier === null ? null : <CarrierThemeToggle provider={carrier} admin={props.admin} />;
+  const provider = useThemeProvider(props.theme);
+  return provider === undefined ? null : (
+    <CarrierThemeToggle provider={provider.id} theme={props.theme} admin={props.admin} />
+  );
 }

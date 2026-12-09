@@ -50,7 +50,7 @@ async function names(query: string): Promise<string[]> {
 
 describe("the parcel list in SQL", () => {
   it("searches every word, sorts by a column and pages the sorted list", async () => {
-    const book = await add("dhl", "00340434161094000001", "Blue book");
+    const book = await add("dhl_deutsche_post", "00340434161094000001", "Blue book");
     await add("hermes", "H0000000000000000001", "Red shoes");
     await add("dpd", "00000000000009", null);
     await patch(book, { manual_status: "delivered" });
@@ -75,9 +75,9 @@ describe("the parcel list in SQL", () => {
   });
 
   it("sorts the delivery column by arrival once delivered, else by the expected window", async () => {
-    const early = await add("dhl", "00340434161094000011", "Early");
-    const late = await add("dhl", "00340434161094000012", "Late");
-    const coming = await add("dhl", "00340434161094000013", "Coming");
+    const early = await add("dhl_deutsche_post", "00340434161094000011", "Early");
+    const late = await add("dhl_deutsche_post", "00340434161094000012", "Late");
+    const coming = await add("dhl_deutsche_post", "00340434161094000013", "Coming");
     const db = context.services.db;
     const deliver = (id: string, at: string) =>
       db
@@ -96,7 +96,7 @@ describe("the parcel list in SQL", () => {
     expect(await names("sort=-expected&active=false")).toEqual(["Late", "Early"]);
 
     // Marked delivered by hand, no carrier's time: dated and sorted by when it was marked.
-    const marked = await add("dhl", "00340434161094000014", "Marked");
+    const marked = await add("dhl_deutsche_post", "00340434161094000014", "Marked");
     await db
       .updateTable("parcels")
       .set({ manual_status: "delivered", manual_at: "2026-12-05T09:00:00.000Z" })
@@ -115,8 +115,8 @@ describe("the parcel list in SQL", () => {
   });
 
   it("counts parcels on the way, delivered and archived, per carrier", async () => {
-    const book = await add("dhl", "00340434161094000002", "Book");
-    const lamp = await add("dhl", "00340434161094000003", "Lamp");
+    const book = await add("dhl_deutsche_post", "00340434161094000002", "Book");
+    const lamp = await add("dhl_deutsche_post", "00340434161094000003", "Lamp");
     await add("hermes", "H0000000000000000002", "Shoes");
     await patch(book, { manual_status: "delivered" });
     await patch(lamp, { archived: true });
@@ -129,7 +129,7 @@ describe("the parcel list in SQL", () => {
       delivered: 1,
       archived: 1,
       carriers: [
-        { carrier: "dhl", parcels: 2 },
+        { carrier: "dhl_deutsche_post", parcels: 2 },
         { carrier: "hermes", parcels: 1 },
       ],
     });

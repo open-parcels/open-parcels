@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { STARTER_DIR } from "../../src/builtin-themes.js";
 import { OFFICIAL_REPOSITORY, verifyPackage } from "../../src/installs/package.js";
 import { readStarterCopy, STARTER_RECORD } from "../../src/installs/starter.js";
+import { OFFICIAL_CARRIERS } from "../official-carriers.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 import { FakeRemote, serveRealIndex } from "./fake-remote.js";
 import { buildSandboxFiles } from "./sandbox-build.js";
@@ -66,7 +67,9 @@ describe("the starter copy", () => {
       autoUpdate: true,
       version: starterCopy().version,
     });
-    expect(themes.available(new Set(["dhl"])).map((theme) => theme.id)).toContain("carrier_dhl");
+    expect(themes.available(new Set(["carrier_dhl"])).map((theme) => theme.id)).toContain(
+      "carrier_dhl",
+    );
     expect(themes.available(new Set()).map((theme) => theme.id)).toEqual(["default", "paper"]);
     const record = JSON.parse(
       readFileSync(path.join(context.dataDir, "installs", STARTER_RECORD), "utf8"),
@@ -79,8 +82,10 @@ describe("the starter copy", () => {
     expect(existsSync(path.join(themes.installDir, "carrier_dhl"))).toBe(false);
   });
 
-  it("offers a carrier's theme while its Enable theme switch is on", async () => {
-    context = await createTestContext({ starterDir: STARTER_DIR });
+  it("offers a carrier's themes while their Enable theme switches are on", async () => {
+    // The provider says which themes it ships; DHL & Deutsche Post ships two.
+    const providers = OFFICIAL_CARRIERS.filter((p) => p.info.id === "dhl_deutsche_post");
+    context = await createTestContext({ starterDir: STARTER_DIR, providers });
     const app = await context.app();
     const themes = async () =>
       (await app.inject({ url: "/api/v1/themes" })).json<{ id: string }[]>().map((t) => t.id);
@@ -90,7 +95,7 @@ describe("the starter copy", () => {
       .insertInto("connections")
       .values({
         id: "c1",
-        provider: "dhl",
+        provider: "dhl_deutsche_post",
         kind: "tracking",
         label: "DHL",
         config: "{}",
@@ -99,7 +104,7 @@ describe("the starter copy", () => {
         updated_at: now,
       })
       .execute();
-    expect(await themes()).toEqual(["default", "paper", "carrier_dhl"]);
+    expect(await themes()).toEqual(["default", "paper", "carrier_deutsche_post", "carrier_dhl"]);
     await context.services.db.deleteFrom("connections").execute();
     expect(await themes()).toEqual(["default", "paper"]);
   });
@@ -152,6 +157,43 @@ describe("the starter copy", () => {
     expect(await context.services.installs.updateAll()).toEqual([]);
     expect(remote.asked.slice(asked).filter((url) => url.includes("package"))).toEqual([]);
   }, 300_000);
+
+  it("keeps an install the newest package no longer lists, as an older server keeps dhl", async () => {
+    // An older server's dhl, against a release where it became dhl_deutsche_post: the update pass
+    // reports it and leaves it as it is, so the old provider keeps working at its version.
+    const remote = new FakeRemote();
+    serveRealIndex(remote);
+    remote.json(
+      "https://api.github.com/repos/open-parcels/open-parcels-providers/tags?per_page=100",
+      [{ name: "v9.0.0", commit: { sha: NEWER } }],
+    );
+    for (const file of ["open-parcels-package.json", "open-parcels-package.json.sig"]) {
+      remote.files.set(RAW(NEWER, file), readFileSync(path.join(STARTER_DIR, file)));
+    }
+    context = await createTestContext({ fetchImpl: remote.fetch });
+    const at = context.clock.now().toISOString();
+    await context.services.db
+      .insertInto("installs")
+      .values({
+        kind: "provider",
+        id: "dhl",
+        name: "DHL",
+        tier: "verified",
+        repository: OFFICIAL_REPOSITORY,
+        folder: "providers/dhl",
+        version: "v1.0.26",
+        commit: "0".repeat(40),
+        auto_update: 1,
+        installed_at: at,
+        updated_at: at,
+      })
+      .execute();
+    expect(await context.services.installs.updateAll()).toEqual([
+      { id: "dhl", error: "the signed package no longer lists it" },
+    ]);
+    const kept = (await context.services.installs.list()).find((r) => r.id === "dhl");
+    expect(kept).toMatchObject({ version: "v1.0.26" });
+  });
 
   it("never moves an install to an older release", async () => {
     const remote = new FakeRemote();

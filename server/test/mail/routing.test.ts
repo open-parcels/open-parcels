@@ -166,7 +166,7 @@ describe("email in provider manifests", () => {
       name: "Example shop shipping emails",
       kind: "parcel" as const,
       senders: { domains: [DOMAIN] },
-      carrier: "dhl",
+      carrier: "dhl_deutsche_post",
       extract: { tracking_number: [{ pattern: "(?<tracking_number>00340434\\d{12})" }] },
       tests: [{ fixture: "none.eml", expect: [] }],
     };
@@ -197,7 +197,7 @@ describe("email in provider manifests", () => {
       CHECKED,
     );
     expect(found?.snapshots.map((parcel) => [parcel.carrier, parcel.trackingNumber])).toEqual([
-      ["dhl", "00340434000000000017"],
+      ["dhl_deutsche_post", "00340434000000000017"],
     ]);
     // Read even when the rules find nothing: the shared rules never see it.
     expect(await router.read("inbox", shipped, CHECKED)).toEqual({

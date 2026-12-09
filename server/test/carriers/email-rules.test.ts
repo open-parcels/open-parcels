@@ -46,7 +46,7 @@ describe("email rules of built-in providers", () => {
     expect(ruled.map((provider) => provider.id).sort()).toEqual([
       "amazon",
       "canadapost",
-      "dhl",
+      "dhl_deutsche_post",
       "dpd",
       "evri",
       "fedex",

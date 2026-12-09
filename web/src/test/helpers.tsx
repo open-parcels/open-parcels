@@ -155,7 +155,7 @@ export function carrier(id: string, name: string, extra: Partial<Carrier> = {}):
     config_schema: {},
     secret_schema: {},
     actions: [],
-    theme: null,
+    themes: [],
     ...extra,
   };
 }

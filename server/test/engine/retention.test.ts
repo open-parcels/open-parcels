@@ -14,7 +14,7 @@ afterEach(async () => {
 
 async function delivered(trackingNumber: string, daysAgo: number): Promise<string> {
   const parcel = await context.services.parcels.create({
-    carrier: "dhl",
+    carrier: "dhl_deutsche_post",
     trackingNumber,
     direction: "receiving",
     label: null,
@@ -39,7 +39,7 @@ describe("retention", () => {
     const old = await delivered("00340434000000000001", 40);
     const recent = await delivered("00340434000000000002", 5);
     const active = await context.services.parcels.create({
-      carrier: "dhl",
+      carrier: "dhl_deutsche_post",
       trackingNumber: "00340434000000000003",
       direction: "receiving",
       label: null,
@@ -82,7 +82,7 @@ describe("retention", () => {
       notFoundArchiveDays: 0,
     };
     const parcel = await context.services.parcels.create({
-      carrier: "dhl",
+      carrier: "dhl_deutsche_post",
       trackingNumber: "00340434000000000004",
       direction: "receiving",
       label: null,

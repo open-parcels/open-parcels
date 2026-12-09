@@ -23,7 +23,7 @@ import {
 
 const NEW_PASSWORD = ["a", "brand", "new", "admin", "secret"].join(" ");
 const ENV_ADMIN = ["admin", "from", "the", "environment"].join(" ");
-const TRACKING_NUMBER = { carrier: "dhl", tracking_number: "00340434000000000001" };
+const TRACKING_NUMBER = { carrier: "dhl_deutsche_post", tracking_number: "00340434000000000001" };
 
 let context: TestContext | undefined;
 afterEach(async () => {

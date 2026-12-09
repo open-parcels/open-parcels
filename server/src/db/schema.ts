@@ -427,6 +427,13 @@ interface CarrierThemeTable {
   provider: string;
 }
 
+/** One theme's own "Enable theme" switch, over its provider's row in `carrier_themes`. */
+interface CarrierThemeOverrideTable {
+  provider: string;
+  theme: string;
+  enabled: number;
+}
+
 interface ConsumerTable {
   id: string;
   /** The consumer's id (`ntfy`, `email`, …). */
@@ -478,6 +485,7 @@ export interface Database {
   setting_overrides: SettingTable;
   connections: ConnectionTable;
   carrier_themes: CarrierThemeTable;
+  carrier_theme_overrides: CarrierThemeOverrideTable;
   orders: OrderTable;
   parcels: ParcelTable;
   order_parcels: OrderParcelTable;

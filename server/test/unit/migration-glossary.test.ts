@@ -68,7 +68,7 @@ describe("migration 0019-glossary-names", () => {
         },
       ]);
       expect(await db.selectFrom("connections").select(["id", "provider"]).execute()).toEqual([
-        { id: "s-1", provider: "dhl" },
+        { id: "s-1", provider: "dhl_deutsche_post" },
       ]);
       expect(
         await db.selectFrom("parcel_connections").select(["parcel_id", "connection_id"]).execute(),
@@ -81,7 +81,7 @@ describe("migration 0019-glossary-names", () => {
       await expect(
         sql`insert into parcels (id, carrier, tracking_number, direction, status, delivered, pickup,
                                  first_seen_at, last_seen_at, updated_at)
-            values ('p-twin', 'dhl', 'X1', 'receiving', 'in_transit', 0, 0, 't', 't', 't')`.execute(
+            values ('p-twin', 'dhl_deutsche_post', 'X1', 'receiving', 'in_transit', 0, 0, 't', 't', 't')`.execute(
           db,
         ),
       ).rejects.toThrow(/UNIQUE/);

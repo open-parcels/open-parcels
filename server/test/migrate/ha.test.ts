@@ -135,10 +135,10 @@ describe("Home Assistant suite import", () => {
     const report = await run(fixture());
     expect(report.connections.map((s) => [s.label, s.provider, s.kind, s.action, s.state])).toEqual(
       [
-        ["DHL tracking", "dhl", "tracking", "created", "ok"],
+        ["DHL tracking", "dhl_deutsche_post", "tracking", "created", "ok"],
         ["GLS DE (10115)", "gls", "tracking", "created", "ok"],
         ["Amazon (amazon.de)", "amazon", "shop", "created", "ok"],
-        ["Germany (Test)", "dhl", "account", "created", "ok"],
+        ["Germany (Test)", "dhl_deutsche_post", "account", "created", "ok"],
         ["Hermes (user@example.invalid)", "hermes", "account", "created", "ok"],
       ],
     );
@@ -374,7 +374,7 @@ describe("an existing tracking connection", () => {
       .insertInto("connections")
       .values({
         id: existing,
-        provider: "dhl",
+        provider: "dhl_deutsche_post",
         kind: "tracking",
         label: "DHL tracking (auto)",
         config: "{}",
@@ -391,7 +391,7 @@ describe("an existing tracking connection", () => {
     await run(fixture());
     await run(fixture());
     const tracking = (await connections()).filter(
-      (connection) => connection.provider === "dhl" && connection.kind === "tracking",
+      (connection) => connection.provider === "dhl_deutsche_post" && connection.kind === "tracking",
     );
     expect(tracking.map((connection) => [connection.id, connection.label])).toEqual([
       [existing, "DHL tracking (auto)"],

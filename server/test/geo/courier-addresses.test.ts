@@ -19,7 +19,7 @@ afterEach(async () => {
 it("names the street where the courier was, asking once per place", async () => {
   const { services, clock } = context;
   const parcel = await services.parcels.create({
-    carrier: "dhl",
+    carrier: "dhl_deutsche_post",
     trackingNumber: "TEST0000000009",
     direction: "receiving",
     label: null,

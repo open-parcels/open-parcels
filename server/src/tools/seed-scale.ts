@@ -32,7 +32,7 @@ export interface ScaleCounts {
 
 const DAY = 86_400_000;
 const SHOPS = ["amazon", "aliexpress", "ebay", "reichelt", "example_shop"] as const;
-const CARRIERS = ["dhl", "hermes", "dpd", "gls", "ups", "cainiao", "amazon"] as const;
+const CARRIERS = ["dhl_deutsche_post", "hermes", "dpd", "gls", "ups", "cainiao", "amazon"] as const;
 const PLACES = [
   ["Hamburg", 53.55, 9.99],
   ["Leipzig", 51.34, 12.37],
@@ -119,7 +119,7 @@ function seedConnections(w: Writers, now: string): Record<string, string> {
   for (const [key, provider, kind] of [
     ["shop", "amazon", "shop"],
     ["shop2", "aliexpress", "shop"],
-    ["dhl", "dhl", "tracking"],
+    ["dhl", "dhl_deutsche_post", "tracking"],
     ["hermes", "hermes", "tracking"],
     ["mail", "mail", "mail"],
   ] as const) {

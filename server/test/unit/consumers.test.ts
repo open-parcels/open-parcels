@@ -37,7 +37,7 @@ function parcelEvent(type: OutboxEvent["type"], status: string, seq = 1): Outbox
         direction: "receiving",
         url: "https://tracking.example/ABC123",
         tracking_number: "ABC123",
-        carrier: "dhl",
+        carrier: "dhl_deutsche_post",
         items: [{ title: "Desk lamp" }],
         orders: [{ shop: "Example Shop" }],
         pickup_point: null,
@@ -66,7 +66,7 @@ const render: Render = {
   timeZone: TZ,
   publicUrl: new URL("https://parcels.example/"),
   fields: ["tracking_number"],
-  providerName: (id) => (id === "dhl" ? "DHL" : id),
+  providerName: (id) => (id === "dhl_deutsche_post" ? "DHL" : id),
 };
 
 describe("notifications from live events", () => {
