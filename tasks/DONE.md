@@ -4,7 +4,10 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-09
 
-- Orders pages: table (sortable, search, ↗ shop link) and order page layouts A/B/C, shop link
+- Order page: one layout (two columns; the one-column and cards layouts and their switch removed,
+  other layouts via a custom theme); orders overview: icon-only Table/Cards switch, search box and
+  ↗ shop link in the cards view (`b1832ff`, NAS only, healthy)
+- Orders pages: table (sortable, search, ↗ shop link) and order page layouts A/B/C (B/C removed in `b1832ff`), shop link
   from providers 1.0.25 (`ba2ee0a`), migrations 0047/0048; server `04c113c`, browser-checked on the PC,
   published
 - Providers 1.0.24: filter rows on one line in DHL, Shopee Xpress, Slovenská pošta, Swiss Post,
