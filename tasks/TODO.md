@@ -60,6 +60,9 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       the tallest in their row; "All orders" back link drops the list's filter
       (`fix/orders-polish`; layouts B/C obsolete: one two-column layout)
 
+- [ ] Flaky web test under load: `Menu.test.tsx` "mark only the section in view…" got
+      ['Settings'] instead of ['Status'] in the full gate (2026-12-09), passes alone
+
 ## 0c. DHL & Deutsche Post as one provider (owner 2026-12-09)
 
 - [x] Merge the `dhl` provider and the (unreleased) `deutsche_post` provider into ONE provider
@@ -79,7 +82,7 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [x] Integrations: themes leave "Carrier plugins" and get their own "Themes" section (same
       Installed/Available filter and search), one card per theme with a 256 px preview thumbnail and
       a pill naming the provider it comes from
-- [ ] Thumbnails are shipped with each theme (a preview image in the theme folder, made once with
+- [x] Thumbnails are shipped with each theme (a preview image in the theme folder, made once with
       the theme studio, covered by the signed package manifest), never rendered from live data.
       Made (providers branch feat/theme-previews); waits for the providers release (package
       manifest and signature), then the server pin

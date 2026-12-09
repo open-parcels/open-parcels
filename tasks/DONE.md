@@ -4,6 +4,15 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-09
 
+- DHL & Deutsche Post as one provider `dhl_deutsche_post` (migration 0049: 17 parcels, 2 connections,
+  theme switches; account stayed signed in, synced 17:15 UTC), both themes, one switch per theme,
+  OP-099/OP-116; parcels without a carrier link get the rules' public tracking page; providers
+  1.0.28 (`b20d838`, 1.0.27 never released), rules 2.0.0-dev.20 pushed; server `498382a`, published
+- Themes section with previews, Theme/Design pickers in the footer, no "Admin" badge (`87be2b3`,
+  providers 1.0.26) and its polish incl. the GLS logo (`66cbe74`), published
+- Orders: one order-page layout, icon view switch, search and shop link on cards (`b1832ff`); polish
+  rounds (`371b0f7`, `bf577ca`), published
+- Dependabot: rules minimatch 11.0.12 and cross-spawn 7.1.2, extension cross-spawn 7.1.2 (all closed)
 - Orders, second round: parcel cards in an order by label else tracking number (order view's
   parcels carry `label`), phone pencil and two-line names, muted toolbar count, "Placed" on one
   line, `?display=` in the address (`bf577ca`, NAS only, healthy)
