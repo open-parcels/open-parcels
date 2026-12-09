@@ -293,7 +293,9 @@ image are shipped (see `DONE.md`). Left:
 
 ## 9. Website and org profile
 
-- [ ] Remaining WS and GH low findings
+- [x] Remaining WS and GH low findings (fresh review 2026-12-09: WS-017…WS-024, GH-015…GH-017 fixed;
+      open for the owner: GH-018 repo diagram without providers/registry, WS-023 image size shown
+      as the compressed download)
 
 ## 10. Owner actions
 

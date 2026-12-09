@@ -4,6 +4,8 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-09
 
+- Website WS-017…WS-024 (`acbc85d`, `7590fde`, `950071a`), org profile GH-015…GH-017 (`2905a91`,
+  `e39d12e`)
 - Audit OP-110 to OP-114: kit helpers (oauthToken/BoundSession, trackEach/trackBatches, readTables
   options, readObject/mergeSnapshots, dates/weights, postcodeSchema) in 57 providers, migration 0051
   (`b7893f9`, providers 1.0.30 `60acceb…`), published
