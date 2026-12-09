@@ -2,7 +2,28 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2026-12-09
+
+- minimatch 11.0.12, Dependabot alert 164 fixed (`d884364`, published)
+
 ## 2026-12-08
+
+- Published (Fable's decision for the owner, who had said "you decide"): server images `latest`
+  amd64 + arm64 on Docker Hub and both GHCR, HA app 2.0.0.3–2.0.0.6, providers releases
+  v1.0.13–v1.0.23, HA integration releases v0.14.0–v0.14.3, `.github` fixes; the NAS runs the
+  template's `latest` again. Private vulnerability reporting on all 9 repositories
+- Amazon delivery photo read from `data-src` (providers 1.0.20, `f07f944`); the stand-in photo of
+  parcel `7bce6031` replaced by hand from the owner's link
+- Delivery column readable, hand-marked deliveries dated by `manual_at`, header "Delivery"
+  (`45c96db`, migration 0046), checked in the browser
+- Shopee Xpress keeps error codes out of the asked codes (OP-080/OP-119), audit tests OP-098 and
+  OP-119 (providers 1.0.21, `952e3da`, `faa2d4d`)
+- Amazon return deadlines and order totals from the MOBILE order-details page (the server gets
+  only mobile pages): providers 1.0.22 → 1.0.23 (`5172d31`); first live run filled 7 deadlines and
+  8 totals; an order gets its earliest item's deadline
+- Load test of live: 192–203 MiB of 512 under 30 × 12 parallel requests
+- Theme installs owned by the wrong user since a hand refresh on 2026-12-06 (updates failed with
+  EACCES): ownership fixed
 
 - Audit items OP-098 and OP-119 tested: myDPD stops when the session ends mid-run, Mój DHL
   says when its observed list is missing, the OP-087 tests pin the provider's own settings error,

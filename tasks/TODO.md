@@ -64,6 +64,24 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       to the footer (reverses the single combined dropdown of 2026-12-02)
 - [ ] Header: drop the "Admin" text; the "Log out" button is enough
 
+## 0e. Follow-ups and decisions to confirm (2026-12-08/09)
+
+- [ ] Same 3-column filter grid as DHL in Shopee Xpress, Slovenská pošta, Swiss Post, Ukrposhta
+      (fix in progress, see WIP); release with the DHL header as providers 1.0.24
+- [ ] Amazon order-details follow-ups (Fable for the owner): a captcha on a details page pauses
+      the connection at once (small server API change); a refused sign-in there fails the run;
+      remove the mobile list's per-item return-window parsing; check how the mobile list pages
+- [ ] OP-099/OP-116 ship with the DHL & Deutsche Post merge (rules release after its rules work)
+- [ ] Owner to confirm decisions Fable made while the owner slept (2026-12-08):
+  - published everything except Deutsche Post
+  - wider status matching kept (table decides), with per-carrier scope and pinning tests
+  - Purolator: only `DEL` on a package or shipment means delivered (9000/9500 stay delivered
+    events)
+  - DHL Iberia and GLS tables left as they are
+  - an order's return deadline is its earliest item's
+  - a failed details page is reported, not fatal; Import history reads no details pages
+  - private vulnerability reporting on, no personal email in SECURITY.md
+
 ## 0. Owner requests (2026-12-02, evening)
 
 - [x] Theming: one dropdown (Automatic or one fixed look per theme and variant), `b942ad1`
