@@ -44,7 +44,11 @@ it("gives Amazon orders the order page of their connection's storefront (0048)",
     await sql`insert into parcel_connections (parcel_id, connection_id, role, last_seen_at)
       values ('p-1', 'c-de', 'primary', ${at})`.execute(db);
 
-    expect(await migrateToLatest(db)).toEqual(["0048-order-url", "0049-dhl-deutsche-post"]);
+    expect(await migrateToLatest(db)).toEqual([
+      "0048-order-url",
+      "0049-dhl-deutsche-post",
+      "0050-old-order-status",
+    ]);
     const rows = await db.selectFrom("orders").select(["id", "url"]).orderBy("id").execute();
     expect(rows).toEqual([
       { id: "o-demo", url: null },

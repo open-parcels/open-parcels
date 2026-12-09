@@ -96,13 +96,18 @@ function totalAfter(row: OrderRow | undefined, report: OrderSnapshot) {
   };
 }
 
-/** The columns a report changes: the status moves on, the earliest report dates the order. */
+/**
+ * The columns a report changes: the status moves on, the earliest report dates the order. A
+ * report without a status keeps the stored one as it is.
+ */
 function changes(row: OrderRow | undefined, shop: string, report: OrderSnapshot) {
-  const stored = asReportedOrderStatus(row?.status ?? null);
   const status =
     report.status === null
-      ? stored
-      : nextReportedStatus(stored, reportedStatus(shop, report.status));
+      ? (row?.status ?? null)
+      : nextReportedStatus(
+          asReportedOrderStatus(row?.status ?? null),
+          reportedStatus(shop, report.status),
+        );
   const placedAt = row?.placed_at ?? null;
   const dated =
     report.at !== null &&

@@ -28,6 +28,8 @@ export class FakeWorld {
   idle: string | undefined;
   /** When set, tracking runs report that only these codes were really asked. */
   asked: string[] | undefined;
+  /** When set, runs report that the carrier blocked them after the result was gathered. */
+  blocked: "captcha" | undefined;
   failWith: Error | undefined;
   readonly accountCalls: number[] = [];
   readonly trackCalls: string[][] = [];
@@ -49,6 +51,7 @@ export class FakeWorld {
       ...(this.orders.length === 0 ? {} : { orders: this.orders }),
       complete: this.complete,
       ...(this.asked === undefined ? {} : { asked: this.asked }),
+      ...(this.blocked === undefined ? {} : { blocked: this.blocked }),
     };
   }
 }

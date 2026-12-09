@@ -2,6 +2,21 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Fixed: old Amazon orders no longer read as ordered or shipped
+
+- **Migration 0050:** order statuses from before the reported-status words take their meaning
+  (`placed`/`confirmed` → ordered, `arriving`/`sent` → shipped, `unknown` → none), and an Amazon
+  order placed over 90 days ago that is not cancelled or refunded and has no parcel still on its
+  way becomes delivered (the rule the Amazon provider 1.0.29 applies to what it reports).
+- **An order report without a status** keeps the stored status; before, a status outside the
+  reported words was wiped.
+- **Providers:** `FetchResult.blocked: "captcha"`: the run's result is stored, then the connection
+  pauses as after a captcha (Amazon: a captcha on an order-details page).
+- **Amazon (providers 1.0.29):** "Import history" pages the mobile orders list by `startIndex` (it
+  read only each year's first page); old orders are reported delivered unless a line says still
+  open; unread line statuses are reported; a refused sign-in on an order-details page fails the
+  run; the list's per-item return-window parsing is gone.
+
 ### Changed: DHL & Deutsche Post are one provider
 
 - **A parcel no lookup has found yet** links to its carrier's public tracking page from the

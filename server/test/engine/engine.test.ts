@@ -473,6 +473,28 @@ describe("scheduler", () => {
     );
   });
 
+  it("stores a run's result and still pauses six hours when the carrier blocked it after", async () => {
+    const id = await addAccount();
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP0042",
+        status: "in_transit",
+        rawStatus: "On its way",
+      }),
+    ];
+    post.blocked = "captcha";
+    await context.services.scheduler.runDue();
+    const row = await connectionRow(id);
+    expect(row).toMatchObject({ state: "error", state_reason: "captcha", consecutive_failures: 1 });
+    expect(Date.parse(row.backoff_until ?? "") - context.clock.now().getTime()).toBe(6 * HOUR);
+    const parcels = await context.services.db
+      .selectFrom("parcels")
+      .select("tracking_number")
+      .execute();
+    expect(parcels).toEqual([{ tracking_number: "FP0042" }]);
+  });
+
   it("stops and asks for a new sign-in when the carrier rejects it, without retrying", async () => {
     const id = await addAccount();
     post.failWith = new SignInRejectedError("bad credentials");
@@ -634,5 +656,39 @@ describe("scheduler", () => {
     post.orders = [report()];
     await context.services.runner.run(id);
     expect(await reported()).toBe("https://shop.example/orders/100004");
+  });
+
+  it("keeps an order's stored status when a report names none", async () => {
+    const id = await addAccount();
+    const report = (status: "shipped" | null) => ({
+      order: { shop: "example-shop.de", orderNumber: "100005" },
+      status,
+      at: null,
+      items: [],
+      total: null,
+      payment: false,
+    });
+    const stored = async () =>
+      (
+        await context.services.db
+          .selectFrom("orders")
+          .select("status")
+          .where("order_number", "=", "100005")
+          .executeTakeFirstOrThrow()
+      ).status;
+    post.orders = [report("shipped")];
+    await context.services.runner.run(id);
+    expect(await stored()).toBe("shipped");
+    post.orders = [report(null)];
+    await context.services.runner.run(id);
+    expect(await stored()).toBe("shipped");
+    // Not even a word from before the reported statuses is wiped.
+    await context.services.db
+      .updateTable("orders")
+      .set({ status: "placed" })
+      .where("order_number", "=", "100005")
+      .execute();
+    await context.services.runner.run(id);
+    expect(await stored()).toBe("placed");
   });
 });

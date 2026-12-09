@@ -44,8 +44,16 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       Amazon orders from their connection's storefront
 - [x] Orders get server-side search like the parcels table (order number, item titles, label)
 - [x] Bug: an unlabelled parcel shows its tracking number twice in an order's parcel list
-- [ ] Old orders (11–13 months) still "Versandt"/"Bestellt" after the history import: find out why
-      and fix
+- [x] Old orders (11–13 months) still "Versandt"/"Bestellt" after the history import: find out why
+      and fix. Cause: the import read only each year's first page (the mobile list has no "next"
+      link: 80 of ~400 orders), its lines' status texts read as nothing (report null), and the
+      pre-reported-status words (placed/arriving/confirmed/unknown) read as "ordered" and were
+      wiped by such reports. Fixed on `feat/amazon-followups` (providers 1.0.29 unsigned, server
+      migration 0050: 353 Amazon orders become delivered); waits for signing, release, pin
+- [ ] Amazon after 1.0.29 is live: run "Import history" once (owner only) and check
+      `unknown_vocab` for `order_status:*` and `page:history_index_ignored` (whether the mobile
+      list honours `startIndex`); Amazon orders that leave the 3-month list while "shipped" are
+      only fixed by an import (no rule for them in the polling run)
 
 - [x] Orders follow-ups from the browser check (2026-12-09, live in `04c113c`):
       parcel card repeats the item title; phone: order number breaks mid-number and the rename
@@ -96,9 +104,11 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 
 - [x] Same 3-column filter grid as DHL in Shopee Xpress, Slovenská pošta, Swiss Post, Ukrposhta
       (fix in progress, see WIP); release with the DHL header as providers 1.0.24
-- [ ] Amazon order-details follow-ups (Fable for the owner): a captcha on a details page pauses
-      the connection at once (small server API change); a refused sign-in there fails the run;
-      remove the mobile list's per-item return-window parsing; check how the mobile list pages
+- [x] Amazon order-details follow-ups (Fable for the owner): a captcha on a details page pauses
+      the connection at once (small server API change: `FetchResult.blocked`); a refused sign-in
+      there fails the run; remove the mobile list's per-item return-window parsing; check how the
+      mobile list pages (no paging list at all; the import now pages it by `startIndex`, unverified
+      live) — `feat/amazon-followups`, waits for providers 1.0.29
 - [x] OP-099/OP-116 ship with the DHL & Deutsche Post merge (rules release after its rules work):
       merged into the `feat/dhl-deutsche-post` branches, released with them
 - [ ] Owner to confirm decisions Fable made while the owner slept (2026-12-08):

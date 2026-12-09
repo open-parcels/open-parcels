@@ -2,6 +2,12 @@
 
 Items being worked on right now, with who is on it. Move them to `DONE.md` when shipped.
 
+- Amazon follow-ups (TODO §0b old orders, §0e details), branches `feat/amazon-followups`: providers
+  `353a028` + manifest 1.0.29 unsigned (`9e9565e`); server: `FetchResult.blocked`, an order report
+  without a status keeps the stored one, migration 0050 (old status words; Amazon orders over 90
+  days without an open parcel delivered). Waits for the owner: sign and release providers 1.0.29,
+  pin it, gate. Release order: the server's API change ships with or before the provider.
+
 - TODO §2 provider logos: reviewed official logo-use policies (USPS, UPS, Canada Post, FedEx, DHL)
   on 2026-11-29. None grants clear general permission for an app's carrier-identification picker;
   do not add without permission. Continue checking other providers' terms, recording sources.

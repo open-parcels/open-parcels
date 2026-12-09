@@ -188,6 +188,11 @@ export class ConnectionRunner {
           "Asked the carrier about tracked codes.",
         );
       }
+      if (result.blocked === "captcha") {
+        // Stored above; the connection still pauses as after a captcha that ended the run.
+        log.warn({ failure: "captcha" }, "Connection run stored, then paused: a captcha.");
+        return { ok: false, kind: "captcha", why: cause("captcha") };
+      }
       return { ok: true, ...summary };
     } catch (error) {
       const classified = classify(error);

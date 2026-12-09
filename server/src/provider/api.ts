@@ -96,6 +96,13 @@ export interface FetchResult {
    * of reading "not found". Unset: every code passed to `track` was asked.
    */
   readonly asked?: readonly string[];
+  /**
+   * The carrier blocked the run after this result was gathered (a captcha on a page read last).
+   * The result is stored as usual, then the run counts as that failure: the connection pauses at
+   * once (a captcha: six hours), as if the provider had thrown `CaptchaError`, without losing what
+   * it read before.
+   */
+  readonly blocked?: "captcha";
 }
 
 /**
