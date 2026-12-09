@@ -15,6 +15,7 @@ import {
   type Parcel,
 } from "../domain/parcel.js";
 import { expectedDays } from "./expected-days.js";
+import { rulesTrackingUrl } from "../provider/rules.js";
 
 export function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<string, T[]> {
   const groups = new Map<string, T[]>();
@@ -524,7 +525,9 @@ export class ParcelRepository {
       delivery_photo:
         row.delivery_photo_ref === null ? null : `/api/v1/parcels/${row.id}/delivery-photo`,
       history: related.history.get(row.id) ?? [],
-      url: row.url,
+      // The carrier's own page, else its public tracking page from the shared rules (a parcel no
+      // lookup found yet has none of its own).
+      url: row.url ?? rulesTrackingUrl(row.carrier, row.tracking_number),
       id: row.id,
       direction: row.direction,
       label: row.label,

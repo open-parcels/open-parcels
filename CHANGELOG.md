@@ -4,6 +4,10 @@
 
 ### Changed: DHL & Deutsche Post are one provider
 
+- **A parcel no lookup has found yet** links to its carrier's public tracking page from the
+  shared rules (`url` in the parcel API and the calendar); before, it showed its number as plain
+  text until the carrier answered.
+
 - **DHL and Deutsche Post** become one provider, "DHL & Deutsche Post" (`dhl_deutsche_post`,
   providers 1.0.27, rules 2.0.0-dev.20). It tracks DHL's parcels as before and Deutsche Post's
   letters (Einschreiben, Warenpost International, Matrixcode and Prio letters) through

@@ -234,7 +234,7 @@ export class CalendarService {
           trackingNumber: row.tracking_number,
           status: statusOrUnknown(row.manual_status ?? row.status),
           imageUrl: parcel?.items[0]?.image_url ?? null,
-          url: row.url,
+          url: parcel?.url ?? row.url,
           pickupPoint: row.pickup_point,
         };
         const delivered = effectiveDelivered(row.delivered === 1, parseStatus(row.manual_status));
