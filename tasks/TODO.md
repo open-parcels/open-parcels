@@ -53,6 +53,17 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 - [ ] It ships both themes (DHL and Deutsche Post), each with its own "Enable theme" switch
 - [ ] DHL theme: title on the left, filter buttons on one row, a shorter banner (orders page wraps)
 
+## 0d. Themes section, theme pickers, header (owner 2026-12-09)
+
+- [ ] Integrations: themes leave "Carrier plugins" and get their own "Themes" section (same
+      Installed/Available filter and search), one card per theme with a 256 px preview thumbnail and
+      a pill naming the provider it comes from
+- [ ] Thumbnails are shipped with each theme (a preview image in the theme folder, made once with
+      the theme studio, covered by the signed package manifest), never rendered from live data
+- [ ] Back to two pickers: theme, and design (Automatic / Light / Dark), as two dropdowns, moved
+      to the footer (reverses the single combined dropdown of 2026-12-02)
+- [ ] Header: drop the "Admin" text; the "Log out" button is enough
+
 ## 0. Owner requests (2026-12-02, evening)
 
 - [x] Theming: one dropdown (Automatic or one fixed look per theme and variant), `b942ad1`
