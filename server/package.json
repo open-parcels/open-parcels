@@ -8,8 +8,8 @@
     "node": ">=26"
   },
   "openParcelsProviders": {
-    "version": "1.0.26",
-    "sha256": "f6dab84f6ebefdf0684a1443ed3b468fe5eb2b2c398c77c5494e2e6061899766"
+    "version": "1.0.27",
+    "sha256": "9f0d889401b624cf4ee8c895e69cbfe70ddc636cf4005a970945d3bb9c6d7168"
   },
   "scripts": {
     "dev": "tsx watch src/main.ts",
