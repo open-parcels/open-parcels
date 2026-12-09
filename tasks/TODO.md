@@ -88,7 +88,7 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 
 ## 0e. Follow-ups and decisions to confirm (2026-12-08/09)
 
-- [ ] Same 3-column filter grid as DHL in Shopee Xpress, Slovenská pošta, Swiss Post, Ukrposhta
+- [x] Same 3-column filter grid as DHL in Shopee Xpress, Slovenská pošta, Swiss Post, Ukrposhta
       (fix in progress, see WIP); release with the DHL header as providers 1.0.24
 - [ ] Amazon order-details follow-ups (Fable for the owner): a captcha on a details page pauses
       the connection at once (small server API change); a refused sign-in there fails the run;
