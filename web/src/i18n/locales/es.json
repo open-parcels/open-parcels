@@ -986,12 +986,38 @@
     "deleteQuestion": "¿Eliminar este pedido? Sus paquetes siguen en seguimiento, sin el pedido. Una tienda que vuelva a listar el pedido no lo traerá de vuelta.",
     "itemsMissing": "La tienda no listó los artículos.",
     "itemParcelUnknown": "Paquete aún desconocido",
-    "itemIn": "En {parcel}",
+    "itemIn": "En el paquete {tracking}",
     "returns": "Devoluciones",
     "returnWindow": "Plazo de devolución: hasta el {day}.",
     "allOrders": "Todos los pedidos",
     "parcels": "Paquetes",
-    "sentence": "{text}."
+    "sentence": "{text}.",
+    "openAtShop": "Abrir en {shop}",
+    "order": "Pedido",
+    "layout": {
+      "legend": "Diseño",
+      "columns": "Dos columnas",
+      "single": "Una columna",
+      "cards": "Tarjetas"
+    },
+    "display": {
+      "legend": "Ver como",
+      "table": "Tabla",
+      "cards": "Tarjetas"
+    },
+    "columns": {
+      "order": "Pedido",
+      "status": "Estado",
+      "parcels": "Paquetes",
+      "total": "Total",
+      "returnUntil": "Devolver antes de",
+      "placed": "Realizado",
+      "shopPage": "Página de la tienda"
+    },
+    "moreItems": "+{count, number}",
+    "archiveFact": "Archivo",
+    "returnBy": "Devolver antes del {day}",
+    "noReturn": "No se ha iniciado ninguna devolución"
   },
   "returns": {
     "title": "Devoluciones",

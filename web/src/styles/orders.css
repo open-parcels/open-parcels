@@ -1,0 +1,117 @@
+/* An order's page (orders/OrderDetailPage.tsx) in its three layouts, and the orders table. */
+
+/* The header: title beside status and actions while they fit, actions wrapping under it. */
+.order-head-compact {
+  margin-bottom: 16px;
+}
+
+/* C: the header is a card of its own. */
+.order-page.stack .order-head-compact {
+  margin-bottom: 0;
+}
+
+.order-head-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.order-head-side .order-head-actions {
+  width: auto;
+}
+
+.shop-link {
+  white-space: nowrap;
+}
+
+/* A: items and parcels on the left, the facts box on the right; one column below 900 px. */
+.order-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+  grid-template-areas: "main facts";
+  align-items: start;
+  gap: 20px;
+}
+
+.order-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.order-facts-box {
+  grid-area: facts;
+  padding: 16px;
+  background: var(--tint);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+}
+
+/* The facts box is narrow: terms above their values would waste it, so they keep a short column. */
+.order-facts > div {
+  grid-template-columns: minmax(5rem, max-content) 1fr;
+  gap: 0.75rem;
+}
+
+/* B: placed · total · return deadline · parcels arrived, then the bar. */
+.order-facts-line {
+  margin-bottom: 24px;
+}
+
+.order-facts-line p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 0 0 8px;
+}
+
+.order-facts-line p > * + *::before {
+  content: "·";
+  margin: 0 8px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* C: detail cards, as many columns of at least 24 rem as fit (one on a phone, four on ultrawide). */
+.order-detail-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.order-detail-cards .detail-section {
+  margin-bottom: 0;
+}
+
+/*
+ * Wide screens: items and parcels flow into columns of at least 36 rem, so a line never stretches
+ * across an ultrawide screen with its price at the far edge.
+ */
+.order-page .items,
+.order-page .parcel-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 36rem), 1fr));
+}
+
+.order-page .parcel-list {
+  overflow: visible;
+  padding-right: 0;
+}
+
+/* Amounts line up by their digits. */
+.cell-number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .order-columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "facts"
+      "main";
+  }
+}

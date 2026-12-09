@@ -1014,12 +1014,38 @@ export interface Messages {
     readonly deleteQuestion: string;
     readonly itemsMissing: string;
     readonly itemParcelUnknown: string;
-    readonly itemIn: (values: { parcel: string }) => string;
+    readonly itemIn: (values: { tracking: string }) => string;
     readonly returns: string;
     readonly returnWindow: (values: { day: string }) => string;
     readonly allOrders: string;
     readonly parcels: string;
     readonly sentence: (values: { text: string }) => string;
+    readonly openAtShop: (values: { shop: string }) => string;
+    readonly order: string;
+    readonly layout: {
+      readonly legend: string;
+      readonly columns: string;
+      readonly single: string;
+      readonly cards: string;
+    };
+    readonly display: {
+      readonly legend: string;
+      readonly table: string;
+      readonly cards: string;
+    };
+    readonly columns: {
+      readonly order: string;
+      readonly status: string;
+      readonly parcels: string;
+      readonly total: string;
+      readonly returnUntil: string;
+      readonly placed: string;
+      readonly shopPage: string;
+    };
+    readonly moreItems: (values: { count: number }) => string;
+    readonly archiveFact: string;
+    readonly returnBy: (values: { day: string }) => string;
+    readonly noReturn: string;
   };
   readonly returns: {
     readonly title: string;

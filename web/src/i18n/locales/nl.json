@@ -986,12 +986,38 @@
     "deleteQuestion": "Deze bestelling verwijderen? Haar pakketten blijven gevolgd, zonder de bestelling. Een winkel die de bestelling opnieuw meldt, brengt haar niet terug.",
     "itemsMissing": "De winkel heeft de artikelen niet vermeld.",
     "itemParcelUnknown": "Pakket nog niet bekend",
-    "itemIn": "In {parcel}",
+    "itemIn": "In pakket {tracking}",
     "returns": "Retouren",
     "returnWindow": "Retourperiode: tot {day}.",
     "allOrders": "Alle bestellingen",
     "parcels": "Pakketten",
-    "sentence": "{text}."
+    "sentence": "{text}.",
+    "openAtShop": "Openen bij {shop}",
+    "order": "Bestelling",
+    "layout": {
+      "legend": "Indeling",
+      "columns": "Twee kolommen",
+      "single": "Eén kolom",
+      "cards": "Kaarten"
+    },
+    "display": {
+      "legend": "Weergeven als",
+      "table": "Tabel",
+      "cards": "Kaarten"
+    },
+    "columns": {
+      "order": "Bestelling",
+      "status": "Status",
+      "parcels": "Pakketten",
+      "total": "Totaal",
+      "returnUntil": "Retour tot",
+      "placed": "Geplaatst",
+      "shopPage": "Winkelpagina"
+    },
+    "moreItems": "+{count, number}",
+    "archiveFact": "Archief",
+    "returnBy": "Retour tot {day}",
+    "noReturn": "Geen retour aangemeld"
   },
   "returns": {
     "title": "Retouren",

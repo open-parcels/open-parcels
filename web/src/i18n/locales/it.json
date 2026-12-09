@@ -986,12 +986,38 @@
     "deleteQuestion": "Eliminare questo ordine? I suoi pacchi restano tracciati, senza l’ordine. Un negozio che elenca di nuovo l’ordine non lo riporterà indietro.",
     "itemsMissing": "Il negozio non ha elencato gli articoli.",
     "itemParcelUnknown": "Pacco non ancora noto",
-    "itemIn": "In {parcel}",
+    "itemIn": "Nel pacco {tracking}",
     "returns": "Resi",
     "returnWindow": "Finestra di reso: fino al {day}.",
     "allOrders": "Tutti gli ordini",
     "parcels": "Pacchi",
-    "sentence": "{text}."
+    "sentence": "{text}.",
+    "openAtShop": "Apri su {shop}",
+    "order": "Ordine",
+    "layout": {
+      "legend": "Layout",
+      "columns": "Due colonne",
+      "single": "Una colonna",
+      "cards": "Schede"
+    },
+    "display": {
+      "legend": "Visualizza come",
+      "table": "Tabella",
+      "cards": "Schede"
+    },
+    "columns": {
+      "order": "Ordine",
+      "status": "Stato",
+      "parcels": "Pacchi",
+      "total": "Totale",
+      "returnUntil": "Reso entro",
+      "placed": "Effettuato",
+      "shopPage": "Pagina del negozio"
+    },
+    "moreItems": "+{count, number}",
+    "archiveFact": "Archivio",
+    "returnBy": "Reso entro il {day}",
+    "noReturn": "Nessun reso avviato"
   },
   "returns": {
     "title": "Resi",

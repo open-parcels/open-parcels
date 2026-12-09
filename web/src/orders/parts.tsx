@@ -2,12 +2,13 @@
 import { timeMark } from "../lib/time-mark";
 import { Timed } from "../components/Time";
 import { Link } from "@tanstack/react-router";
-import { MapPin } from "lucide-react";
+import { ExternalLink, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Order, OrderStatus, OrderView, ParcelStatus } from "../api/types";
-import { ProviderName } from "../components/CarrierLogo";
+import { ProviderName, useProviderName } from "../components/CarrierLogo";
 import { ParcelPicture } from "../components/EntityPicture";
 import { deliveryLine, formatMoney } from "../lib/format";
+import { safeHref } from "../lib/links";
 import { t } from "../i18n";
 import { ArchivedBadge, StatusBadge } from "../parcels/badges";
 
@@ -34,7 +35,7 @@ export const ORDER_VIEW_TABS: readonly {
   help: t.orders.views[view].help,
 }));
 
-function OrderStatusBadge({ status }: { readonly status: OrderStatus }): ReactNode {
+export function OrderStatusBadge({ status }: { readonly status: OrderStatus }): ReactNode {
   return <span className={`badge status-${STATUS_COLOUR[status]}`}>{t.orders.status[status]}</span>;
 }
 
@@ -44,6 +45,33 @@ export function OrderBadges({ order }: { readonly order: Order }): ReactNode {
       <OrderStatusBadge status={order.status} />
       {order.archived ? <ArchivedBadge /> : null}
     </span>
+  );
+}
+
+/**
+ * "Open at Amazon": the order on the shop's own site, in a new tab; nothing when the shop gave no
+ * address. `iconOnly` draws just the arrow (a table row), named for assistive tech and on hover.
+ */
+export function OrderShopLink(props: {
+  readonly order: Pick<Order, "shop" | "url">;
+  readonly iconOnly?: boolean;
+}): ReactNode {
+  const shop = useProviderName(props.order.shop);
+  const href = safeHref(props.order.url);
+  if (href === null) return null;
+  const label = t.orders.openAtShop({ shop });
+  return (
+    <a
+      className={props.iconOnly === true ? "icon-button shop-link" : "button small shop-link"}
+      href={href}
+      target="_blank"
+      rel="noreferrer noopener"
+      aria-label={props.iconOnly === true ? label : undefined}
+      title={props.iconOnly === true ? label : undefined}
+    >
+      <ExternalLink size={14} aria-hidden="true" />
+      {props.iconOnly === true ? null : label}
+    </a>
   );
 }
 
@@ -80,16 +108,24 @@ export function OrderProgress({ order }: { readonly order: Order }): ReactNode {
       <div className="eta-label">
         {t.orders.deliveredOf({ delivered: order.delivered_count, total: order.parcel_count })}
       </div>
-      <div
-        className="order-progress"
-        role="progressbar"
-        aria-label={t.orders.deliveredParcels}
-        aria-valuemin={0}
-        aria-valuemax={order.parcel_count}
-        aria-valuenow={order.delivered_count}
-      >
-        <span style={{ width: `${(order.delivered_count / order.parcel_count) * 100}%` }} />
-      </div>
+      <OrderProgressBar order={order} />
+    </div>
+  );
+}
+
+/** How many of the order's parcels arrived, as a bar; nothing while it has none. */
+export function OrderProgressBar({ order }: { readonly order: Order }): ReactNode {
+  if (order.parcel_count === 0) return null;
+  return (
+    <div
+      className="order-progress"
+      role="progressbar"
+      aria-label={t.orders.deliveredParcels}
+      aria-valuemin={0}
+      aria-valuemax={order.parcel_count}
+      aria-valuenow={order.delivered_count}
+    >
+      <span style={{ width: `${(order.delivered_count / order.parcel_count) * 100}%` }} />
     </div>
   );
 }

@@ -986,12 +986,38 @@
     "deleteQuestion": "Usunąć to zamówienie? Jego paczki nadal będą śledzone, ale bez zamówienia. Jeśli sklep wyświetli to zamówienie ponownie, nie wróci ono na listę.",
     "itemsMissing": "Sklep nie podał artykułów.",
     "itemParcelUnknown": "Paczka jeszcze nieznana",
-    "itemIn": "W: {parcel}",
+    "itemIn": "W paczce {tracking}",
     "returns": "Zwroty",
     "returnWindow": "Termin zwrotu: do {day}.",
     "allOrders": "Wszystkie zamówienia",
     "parcels": "Paczki",
-    "sentence": "{text}."
+    "sentence": "{text}.",
+    "openAtShop": "Otwórz w {shop}",
+    "order": "Zamówienie",
+    "layout": {
+      "legend": "Układ",
+      "columns": "Dwie kolumny",
+      "single": "Jedna kolumna",
+      "cards": "Karty"
+    },
+    "display": {
+      "legend": "Pokaż jako",
+      "table": "Tabela",
+      "cards": "Karty"
+    },
+    "columns": {
+      "order": "Zamówienie",
+      "status": "Status",
+      "parcels": "Paczki",
+      "total": "Suma",
+      "returnUntil": "Zwrot do",
+      "placed": "Złożono",
+      "shopPage": "Strona sklepu"
+    },
+    "moreItems": "+{count, number}",
+    "archiveFact": "Archiwum",
+    "returnBy": "Zwrot do {day}",
+    "noReturn": "Nie zgłoszono zwrotu"
   },
   "returns": {
     "title": "Zwroty",

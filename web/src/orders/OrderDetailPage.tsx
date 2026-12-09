@@ -1,39 +1,40 @@
-/** One order: rename, archive or delete it, its items and its parcels. */
-import { timeMark } from "../lib/time-mark";
-import { Timed } from "../components/Time";
-import { ArchiveButton, DeleteButton } from "../components/RecordActions";
+/**
+ * One order: rename, archive or delete it, its items, parcels and returns, in one of three layouts
+ * this browser remembers: two columns with a facts box (default), one column with a facts line, or
+ * detail cards like a parcel's page.
+ */
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
-import { useProviderName } from "../components/CarrierLogo";
-import { OrderPicture } from "../components/EntityPicture";
 import { keys, useDeleteOrder, useOrder, useUpdateOrder } from "../api/queries";
 import type { Order } from "../api/types";
+import { useIsAdmin } from "../auth/session";
+import { useProviderName } from "../components/CarrierLogo";
+import { OrderPicture } from "../components/EntityPicture";
+import { ArchiveButton, DeleteButton } from "../components/RecordActions";
+import { Segmented } from "../components/Segmented";
+import { Timed } from "../components/Time";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
-import { useIsAdmin } from "../auth/session";
+import { useStoredChoice } from "../lib/stored-choice";
+import { timeMark } from "../lib/time-mark";
 import { InlineTitle } from "../parcels/InlineEdit";
-import { ItemList } from "../parcels/ItemList";
-import { formatDay, ReturnCard } from "../returns/parts";
-import { noParcelText, OrderBadges, OrderParcels, OrderProgress, orderSummary } from "./parts";
+import { OrderBadges, OrderShopLink } from "./parts";
+import {
+  ArchiveNote,
+  OrderFacts,
+  OrderFactsLine,
+  OrderItems,
+  OrderParcelsSection,
+  OrderReturns,
+} from "./sections";
 
-/** Says in words why the order is (or is not) in the archive. */
-export function archiveExplanation(order: Order): string {
-  switch (order.archive_mode) {
-    case "archived":
-      return t.orders.archive.archived;
-    case "kept":
-      return t.orders.archive.kept;
-    case "automatic":
-      if (order.status === "cancelled" || order.status === "refunded") {
-        return order.archived
-          ? t.orders.archive.endedArchived({ status: order.status })
-          : t.orders.archive.endedPending({ status: order.status });
-      }
-      return order.archived ? t.orders.archive.parcelsArchived : t.orders.archive.parcelsPending;
-  }
-}
+const LAYOUTS = ["columns", "single", "cards"] as const;
+type Layout = (typeof LAYOUTS)[number];
+
+/** Where this browser keeps the chosen layout. */
+export const ORDER_LAYOUT_KEY = "open-parcels.order-layout";
 
 function Actions({ order }: { readonly order: Order }): ReactNode {
   const canEdit = useIsAdmin();
@@ -41,62 +42,84 @@ function Actions({ order }: { readonly order: Order }): ReactNode {
   const remove = useDeleteOrder();
   const client = useQueryClient();
   const navigate = useNavigate();
-  if (!canEdit) return null;
   return (
-    <>
-      <ArchiveButton
-        archived={order.archived}
-        pending={update.isPending}
-        archiveLabel={t.orders.archiveAction}
-        restoreLabel={t.orders.unarchive}
-        onChange={(archived) => {
-          update.mutate({ archived });
-        }}
-      />
-      {order.archive_mode === "automatic" ? null : (
-        <button
-          type="button"
-          className="button small"
-          disabled={update.isPending}
-          title={t.orders.archiveAutomaticallyHint}
-          onClick={() => {
-            update.mutate({ archived: null });
-          }}
-        >
-          <RotateCcw size={14} aria-hidden="true" /> {t.orders.archiveAutomatically}
-        </button>
-      )}
-      <DeleteButton
-        label={t.orders.delete}
-        question={t.orders.deleteQuestion}
-        onDelete={() => {
-          remove.mutate(order.id, {
-            onSuccess: () => {
-              void navigate({ to: "/orders" }).then(() => {
-                client.removeQueries({ queryKey: keys.order(order.id), exact: true });
+    <div className="detail-head-actions order-head-actions">
+      <OrderShopLink order={order} />
+      {canEdit ? (
+        <>
+          <ArchiveButton
+            archived={order.archived}
+            pending={update.isPending}
+            archiveLabel={t.orders.archiveAction}
+            restoreLabel={t.orders.unarchive}
+            onChange={(archived) => {
+              update.mutate({ archived });
+            }}
+          />
+          {order.archive_mode === "automatic" ? null : (
+            <button
+              type="button"
+              className="button small"
+              disabled={update.isPending}
+              title={t.orders.archiveAutomaticallyHint}
+              onClick={() => {
+                update.mutate({ archived: null });
+              }}
+            >
+              <RotateCcw size={14} aria-hidden="true" /> {t.orders.archiveAutomatically}
+            </button>
+          )}
+          <DeleteButton
+            label={t.orders.delete}
+            question={t.orders.deleteQuestion}
+            onDelete={() => {
+              remove.mutate(order.id, {
+                onSuccess: () => {
+                  void navigate({ to: "/orders" }).then(() => {
+                    client.removeQueries({ queryKey: keys.order(order.id), exact: true });
+                  });
+                },
               });
-            },
-          });
-        }}
-      />
-      <ErrorNotice error={update.error ?? remove.error} />
-    </>
+            }}
+          />
+          <ErrorNotice error={update.error ?? remove.error} />
+        </>
+      ) : null}
+    </div>
   );
 }
 
-function Header({ order }: { readonly order: Order }): ReactNode {
+/**
+ * The title once, with the shop and what the title leaves out around it. The card layout titles
+ * the order by its number under "Shop · Order", as a parcel's page titles a parcel; the others by
+ * its name ("Amazon 304-…", or its label) with the shop and date under it.
+ */
+function Header(props: { readonly order: Order; readonly layout: Layout }): ReactNode {
+  const { order, layout } = props;
   const update = useUpdateOrder(order.id);
   const shop = useProviderName(order.shop);
+  const labelled = order.label !== null;
+  const number = labelled ? order.order_number : null;
+  const above =
+    layout === "cards" ? [shop, [t.orders.order, number].filter(Boolean).join(" ")] : [];
+  const below =
+    layout === "cards"
+      ? []
+      : [
+          labelled || layout === "columns" ? shop : null,
+          number,
+          layout === "columns" && order.placed_at !== null
+            ? t.orders.placed({ when: timeMark(order.placed_at) })
+            : null,
+        ].filter((part) => part !== null);
   return (
-    <div className="detail-head">
-      <OrderPicture order={order} size={72} />
+    <div className="detail-head order-head-compact">
+      <OrderPicture order={order} size={layout === "cards" ? 72 : 56} />
       <div className="detail-head-text">
-        <div className="muted">
-          {shop} <span className="mono">{order.order_number}</span>
-        </div>
+        {above.length === 0 ? null : <div className="muted">{above.join(" · ")}</div>}
         <InlineTitle
           titleId="order-title"
-          shown={order.display_name}
+          shown={layout === "cards" ? (order.label ?? order.order_number) : order.display_name}
           label={order.label}
           placeholder={`${shop} ${order.order_number}`}
           error={update.error}
@@ -104,103 +127,113 @@ function Header({ order }: { readonly order: Order }): ReactNode {
             update.mutate({ label });
           }}
         />
+        {below.length === 0 ? null : (
+          <div className="muted">
+            <Timed text={below.join(" · ")} />
+          </div>
+        )}
       </div>
-      <div className="detail-head-tags">
+      <div className="order-head-side">
         <OrderBadges order={order} />
-      </div>
-      <div className="detail-head-actions">
         <Actions order={order} />
       </div>
     </div>
   );
 }
 
-function Items({ order }: { readonly order: Order }): ReactNode {
+/** A: header, then items and parcels beside a facts box. */
+function ColumnsLayout({ order }: { readonly order: Order }): ReactNode {
   return (
-    <section className="detail-section" aria-labelledby="order-items-title">
-      <h2 id="order-items-title">{t.orders.items}</h2>
-      {order.items.length === 0 ? (
-        <p className="muted">{t.orders.itemsMissing}</p>
-      ) : (
-        <ItemList
-          items={order.items}
-          note={(_item, index) => {
-            const parcelId = order.items[index]?.parcel_id ?? null;
-            if (parcelId === null) return t.orders.itemParcelUnknown;
-            const carrying = order.parcels.find((parcel) => parcel.id === parcelId);
-            return carrying === undefined
-              ? null
-              : t.orders.itemIn({ parcel: carrying.display_name });
-          }}
-        />
-      )}
-    </section>
+    <div className="glass-panel panel order-page">
+      <Header order={order} layout="columns" />
+      <div className="order-columns">
+        <aside className="order-facts-box">
+          <OrderFacts order={order} deadline />
+        </aside>
+        <div className="order-main">
+          <OrderItems order={order} />
+          <OrderParcelsSection order={order} progress />
+          <OrderReturns order={order} window={false} />
+        </div>
+      </div>
+    </div>
   );
 }
 
-/** The order's returns, and the shop's return window while none was started. */
-function Returns({ order }: { readonly order: Order }): ReactNode {
-  if (order.returns.length === 0 && order.return_until === null) return null;
+/** B: header, one facts line, then items, parcels and returns under each other. */
+function SingleLayout({ order }: { readonly order: Order }): ReactNode {
   return (
-    <section className="detail-section" aria-labelledby="order-returns-title">
-      <h2 id="order-returns-title">{t.orders.returns}</h2>
-      {order.return_until === null ? null : (
-        <p className="muted">{t.orders.returnWindow({ day: formatDay(order.return_until) })}</p>
-      )}
-      {order.returns.map((entry) => (
-        <ReturnCard key={entry.id} entry={entry} />
-      ))}
-    </section>
+    <div className="glass-panel panel order-page">
+      <Header order={order} layout="single" />
+      <OrderFactsLine order={order} />
+      <OrderItems order={order} />
+      <OrderParcelsSection order={order} progress={false} />
+      <OrderReturns order={order} window={false} />
+      <p className="muted order-view-help">
+        <ArchiveNote order={order} />
+      </p>
+    </div>
   );
 }
+
+/** C: a header card, then a card each for details, returns, items and parcels. */
+function CardsLayout({ order }: { readonly order: Order }): ReactNode {
+  const returns = order.returns.length > 0 || order.return_until !== null;
+  return (
+    <div className="order-page stack">
+      <div className="glass-panel panel">
+        <Header order={order} layout="cards" />
+      </div>
+      <div className="order-detail-cards">
+        <div className="glass-panel panel">
+          <section className="detail-section" aria-labelledby="order-details-title">
+            <h2 id="order-details-title">{t.parcels.details}</h2>
+            <OrderFacts order={order} deadline={false} />
+          </section>
+        </div>
+        {returns ? (
+          <div className="glass-panel panel">
+            <OrderReturns order={order} window />
+          </div>
+        ) : null}
+        <div className="glass-panel panel">
+          <OrderItems order={order} />
+        </div>
+        <div className="glass-panel panel">
+          <OrderParcelsSection order={order} progress />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const LAYOUT_VIEWS: Readonly<Record<Layout, (props: { readonly order: Order }) => ReactNode>> = {
+  columns: ColumnsLayout,
+  single: SingleLayout,
+  cards: CardsLayout,
+};
 
 export function OrderDetailPage({ orderId }: { readonly orderId: string }): ReactNode {
   const query = useOrder(orderId);
   const order = query.data;
-  const summary = order === undefined ? "" : orderSummary(order);
+  const [layout, setLayout] = useStoredChoice(ORDER_LAYOUT_KEY, LAYOUTS, "columns");
+  const View = LAYOUT_VIEWS[layout];
   return (
     <section aria-labelledby="order-title" className="stack">
       <div className="detail-bar">
         <Link to="/orders" className="back-link">
           <ArrowLeft size={20} aria-hidden="true" /> {t.orders.allOrders}
         </Link>
+        <Segmented
+          legend={t.orders.layout.legend}
+          name="order-layout"
+          options={LAYOUTS.map((value) => ({ value, label: t.orders.layout[value] }))}
+          value={layout}
+          onChange={setLayout}
+        />
       </div>
       <ErrorNotice error={query.error} />
-      {order === undefined ? (
-        query.isPending ? (
-          <Spinner />
-        ) : null
-      ) : (
-        <div className="glass-panel panel">
-          <Header order={order} />
-          {summary === "" ? null : (
-            <p className="muted">
-              <Timed text={summary} />
-            </p>
-          )}
-          <OrderProgress order={order} />
-          <p className="muted order-view-help">
-            {archiveExplanation(order)}
-            {order.archived_at === null ? null : (
-              <Timed text={t.orders.archive.archivedAt({ when: timeMark(order.archived_at) })} />
-            )}
-          </p>
-          <Items order={order} />
-          <section className="detail-section" aria-labelledby="order-parcels-title">
-            <h2 id="order-parcels-title">{t.orders.parcels}</h2>
-            {order.parcels.length === 0 ? (
-              <p className="muted">
-                {t.orders.sentence({
-                  text: order.digital ? t.orders.digitalNoParcel : noParcelText(order.status),
-                })}
-              </p>
-            ) : (
-              <OrderParcels order={order} />
-            )}
-          </section>
-          <Returns order={order} />
-        </div>
-      )}
+      {order === undefined ? query.isPending ? <Spinner /> : null : <View order={order} />}
     </section>
   );
 }

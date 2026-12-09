@@ -2,6 +2,21 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: the orders pages
+
+- **Orders** shows a table by default, like the parcel list: the item titles first (with "+N"
+  for more, the shop and order number under them), status, parcels arrived, total, return
+  deadline, when it was placed, and a link to the order on the shop's site. Columns sort on the
+  server. A switch beside the filters shows the cards instead; this browser remembers the choice.
+- **An order's page** has three layouts, switched at the top and remembered by this browser: two
+  columns with a facts box (default), one column with a facts line, or detail cards like a
+  parcel's page. The title shows once, an item's title no longer repeats as "In <parcel>" (the
+  parcel is named by its tracking number when the order has several), and the header carries
+  **Open at <shop>** next to Archive and Delete (all seven languages).
+- API: `sort` on `GET /api/v1/orders`: `placed` (default `-placed`), `name`, `status`, `total`,
+  `return_until`, a leading `-` for descending. Migration 0047 adds the return-deadline index.
+- The shop link appears once the server reports an order's `url`; no provider does yet.
+
 ### Fixed: the container filling its memory limit under many page loads
 
 - Node's heap is sized to a third of the container's memory limit (170 MB at 512 MiB) instead

@@ -986,12 +986,38 @@
     "deleteQuestion": "Delete this order? Its parcels stay tracked, without the order. A shop that lists the order again will not bring it back.",
     "itemsMissing": "The shop did not list the items.",
     "itemParcelUnknown": "Parcel not known yet",
-    "itemIn": "In {parcel}",
+    "itemIn": "In parcel {tracking}",
     "returns": "Returns",
     "returnWindow": "Return window: until {day}.",
     "allOrders": "All orders",
     "parcels": "Parcels",
-    "sentence": "{text}."
+    "sentence": "{text}.",
+    "openAtShop": "Open at {shop}",
+    "order": "Order",
+    "layout": {
+      "legend": "Layout",
+      "columns": "Two columns",
+      "single": "One column",
+      "cards": "Cards"
+    },
+    "display": {
+      "legend": "View as",
+      "table": "Table",
+      "cards": "Cards"
+    },
+    "columns": {
+      "order": "Order",
+      "status": "Status",
+      "parcels": "Parcels",
+      "total": "Total",
+      "returnUntil": "Return by",
+      "placed": "Placed",
+      "shopPage": "Shop page"
+    },
+    "moreItems": "+{count, number}",
+    "archiveFact": "Archive",
+    "returnBy": "Return by {day}",
+    "noReturn": "No return started"
   },
   "returns": {
     "title": "Returns",

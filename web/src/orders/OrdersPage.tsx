@@ -1,4 +1,7 @@
-/** Orders from shop connections and mails, sorted into open, delivered and archived. */
+/**
+ * Orders from shop connections and mails, sorted into open, delivered and archived; shown as a
+ * table (default) or as cards, as this browser last chose.
+ */
 import { Timed } from "../components/Time";
 import { useProviderName } from "../components/CarrierLogo";
 import { OrderPicture } from "../components/EntityPicture";
@@ -7,11 +10,21 @@ import { Link } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
 import type { ReactNode } from "react";
 import { pickOne, useUrlParam } from "../lib/urlState";
+import { useStoredChoice } from "../lib/stored-choice";
 import { useOrders } from "../api/queries";
-import type { Order, OrderView } from "../api/types";
+import type { Order, OrderSort, OrderView } from "../api/types";
+import { useTableSort } from "../components/DataTable";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
-import { OrderBadges, OrderParcels, OrderProgress, orderSummary, ORDER_VIEW_TABS } from "./parts";
+import {
+  OrderBadges,
+  OrderParcels,
+  OrderProgress,
+  OrderShopLink,
+  orderSummary,
+  ORDER_VIEW_TABS,
+} from "./parts";
+import { ORDER_DEFAULT_SORT, ORDER_SORT_COLUMNS, OrderTable } from "./OrderTable";
 
 function OrderCard({ order }: { readonly order: Order }): ReactNode {
   const titleId = `order-${order.id}`;
@@ -33,6 +46,7 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
           </span>
         </div>
         <OrderBadges order={order} />
+        <OrderShopLink order={order} iconOnly />
       </div>
       {summary === "" ? null : (
         <div className="muted">
@@ -45,18 +59,60 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
   );
 }
 
+function OrderCards(props: {
+  readonly orders: Order[];
+  readonly hasMore: boolean;
+  readonly loadingMore: boolean;
+  readonly onMore: () => void;
+}): ReactNode {
+  return (
+    <>
+      <div className="order-grid">
+        {props.orders.map((order) => (
+          <OrderCard key={order.id} order={order} />
+        ))}
+      </div>
+      {props.hasMore ? (
+        <button
+          type="button"
+          className="button show-more"
+          disabled={props.loadingMore}
+          onClick={props.onMore}
+        >
+          {t.common.loadMore}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
 const VIEWS: readonly OrderView[] = ["open", "delivered", "archived", "all"];
 
-/** Linkable: `?view=open|delivered|archived|all`. */
+const DISPLAYS = ["table", "cards"] as const;
+
+/** Where this browser keeps the table-or-cards choice. */
+export const ORDER_DISPLAY_KEY = "open-parcels.orders-display";
+
+/** Linkable: `?view=open|delivered|archived|all`, `?sort=-total`. */
 export function OrdersPage(): ReactNode {
   const [viewParam, setViewParam] = useUrlParam("view");
   const view = pickOne(viewParam, VIEWS, "open");
   const setView = (next: OrderView): void => {
     setViewParam(next === "open" ? null : next);
   };
-  const orders = useOrders(view);
+  const [display, setDisplay] = useStoredChoice(ORDER_DISPLAY_KEY, DISPLAYS, "table");
+  const [sorting, setSorting] = useTableSort("sort", ORDER_SORT_COLUMNS, ORDER_DEFAULT_SORT);
+  const sort = sorting[0] ?? { id: "placed", desc: true };
+  const orders = useOrders(view, `${sort.desc ? "-" : ""}${sort.id}` as OrderSort);
   const tab = ORDER_VIEW_TABS.find((entry) => entry.view === view);
   const list = orders.data?.pages.flat();
+  const more = {
+    hasMore: orders.hasNextPage,
+    loadingMore: orders.isFetchingNextPage,
+    onMore: () => {
+      void orders.fetchNextPage();
+    },
+  };
 
   return (
     <section aria-labelledby="orders-title" className="stack">
@@ -76,6 +132,13 @@ export function OrdersPage(): ReactNode {
           value={view}
           onChange={setView}
         />
+        <Segmented
+          legend={t.orders.display.legend}
+          name="order-display"
+          options={DISPLAYS.map((value) => ({ value, label: t.orders.display[value] }))}
+          value={display}
+          onChange={setDisplay}
+        />
       </div>
       {tab === undefined ? null : <p className="muted order-view-help">{tab.help}</p>}
       <ErrorNotice error={orders.error} />
@@ -83,31 +146,21 @@ export function OrdersPage(): ReactNode {
         orders.isPending ? (
           <Spinner />
         ) : null
+      ) : display === "table" ? (
+        <OrderTable
+          orders={list}
+          {...more}
+          sorting={sorting}
+          onSortingChange={setSorting}
+          emptyText={t.orders.views[view].empty}
+        />
       ) : list.length === 0 ? (
         <div className="glass-panel empty-state">
           <ShoppingBag size={32} aria-hidden="true" />
           <p>{t.orders.views[view].empty}</p>
         </div>
       ) : (
-        <>
-          <div className="order-grid">
-            {list.map((order) => (
-              <OrderCard key={order.id} order={order} />
-            ))}
-          </div>
-          {orders.hasNextPage ? (
-            <button
-              type="button"
-              className="button show-more"
-              disabled={orders.isFetchingNextPage}
-              onClick={() => {
-                void orders.fetchNextPage();
-              }}
-            >
-              {t.common.loadMore}
-            </button>
-          ) : null}
-        </>
+        <OrderCards orders={list} {...more} />
       )}
     </section>
   );

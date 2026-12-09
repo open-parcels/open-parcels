@@ -33,8 +33,8 @@ export interface DataTableProps<TData> {
   /** The sort the server applied, and how to change it (`useTableSort`). */
   readonly sorting: SortingState;
   readonly onSortingChange: (next: SortingState) => void;
-  /** The search the server applied, and the box's text (`useTableSearch`). */
-  readonly search: TableSearch;
+  /** The search the server applied, and the box's text (`useTableSearch`); none: no search box. */
+  readonly search?: TableSearch;
   readonly rowClassName?: (row: TData) => string | undefined;
 }
 
@@ -131,28 +131,35 @@ export function DataTable<TData>(props: DataTableProps<TData>): ReactNode {
 
   return (
     <div className="data-table">
-      <div className="table-toolbar glass-panel">
-        <label htmlFor={searchId} className="visually-hidden">
-          {props.searchLabel ?? t.common.search}
-        </label>
-        <div className="search-wrap">
-          <Search size={14} aria-hidden="true" />
-          <input
-            id={searchId}
-            type="search"
-            placeholder={`${props.searchLabel ?? t.common.search}…`}
-            value={search.draft}
-            onChange={(e) => {
-              search.setDraft(e.target.value);
-            }}
-          />
+      {/* Without a search or controls the page shows the count itself. */}
+      {search === undefined && props.extraControls === undefined ? null : (
+        <div className="table-toolbar glass-panel">
+          {search === undefined ? null : (
+            <>
+              <label htmlFor={searchId} className="visually-hidden">
+                {props.searchLabel ?? t.common.search}
+              </label>
+              <div className="search-wrap">
+                <Search size={14} aria-hidden="true" />
+                <input
+                  id={searchId}
+                  type="search"
+                  placeholder={`${props.searchLabel ?? t.common.search}…`}
+                  value={search.draft}
+                  onChange={(e) => {
+                    search.setDraft(e.target.value);
+                  }}
+                />
+              </div>
+            </>
+          )}
+          {props.extraControls}
+          <span className="count" aria-live="polite">
+            {formatNumber(rows.length)}
+            {props.hasMore ? "+" : ""}
+          </span>
         </div>
-        {props.extraControls}
-        <span className="count" aria-live="polite">
-          {formatNumber(rows.length)}
-          {props.hasMore ? "+" : ""}
-        </span>
-      </div>
+      )}
       <div className="table-scroll glass-panel">
         <table>
           <caption className="visually-hidden">{props.caption}</caption>
@@ -187,7 +194,7 @@ export function DataTable<TData>(props: DataTableProps<TData>): ReactNode {
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={props.columns.length} className="muted empty">
-                  {search.applied === ""
+                  {(search?.applied ?? "") === ""
                     ? (props.emptyText ?? t.common.nothingYet)
                     : t.common.nothingMatches}
                 </td>

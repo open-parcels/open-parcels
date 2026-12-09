@@ -986,12 +986,38 @@
     "deleteQuestion": "Diese Bestellung löschen? Ihre Pakete werden weiter verfolgt, ohne die Bestellung. Ein Shop, der die Bestellung erneut auflistet, bringt sie nicht zurück.",
     "itemsMissing": "Der Shop hat die Artikel nicht aufgeführt.",
     "itemParcelUnknown": "Paket noch nicht bekannt",
-    "itemIn": "In {parcel}",
+    "itemIn": "In Paket {tracking}",
     "returns": "Rücksendungen",
     "returnWindow": "Rückgabefrist: bis {day}.",
     "allOrders": "Alle Bestellungen",
     "parcels": "Pakete",
-    "sentence": "{text}."
+    "sentence": "{text}.",
+    "openAtShop": "Bei {shop} öffnen",
+    "order": "Bestellung",
+    "layout": {
+      "legend": "Ansicht",
+      "columns": "Zwei Spalten",
+      "single": "Eine Spalte",
+      "cards": "Karten"
+    },
+    "display": {
+      "legend": "Anzeigen als",
+      "table": "Tabelle",
+      "cards": "Karten"
+    },
+    "columns": {
+      "order": "Bestellung",
+      "status": "Status",
+      "parcels": "Pakete",
+      "total": "Summe",
+      "returnUntil": "Rückgabe bis",
+      "placed": "Bestellt",
+      "shopPage": "Shop-Seite"
+    },
+    "moreItems": "+{count, number}",
+    "archiveFact": "Archiv",
+    "returnBy": "Rückgabe bis {day}",
+    "noReturn": "Keine Rücksendung angemeldet"
   },
   "returns": {
     "title": "Rücksendungen",

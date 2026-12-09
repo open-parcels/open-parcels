@@ -986,12 +986,38 @@
     "deleteQuestion": "Supprimer cette commande ? Ses colis restent suivis, sans la commande. Une boutique qui la répertorie de nouveau ne la ramènera pas.",
     "itemsMissing": "La boutique n’a pas répertorié les articles.",
     "itemParcelUnknown": "Colis pas encore connu",
-    "itemIn": "Dans {parcel}",
+    "itemIn": "Dans le colis {tracking}",
     "returns": "Retours",
     "returnWindow": "Délai de retour : jusqu’au {day}.",
     "allOrders": "Toutes les commandes",
     "parcels": "Colis",
-    "sentence": "{text}."
+    "sentence": "{text}.",
+    "openAtShop": "Ouvrir sur {shop}",
+    "order": "Commande",
+    "layout": {
+      "legend": "Mise en page",
+      "columns": "Deux colonnes",
+      "single": "Une colonne",
+      "cards": "Cartes"
+    },
+    "display": {
+      "legend": "Afficher en",
+      "table": "Tableau",
+      "cards": "Cartes"
+    },
+    "columns": {
+      "order": "Commande",
+      "status": "Statut",
+      "parcels": "Colis",
+      "total": "Total",
+      "returnUntil": "Retour avant le",
+      "placed": "Passée",
+      "shopPage": "Page de la boutique"
+    },
+    "moreItems": "+{count, number}",
+    "archiveFact": "Archive",
+    "returnBy": "Retour avant le {day}",
+    "noReturn": "Aucun retour lancé"
   },
   "returns": {
     "title": "Retours",

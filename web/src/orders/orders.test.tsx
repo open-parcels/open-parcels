@@ -3,8 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Order } from "../api/types";
 import { carrier, mockApi, parcelDetail, renderApp, SIGNED_IN } from "../test/helpers";
-import { archiveExplanation } from "./OrderDetailPage";
+import { ORDER_DISPLAY_KEY } from "./OrdersPage";
 import { formatTotal } from "./parts";
+import { archiveExplanation } from "./sections";
 
 const ORDER_ID = "00000000-0000-4000-8000-0000000000f1";
 const PARCEL_ID = "00000000-0000-4000-8000-0000000000a1";
@@ -82,10 +83,12 @@ function order(overrides: Partial<Order> = {}): Order {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  localStorage.clear();
 });
 
 describe("orders page", () => {
-  it("shows orders with status, pictures and parcels, and switches views", async () => {
+  it("shows orders as cards with status, pictures and parcels, and switches views", async () => {
+    localStorage.setItem(ORDER_DISPLAY_KEY, "cards");
     const calls = mockApi({
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
       "GET /api/v1/carriers": () => ({
@@ -128,6 +131,7 @@ describe("orders page", () => {
   });
 
   it("loads further pages of orders from the server on request", async () => {
+    localStorage.setItem(ORDER_DISPLAY_KEY, "cards");
     const page = (offset: number, count: number): Order[] =>
       Array.from({ length: count }, (_, n) =>
         order({
@@ -183,7 +187,6 @@ describe("orders page", () => {
     renderApp(`/orders/${ORDER_ID}`);
 
     expect(await screen.findByRole("heading", { name: "Demo shop DEMO-1001" })).toBeInTheDocument();
-    expect(screen.getByText("In Lamp parcel")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Lamp parcel/ })).toHaveAttribute(
       "href",
       `/parcels/${PARCEL_ID}`,
