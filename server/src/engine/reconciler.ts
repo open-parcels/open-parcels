@@ -35,7 +35,7 @@ import {
 import { scrubRaw } from "./raw-scrub.js";
 import { withSafeLinks } from "./links.js";
 import { sameRows, writeOrderItems } from "./order-items.js";
-import { createOrder, findOrder } from "./order-rows.js";
+import { createOrder, findOrder, shopOrderUrl } from "./order-rows.js";
 import { applyReturns } from "./returns.js";
 import { applyOrders } from "./orders.js";
 import { closeImport, deliveredLongAgo, lastSeq } from "./imported.js";
@@ -645,11 +645,21 @@ export class Reconciler {
           )
           .execute();
       }
+      const url = shopOrderUrl(snapshot.order.url);
+      if (url !== null) {
+        await trx
+          .updateTable("orders")
+          .set({ url, updated_at: now })
+          .where("id", "=", existing.id)
+          .where((eb) => eb.or([eb("url", "is", null), eb("url", "!=", url)]))
+          .execute();
+      }
       return existing.id;
     }
     return createOrder(trx, snapshot.order, now, {
       placedAt: snapshot.order.placedAt,
       returnUntil: snapshot.order.returnUntil ?? null,
+      url: snapshot.order.url ?? null,
       importedAt,
     });
   }

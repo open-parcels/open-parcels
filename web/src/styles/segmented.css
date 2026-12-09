@@ -37,3 +37,9 @@
 .segmented label:focus-within {
   outline: 2px solid var(--focus);
 }
+
+/* An option drawn as an icon only (its name is for assistive tech and the tooltip). */
+.segmented label:has(> svg) {
+  display: inline-flex;
+  align-items: center;
+}

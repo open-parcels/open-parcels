@@ -30,6 +30,7 @@ it("keeps the timeline and starts the 8 hours of parcels out for delivery now (0
       "0045-delivery-sort-index",
       "0046-delivery-sort-manual",
       "0047-order-return-sort-index",
+      "0048-order-url",
     ]);
 
     const rows = await db

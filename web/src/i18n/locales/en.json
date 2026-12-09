@@ -1005,6 +1005,7 @@
       "table": "Table",
       "cards": "Cards"
     },
+    "searchOrders": "Search orders",
     "columns": {
       "order": "Order",
       "status": "Status",

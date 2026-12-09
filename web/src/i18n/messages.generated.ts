@@ -1033,6 +1033,7 @@ export interface Messages {
       readonly table: string;
       readonly cards: string;
     };
+    readonly searchOrders: string;
     readonly columns: {
       readonly order: string;
       readonly status: string;

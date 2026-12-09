@@ -112,6 +112,8 @@ export interface OrderTable {
   deleted_at: ColumnType<Timestamp | null, Timestamp | null | undefined>;
   /** Last day of the shop's return window (`YYYY-MM-DD`), when it lists one. See migration 0018. */
   return_until: ColumnType<string | null, string | null | undefined>;
+  /** The order's page on the shop's site, as the shop's provider reported it. See migration 0048. */
+  url: ColumnType<string | null, string | null | undefined>;
   /** The total an email stated, and who stated it (`shop` wins over `payment`). See 0021. */
   total_amount: ColumnType<number | null, number | null | undefined>;
   total_currency: ColumnType<string | null, string | null | undefined>;

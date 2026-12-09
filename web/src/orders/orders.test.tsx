@@ -28,6 +28,7 @@ function order(overrides: Partial<Order> = {}): Order {
     delivered_count: 1,
     total: { amount: 39.9, currency: "EUR", partial: false },
     return_until: null,
+    url: null,
     returns: [],
     items: [
       {

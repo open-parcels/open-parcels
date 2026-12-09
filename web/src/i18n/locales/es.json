@@ -1005,6 +1005,7 @@
       "table": "Tabla",
       "cards": "Tarjetas"
     },
+    "searchOrders": "Buscar pedidos",
     "columns": {
       "order": "Pedido",
       "status": "Estado",

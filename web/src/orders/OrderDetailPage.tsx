@@ -5,7 +5,7 @@
  */
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, Columns2, LayoutGrid, RotateCcw, Rows3 } from "lucide-react";
 import type { ReactNode } from "react";
 import { keys, useDeleteOrder, useOrder, useUpdateOrder } from "../api/queries";
 import type { Order } from "../api/types";
@@ -32,6 +32,12 @@ import {
 
 const LAYOUTS = ["columns", "single", "cards"] as const;
 type Layout = (typeof LAYOUTS)[number];
+
+const LAYOUT_ICONS: Readonly<Record<Layout, ReactNode>> = {
+  columns: <Columns2 size={16} aria-hidden="true" />,
+  single: <Rows3 size={16} aria-hidden="true" />,
+  cards: <LayoutGrid size={16} aria-hidden="true" />,
+};
 
 /** Where this browser keeps the chosen layout. */
 export const ORDER_LAYOUT_KEY = "open-parcels.order-layout";
@@ -227,7 +233,11 @@ export function OrderDetailPage({ orderId }: { readonly orderId: string }): Reac
         <Segmented
           legend={t.orders.layout.legend}
           name="order-layout"
-          options={LAYOUTS.map((value) => ({ value, label: t.orders.layout[value] }))}
+          options={LAYOUTS.map((value) => ({
+            value,
+            label: t.orders.layout[value],
+            icon: LAYOUT_ICONS[value],
+          }))}
           value={layout}
           onChange={setLayout}
         />

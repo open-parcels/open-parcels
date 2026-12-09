@@ -11,7 +11,7 @@ import type { Order } from "../domain/order-lifecycle.js";
 import { appendEvent } from "../events/bus.js";
 import type { UpdateLog } from "../events/changes.js";
 import type { OrderSnapshot } from "../provider/snapshot.js";
-import { createOrder, findOrder, type OrderRow } from "./order-rows.js";
+import { createOrder, findOrder, shopOrderUrl, type OrderRow } from "./order-rows.js";
 import { recordTimeline } from "./timeline.js";
 
 type Trx = Transaction<Database>;
@@ -109,7 +109,9 @@ function changes(row: OrderRow | undefined, shop: string, report: OrderSnapshot)
     (placedAt === null || (report.status === "ordered" && report.at < placedAt))
       ? report.at
       : placedAt;
-  return { status, placed_at: dated, ...totalAfter(row, report) };
+  // A report without the shop's page of the order keeps the one stored.
+  const url = shopOrderUrl(report.order.url) ?? row?.url ?? null;
+  return { status, placed_at: dated, url, ...totalAfter(row, report) };
 }
 
 async function fireCreated(trx: Trx, env: OrderEnv, id: string): Promise<number> {

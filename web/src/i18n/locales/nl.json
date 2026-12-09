@@ -1005,6 +1005,7 @@
       "table": "Tabel",
       "cards": "Kaarten"
     },
+    "searchOrders": "Bestellingen zoeken",
     "columns": {
       "order": "Bestelling",
       "status": "Status",

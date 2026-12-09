@@ -77,7 +77,8 @@ export const keys = {
   parcelCounts: ["parcels", "counts"] as const,
   parcel: (id: string) => ["parcels", "one", id] as const,
   orders: ["orders"] as const,
-  orderList: (view: OrderView, sort: OrderSort) => ["orders", "list", { view, sort }] as const,
+  orderList: (view: OrderView, sort: OrderSort, search: string) =>
+    ["orders", "list", { view, sort, search }] as const,
   order: (id: string) => ["orders", "one", id] as const,
   returns: ["returns"] as const,
   returnList: (view: ReturnView) => ["returns", "list", { view }] as const,
@@ -352,11 +353,20 @@ export function useDeleteParcel() {
 }
 
 /** The orders of a view, one server page at a time: `fetchNextPage` loads the next one. */
-export function useOrders(view: OrderView, sort: OrderSort) {
+export function useOrders(view: OrderView, sort: OrderSort, search: string) {
   return useInfiniteQuery({
-    queryKey: keys.orderList(view, sort),
+    queryKey: keys.orderList(view, sort, search),
     queryFn: ({ signal, pageParam }) =>
-      getApiV1Orders({ view, sort, limit: LIST_PAGE, offset: pageParam }, { signal }),
+      getApiV1Orders(
+        {
+          view,
+          sort,
+          ...(search === "" ? {} : { q: search }),
+          limit: LIST_PAGE,
+          offset: pageParam,
+        },
+        { signal },
+      ),
     initialPageParam: 0,
     // A full page may have more after it; a short one is the last.
     getNextPageParam: (last, _pages, offset) =>

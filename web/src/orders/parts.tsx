@@ -151,7 +151,11 @@ export function OrderParcels({ order }: { readonly order: Order }): ReactNode {
               <div className="parcel-card-body">
                 <div className="parcel-card-title">{parcel.display_name}</div>
                 <div className="parcel-card-meta">
-                  <ProviderName id={parcel.carrier} /> · {parcel.tracking_number}
+                  <ProviderName id={parcel.carrier} />
+                  {/* An unlabelled parcel's name is its tracking number already. */}
+                  {parcel.display_name === parcel.tracking_number
+                    ? null
+                    : ` · ${parcel.tracking_number}`}
                 </div>
                 {line === null ? null : (
                   <div className="parcel-card-eta">

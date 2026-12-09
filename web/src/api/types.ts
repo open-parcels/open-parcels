@@ -43,11 +43,7 @@ export type SignInStepResult = Extract<SignInResult, { status: "step" }>;
 export type SignInStep = SignInStepResult["step"];
 export type ApiToken = GetApiV1Tokens200Item;
 export type CalendarEntry = GetApiV1Calendar200Item;
-/**
- * `url`, the shop's own page of the order, is not reported yet: it needs the providers and the
- * server to carry it (tasks/TODO.md §0b). Until then no order has one and no shop link shows.
- */
-export type Order = GetApiV1Orders200Item & { readonly url?: string | null };
+export type Order = GetApiV1Orders200Item;
 export type OrderStatus = Order["status"];
 export type OrderView = GetApiV1OrdersView;
 export type OrderSort = GetApiV1OrdersSort;

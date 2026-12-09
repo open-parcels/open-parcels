@@ -99,6 +99,24 @@ export async function findOrderByPayment(
   return rows.length === 1 ? rows[0] : undefined;
 }
 
+/** Longest shop address of an order kept; a longer one is not a page address. */
+const MAX_URL = 2048;
+
+/**
+ * A provider's address of the order's page, kept only when it is a web address (`https:` or
+ * `http:`) of a sane length: the web UI links it, so nothing else may pass.
+ */
+export function shopOrderUrl(raw: string | null | undefined): string | null {
+  if (raw === null || raw === undefined || raw.length > MAX_URL) return null;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    // Not an address at all.
+    return null;
+  }
+}
+
 /** Stores a new order and returns its id. */
 export async function createOrder(
   trx: Trx,
@@ -107,6 +125,7 @@ export async function createOrder(
   values: {
     readonly placedAt?: string | null;
     readonly returnUntil?: string | null;
+    readonly url?: string | null;
     /** Set when an import job creates the order. */
     readonly importedAt?: string | null;
   } = {},
@@ -120,6 +139,7 @@ export async function createOrder(
       order_number: key.orderNumber,
       placed_at: values.placedAt ?? null,
       return_until: values.returnUntil ?? null,
+      url: shopOrderUrl(values.url),
       imported_at: values.importedAt ?? null,
       status: null,
       created_at: now,

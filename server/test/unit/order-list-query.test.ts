@@ -208,4 +208,22 @@ describe("the order list's sort", () => {
     // The SQL total is the one the order shows.
     expect(totals.find((order) => order.order_number === "Z-a")?.total?.amount).toBe(30);
   });
+
+  it("searches the order number, the label and the items' titles, every word", async () => {
+    await seed();
+    const found = async (search: string): Promise<string[]> =>
+      (
+        await context.services.orders.list({ view: "all", limit: 100, offset: 0, search })
+      ).orders.map((order) => order.order_number.replace("Z-", ""));
+    expect(await found("LAMP")).toEqual(["a"]);
+    expect(await found("kitchen")).toEqual(["b"]);
+    expect(await found("z-c")).toEqual(["c"]);
+    // Words may sit in different lines of the order.
+    expect(await found("desk bulb")).toEqual(["a"]);
+    expect(await found("desk pan")).toEqual([]);
+    // LIKE's own wildcards match only themselves.
+    expect(await found("%")).toEqual([]);
+    expect(await found("z_a")).toEqual([]);
+    expect(await found("  ")).toEqual(["d", "a", "c", "b"]);
+  });
 });

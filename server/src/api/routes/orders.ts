@@ -45,11 +45,14 @@ export function registerOrderRoutes(app: TypedApp, services: Services): void {
           "(default `-placed`): `placed`, `name` (label, else the first line's title, else the " +
           "order number), `status` (in the order an order goes through them), `total` or " +
           "`return_until`; a leading `-` sorts descending, orders without a value come last. " +
+          "`q` keeps orders in which every word appears in the order number, the label or an " +
+          "item's title. " +
           "Pages of `limit` orders (default 100) from `offset`; when another page follows, the " +
           "response carries the `X-Next-Offset` header.",
         querystring: z.object({
           view: z.enum(ORDER_VIEWS).default("open"),
           sort: sortQuery.optional(),
+          q: z.string().max(200).optional(),
           ...pageQuery(500),
         }),
         response: { 200: z.array(orderSchema) },
@@ -58,12 +61,13 @@ export function registerOrderRoutes(app: TypedApp, services: Services): void {
     async (request, reply) => {
       const limit = request.query.limit ?? ORDER_PAGE_DEFAULT;
       const offset = request.query.offset ?? 0;
-      const { view, sort } = request.query;
+      const { view, sort, q } = request.query;
       const page = await services.orders.list({
         view,
         limit,
         offset,
         ...(sort === undefined ? {} : { sort }),
+        ...(q === undefined ? {} : { search: q }),
       });
       markNextPage(reply, offset, limit, page.more);
       return page.orders;

@@ -84,6 +84,7 @@ function toOrder(
         : orderTotal(items),
     items,
     return_until: row.return_until,
+    url: row.url,
     returns,
     parcels: parcels.map((parcel) => ({
       id: parcel.id,

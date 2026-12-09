@@ -4,7 +4,7 @@ import { createColumnHelper, type SortingState } from "@tanstack/react-table";
 import type { ReactNode } from "react";
 import type { Order } from "../api/types";
 import { useProviderName } from "../components/CarrierLogo";
-import { DataTable } from "../components/DataTable";
+import { DataTable, type TableSearch } from "../components/DataTable";
 import { OrderPicture } from "../components/EntityPicture";
 import { Time } from "../components/Time";
 import { t } from "../i18n";
@@ -116,6 +116,7 @@ export function OrderTable(props: {
   readonly onMore: () => void;
   readonly sorting: SortingState;
   readonly onSortingChange: (next: SortingState) => void;
+  readonly search: TableSearch;
   readonly emptyText: string;
 }): ReactNode {
   return (
@@ -128,6 +129,8 @@ export function OrderTable(props: {
       onMore={props.onMore}
       sorting={props.sorting}
       onSortingChange={props.onSortingChange}
+      search={props.search}
+      searchLabel={t.orders.searchOrders}
       emptyText={props.emptyText}
     />
   );

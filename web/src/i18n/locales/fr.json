@@ -1005,6 +1005,7 @@
       "table": "Tableau",
       "cards": "Cartes"
     },
+    "searchOrders": "Rechercher des commandes",
     "columns": {
       "order": "Commande",
       "status": "Statut",

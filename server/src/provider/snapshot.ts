@@ -79,6 +79,8 @@ export interface ParcelSnapshot {
     readonly placedAt: string | null;
     /** Last day of the shop's return window (`YYYY-MM-DD`), when it lists one. */
     readonly returnUntil?: string | null;
+    /** The order's page on the shop's own site, as the owner opens it there (signed in). */
+    readonly url?: string | null;
   } | null;
   /** The connection's own reference for this parcel (order line, shipment id), if different from the tracking number. */
   readonly externalRef: string | null;
@@ -150,7 +152,12 @@ export interface ReturnSnapshot {
  * confirmation, shipping or delivery notice, cancellation, or a payment receipt.
  */
 export interface OrderSnapshot {
-  readonly order: { readonly shop: string; readonly orderNumber: string };
+  readonly order: {
+    readonly shop: string;
+    readonly orderNumber: string;
+    /** The order's page on the shop's own site, as the owner opens it there (signed in). */
+    readonly url?: string | null;
+  };
   /** What the report says happened; null when it says nothing about where the order stands. */
   readonly status: ReportedOrderStatus | null;
   /** When the report was made (the email's date); dates the order when nothing else does. */

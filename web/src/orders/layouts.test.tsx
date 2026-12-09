@@ -63,6 +63,7 @@ function order(overrides: Partial<Order> = {}): Order {
     delivered_count: 1,
     total: { amount: 8.1, currency: "EUR", partial: false },
     return_until: "2027-01-15",
+    url: null,
     returns: [],
     items: [KETTLE],
     parcels: [orderParcel()],
@@ -95,6 +96,12 @@ describe("an order's page", () => {
     await screen.findByRole("heading", { name: "Demo shop DEMO-2002" });
     const layouts = screen.getByRole("group", { name: "Layout" });
     expect(within(layouts).getByLabelText("Two columns")).toBeChecked();
+    // Icons only: each name is the tooltip and the radio's accessible name.
+    for (const name of ["Two columns", "One column", "Cards"]) {
+      const option = within(layouts).getByTitle(name);
+      expect(option.querySelector("svg")).not.toBeNull();
+      expect(within(option).getByText(name)).toHaveClass("visually-hidden");
+    }
     expect(document.querySelector(".order-columns")).not.toBeNull();
 
     await user.click(within(layouts).getByLabelText("One column"));
@@ -173,6 +180,14 @@ describe("an order's page", () => {
     renderApp(`/orders/${ORDER_ID}`);
     expect(await screen.findByText("In parcel DEMO0000000011")).toBeInTheDocument();
     expect(screen.getByText("In parcel DEMO0000000012")).toBeInTheDocument();
+  });
+
+  it("names an unlabelled parcel by its tracking number once", async () => {
+    serve(order({ parcels: [orderParcel({ display_name: "DEMO0000000011" })] }));
+    renderApp(`/orders/${ORDER_ID}`);
+    const link = await screen.findByRole("link", { name: /DEMO0000000011/ });
+    expect(within(link).getAllByText(/DEMO0000000011/)).toHaveLength(1);
+    expect(link).toHaveTextContent("Demo courier");
   });
 
   it("links to the order on the shop's site when the shop gave its address", async () => {
@@ -264,6 +279,22 @@ describe("the orders table", () => {
     );
     // Parcels and the shop link are not sortable.
     expect(screen.queryByRole("button", { name: "Parcels" })).not.toBeInTheDocument();
+  });
+
+  it("searches on the server from the table's box, and the cards show the whole view", async () => {
+    const calls = serve(order());
+    const user = userEvent.setup();
+    renderApp("/orders?view=all");
+    await screen.findByRole("table", { name: "Orders" });
+    await user.type(screen.getByRole("searchbox", { name: "Search orders" }), "kettle");
+    const searches = (): (string | null)[] =>
+      calls.filter((call) => call.path === "/api/v1/orders").map((call) => call.query.get("q"));
+    await waitFor(() => {
+      expect(searches()).toContain("kettle");
+    });
+    await user.click(screen.getByLabelText("Cards"));
+    await screen.findByRole("region", { name: "Demo shop" });
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
   });
 
   it("switches to cards and remembers it", async () => {

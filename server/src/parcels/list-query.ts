@@ -45,7 +45,7 @@ const EFFECTIVE_DELIVERED = sql<number>`(case when parcels.manual_status is null
 const DELIVERY_KEY = sql`(case when (case when manual_status is null then delivered else manual_status = 'delivered' end) = 1 then coalesce(delivered_at, manual_at) else coalesce(expected_from, expected_to) end)`;
 
 /** `text` for a LIKE pattern: its own `%`, `_` and `\` match only themselves. */
-function likePattern(text: string): string {
+export function likePattern(text: string): string {
   return `%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
 

@@ -570,4 +570,69 @@ describe("scheduler", () => {
       .executeTakeFirstOrThrow();
     expect(stored.placed_at).toBe("2026-11-10T10:00:00.000Z");
   });
+
+  it("keeps the shop's page of an order: a web address only, never erased by a report without one", async () => {
+    const page = "https://shop.example/orders/100003";
+    const order = (url: string | null | undefined) => ({
+      shop: "example-shop.de",
+      orderNumber: "100003",
+      placedAt: null,
+      ...(url === undefined ? {} : { url }),
+    });
+    const run = async (url: string | null | undefined): Promise<string | null> => {
+      post.listing = [
+        snapshot({
+          carrier: "fakepost",
+          trackingNumber: "FP0902",
+          status: "in_transit",
+          rawStatus: "Moving",
+          order: order(url),
+        }),
+      ];
+      await context.services.runner.run(id);
+      const stored = await context.services.db
+        .selectFrom("orders")
+        .select("url")
+        .where("order_number", "=", "100003")
+        .executeTakeFirstOrThrow();
+      return stored.url;
+    };
+    const id = await addAccount();
+    expect(await run("javascript:alert(1)")).toBeNull();
+    expect(await run(page)).toBe(page);
+    expect(await run(undefined)).toBe(page);
+    expect(await run(null)).toBe(page);
+    expect(await run("ftp://shop.example/x")).toBe(page);
+    const next = "https://shop.example/orders/100003?v=2";
+    expect(await run(next)).toBe(next);
+
+    // An order reported without a parcel carries its page too, and keeps it.
+    post.listing = [];
+    const report = (url?: string) => ({
+      order: {
+        shop: "example-shop.de",
+        orderNumber: "100004",
+        ...(url === undefined ? {} : { url }),
+      },
+      status: "ordered" as const,
+      at: null,
+      items: [],
+      total: null,
+      payment: false,
+    });
+    const reported = async (): Promise<string | null> =>
+      (
+        await context.services.db
+          .selectFrom("orders")
+          .select("url")
+          .where("order_number", "=", "100004")
+          .executeTakeFirstOrThrow()
+      ).url;
+    post.orders = [report("https://shop.example/orders/100004")];
+    await context.services.runner.run(id);
+    expect(await reported()).toBe("https://shop.example/orders/100004");
+    post.orders = [report()];
+    await context.services.runner.run(id);
+    expect(await reported()).toBe("https://shop.example/orders/100004");
+  });
 });

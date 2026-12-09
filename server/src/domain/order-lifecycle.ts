@@ -197,6 +197,8 @@ export const orderSchema = z.object({
   items: z.array(orderItemSchema),
   /** Last day of the shop's return window, as it lists it; null when unknown. */
   return_until: z.iso.date().nullable(),
+  /** The order's page on the shop's own site, when the shop's provider reports it. */
+  url: z.string().nullable(),
   /** Returns of the order, newest first. */
   returns: z.array(returnSchema),
   parcels: z.array(orderParcelSchema),

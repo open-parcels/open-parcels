@@ -15,7 +15,15 @@
   **Open at <shop>** next to Archive and Delete (all seven languages).
 - API: `sort` on `GET /api/v1/orders`: `placed` (default `-placed`), `name`, `status`, `total`,
   `return_until`, a leading `-` for descending. Migration 0047 adds the return-deadline index.
-- The shop link appears once the server reports an order's `url`; no provider does yet.
+- **Open at <shop>**: providers report an order's page with the order (`order.url` in the
+  provider API, optional); the server keeps it in `orders.url` (migration 0048) and the API
+  returns `url`. Migration 0048 also gives Amazon orders already stored the order page of the
+  storefront of the Amazon connection that reported them. Only web addresses are kept.
+- **Search** in the orders table: `q` on `GET /api/v1/orders` keeps orders in which every word
+  appears in the order number, the label or an item's title, as the parcel search does.
+- The layout switch on an order's page shows icons (two columns, one column, cards), named in a
+  tooltip and for screen readers. An unlabelled parcel in an order's list shows its tracking
+  number once.
 
 ### Fixed: the container filling its memory limit under many page loads
 

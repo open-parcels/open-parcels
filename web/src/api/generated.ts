@@ -4098,6 +4098,8 @@ export type PostApiV1ParcelsIdCheck404 = {
 export type GetApiV1OrdersParams = {
   view?: GetApiV1OrdersView;
   sort?: GetApiV1OrdersSort;
+  /** @maxLength 200 */
+  q?: string;
   /**
    * @minimum 1
    * @maximum 500
@@ -4381,6 +4383,8 @@ export type GetApiV1Orders200Item = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
    */
   return_until: string | null;
+  /** @nullable */
+  url: string | null;
   returns: GetApiV1Orders200ItemReturnsItem[];
   parcels: GetApiV1Orders200ItemParcelsItem[];
   created_at: string;
@@ -4646,6 +4650,8 @@ export type GetApiV1OrdersId200 = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
    */
   return_until: string | null;
+  /** @nullable */
+  url: string | null;
   returns: GetApiV1OrdersId200ReturnsItem[];
   parcels: GetApiV1OrdersId200ParcelsItem[];
   created_at: string;
@@ -4988,6 +4994,8 @@ export type PatchApiV1OrdersId200 = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
    */
   return_until: string | null;
+  /** @nullable */
+  url: string | null;
   returns: PatchApiV1OrdersId200ReturnsItem[];
   parcels: PatchApiV1OrdersId200ParcelsItem[];
   created_at: string;
@@ -11495,6 +11503,8 @@ export type GetApiV1Sync200OrdersItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
    */
   return_until: string | null;
+  /** @nullable */
+  url: string | null;
   returns: GetApiV1Sync200OrdersItemReturnsItem[];
   parcels: GetApiV1Sync200OrdersItemParcelsItem[];
   created_at: string;
@@ -15212,7 +15222,7 @@ export const getGetApiV1OrdersUrl = (params?: GetApiV1OrdersParams) => {
 };
 
 /**
- * An order's `status` is derived from its parcels: `ordered` (nothing shipped yet), `partly_shipped`, `shipped`, `partly_delivered`, `delivered`, or `problem` (a parcel not yet delivered reports a problem or is returning); and from the shop's emails: `cancelled` (nothing of it arrived), `refunded` (money back without a return), and for an order without parcels `shipped` or `delivered` as the shop reports it. `digital` orders (shops of digital goods) are delivered when bought. Cancelled and refunded orders are archived. Archiving is automatic (`archive_mode: automatic`): an order is archived once all its parcels are archived, and parcels archive themselves after the retention window (`archiveAfterDays`) once delivered; an order that never got a parcel is archived 30 days after it was placed. The owner can archive by hand (`archived`) or keep an order out of the archive (`kept`). `view`: `open` (default; not delivered, not archived), `delivered` (all parcels delivered, not archived), `archived`, or `all`. `sort` (default `-placed`): `placed`, `name` (label, else the first line's title, else the order number), `status` (in the order an order goes through them), `total` or `return_until`; a leading `-` sorts descending, orders without a value come last. Pages of `limit` orders (default 100) from `offset`; when another page follows, the response carries the `X-Next-Offset` header.
+ * An order's `status` is derived from its parcels: `ordered` (nothing shipped yet), `partly_shipped`, `shipped`, `partly_delivered`, `delivered`, or `problem` (a parcel not yet delivered reports a problem or is returning); and from the shop's emails: `cancelled` (nothing of it arrived), `refunded` (money back without a return), and for an order without parcels `shipped` or `delivered` as the shop reports it. `digital` orders (shops of digital goods) are delivered when bought. Cancelled and refunded orders are archived. Archiving is automatic (`archive_mode: automatic`): an order is archived once all its parcels are archived, and parcels archive themselves after the retention window (`archiveAfterDays`) once delivered; an order that never got a parcel is archived 30 days after it was placed. The owner can archive by hand (`archived`) or keep an order out of the archive (`kept`). `view`: `open` (default; not delivered, not archived), `delivered` (all parcels delivered, not archived), `archived`, or `all`. `sort` (default `-placed`): `placed`, `name` (label, else the first line's title, else the order number), `status` (in the order an order goes through them), `total` or `return_until`; a leading `-` sorts descending, orders without a value come last. `q` keeps orders in which every word appears in the order number, the label or an item's title. Pages of `limit` orders (default 100) from `offset`; when another page follows, the response carries the `X-Next-Offset` header.
  * @summary List orders with their items and parcels, newest first unless sorted.
  */
 export const getApiV1Orders = async (

@@ -9,6 +9,7 @@ import {
   TransientError,
   type FetchResult,
   type LiveReading,
+  type OrderSnapshot,
   type ParcelSnapshot,
   type SnapshotEvent,
 } from "../../src/provider/api.js";
@@ -20,6 +21,8 @@ import { testManifest } from "../manifests.js";
  */
 export class FakeWorld {
   listing: ParcelSnapshot[] = [];
+  /** Orders reported without a parcel. */
+  orders: OrderSnapshot[] = [];
   complete = true;
   /** When set, runs report that they deliberately did nothing, for this reason. */
   idle: string | undefined;
@@ -43,6 +46,7 @@ export class FakeWorld {
     }
     return {
       snapshots: this.listing,
+      ...(this.orders.length === 0 ? {} : { orders: this.orders }),
       complete: this.complete,
       ...(this.asked === undefined ? {} : { asked: this.asked }),
     };

@@ -13,7 +13,7 @@ import { pickOne, useUrlParam } from "../lib/urlState";
 import { useStoredChoice } from "../lib/stored-choice";
 import { useOrders } from "../api/queries";
 import type { Order, OrderSort, OrderView } from "../api/types";
-import { useTableSort } from "../components/DataTable";
+import { useTableSearch, useTableSort } from "../components/DataTable";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
 import {
@@ -93,7 +93,7 @@ const DISPLAYS = ["table", "cards"] as const;
 /** Where this browser keeps the table-or-cards choice. */
 export const ORDER_DISPLAY_KEY = "open-parcels.orders-display";
 
-/** Linkable: `?view=open|delivered|archived|all`, `?sort=-total`. */
+/** Linkable: `?view=open|delivered|archived|all`, `?sort=-total`, `?q=…` (the table's search). */
 export function OrdersPage(): ReactNode {
   const [viewParam, setViewParam] = useUrlParam("view");
   const view = pickOne(viewParam, VIEWS, "open");
@@ -102,8 +102,14 @@ export function OrdersPage(): ReactNode {
   };
   const [display, setDisplay] = useStoredChoice(ORDER_DISPLAY_KEY, DISPLAYS, "table");
   const [sorting, setSorting] = useTableSort("sort", ORDER_SORT_COLUMNS, ORDER_DEFAULT_SORT);
+  const search = useTableSearch("q");
   const sort = sorting[0] ?? { id: "placed", desc: true };
-  const orders = useOrders(view, `${sort.desc ? "-" : ""}${sort.id}` as OrderSort);
+  // The search box is the table's: the cards show the whole view.
+  const orders = useOrders(
+    view,
+    `${sort.desc ? "-" : ""}${sort.id}` as OrderSort,
+    display === "table" ? search.applied : "",
+  );
   const tab = ORDER_VIEW_TABS.find((entry) => entry.view === view);
   const list = orders.data?.pages.flat();
   const more = {
@@ -152,6 +158,7 @@ export function OrdersPage(): ReactNode {
           {...more}
           sorting={sorting}
           onSortingChange={setSorting}
+          search={search}
           emptyText={t.orders.views[view].empty}
         />
       ) : list.length === 0 ? (

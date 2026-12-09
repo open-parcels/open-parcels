@@ -2,6 +2,7 @@ import { sql, type Compilable, type Kysely, type RawBuilder } from "kysely";
 import type { Database } from "../db/schema.js";
 import { orderVisible, parcelVisible } from "../db/visibility.js";
 import { PARCELLESS_ARCHIVE_DAYS, type OrderView } from "../domain/order-lifecycle.js";
+import { likePattern } from "../parcels/list-query.js";
 
 /** The columns the order list can be sorted by; `-` before one sorts it descending. */
 export const ORDER_SORT_KEYS = ["placed", "name", "status", "total", "return_until"] as const;
@@ -13,6 +14,8 @@ export interface OrderPage {
   readonly offset: number;
   /** Newest placed first when not given. */
   readonly sort?: { readonly key: OrderSortKey; readonly desc: boolean };
+  /** Words to find in the order number, the label or an item's title. */
+  readonly search?: string;
 }
 
 /** When the order was placed; the `orders_placed_desc` index (migration 0034) holds this order. */
@@ -116,6 +119,7 @@ export function orderPageQuery(db: Kysely<Database>, page: OrderPage, now: Date)
     .where("orders.deleted_at", "is", null)
     .where(orderVisible)
     .where(() => inView(page.view, derived, archived))
+    .where(() => matches(page.search ?? ""))
     .select("orders.id");
   const sort = page.sort ?? { key: "placed", desc: true };
   if (sort.key !== "placed") {
@@ -139,6 +143,27 @@ export async function orderPage(
     ids: rows.slice(0, page.limit).map((row) => row.id),
     more: rows.length > page.limit,
   };
+}
+
+/**
+ * Every word of the search appears in the order number, the label or an item's title (SQLite's
+ * LIKE ignores ASCII case), as the parcel list searches.
+ */
+function matches(search: string): RawBuilder<boolean> {
+  const words = search
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word !== "");
+  if (words.length === 0) return sql<boolean>`1`;
+  const conditions = words.map((word) => {
+    const pattern = likePattern(word);
+    const like = (column: RawBuilder<unknown>) =>
+      sql<boolean>`${column} like ${pattern} escape '\\'`;
+    return sql<boolean>`(${like(sql`orders.order_number`)} or ${like(sql`orders.label`)}
+      or exists (select 1 from order_items where order_items.order_id = orders.id
+        and ${like(sql`order_items.title`)}))`;
+  });
+  return sql<boolean>`(${sql.join(conditions, sql` and `)})`;
 }
 
 /** `inView` of `order-lifecycle.ts` as a condition. */

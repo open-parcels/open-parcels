@@ -176,6 +176,28 @@ describe("orders API", () => {
     expect(unknown.statusCode).toBe(400);
   });
 
+  it("searches orders by number, label and item", async () => {
+    const found = async (q: string): Promise<string[]> => {
+      const response = await app.inject({
+        url: `/api/v1/orders?view=all&q=${encodeURIComponent(q)}`,
+        headers,
+      });
+      expect(response.statusCode).toBe(200);
+      return response.json<Order[]>().map((order) => order.order_number);
+    };
+    expect(await found("gift voucher")).toEqual(["DEMO-1001"]);
+    expect(await found("demo-1001")).toEqual(["DEMO-1001"]);
+    expect(await found("no such thing")).toEqual([]);
+    const order = await demoOrder();
+    await app.inject({
+      method: "PATCH",
+      url: `/api/v1/orders/${order.id}`,
+      headers,
+      payload: { label: "Kitchen things" },
+    });
+    expect(await found("kitchen")).toEqual(["DEMO-1001"]);
+  });
+
   it("answers 404 for unknown orders", async () => {
     const id = "00000000-0000-4000-8000-000000000000";
     expect((await app.inject({ url: `/api/v1/orders/${id}`, headers })).statusCode).toBe(404);
