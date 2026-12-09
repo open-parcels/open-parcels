@@ -147,11 +147,6 @@ button.nav-item {
   color: var(--text);
 }
 
-.theme-picker select {
-  padding: 5px 10px;
-  font-size: 13px;
-}
-
 .content {
   flex: 1;
   width: 100%;
@@ -159,6 +154,38 @@ button.nav-item {
   display: flex;
   flex-direction: column;
   gap: var(--space);
+}
+
+/* The footer: the theme and design pickers, on every screen. */
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: var(--space) calc(var(--space) * 2);
+  border-top: 1px solid var(--panel-border);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.footer-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.footer-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-picker select {
+  max-width: min(60vw, 280px);
+  padding: 5px 10px;
+  font-size: 13px;
 }
 
 /* Page headers in a glass strip, as on the original table pages. */

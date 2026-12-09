@@ -4,6 +4,7 @@ import {
   BookOpen,
   Inbox,
   KeyRound,
+  Palette,
   Plug,
   Puzzle,
   Settings,
@@ -45,6 +46,7 @@ export const INTEGRATIONS: SectionGroup = {
     { id: "sources", label: t.shell.nav.sources, icon: Inbox },
     { id: "notifications", label: t.shell.nav.notifications, icon: Bell },
     { id: "carrier-plugins", label: t.shell.nav.carrierPlugins, icon: Puzzle },
+    { id: "themes", label: t.shell.nav.themes, icon: Palette },
   ],
 };
 

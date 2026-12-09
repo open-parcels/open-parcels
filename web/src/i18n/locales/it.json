@@ -68,7 +68,8 @@
       "tokens": "Token API",
       "apiDocs": "API",
       "status": "Stato",
-      "settings": "Impostazioni"
+      "settings": "Impostazioni",
+      "themes": "Temi"
     },
     "menu": "Menu",
     "sectionsOf": "{page}: sezioni",
@@ -82,19 +83,18 @@
     },
     "liveUpdates": "Aggiornamenti live",
     "theme": "Tema",
+    "design": "Design",
+    "designFixed": "Questo tema ha un solo design.",
+    "appearance": "Aspetto",
     "modes": {
       "automatic": "Automatico",
       "light": "Chiaro",
       "dark": "Scuro"
     },
-    "automaticTheme": "Automatico",
-    "themeVariant": "{theme} · {mode}",
     "roles": {
-      "admin": "Admin",
       "reader": "Lettore",
       "anonymous": "Sola lettura"
     },
-    "mayChange": "Può modificare tutto",
     "mayRead": "Può solo leggere",
     "skip": "Vai al contenuto",
     "add": "Aggiungi",
@@ -436,7 +436,7 @@
   },
   "providers": {
     "title": "Plugin dei corrieri",
-    "intro": "I provider portano dentro pacchi e ordini, i consumer inviano notifiche all’esterno e i temi cambiano l’aspetto di open-parcels. Quelli integrati sono inclusi in open-parcels; gli altri si installano da un repository git.",
+    "intro": "I provider portano dentro pacchi e ordini e i consumer inviano notifiche all’esterno. Quelli integrati sono inclusi in open-parcels; gli altri si installano da un repository git.",
     "tabs": {
       "installed": "Installati",
       "available": "Disponibili"
@@ -523,6 +523,12 @@
       "copyPrompt": "Copia prompt di revisione",
       "copied": "Copiato"
     }
+  },
+  "themes": {
+    "title": "Temi",
+    "intro": "I temi cambiano l’aspetto di open-parcels: uno per corriere, offerto quando «Attiva tema» è acceso, quelli integrati e quelli che installi. Si scelgono in fondo alla pagina.",
+    "previewAlt": "{name}: la pagina dei pacchi con questo tema",
+    "originHint": "Da dove viene questo tema"
   },
   "jobs": {
     "actions": "Azioni",

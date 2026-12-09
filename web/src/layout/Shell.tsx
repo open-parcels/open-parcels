@@ -20,7 +20,7 @@ import { apiUrl } from "../api/fetcher";
 import { useAppearance } from "../lib/theme";
 import { AddParcelDialog } from "../parcels/AddParcelDialog";
 import { BRAND, t } from "../i18n";
-import { useThemeOptions } from "./appearance-options";
+import { AppFooter } from "./AppFooter";
 import { LanguagePicker } from "./LanguagePicker";
 import { NavGroup } from "./NavGroup";
 import { PhoneMenu } from "./PhoneMenu";
@@ -41,28 +41,6 @@ const NAV = [
 
 const LIVE_LABELS: Readonly<Record<LiveState, string>> = t.shell.live;
 
-/** The one theme picker: Automatic, or a theme in one of its variants (`lib/theme-choices.ts`). */
-function AppearancePicker(): ReactNode {
-  const themes = useThemeOptions();
-  return (
-    <label className="theme-picker">
-      <span className="visually-hidden">{themes.label}</span>
-      <select
-        value={themes.value}
-        onChange={(e) => {
-          themes.choose(e.target.value);
-        }}
-      >
-        {themes.options.map((choice) => (
-          <option key={choice.value} value={choice.value}>
-            {choice.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
 const ROLE_LABELS = t.shell.roles;
 
 export function Shell(): ReactNode {
@@ -75,11 +53,8 @@ export function Shell(): ReactNode {
   const admin = session.data?.role === "admin";
   const { logo } = useAppearance();
   const groups = admin ? [INTEGRATIONS, ADMIN] : [INTEGRATIONS];
-  const roleLabel = admin
-    ? ROLE_LABELS.admin
-    : method === "anonymous"
-      ? ROLE_LABELS.anonymous
-      : ROLE_LABELS.reader;
+  // The admin sees no role: the Log out button says enough.
+  const roleLabel = method === "anonymous" ? ROLE_LABELS.anonymous : ROLE_LABELS.reader;
 
   const logIn =
     admin || method === "ingress"
@@ -161,17 +136,13 @@ export function Shell(): ReactNode {
             <span className="live-text">{LIVE_LABELS[live]}</span>
           </span>
           <div className="topbar-inline">
-            <AppearancePicker />
-          </div>
-          <div className="topbar-inline">
             <LanguagePicker />
           </div>
-          <span
-            className={`badge role-badge role-${admin ? "admin" : "reader"}`}
-            title={admin ? t.shell.mayChange : t.shell.mayRead}
-          >
-            {roleLabel}
-          </span>
+          {admin ? null : (
+            <span className="badge role-badge" title={t.shell.mayRead}>
+              {roleLabel}
+            </span>
+          )}
           {logIn === null ? null : (
             <button type="button" className="header-link topbar-inline" onClick={logIn}>
               <LogIn size={16} aria-hidden="true" />
@@ -194,6 +165,7 @@ export function Shell(): ReactNode {
           <Outlet />
         </Suspense>
       </main>
+      <AppFooter />
       <Toasts />
       <AddParcelDialog
         open={adding && admin}

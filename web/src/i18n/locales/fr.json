@@ -68,7 +68,8 @@
       "tokens": "Jetons API",
       "apiDocs": "API",
       "status": "État",
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "themes": "Thèmes"
     },
     "menu": "Menu",
     "sectionsOf": "{page} : sections",
@@ -82,19 +83,18 @@
     },
     "liveUpdates": "Mises à jour en direct",
     "theme": "Thème",
+    "design": "Design",
+    "designFixed": "Ce thème n’a qu’un seul design.",
+    "appearance": "Apparence",
     "modes": {
       "automatic": "Automatique",
       "light": "Clair",
       "dark": "Sombre"
     },
-    "automaticTheme": "Automatique",
-    "themeVariant": "{theme} · {mode}",
     "roles": {
-      "admin": "Admin",
       "reader": "Lecteur",
       "anonymous": "Lecture seule"
     },
-    "mayChange": "Peut tout modifier",
     "mayRead": "Peut seulement lire",
     "skip": "Aller au contenu",
     "add": "Ajouter",
@@ -436,7 +436,7 @@
   },
   "providers": {
     "title": "Plugins de transporteurs",
-    "intro": "Les Providers apportent les colis et commandes, les Consumers envoient les notifications et les thèmes changent l’apparence d’open-parcels. Les éléments intégrés sont fournis avec open-parcels ; les autres s’installent depuis un dépôt git.",
+    "intro": "Les Providers apportent les colis et commandes et les Consumers envoient les notifications. Les éléments intégrés sont fournis avec open-parcels ; les autres s’installent depuis un dépôt git.",
     "tabs": {
       "installed": "Installés",
       "available": "Disponibles"
@@ -523,6 +523,12 @@
       "copyPrompt": "Copier la consigne de revue",
       "copied": "Copié"
     }
+  },
+  "themes": {
+    "title": "Thèmes",
+    "intro": "Les thèmes changent l’apparence d’open-parcels : un par transporteur, proposé dès que « Activer le thème » est coché, les thèmes intégrés et ceux que vous installez. Le choix se fait en bas de la page.",
+    "previewAlt": "{name} : la page des colis avec ce thème",
+    "originHint": "D’où vient ce thème"
   },
   "jobs": {
     "actions": "Actions",

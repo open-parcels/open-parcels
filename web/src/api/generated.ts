@@ -11917,6 +11917,11 @@ export type GetApiV1Themes200Item = {
    * @nullable
    */
   icon: string | null;
+  /**
+   * URL of a picture of the parcels page in the theme; null when it has none.
+   * @nullable
+   */
+  preview: string | null;
 };
 
 export type GetApiV1ThemesIdFilesFileParams = {
@@ -11968,6 +11973,11 @@ export type GetApiV1ProvidersInstalled200ItemsItem = {
    * @nullable
    */
   update: GetApiV1ProvidersInstalled200ItemsItemUpdate;
+  /**
+   * A theme's picture of the parcels page (URL); null for other kinds or without one.
+   * @nullable
+   */
+  preview: string | null;
 };
 
 export type GetApiV1ProvidersInstalled200Registry = {
@@ -12283,6 +12293,11 @@ export type PostApiV1ProvidersInstall200 = {
    * @nullable
    */
   update: PostApiV1ProvidersInstall200Update;
+  /**
+   * A theme's picture of the parcels page (URL); null for other kinds or without one.
+   * @nullable
+   */
+  preview: string | null;
 };
 
 /**
@@ -12471,6 +12486,11 @@ export type PostApiV1ProvidersUpload200 = {
    * @nullable
    */
   update: PostApiV1ProvidersUpload200Update;
+  /**
+   * A theme's picture of the parcels page (URL); null for other kinds or without one.
+   * @nullable
+   */
+  preview: string | null;
 };
 
 /**
@@ -12652,6 +12672,11 @@ export type PostApiV1ProvidersKindIdRollback200 = {
    * @nullable
    */
   update: PostApiV1ProvidersKindIdRollback200Update;
+  /**
+   * A theme's picture of the parcels page (URL); null for other kinds or without one.
+   * @nullable
+   */
+  preview: string | null;
 };
 
 /**
@@ -16313,7 +16338,7 @@ export const getGetApiV1ThemesIdFilesFileUrl = (
 };
 
 /**
- * @summary A file bundled with a theme (logo, icon, font); the theme list gives its URL.
+ * @summary A file bundled with a theme (logo, icon, font, preview); the theme list gives its URL.
  */
 export const getApiV1ThemesIdFilesFile = async (
   id: string,

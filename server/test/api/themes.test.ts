@@ -18,6 +18,7 @@ interface ListedTheme {
   readonly light: Record<string, string> | null;
   readonly dark: Record<string, string> | null;
   readonly logo: string | null;
+  readonly preview: string | null;
 }
 
 describe("themes", () => {
@@ -30,6 +31,11 @@ describe("themes", () => {
     expect(themes[0]?.dark?.["bg"]).toBe("#0f172a");
     expect(themes[1]?.dark).toBeNull();
     expect(themes[1]?.logo).toMatch(/^\/api\/v1\/themes\/paper\/files\/logo\.svg\?v=[0-9a-f]{12}$/);
+    expect(themes[0]?.preview).toMatch(
+      /^\/api\/v1\/themes\/default\/files\/preview\.webp\?v=[0-9a-f]{12}$/,
+    );
+    const preview = await app.inject({ url: themes[0]?.preview ?? "" });
+    expect(preview.headers["content-type"]).toBe("image/webp");
   });
 
   it("serves a theme's bundled files under their hash, and nothing else", async () => {

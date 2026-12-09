@@ -68,7 +68,8 @@
       "tokens": "API-Tokens",
       "apiDocs": "API",
       "status": "Status",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "themes": "Themes"
     },
     "menu": "Menü",
     "sectionsOf": "{page}: Abschnitte",
@@ -81,20 +82,19 @@
       "offline": "Offline"
     },
     "liveUpdates": "Live-Aktualisierung",
-    "theme": "Design",
+    "theme": "Theme",
+    "design": "Design",
+    "designFixed": "Dieses Theme hat nur ein Design.",
+    "appearance": "Aussehen",
     "modes": {
       "automatic": "Automatisch",
       "light": "Hell",
       "dark": "Dunkel"
     },
-    "automaticTheme": "Automatisch",
-    "themeVariant": "{theme} · {mode}",
     "roles": {
-      "admin": "Admin",
       "reader": "Leser",
       "anonymous": "Nur lesen"
     },
-    "mayChange": "Darf alles ändern",
     "mayRead": "Darf nur lesen",
     "skip": "Zum Inhalt springen",
     "add": "Hinzufügen",
@@ -436,7 +436,7 @@
   },
   "providers": {
     "title": "Paketdienst-Plugins",
-    "intro": "Provider holen Sendungen und Bestellungen herein, Consumer senden Benachrichtigungen hinaus, Themes ändern das Aussehen von open-parcels. Eingebaute kommen mit open-parcels, weitere lassen sich aus einem Git-Repository installieren.",
+    "intro": "Provider holen Sendungen und Bestellungen herein, Consumer senden Benachrichtigungen hinaus. Eingebaute kommen mit open-parcels, weitere lassen sich aus einem Git-Repository installieren.",
     "tabs": {
       "installed": "Installiert",
       "available": "Verfügbar"
@@ -523,6 +523,12 @@
       "copyPrompt": "Prüf-Prompt kopieren",
       "copied": "Kopiert"
     }
+  },
+  "themes": {
+    "title": "Themes",
+    "intro": "Themes ändern das Aussehen von open-parcels: eines pro Paketdienst, angeboten, sobald „Theme aktivieren“ eingeschaltet ist, die eingebauten und alle, die du installierst. Gewählt wird unten auf der Seite.",
+    "previewAlt": "{name}: die Sendungsseite in diesem Theme",
+    "originHint": "Woher dieses Theme kommt"
   },
   "jobs": {
     "actions": "Aktionen",

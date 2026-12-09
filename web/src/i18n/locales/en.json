@@ -68,7 +68,8 @@
       "tokens": "API tokens",
       "apiDocs": "API",
       "status": "Status",
-      "settings": "Settings"
+      "settings": "Settings",
+      "themes": "Themes"
     },
     "menu": "Menu",
     "sectionsOf": "{page}: sections",
@@ -82,19 +83,18 @@
     },
     "liveUpdates": "Live updates",
     "theme": "Theme",
+    "design": "Design",
+    "designFixed": "This theme has one design only.",
+    "appearance": "Appearance",
     "modes": {
       "automatic": "Automatic",
       "light": "Light",
       "dark": "Dark"
     },
-    "automaticTheme": "Automatic",
-    "themeVariant": "{theme} · {mode}",
     "roles": {
-      "admin": "Admin",
       "reader": "Reader",
       "anonymous": "Read only"
     },
-    "mayChange": "May change anything",
     "mayRead": "May only read",
     "skip": "Skip to content",
     "add": "Add",
@@ -436,7 +436,7 @@
   },
   "providers": {
     "title": "Carrier plugins",
-    "intro": "Providers bring parcels and orders in, consumers send notifications out and themes change how open-parcels looks. Built-in ones come with open-parcels; others install from a git repository.",
+    "intro": "Providers bring parcels and orders in and consumers send notifications out. Built-in ones come with open-parcels; others install from a git repository.",
     "tabs": {
       "installed": "Installed",
       "available": "Available"
@@ -523,6 +523,12 @@
       "copyPrompt": "Copy review prompt",
       "copied": "Copied"
     }
+  },
+  "themes": {
+    "title": "Themes",
+    "intro": "Themes change how open-parcels looks: one per carrier, offered once its “Enable theme” switch is on, the built-in ones, and any you install. Pick one at the bottom of the page.",
+    "previewAlt": "{name}: the parcels page in this theme",
+    "originHint": "Where this theme comes from"
   },
   "jobs": {
     "actions": "Actions",

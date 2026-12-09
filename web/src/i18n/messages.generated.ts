@@ -70,6 +70,7 @@ export interface Messages {
       readonly apiDocs: string;
       readonly status: string;
       readonly settings: string;
+      readonly themes: string;
     };
     readonly menu: string;
     readonly sectionsOf: (values: { page: string }) => string;
@@ -83,19 +84,18 @@ export interface Messages {
     };
     readonly liveUpdates: string;
     readonly theme: string;
+    readonly design: string;
+    readonly designFixed: string;
+    readonly appearance: string;
     readonly modes: {
       readonly automatic: string;
       readonly light: string;
       readonly dark: string;
     };
-    readonly automaticTheme: string;
-    readonly themeVariant: (values: { theme: string; mode: string }) => string;
     readonly roles: {
-      readonly admin: string;
       readonly reader: string;
       readonly anonymous: string;
     };
-    readonly mayChange: string;
     readonly mayRead: string;
     readonly skip: string;
     readonly add: string;
@@ -534,6 +534,12 @@ export interface Messages {
       readonly copyPrompt: string;
       readonly copied: string;
     };
+  };
+  readonly themes: {
+    readonly title: string;
+    readonly intro: string;
+    readonly previewAlt: (values: { name: string }) => string;
+    readonly originHint: string;
   };
   readonly jobs: {
     readonly actions: string;

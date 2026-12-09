@@ -4,6 +4,7 @@ import { InstallError, type InstalledRecord, type WaitingUpdate } from "../../in
 import { blocked, INSTALL_KINDS, type InstallKind } from "../../installs/registry.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
+import { themeFileUrl } from "./themes.js";
 import { requireScope } from "../auth-plugin.js";
 import { ApiError, errorBodySchema, notFound } from "../errors.js";
 
@@ -40,6 +41,10 @@ const installedSchema = z.object({
     .object({ version: z.string(), commit: z.string(), adds: z.array(z.string()) })
     .nullable()
     .describe("An update that waits for consent, with the permissions it adds."),
+  preview: z
+    .string()
+    .nullable()
+    .describe("A theme's picture of the parcels page (URL); null for other kinds or without one."),
 });
 
 const registrySchema = z.object({
@@ -102,7 +107,14 @@ function refused(error: unknown): never {
   throw error;
 }
 
+/** The URL of a theme's preview picture, when the item is a loaded theme that has one. */
+function previewUrl(services: Services, itemKind: InstallKind, id: string): string | null {
+  const theme = itemKind === "theme" ? services.themes.find(id) : undefined;
+  return theme === undefined || theme.preview === null ? null : themeFileUrl(theme, theme.preview);
+}
+
 function installedView(
+  services: Services,
   record: InstalledRecord,
   waiting: WaitingUpdate | null = null,
 ): z.infer<typeof installedSchema> {
@@ -120,6 +132,7 @@ function installedView(
     previous_version: record.previous?.version ?? null,
     blocked: record.blocked,
     update: waiting === null ? null : { ...waiting, adds: [...waiting.adds] },
+    preview: previewUrl(services, record.kind, record.id),
   };
 }
 
@@ -137,6 +150,7 @@ function builtinItems(services: Services): z.infer<typeof installedSchema>[] {
     previous_version: null,
     blocked: null,
     update: null,
+    preview: previewUrl(services, itemKind, id),
   });
   return [
     ...services.registry
@@ -255,7 +269,9 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
       return {
         items: [
           ...builtinItems(services),
-          ...list.map((record) => installedView(record, installs.waiting(record.kind, record.id))),
+          ...list.map((record) =>
+            installedView(services, record, installs.waiting(record.kind, record.id)),
+          ),
         ],
         registry: { checked_at: state.checkedAt, stale_days: state.staleDays, error: state.error },
         remote: installs.remote,
@@ -336,7 +352,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
         response: { 200: installedSchema, ...errors },
       },
     },
-    async (request) => installedView(await installs.install(request.body).catch(refused)),
+    async (request) => installedView(services, await installs.install(request.body).catch(refused)),
   );
 
   app.post(
@@ -352,7 +368,10 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
       },
     },
     async (request) =>
-      installedView(await installs.upload(Buffer.from(request.body.file, "base64")).catch(refused)),
+      installedView(
+        services,
+        await installs.upload(Buffer.from(request.body.file, "base64")).catch(refused),
+      ),
   );
 
   app.post(
@@ -370,7 +389,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
       const { kind: itemKind, id } = request.params;
       const record = await installs.rollback(itemKind, id).catch(refused);
       if (record === undefined) throw notFound("route");
-      return installedView(record);
+      return installedView(services, record);
     },
   );
 

@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * The appearance (`docs/themes.md`), picked in one place: Automatic (the default theme, light or
- * dark as the device prefers) or one fixed look, a theme in one of its variants, which then stays
- * whatever the device prefers. Stored as the theme (`default` is the web UI's own stylesheet) and
- * the mode, preferences, not secrets, and the only things besides the language the UI keeps in
- * local storage.
+ * The appearance (`docs/themes.md`), picked with two dropdowns in the footer: the theme
+ * (`default` is the web UI's own stylesheet) and the design, Automatic (light or dark as the
+ * device prefers), Light or Dark. A theme with one variant fixes the design. Both are
+ * preferences, not secrets, and the only things besides the language the UI keeps in local
+ * storage.
  */
 export type Mode = "automatic" | "light" | "dark";
 export type ResolvedMode = "light" | "dark";
@@ -18,21 +18,14 @@ const OLD_KEY = "open-parcels.theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 /**
- * Moves older settings once. The setting from before themes (`system`, `dark` or `light`) becomes
- * the mode, with the default theme (CHANGELOG 2.0.0-dev). Another theme kept with an automatic
- * mode (two pickers, before 2.0.1) keeps the variant the device prefers now, since only the
- * default theme follows the device.
+ * Moves the setting from before themes (`system`, `dark` or `light`) once: it becomes the mode,
+ * with the default theme (CHANGELOG 2.0.0-dev).
  */
 export function migrateStoredAppearance(): void {
   const old = localStorage.getItem(OLD_KEY);
-  if (old !== null) {
-    if (old === "dark" || old === "light") localStorage.setItem(MODE_KEY, old);
-    localStorage.removeItem(OLD_KEY);
-  }
-  const theme = localStorage.getItem(THEME_KEY);
-  if (theme !== null && theme !== DEFAULT_THEME && localStorage.getItem(MODE_KEY) === null) {
-    localStorage.setItem(MODE_KEY, deviceDark() ? "dark" : "light");
-  }
+  if (old === null) return;
+  if (old === "dark" || old === "light") localStorage.setItem(MODE_KEY, old);
+  localStorage.removeItem(OLD_KEY);
 }
 
 interface Appearance {
@@ -84,18 +77,6 @@ function subscribe(listener: () => void): () => void {
 function remember(key: string, value: string, fallback: string): void {
   if (value === fallback) localStorage.removeItem(key);
   else localStorage.setItem(key, value);
-}
-
-/** Automatic: the default theme, light or dark as the device prefers. */
-export function chooseAutomatic(): void {
-  setTheme(DEFAULT_THEME);
-  setMode("automatic");
-}
-
-/** One fixed look: this theme in this variant, whatever the device prefers. */
-export function chooseLook(theme: string, mode: ResolvedMode): void {
-  setTheme(theme);
-  setMode(mode);
 }
 
 export function setTheme(theme: string): void {

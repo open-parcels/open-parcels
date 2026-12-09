@@ -68,7 +68,8 @@
       "tokens": "Tokeny API",
       "apiDocs": "API",
       "status": "Status",
-      "settings": "Ustawienia"
+      "settings": "Ustawienia",
+      "themes": "Motywy"
     },
     "menu": "Menu",
     "sectionsOf": "{page}: sekcje",
@@ -82,19 +83,18 @@
     },
     "liveUpdates": "Aktualizacje na żywo",
     "theme": "Motyw",
+    "design": "Tryb",
+    "designFixed": "Ten motyw ma tylko jeden tryb.",
+    "appearance": "Wygląd",
     "modes": {
       "automatic": "Automatyczny",
       "light": "Jasny",
       "dark": "Ciemny"
     },
-    "automaticTheme": "Automatyczny",
-    "themeVariant": "{theme} · {mode}",
     "roles": {
-      "admin": "Administrator",
       "reader": "Czytelnik",
       "anonymous": "Tylko odczyt"
     },
-    "mayChange": "Może zmieniać wszystko",
     "mayRead": "Może tylko czytać",
     "skip": "Przejdź do treści",
     "add": "Dodaj",
@@ -436,7 +436,7 @@
   },
   "providers": {
     "title": "Wtyczki przewoźników",
-    "intro": "Providery sprowadzają paczki i zamówienia, Consumery wysyłają powiadomienia, a motywy zmieniają wygląd open-parcels. Wbudowane są dołączone do open-parcels; pozostałe instaluje się z repozytorium git.",
+    "intro": "Providery sprowadzają paczki i zamówienia, a Consumery wysyłają powiadomienia. Wbudowane są dołączone do open-parcels; pozostałe instaluje się z repozytorium git.",
     "tabs": {
       "installed": "Zainstalowane",
       "available": "Dostępne"
@@ -523,6 +523,12 @@
       "copyPrompt": "Kopiuj prompt do przeglądu",
       "copied": "Skopiowano"
     }
+  },
+  "themes": {
+    "title": "Motywy",
+    "intro": "Motywy zmieniają wygląd open-parcels: jeden na przewoźnika, dostępny po włączeniu „Włącz motyw”, wbudowane i te, które zainstalujesz. Wybiera się je na dole strony.",
+    "previewAlt": "{name}: strona paczek w tym motywie",
+    "originHint": "Skąd pochodzi ten motyw"
   },
   "jobs": {
     "actions": "Akcje",

@@ -46,5 +46,6 @@
   "radius": "6px",
   "space": "18px",
   "logo": "logo.svg",
-  "icon": "logo.svg"
+  "icon": "logo.svg",
+  "preview": "preview.webp"
 }

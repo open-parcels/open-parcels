@@ -1,11 +1,10 @@
-// The phone menu: a sheet with the account first, the sections as labelled rows, and Theme and
-// Language as lists inside it. jsdom has no media queries, so the wide-screen controls are rendered
+// The phone menu: a sheet with the account first, the sections as labelled rows, and Language as
+// a list inside it (the theme pickers are in the footer). jsdom has no media queries, so the wide-screen controls are rendered
 // too; the sheet is queried by its role.
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { chooseAutomatic } from "../lib/theme";
+import { describe, expect, it, vi } from "vitest";
 import { mockApi, renderApp, SIGNED_IN } from "../test/helpers";
 
 const ANONYMOUS = {
@@ -17,10 +16,6 @@ const ANONYMOUS = {
   reader_required: false,
   setup_required: false,
 };
-
-afterEach(() => {
-  chooseAutomatic();
-});
 
 async function openSheet(session: object): Promise<{
   user: ReturnType<typeof userEvent.setup>;
@@ -39,7 +34,7 @@ async function openSheet(session: object): Promise<{
 }
 
 describe("phone menu", () => {
-  it("lists the account first, then the sections, then Theme and Language", async () => {
+  it("lists the account first, then the sections, then Language", async () => {
     const { sheet } = await openSheet(ANONYMOUS);
     expect(sheet).toHaveClass("sheet");
     const controls = Array.from(
@@ -52,7 +47,7 @@ describe("phone menu", () => {
       "Sources",
       "Notifications",
       "Carrier plugins",
-      expect.stringMatching(/^Theme/u),
+      "Themes",
       expect.stringMatching(/^Language/u),
     ]);
     expect(within(sheet).getByRole("region", { name: "Integrations" })).toBeInTheDocument();
@@ -77,20 +72,17 @@ describe("phone menu", () => {
     expect(within(sheet).getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 
-  it("opens Theme as a list of radio buttons, applies one and goes back", async () => {
+  it("opens Language as a list of radio buttons and goes back", async () => {
     const { user, sheet } = await openSheet(ANONYMOUS);
-    const themeRow = within(sheet).getByRole("button", { name: /^Theme/u });
-    await user.click(themeRow);
+    await user.click(within(sheet).getByRole("button", { name: /^Language/u }));
     const back = within(sheet).getByRole("button", { name: "Back" });
     expect(back).toHaveFocus();
-    const group = within(sheet).getByRole("group", { name: "Theme" });
-    expect(within(group).getByRole("radio", { name: "Automatic" })).toBeChecked();
-    await user.click(within(group).getByRole("radio", { name: "Open Parcels · Dark" }));
-    expect(within(group).getByRole("radio", { name: "Open Parcels · Dark" })).toBeChecked();
-    expect(document.documentElement).toHaveAttribute("data-mode", "dark");
+    const group = within(sheet).getByRole("group", { name: "Language" });
+    expect(within(group).getByRole("radio", { name: "Automatic (browser)" })).toBeChecked();
+    expect(within(sheet).queryByRole("button", { name: /^Theme/u })).toBeNull();
     await user.click(back);
     await waitFor(() => {
-      expect(within(sheet).getByRole("button", { name: /^Theme/u })).toHaveFocus();
+      expect(within(sheet).getByRole("button", { name: /^Language/u })).toHaveFocus();
     });
   });
 

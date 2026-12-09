@@ -73,14 +73,16 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
 
 ## 0d. Themes section, theme pickers, header (owner 2026-12-09)
 
-- [ ] Integrations: themes leave "Carrier plugins" and get their own "Themes" section (same
+- [x] Integrations: themes leave "Carrier plugins" and get their own "Themes" section (same
       Installed/Available filter and search), one card per theme with a 256 px preview thumbnail and
       a pill naming the provider it comes from
 - [ ] Thumbnails are shipped with each theme (a preview image in the theme folder, made once with
-      the theme studio, covered by the signed package manifest), never rendered from live data
-- [ ] Back to two pickers: theme, and design (Automatic / Light / Dark), as two dropdowns, moved
+      the theme studio, covered by the signed package manifest), never rendered from live data.
+      Made (providers branch feat/theme-previews); waits for the providers release (package
+      manifest and signature), then the server pin
+- [x] Back to two pickers: theme, and design (Automatic / Light / Dark), as two dropdowns, moved
       to the footer (reverses the single combined dropdown of 2026-12-02)
-- [ ] Header: drop the "Admin" text; the "Log out" button is enough
+- [x] Header: drop the "Admin" text; the "Log out" button is enough
 - [x] Switch on every installed theme on the deployed instance (NAS; done by hand 2026-12-09,
       89 in the menu). HA and Pi run no instance
 

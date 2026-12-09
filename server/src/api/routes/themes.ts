@@ -24,9 +24,13 @@ const themeSchema = z.object({
   css: z.string().nullable().describe("URL of the theme's own stylesheet, if it has one."),
   logo: z.string().nullable().describe("URL of the header logo; null: the web UI's own."),
   icon: z.string().nullable().describe("URL of the browser tab icon; null: the web UI's own."),
+  preview: z
+    .string()
+    .nullable()
+    .describe("URL of a picture of the parcels page in the theme; null when it has none."),
 });
 
-function fileUrl(theme: Theme, file: string): string {
+export function themeFileUrl(theme: Theme, file: string): string {
   const version = theme.files.get(file)?.version ?? "";
   return `/api/v1/themes/${encodeURIComponent(theme.id)}/files/${encodeURIComponent(file)}?v=${version}`;
 }
@@ -41,13 +45,14 @@ function view(theme: Theme): z.infer<typeof themeSchema> {
     dark: theme.variants.dark ?? null,
     fonts: theme.fonts.map((font) => ({
       family: font.family,
-      url: fileUrl(theme, font.file),
+      url: themeFileUrl(theme, font.file),
       weight: font.weight,
       style: font.style,
     })),
-    css: theme.css === null ? null : fileUrl(theme, theme.css),
-    logo: theme.logo === null ? null : fileUrl(theme, theme.logo),
-    icon: theme.icon === null ? null : fileUrl(theme, theme.icon),
+    css: theme.css === null ? null : themeFileUrl(theme, theme.css),
+    logo: theme.logo === null ? null : themeFileUrl(theme, theme.logo),
+    icon: theme.icon === null ? null : themeFileUrl(theme, theme.icon),
+    preview: theme.preview === null ? null : themeFileUrl(theme, theme.preview),
   };
 }
 
@@ -78,7 +83,8 @@ export function registerThemeRoutes(app: TypedApp, services: Services): void {
     {
       schema: {
         tags: ["settings"],
-        summary: "A file bundled with a theme (logo, icon, font); the theme list gives its URL.",
+        summary:
+          "A file bundled with a theme (logo, icon, font, preview); the theme list gives its URL.",
         security: [],
         params: z.object({ id: z.string(), file: z.string() }),
         querystring: z.object({ v: z.string().optional() }),

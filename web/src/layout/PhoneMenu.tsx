@@ -1,18 +1,18 @@
 /**
  * The phone header's menu, a sheet along the bottom edge: the account first, then the sections of
- * Integrations (and Admin), then Theme and Language, each opening its list in the sheet. Wider
- * screens show the same controls in the header; CSS picks one.
+ * Integrations (and Admin), then Language, opening its list in the sheet. Wider screens show the
+ * same controls in the header; CSS picks one. The theme pickers are in the footer on every screen.
  */
 import { useMatchRoute } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight, LogIn, LogOut, Menu as MenuIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Dialog } from "../components/ui";
 import { t } from "../i18n";
-import { languageOptions, useThemeOptions, type Choices } from "./appearance-options";
+import { languageOptions, type Choices } from "./appearance-options";
 import { SectionLink } from "./SectionLink";
 import { useCurrentSection, type SectionGroup } from "./sections";
 
-type View = "main" | "theme" | "language";
+type View = "main" | "language";
 
 function GroupRows(props: { readonly group: SectionGroup; readonly onGo: () => void }): ReactNode {
   const onPage = useMatchRoute()({ to: props.group.to }) !== false;
@@ -135,7 +135,6 @@ export function PhoneMenu(props: {
   const [view, setView] = useState<View>("main");
   // The drill-in row the focus returns to from its list.
   const [from, setFrom] = useState<View>("main");
-  const themes = useThemeOptions();
   const languages = languageOptions();
   const close = (): void => {
     setOpen(false);
@@ -196,13 +195,6 @@ export function PhoneMenu(props: {
             ))}
             <ul className="sheet-rows sheet-settings">
               <DrillRow
-                choices={themes}
-                focused={from === "theme"}
-                onOpen={() => {
-                  setView("theme");
-                }}
-              />
-              <DrillRow
                 choices={languages}
                 focused={from === "language"}
                 onOpen={() => {
@@ -211,8 +203,6 @@ export function PhoneMenu(props: {
               />
             </ul>
           </div>
-        ) : view === "theme" ? (
-          <ChoiceList choices={themes} onBack={back} />
         ) : (
           <ChoiceList choices={languages} onBack={back} />
         )}

@@ -109,13 +109,9 @@
   color: var(--danger);
 }
 
-/* Who is signed in: the admin may change things, everyone else only reads. */
+/* A reader's role; the admin has none, the Log out button says enough. */
 .role-badge {
   white-space: nowrap;
-}
-
-.role-admin {
-  color: var(--accent);
 }
 
 .read-only-hint {

@@ -23147,6 +23147,11 @@
                         "nullable": true,
                         "description": "URL of the browser tab icon; null: the web UI's own.",
                         "type": "string"
+                      },
+                      "preview": {
+                        "nullable": true,
+                        "description": "URL of a picture of the parcels page in the theme; null when it has none.",
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -23159,7 +23164,8 @@
                       "fonts",
                       "css",
                       "logo",
-                      "icon"
+                      "icon",
+                      "preview"
                     ],
                     "additionalProperties": false
                   }
@@ -23172,7 +23178,7 @@
     },
     "/api/v1/themes/{id}/files/{file}": {
       "get": {
-        "summary": "A file bundled with a theme (logo, icon, font); the theme list gives its URL.",
+        "summary": "A file bundled with a theme (logo, icon, font, preview); the theme list gives its URL.",
         "tags": [
           "settings"
         ],
@@ -23306,6 +23312,11 @@
                               "adds"
                             ],
                             "additionalProperties": false
+                          },
+                          "preview": {
+                            "nullable": true,
+                            "description": "A theme's picture of the parcels page (URL); null for other kinds or without one.",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -23320,7 +23331,8 @@
                           "auto_update_fixed",
                           "previous_version",
                           "blocked",
-                          "update"
+                          "update",
+                          "preview"
                         ],
                         "additionalProperties": false
                       }
@@ -23964,6 +23976,11 @@
                         "adds"
                       ],
                       "additionalProperties": false
+                    },
+                    "preview": {
+                      "nullable": true,
+                      "description": "A theme's picture of the parcels page (URL); null for other kinds or without one.",
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -23978,7 +23995,8 @@
                     "auto_update_fixed",
                     "previous_version",
                     "blocked",
-                    "update"
+                    "update",
+                    "preview"
                   ],
                   "additionalProperties": false
                 }
@@ -24282,6 +24300,11 @@
                         "adds"
                       ],
                       "additionalProperties": false
+                    },
+                    "preview": {
+                      "nullable": true,
+                      "description": "A theme's picture of the parcels page (URL); null for other kinds or without one.",
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -24296,7 +24319,8 @@
                     "auto_update_fixed",
                     "previous_version",
                     "blocked",
-                    "update"
+                    "update",
+                    "preview"
                   ],
                   "additionalProperties": false
                 }
@@ -24602,6 +24626,11 @@
                         "adds"
                       ],
                       "additionalProperties": false
+                    },
+                    "preview": {
+                      "nullable": true,
+                      "description": "A theme's picture of the parcels page (URL); null for other kinds or without one.",
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -24616,7 +24645,8 @@
                     "auto_update_fixed",
                     "previous_version",
                     "blocked",
-                    "update"
+                    "update",
+                    "preview"
                   ],
                   "additionalProperties": false
                 }

@@ -89,6 +89,11 @@
     display: none;
   }
 
+  .app-footer {
+    justify-content: flex-start;
+    padding: var(--space);
+  }
+
   .header-menu {
     display: block;
   }

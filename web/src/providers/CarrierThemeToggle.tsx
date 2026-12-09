@@ -4,7 +4,7 @@ import { ErrorNotice } from "../components/ui";
 import { t } from "../i18n";
 
 /**
- * A provider's "Enable theme" switch: one server-wide setting, shown on its Carrier plugins card
+ * A provider's "Enable theme" switch: one server-wide setting, shown on its theme's card (Themes)
  * and on its connection cards alike. Nothing for a provider without a carrier theme; readers see
  * it without being able to change it.
  */

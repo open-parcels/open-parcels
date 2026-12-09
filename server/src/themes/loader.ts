@@ -50,6 +50,8 @@ export interface Theme {
   readonly css: string | null;
   readonly logo: string | null;
   readonly icon: string | null;
+  /** The picture of the parcels page in the theme, for its card. */
+  readonly preview: string | null;
   /** The bundled files the manifest names, by file name. */
   readonly files: ReadonlyMap<string, ThemeFile>;
 }
@@ -75,6 +77,13 @@ const KINDS: Readonly<
     type: "image/png",
     max: 256 * KIB,
     valid: (body) => body.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")),
+  },
+  webp: {
+    type: "image/webp",
+    max: 64 * KIB,
+    valid: (body) =>
+      body.subarray(0, 4).toString("latin1") === "RIFF" &&
+      body.subarray(8, 12).toString("latin1") === "WEBP",
   },
   woff2: {
     type: "font/woff2",
@@ -161,7 +170,9 @@ export function loadTheme(dir: string, base: Theme | null): Theme {
   const names = [
     ...manifest.fonts.map((font) => font.file),
     ...manifest.images,
-    ...[manifest.css, manifest.logo, manifest.icon].filter((file) => file !== undefined),
+    ...[manifest.css, manifest.logo, manifest.icon, manifest.preview].filter(
+      (file) => file !== undefined,
+    ),
   ];
   const files = new Map(names.map((file) => [file, readFile(dir, file)]));
   return {
@@ -174,6 +185,7 @@ export function loadTheme(dir: string, base: Theme | null): Theme {
     css: manifest.css ?? null,
     logo: manifest.logo ?? null,
     icon: manifest.icon ?? null,
+    preview: manifest.preview ?? null,
     files,
   };
 }

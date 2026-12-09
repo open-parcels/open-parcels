@@ -39,10 +39,9 @@ function serveRelease(commit: string, name: string): void {
     id: "paper_copy",
     name,
   });
-  remote.files.set(
-    RAW(commit, "themes/paper_copy/logo.svg"),
-    readFileSync(new URL("logo.svg", PAPER)),
-  );
+  for (const file of ["logo.svg", "preview.webp"]) {
+    remote.files.set(RAW(commit, `themes/paper_copy/${file}`), readFileSync(new URL(file, PAPER)));
+  }
 }
 
 beforeEach(async () => {
@@ -97,6 +96,7 @@ describe("the Providers page's routes", () => {
         tier: string;
         auto_update: boolean;
         auto_update_fixed: boolean;
+        preview: string | null;
       }[];
       registry: { error: string | null };
       community: boolean;
@@ -112,8 +112,10 @@ describe("the Providers page's routes", () => {
         auto_update_fixed: true,
       }),
     );
+    const paper = body.items.find((item) => item.id === "paper");
+    expect(paper?.preview).toMatch(/^\/api\/v1\/themes\/paper\/files\/preview\.webp\?v=/);
     expect(body.items).toContainEqual(
-      expect.objectContaining({ kind: "consumer", id: "ntfy", tier: "builtin" }),
+      expect.objectContaining({ kind: "consumer", id: "ntfy", tier: "builtin", preview: null }),
     );
   });
 

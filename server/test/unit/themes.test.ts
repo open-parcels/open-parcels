@@ -34,6 +34,9 @@ describe("the built-in themes", () => {
     // What the example leaves out is the default theme's light value.
     expect(paper?.variants.light?.["map-home"]).toBe(builtIn().variants.light?.["map-home"]);
     expect(paper?.files.get("logo.svg")?.contentType).toBe("image/svg+xml");
+    for (const theme of loaded.themes) {
+      expect(theme.files.get(theme.preview ?? "")?.contentType).toBe("image/webp");
+    }
   });
 
   it("loads every carrier theme of the starter copy", () => {
@@ -145,6 +148,19 @@ describe("theme checks", () => {
         { "sample.woff2": Buffer.from("wOF2rest") },
       ),
     ).toBeNull();
+  });
+
+  it("takes a preview picture in WebP or PNG, no larger than 64 KiB", () => {
+    const webp = Buffer.concat([Buffer.from("RIFF\0\0\0\0WEBPVP8 ", "latin1"), Buffer.alloc(16)]);
+    const withPreview = { ...valid, preview: "preview.webp" };
+    expect(check(withPreview)).toMatch(/preview\.webp is missing/);
+    expect(check(withPreview, { "preview.webp": webp })).toBeNull();
+    expect(loadTheme(path.join(dir, "sample"), builtIn()).preview).toBe("preview.webp");
+    expect(check(withPreview, { "preview.webp": "not a picture" })).toMatch(/not a safe/);
+    expect(
+      check(withPreview, { "preview.webp": Buffer.concat([webp, Buffer.alloc(64 * 1024)]) }),
+    ).toMatch(/larger than 64 KiB/);
+    expect(check({ ...valid, preview: "preview.svg" })).toMatch(/preview/);
   });
 
   it("takes a stylesheet that depends on nothing outside the theme", () => {

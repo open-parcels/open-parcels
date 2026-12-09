@@ -60,6 +60,34 @@
   margin-top: auto;
 }
 
+/* Themes: a card per theme, its picture of the parcels page on top. */
+.theme-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.theme-preview {
+  display: block;
+  width: 256px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--tint);
+}
+
+.theme-preview-none {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+/* Where a theme comes from: a carrier, Open Parcels or a repository. */
+.theme-origin {
+  white-space: nowrap;
+}
+
 .item-head {
   display: flex;
   align-items: center;

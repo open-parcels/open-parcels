@@ -2,25 +2,30 @@
 
 Design note for TODO §3 "Themes". It narrows decision record [0002](decisions/0002-providers.md)
 owner decision 10 to what is built now: the theme format, its checks, the built-in themes and the
-theme picker. Themes also install from git repositories under Integrations → Carrier plugins (§4).
+theme pickers. Themes also install from git repositories and are listed under Integrations → Themes (§4).
 
-## 1. One picker
+## 1. Two pickers, in the footer
 
-The web UI's header has one picker (owner 2026-12-02; before, Theme and Mode were two):
+The web UI's footer has two dropdowns on every screen (owner 2026-12-09, reversing the single
+combined picker of 2026-12-02):
 
-- **Automatic** (the default): the default theme, light or dark as the device prefers, following
-  its changes.
-- **One look per theme and variant:** "Open Parcels · Light", "Open Parcels · Dark", and a theme
-  with one variant by its name alone ("Paper"). A picked look stays, whatever the device prefers.
+- **Theme:** one entry per theme, by name.
+- **Design:** Automatic (the default: light or dark as the device prefers, following its
+  changes), Light or Dark. A theme with one variant fixes the design; the dropdown then shows it
+  and is locked.
 
-It is kept in the browser's local storage as the theme (`open-parcels.theme-id`, absent for the
+They are kept in the browser's local storage as the theme (`open-parcels.theme-id`, absent for the
 default one) and the mode (`open-parcels.mode`: `light` or `dark`, absent for Automatic), like the
 language. A theme that is no longer installed falls back to the default one.
 
 **Migration** (`migrateStoredAppearance`, once): the light/dark-only setting from before themes
 (`open-parcels.theme`: `system`, `light`, `dark`) became the mode with the default theme, and the
-old key is removed; another theme kept with the old automatic mode keeps the variant the device
-prefers at that moment, since only Automatic follows the device now.
+old key is removed.
+
+**Integrations → Themes** lists every installed theme once (not per variant), with the same
+Installed/Available filter and search as the other sections: its preview picture, a pill naming
+where it comes from (a carrier theme: its provider; a built-in theme: Open Parcels; another: its
+repository), and on a carrier theme its "Enable theme" switch.
 
 ## 2. The theme manifest (format 1)
 
@@ -39,7 +44,8 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
   "space": "18px",
   "fonts": [{ "family": "Example Sans", "file": "example-sans.woff2", "weight": "400 700" }],
   "logo": "logo.svg",
-  "icon": "logo.svg"
+  "icon": "logo.svg",
+  "preview": "preview.webp"
 }
 ```
 
@@ -51,6 +57,11 @@ Every theme is a folder with `open-parcels-theme.json` and the files it names. T
   (`#rrggbb`, `rgb()`, `rgba()`), single box shadows, or the map filter's functions; nothing that
   could close a rule, `url(…)`, `var(…)` or `@import`. The web UI's CSP stays as it is: fonts and
   pictures come from this server (`/api/v1/themes/<id>/files/<file>`).
+- **Preview (`preview`).** A picture of the parcels page in the theme (light variant if it has
+  one), WebP or PNG, at most 64 KiB; 512×320 is shown at 256 px on the theme's card. The official
+  themes' previews are made once with the theme studio from its fixtures (made-up data, never live
+  data) at 1600×1000 and scaled down; like every file of a theme they are in the signed package
+  manifest.
 - **Variants:** `light`, `dark` or both. Tokens a variant leaves out take the default theme's value
   for the same mode, as do unset `font`, `mono`, `radius` and `space`.
 - **Tokens:** the custom properties in `web/src/styles/tokens.css`, by name without `--`:

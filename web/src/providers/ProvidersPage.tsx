@@ -18,12 +18,19 @@ import { LogoTile } from "../components/CarrierLogo";
 import { Segmented } from "../components/Segmented";
 import { ErrorNotice, ReadOnlyHint, Spinner } from "../components/ui";
 import { t } from "../i18n";
-import { CarrierThemeToggle } from "./CarrierThemeToggle";
 import { InstallDialog } from "./InstallDialog";
+import { ThemeHead, ThemeSwitch } from "./ThemeCard";
 
 type Tab = "installed" | "available";
 type Source = "verified" | "community";
 type Tier = InstalledItem["tier"];
+/** Which section lists an item: the themes, or everything else (Carrier plugins). */
+type Shelf = "plugins" | "themes";
+
+/** Community hits have no kind until checked: they stay with the carrier plugins. */
+function onShelf(shelf: Shelf, kind: InstalledItem["kind"] | null): boolean {
+  return (kind === "theme") === (shelf === "themes");
+}
 
 function TierBadge({ tier }: { readonly tier: Tier }): ReactNode {
   return (
@@ -34,7 +41,7 @@ function TierBadge({ tier }: { readonly tier: Tier }): ReactNode {
   );
 }
 
-/** A provider's, consumer's or theme's logo (else its initials), name and badges. */
+/** A provider's or consumer's logo (else its initials), name and badges. */
 function ItemHead(props: {
   readonly id: string | null;
   readonly name: string;
@@ -59,11 +66,17 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
   const install = useInstallItem();
   const rollback = useRollbackItem();
   return (
-    <li className={`card stack install-${item.tier}`}>
-      <ItemHead id={item.id} name={item.name}>
-        <span className="badge">{t.providers.kind[item.kind]}</span>
-        <TierBadge tier={item.tier} />
-      </ItemHead>
+    <li className={`card stack install-${item.tier}${item.kind === "theme" ? " theme-card" : ""}`}>
+      {item.kind === "theme" ? (
+        <ThemeHead item={item}>
+          <TierBadge tier={item.tier} />
+        </ThemeHead>
+      ) : (
+        <ItemHead id={item.id} name={item.name}>
+          <span className="badge">{t.providers.kind[item.kind]}</span>
+          <TierBadge tier={item.tier} />
+        </ItemHead>
+      )}
       {item.repository === null ? null : (
         <p className="muted">
           {item.repository}
@@ -95,9 +108,7 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
             {t.providers.autoUpdate}
           </label>
         )}
-        {item.kind === "provider" ? (
-          <CarrierThemeToggle provider={item.id} admin={props.admin} />
-        ) : null}
+        {item.kind === "theme" ? <ThemeSwitch theme={item.id} admin={props.admin} /> : null}
         {props.admin && item.update !== null && item.repository !== null ? (
           <button
             type="button"
@@ -145,14 +156,20 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
   );
 }
 
-function InstalledTab(props: { readonly admin: boolean; readonly query: string }): ReactNode {
+function InstalledTab(props: {
+  readonly shelf: Shelf;
+  readonly admin: boolean;
+  readonly query: string;
+}): ReactNode {
   const installed = useInstalledItems();
   const data = installed.data;
   if (data === undefined)
     return installed.isPending ? <Spinner /> : <ErrorNotice error={installed.error} />;
   const needle = props.query.trim().toLowerCase();
   const items = data.items.filter(
-    (item) => needle === "" || `${item.name} ${item.id}`.toLowerCase().includes(needle),
+    (item) =>
+      onShelf(props.shelf, item.kind) &&
+      (needle === "" || `${item.name} ${item.id}`.toLowerCase().includes(needle)),
   );
   return (
     <div className="stack">
@@ -170,7 +187,7 @@ function InstalledTab(props: { readonly admin: boolean; readonly query: string }
       {items.length === 0 ? (
         <p className="muted">{t.providers.empty}</p>
       ) : (
-        <ul className="plain-list item-grid">
+        <ul className={`plain-list item-grid${props.shelf === "themes" ? " theme-grid" : ""}`}>
           {items.map((item) => (
             <InstalledRow key={`${item.kind}/${item.id}`} item={item} admin={props.admin} />
           ))}
@@ -223,6 +240,7 @@ function AvailableRow(props: {
 }
 
 function AvailableTab(props: {
+  readonly shelf: Shelf;
   readonly admin: boolean;
   readonly query: string;
   readonly onCheck: (item: AvailableItem) => void;
@@ -233,7 +251,9 @@ function AvailableTab(props: {
   const data = available.data;
   const needle = props.query.trim().toLowerCase();
   const items = (data?.items ?? []).filter(
-    (item) => needle === "" || `${item.name} ${item.repository}`.toLowerCase().includes(needle),
+    (item) =>
+      onShelf(props.shelf, item.kind) &&
+      (needle === "" || `${item.name} ${item.repository}`.toLowerCase().includes(needle)),
   );
   const checked = data?.checked_at ?? null;
   return (
@@ -241,7 +261,7 @@ function AvailableTab(props: {
       <div className="actions">
         <Segmented
           legend={t.providers.sourceLegend}
-          name="install-source"
+          name={`${props.shelf}-install-source`}
           options={[
             { value: "verified", label: t.providers.source.verified },
             { value: "community", label: t.providers.source.community },
@@ -333,8 +353,18 @@ function UploadButton(): ReactNode {
   );
 }
 
-/** Providers, themes and consumers: installed and available, tiers, install and auto-update. */
-export function ProvidersPage(): ReactNode {
+const SHELVES = {
+  plugins: { id: "carrier-plugins", title: t.providers.title, intro: t.providers.intro },
+  themes: { id: "themes", title: t.themes.title, intro: t.themes.intro },
+} as const;
+
+/**
+ * One section of installable items, installed and available, with tiers, install and
+ * auto-update: the carrier plugins (providers and consumers), or the themes.
+ */
+function InstallsSection(props: { readonly shelf: Shelf }): ReactNode {
+  const { shelf } = props;
+  const { id, title, intro } = SHELVES[shelf];
   const admin = useIsAdmin();
   const [tab, setTab] = useState<Tab>("installed");
   const [query, setQuery] = useState("");
@@ -344,10 +374,10 @@ export function ProvidersPage(): ReactNode {
     source: InstallSource;
   } | null>(null);
   return (
-    <section id="carrier-plugins" aria-labelledby="carrier-plugins-title" className="stack">
+    <section id={id} aria-labelledby={`${id}-title`} className="stack">
       <div className="page-header">
-        <h2 id="carrier-plugins-title">{t.providers.title}</h2>
-        {admin ? (
+        <h2 id={`${id}-title`}>{title}</h2>
+        {admin && shelf === "plugins" ? (
           <div className="actions">
             <UploadButton />
             <button
@@ -362,12 +392,12 @@ export function ProvidersPage(): ReactNode {
           </div>
         ) : null}
       </div>
-      <p className="muted">{t.providers.intro}</p>
+      <p className="muted">{intro}</p>
       {admin ? null : <ReadOnlyHint />}
       <div className="actions">
         <Segmented
           legend={t.providers.tabsLegend}
-          name="providers-tab"
+          name={`${id}-tab`}
           options={[
             { value: "installed", label: t.providers.tabs.installed },
             { value: "available", label: t.providers.tabs.available },
@@ -386,9 +416,10 @@ export function ProvidersPage(): ReactNode {
         />
       </div>
       {tab === "installed" ? (
-        <InstalledTab admin={admin} query={query} />
+        <InstalledTab shelf={shelf} admin={admin} query={query} />
       ) : (
         <AvailableTab
+          shelf={shelf}
           admin={admin}
           query={query}
           onCheck={(item) => {
@@ -412,4 +443,14 @@ export function ProvidersPage(): ReactNode {
       )}
     </section>
   );
+}
+
+/** Providers and consumers: what brings parcels in and sends news out. */
+export function ProvidersPage(): ReactNode {
+  return <InstallsSection shelf="plugins" />;
+}
+
+/** The themes: one card per theme, with its picture and where it comes from. */
+export function ThemesSection(): ReactNode {
+  return <InstallsSection shelf="themes" />;
 }

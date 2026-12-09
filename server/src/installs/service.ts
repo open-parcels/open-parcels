@@ -531,6 +531,7 @@ export class InstallService {
         manifest.css,
         manifest.logo,
         manifest.icon,
+        manifest.preview,
       ];
       for (const file of files) {
         if (file === undefined) continue;

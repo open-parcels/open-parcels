@@ -68,7 +68,8 @@
       "tokens": "Tokens de API",
       "apiDocs": "API",
       "status": "Estado",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "themes": "Temas"
     },
     "menu": "Menú",
     "sectionsOf": "{page}: secciones",
@@ -82,19 +83,18 @@
     },
     "liveUpdates": "Actualizaciones en vivo",
     "theme": "Tema",
+    "design": "Diseño",
+    "designFixed": "Este tema tiene un solo diseño.",
+    "appearance": "Apariencia",
     "modes": {
       "automatic": "Automático",
       "light": "Claro",
       "dark": "Oscuro"
     },
-    "automaticTheme": "Automático",
-    "themeVariant": "{theme} · {mode}",
     "roles": {
-      "admin": "Admin",
       "reader": "Lector",
       "anonymous": "Solo lectura"
     },
-    "mayChange": "Puede cambiarlo todo",
     "mayRead": "Solo puede leer",
     "skip": "Saltar al contenido",
     "add": "Añadir",
@@ -436,7 +436,7 @@
   },
   "providers": {
     "title": "Plugins de transportistas",
-    "intro": "Los Providers traen paquetes y pedidos, los Consumers envían notificaciones y los temas cambian el aspecto de open-parcels. Los integrados vienen con open-parcels; los demás se instalan desde un repositorio git.",
+    "intro": "Los Providers traen paquetes y pedidos y los Consumers envían notificaciones. Los integrados vienen con open-parcels; los demás se instalan desde un repositorio git.",
     "tabs": {
       "installed": "Instalados",
       "available": "Disponibles"
@@ -523,6 +523,12 @@
       "copyPrompt": "Copiar prompt de revisión",
       "copied": "Copiado"
     }
+  },
+  "themes": {
+    "title": "Temas",
+    "intro": "Los temas cambian el aspecto de open-parcels: uno por transportista, que se ofrece al encender «Activar tema», los integrados y los que instales. Se eligen al pie de la página.",
+    "previewAlt": "{name}: la página de paquetes con este tema",
+    "originHint": "De dónde viene este tema"
   },
   "jobs": {
     "actions": "Acciones",

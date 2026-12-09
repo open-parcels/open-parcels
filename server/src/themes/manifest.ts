@@ -158,6 +158,11 @@ const themeManifestSchema = z.strictObject({
   logo: fileName("svg|png").optional(),
   /** The browser tab's icon. */
   icon: fileName("svg|png").optional(),
+  /**
+   * A picture of the parcels page in the theme (light variant if it has one), about 512×320,
+   * shown on the theme's card in the Integrations page's Themes section.
+   */
+  preview: fileName("webp|png").optional(),
 });
 export type ThemeManifest = z.infer<typeof themeManifestSchema>;
 

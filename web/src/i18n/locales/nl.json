@@ -68,7 +68,8 @@
       "tokens": "API-tokens",
       "apiDocs": "API",
       "status": "Status",
-      "settings": "Instellingen"
+      "settings": "Instellingen",
+      "themes": "Thema’s"
     },
     "menu": "Menu",
     "sectionsOf": "{page}: onderdelen",
@@ -82,19 +83,18 @@
     },
     "liveUpdates": "Liveupdates",
     "theme": "Thema",
+    "design": "Weergave",
+    "designFixed": "Dit thema heeft maar één weergave.",
+    "appearance": "Uiterlijk",
     "modes": {
       "automatic": "Automatisch",
       "light": "Licht",
       "dark": "Donker"
     },
-    "automaticTheme": "Automatisch",
-    "themeVariant": "{theme} · {mode}",
     "roles": {
-      "admin": "Beheerder",
       "reader": "Lezer",
       "anonymous": "Alleen lezen"
     },
-    "mayChange": "Mag alles wijzigen",
     "mayRead": "Mag alleen lezen",
     "skip": "Naar de inhoud",
     "add": "Toevoegen",
@@ -436,7 +436,7 @@
   },
   "providers": {
     "title": "Vervoerdersplug-ins",
-    "intro": "Providers halen pakketten en bestellingen binnen, consumers sturen meldingen uit en thema’s veranderen hoe Open Parcels eruitziet. Ingebouwde horen bij Open Parcels; andere installeer je vanuit een git-repository.",
+    "intro": "Providers halen pakketten en bestellingen binnen en consumers sturen meldingen uit. Ingebouwde horen bij Open Parcels; andere installeer je vanuit een git-repository.",
     "tabs": {
       "installed": "Geïnstalleerd",
       "available": "Beschikbaar"
@@ -523,6 +523,12 @@
       "copyPrompt": "Controleprompt kopiëren",
       "copied": "Gekopieerd"
     }
+  },
+  "themes": {
+    "title": "Thema’s",
+    "intro": "Thema’s veranderen hoe Open Parcels eruitziet: één per vervoerder, aangeboden zodra ‘Thema inschakelen’ aan staat, de ingebouwde en de thema’s die je installeert. Je kiest er een onderaan de pagina.",
+    "previewAlt": "{name}: de pakkettenpagina in dit thema",
+    "originHint": "Waar dit thema vandaan komt"
   },
   "jobs": {
     "actions": "Acties",

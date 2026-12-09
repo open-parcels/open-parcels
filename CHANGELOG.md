@@ -2,6 +2,19 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: themes
+
+- **Integrations → Themes**: themes leave Carrier plugins for a section of their own (same
+  Installed/Available filter and search, in the section menu): one card per theme with a
+  preview picture and a pill naming where it comes from (the carrier, Open Parcels, or the
+  repository); a carrier theme's "Enable theme" switch is on its card.
+- **Theme pickers back to two**, theme and design (Automatic, Light, Dark), now in the footer on
+  every screen; the combined dropdown of 2.0.1 and the phone menu's Theme list are gone. The
+  header no longer shows "Admin"; Log out is enough.
+- Theme format: optional `preview` (WebP or PNG, ≤ 64 KiB), served like the theme's other files;
+  `preview` URL in `GET /api/v1/themes` and on themes in `GET /api/v1/providers/installed`. The
+  built-in themes ship one; the official ones from the next providers release.
+
 ### Changed: the orders pages
 
 - **Orders** shows a table by default, like the parcel list: the item titles first (with "+N"
