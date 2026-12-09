@@ -39,6 +39,12 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       first (order number as second line), status, parcels, total, return deadline, placed, a
       "↗ open at the shop" link per row; sortable like the parcels table
 - [ ] The chosen layouts are remembered per browser
+- [ ] Shop link (owner 2026-12-09): providers report an optional order URL, stored as `orders.url`
+      and returned by the API; Amazon fills it from its storefront; a migration backfills existing
+      Amazon orders from their connection's storefront
+- [ ] Orders get server-side search like the parcels table (order number, item titles, label)
+- [ ] The order page's layout switch shows icons only (with tooltips), not words
+- [ ] Bug: an unlabelled parcel shows its tracking number twice in an order's parcel list
 - [ ] Old orders (11–13 months) still "Versandt"/"Bestellt" after the history import: find out why
       and fix
 
