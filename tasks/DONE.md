@@ -4,6 +4,9 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-09
 
+- Orders, second round: parcel cards in an order by label else tracking number (order view's
+  parcels carry `label`), phone pencil and two-line names, muted toolbar count, "Placed" on one
+  line, `?display=` in the address (`bf577ca`, NAS only, healthy)
 - Orders cosmetics: parcel cards by tracking number beside the items, order number breaks at
   dashes with the pencil beside it, ↗ in the table's name cell, "Return by" on one line, cards
   headed like their table row and aligned to the top, picture placeholders, one toolbar for table
