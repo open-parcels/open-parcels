@@ -127,6 +127,9 @@ it("moves everything of dhl and deutsche_post to dhl_deutsche_post (0049)", asyn
     expect(themes.rows.map((row) => row.provider)).toEqual(["dhl_deutsche_post", "hermes", "imap"]);
     const installs = await sql<{ id: string }>`select id from installs order by id`.execute(db);
     expect(installs.rows.map((row) => row.id)).toEqual(["carrier_dhl"]);
+    const setting =
+      await sql`select key, value from settings where key like 'migration_0049%'`.execute(db);
+    expect(setting.rows).toEqual([{ key: "migration_0049_dhl_installed", value: "true" }]);
 
     // The recreated triggers clear a provider's theme overrides with its connections.
     await sql`insert into carrier_theme_overrides (provider, theme, enabled)
@@ -139,6 +142,53 @@ it("moves everything of dhl and deutsche_post to dhl_deutsche_post (0049)", asyn
         db,
       );
     expect(off.rows).toEqual([]);
+  } finally {
+    await db.destroy();
+  }
+});
+
+it("merges parcels of the old ids that share a tracking number into the first one (0049)", async () => {
+  const { db } = openDatabase(":memory:");
+  try {
+    await migrateBefore(db, "0049");
+    await sql`insert into connections (id, provider, kind, label, config, state, created_at,
+        updated_at)
+      values ('c-1', 'dhl', 'tracking', 'c', '{}', 'ok', ${AT}, ${AT}),
+        ('c-2', 'deutsche_post', 'tracking', 'c', '{}', 'ok', ${AT}, ${AT})`.execute(db);
+    const parcel = (id: string, carrier: string, seen: string, label: string | null) =>
+      sql`insert into parcels (id, carrier, tracking_number, direction, status, label,
+          first_seen_at, last_seen_at, updated_at)
+        values (${id}, ${carrier}, 'RR123456785DE', 'receiving', 'in_transit', ${label}, ${seen},
+          ${seen}, ${seen})`.execute(db);
+    await parcel("p-old", "dhl", "2026-11-01T00:00:00.000Z", null);
+    await parcel("p-new", "deutsche_post", "2026-11-05T00:00:00.000Z", "Letter");
+    await sql`insert into parcel_connections (parcel_id, connection_id, role, last_seen_at)
+      values ('p-old', 'c-1', 'primary', ${AT}), ('p-new', 'c-2', 'primary', ${AT}),
+        ('p-new', 'c-1', 'primary', ${AT})`.execute(db);
+    await sql`insert into parcel_events (parcel_id, connection_id, at, status, raw_status,
+        fingerprint, updated_at)
+      values ('p-new', 'c-2', ${AT}, 'in_transit', 'Eingeliefert', 'f-1', ${AT})`.execute(db);
+    await sql`insert into orders (id, shop, order_number, created_at, updated_at)
+      values ('o-1', 'amazon', 'TEST-1', ${AT}, ${AT})`.execute(db);
+    await sql`insert into order_parcels (order_id, parcel_id) values ('o-1', 'p-new')`.execute(db);
+
+    expect(await migrateToLatest(db)).toEqual(["0049-dhl-deutsche-post"]);
+
+    const parcels = await sql`select id, carrier, label from parcels`.execute(db);
+    expect(parcels.rows).toEqual([{ id: "p-old", carrier: "dhl_deutsche_post", label: "Letter" }]);
+    const links = await sql<{ connection_id: string }>`
+      select connection_id from parcel_connections where parcel_id = 'p-old'
+      order by connection_id`.execute(db);
+    expect(links.rows.map((row) => row.connection_id)).toEqual(["c-1", "c-2"]);
+    const events = await sql`select parcel_id from parcel_events`.execute(db);
+    expect(events.rows).toEqual([{ parcel_id: "p-old" }]);
+    const orders = await sql`select order_id, parcel_id from order_parcels`.execute(db);
+    expect(orders.rows).toEqual([{ order_id: "o-1", parcel_id: "p-old" }]);
+    // dhl was not installed here, so no successor is marked as taking its place.
+    const setting = await sql`select key from settings where key like 'migration_0049%'`.execute(
+      db,
+    );
+    expect(setting.rows).toEqual([]);
   } finally {
     await db.destroy();
   }

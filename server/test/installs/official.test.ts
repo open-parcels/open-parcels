@@ -209,6 +209,34 @@ describe("the official providers", () => {
     );
   }, 120_000);
 
+  it("leave DHL & Deutsche Post uninstalled where the user had uninstalled DHL", async () => {
+    const dataDir = mkdtempSync(path.join(tmpdir(), "open-parcels-upgrade-"));
+    const { db } = openDatabase(path.join(dataDir, "openparcels.db"));
+    await migrateBefore(db, "0049");
+    await db.destroy();
+    const installsDir = path.join(dataDir, "installs");
+    mkdirSync(installsDir, { recursive: true });
+    const copy = readStarterCopy(STARTER_DIR);
+    if (copy === null) throw new Error("no starter copy: run npm run providers");
+    const fresh = new Set(["provider/dhl_deutsche_post", "theme/carrier_deutsche_post"]);
+    // Every item seeded, dhl too; none installed (the user uninstalled them).
+    writeSeeded(
+      installsDir,
+      new Set(["provider/dhl", ...copy.manifest.items.map(seedKey).filter((k) => !fresh.has(k))]),
+    );
+    context = await createTestContext({ dataDir, starterDir: STARTER_DIR, sandboxFiles: files });
+    expect(await installedProviders()).toEqual([]);
+    expect(context.services.registry.get("dhl_deutsche_post")).toBeUndefined();
+    const seeded = (
+      JSON.parse(readFileSync(path.join(installsDir, STARTER_RECORD), "utf8")) as {
+        seeded: string[];
+      }
+    ).seeded;
+    expect(seeded).toEqual(expect.arrayContaining([...fresh]));
+    const themes = (await context.services.installs.list()).filter((r) => r.kind === "theme");
+    expect(themes.map((record) => record.id)).not.toContain("carrier_deutsche_post");
+  }, 120_000);
+
   it("stay off from the sources, where the shared sandbox cannot start", async () => {
     context = await createTestContext({ starterDir: STARTER_DIR });
     expect((await installedProviders()).length).toBe(OFFICIAL_CARRIERS.length);

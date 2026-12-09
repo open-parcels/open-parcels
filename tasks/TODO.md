@@ -71,7 +71,8 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       know only one carrier `dhl_deutsche_post` (Deutsche Post names, `deutschepost.de`, the letter
       formats). The unreleased rules dev.18/dev.19 `deutsche_post` carrier work is reworked
 - [x] It ships both themes (DHL and Deutsche Post), each with its own "Enable theme" switch
-- [ ] DHL theme: title on the left, filter buttons on one row, a shorter banner (orders page wraps)
+- [x] DHL theme: title on the left, filter buttons on one row, a shorter banner (orders page wraps)
+      (providers 1.0.24, `88c9efb`)
 
 ## 0d. Themes section, theme pickers, header (owner 2026-12-09)
 

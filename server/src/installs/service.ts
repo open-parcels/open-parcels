@@ -56,6 +56,7 @@ import {
   writeSeeded,
   type StarterCopy,
 } from "./starter.js";
+import { keepRetiredUninstalled } from "./retired.js";
 import type { ThemeCatalog } from "./themes.js";
 
 /**
@@ -852,6 +853,7 @@ export class InstallService {
     this.#officialKeys = new Set(copy.manifest.items.map(seedKey));
     const dir = path.dirname(this.deps.themes.installDir);
     const seeded = readSeeded(dir);
+    await keepRetiredUninstalled(this.deps.db, seeded);
     const installed = new Set((await this.list()).map(seedKey));
     let added = 0;
     for (const item of copy.manifest.items) {

@@ -9,7 +9,8 @@
   letters (Einschreiben, Warenpost International, Matrixcode and Prio letters) through
   deutschepost.de, choosing by the number; it reads both companies' emails. **Migration 0049**
   moves every parcel, return, connection, job, unknown status text, inbox's muted provider and the
-  theme switch of `dhl` to it; a DHL account stays signed in. The old provider's folder is removed
+  theme switch of `dhl` to it; a DHL account stays signed in. Parcels of the old ids sharing a tracking number become one.
+  Where DHL had been uninstalled, the new provider and theme are not installed either. The old provider's folder is removed
   on the next start, and the new one is installed from the starter copy.
 - **Old names keep working:** "DHL", "Deutsche Post" and `dhl` given as a carrier in
   `POST /api/v1/parcels`, the `carrier` filter of `GET /api/v1/parcels` or as the provider of

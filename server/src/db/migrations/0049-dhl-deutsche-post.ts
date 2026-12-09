@@ -1,5 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import { inTransaction } from "../atomic.js";
+import { DHL_INSTALLED_SETTING } from "../../installs/retired.js";
 
 /** The provider that DHL and Deutsche Post became (TODO §0c, owner 2026-12-09). */
 const MERGED = "dhl_deutsche_post";
@@ -34,6 +35,7 @@ interface VocabRow {
 export async function up(db: Kysely<unknown>): Promise<void> {
   const from = sql.join([...MERGED_FROM]);
   await inTransaction(db, async () => {
+    await mergeTwinParcels(db, from);
     await sql`update parcels set carrier = ${MERGED} where carrier in (${from})`.execute(db);
     await sql`update returns set carrier = ${MERGED} where carrier in (${from})`.execute(db);
     await sql`update connections set provider = ${MERGED} where provider in (${from})`.execute(db);
@@ -45,9 +47,64 @@ export async function up(db: Kysely<unknown>): Promise<void> {
       select ${MERGED} from carrier_themes where provider in (${from})
     `.execute(db);
     await sql`delete from carrier_themes where provider in (${from})`.execute(db);
+    // Whether dhl was installed: if not (the user uninstalled it), the install service marks the
+    // new provider and its new theme seeded without installing them (`installs/retired.ts`).
+    await sql`
+      insert into settings (key, value, updated_at)
+      select ${DHL_INSTALLED_SETTING}, 'true', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      where exists (select 1 from installs where kind = 'provider' and id = 'dhl')
+    `.execute(db);
     await sql`delete from installs where kind = 'provider' and id in (${from})`.execute(db);
     await themeOverrides(db);
   });
+}
+
+/**
+ * Parcels of the old ids (or the merged one) that share a tracking number would break the unique
+ * carrier and number: they become one, the row seen first. Every row naming the other moves to it
+ * (a row that would then be a duplicate goes), the kept row takes its label and manual status when
+ * it has none, then the other is deleted.
+ */
+async function mergeTwinParcels(
+  db: Kysely<unknown>,
+  from: ReturnType<typeof sql.join>,
+): Promise<void> {
+  const twins = (
+    await sql<{ id: string; tracking_number: string }>`
+      select id, tracking_number from parcels
+      where carrier in (${from}) or carrier = ${MERGED}
+      order by tracking_number, first_seen_at, id
+    `.execute(db)
+  ).rows;
+  const tables = (
+    await sql<{ name: string }>`
+      select m.name from sqlite_master m, pragma_table_info(m.name) p
+      where m.type = 'table' and p.name = 'parcel_id' order by m.name
+    `.execute(db)
+  ).rows.map((row) => row.name);
+  let kept: { id: string; tracking_number: string } | undefined;
+  for (const parcel of twins) {
+    if (kept?.tracking_number !== parcel.tracking_number) {
+      kept = parcel;
+      continue;
+    }
+    for (const table of tables) {
+      const t = sql.table(table);
+      await sql`update or ignore ${t} set parcel_id = ${kept.id} where parcel_id = ${parcel.id}`.execute(
+        db,
+      );
+      await sql`delete from ${t} where parcel_id = ${parcel.id}`.execute(db);
+    }
+    await sql`
+      update parcels set
+        label = coalesce(label, (select label from parcels where id = ${parcel.id})),
+        manual_status = coalesce(manual_status,
+          (select manual_status from parcels where id = ${parcel.id})),
+        manual_at = coalesce(manual_at, (select manual_at from parcels where id = ${parcel.id}))
+      where id = ${kept.id}
+    `.execute(db);
+    await sql`delete from parcels where id = ${parcel.id}`.execute(db);
+  }
 }
 
 /** The unknown texts of the old ids, added to the merged provider's. */
