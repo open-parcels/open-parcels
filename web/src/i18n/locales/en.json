@@ -988,18 +988,10 @@
     "itemParcelUnknown": "Parcel not known yet",
     "itemIn": "In parcel {tracking}",
     "returns": "Returns",
-    "returnWindow": "Return window: until {day}.",
     "allOrders": "All orders",
     "parcels": "Parcels",
     "sentence": "{text}.",
     "openAtShop": "Open at {shop}",
-    "order": "Order",
-    "layout": {
-      "legend": "Layout",
-      "columns": "Two columns",
-      "single": "One column",
-      "cards": "Cards"
-    },
     "display": {
       "legend": "View as",
       "table": "Table",
@@ -1016,9 +1008,7 @@
       "shopPage": "Shop page"
     },
     "moreItems": "+{count, number}",
-    "archiveFact": "Archive",
-    "returnBy": "Return by {day}",
-    "noReturn": "No return started"
+    "archiveFact": "Archive"
   },
   "returns": {
     "title": "Returns",

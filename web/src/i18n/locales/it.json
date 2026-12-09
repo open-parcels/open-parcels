@@ -988,18 +988,10 @@
     "itemParcelUnknown": "Pacco non ancora noto",
     "itemIn": "Nel pacco {tracking}",
     "returns": "Resi",
-    "returnWindow": "Finestra di reso: fino al {day}.",
     "allOrders": "Tutti gli ordini",
     "parcels": "Pacchi",
     "sentence": "{text}.",
     "openAtShop": "Apri su {shop}",
-    "order": "Ordine",
-    "layout": {
-      "legend": "Layout",
-      "columns": "Due colonne",
-      "single": "Una colonna",
-      "cards": "Schede"
-    },
     "display": {
       "legend": "Visualizza come",
       "table": "Tabella",
@@ -1016,9 +1008,7 @@
       "shopPage": "Pagina del negozio"
     },
     "moreItems": "+{count, number}",
-    "archiveFact": "Archivio",
-    "returnBy": "Reso entro il {day}",
-    "noReturn": "Nessun reso avviato"
+    "archiveFact": "Archivio"
   },
   "returns": {
     "title": "Resi",

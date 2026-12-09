@@ -988,18 +988,10 @@
     "itemParcelUnknown": "Paket noch nicht bekannt",
     "itemIn": "In Paket {tracking}",
     "returns": "Rücksendungen",
-    "returnWindow": "Rückgabefrist: bis {day}.",
     "allOrders": "Alle Bestellungen",
     "parcels": "Pakete",
     "sentence": "{text}.",
     "openAtShop": "Bei {shop} öffnen",
-    "order": "Bestellung",
-    "layout": {
-      "legend": "Ansicht",
-      "columns": "Zwei Spalten",
-      "single": "Eine Spalte",
-      "cards": "Karten"
-    },
     "display": {
       "legend": "Anzeigen als",
       "table": "Tabelle",
@@ -1016,9 +1008,7 @@
       "shopPage": "Shop-Seite"
     },
     "moreItems": "+{count, number}",
-    "archiveFact": "Archiv",
-    "returnBy": "Rückgabe bis {day}",
-    "noReturn": "Keine Rücksendung angemeldet"
+    "archiveFact": "Archiv"
   },
   "returns": {
     "title": "Rücksendungen",

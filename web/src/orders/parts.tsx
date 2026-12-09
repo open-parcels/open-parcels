@@ -114,7 +114,7 @@ export function OrderProgress({ order }: { readonly order: Order }): ReactNode {
 }
 
 /** How many of the order's parcels arrived, as a bar; nothing while it has none. */
-export function OrderProgressBar({ order }: { readonly order: Order }): ReactNode {
+function OrderProgressBar({ order }: { readonly order: Order }): ReactNode {
   if (order.parcel_count === 0) return null;
   return (
     <div

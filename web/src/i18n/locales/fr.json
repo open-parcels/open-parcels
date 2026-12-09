@@ -988,18 +988,10 @@
     "itemParcelUnknown": "Colis pas encore connu",
     "itemIn": "Dans le colis {tracking}",
     "returns": "Retours",
-    "returnWindow": "Délai de retour : jusqu’au {day}.",
     "allOrders": "Toutes les commandes",
     "parcels": "Colis",
     "sentence": "{text}.",
     "openAtShop": "Ouvrir sur {shop}",
-    "order": "Commande",
-    "layout": {
-      "legend": "Mise en page",
-      "columns": "Deux colonnes",
-      "single": "Une colonne",
-      "cards": "Cartes"
-    },
     "display": {
       "legend": "Afficher en",
       "table": "Tableau",
@@ -1016,9 +1008,7 @@
       "shopPage": "Page de la boutique"
     },
     "moreItems": "+{count, number}",
-    "archiveFact": "Archive",
-    "returnBy": "Retour avant le {day}",
-    "noReturn": "Aucun retour lancé"
+    "archiveFact": "Archive"
   },
   "returns": {
     "title": "Retours",

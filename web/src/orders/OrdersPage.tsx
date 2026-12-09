@@ -1,19 +1,19 @@
 /**
  * Orders from shop connections and mails, sorted into open, delivered and archived; shown as a
- * table (default) or as cards, as this browser last chose.
+ * table (default) or as cards, as this browser last chose. Both search on the server.
  */
 import { Timed } from "../components/Time";
 import { useProviderName } from "../components/CarrierLogo";
 import { OrderPicture } from "../components/EntityPicture";
 import { Segmented } from "../components/Segmented";
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag } from "lucide-react";
+import { LayoutGrid, ShoppingBag, Table2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { pickOne, useUrlParam } from "../lib/urlState";
 import { useStoredChoice } from "../lib/stored-choice";
 import { useOrders } from "../api/queries";
 import type { Order, OrderSort, OrderView } from "../api/types";
-import { useTableSearch, useTableSort } from "../components/DataTable";
+import { SearchBox, type TableSearch, useTableSearch, useTableSort } from "../components/DataTable";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
 import {
@@ -59,19 +59,32 @@ function OrderCard({ order }: { readonly order: Order }): ReactNode {
   );
 }
 
+/** The cards with the table's search box above them, so switching keeps the search. */
 function OrderCards(props: {
   readonly orders: Order[];
+  readonly search: TableSearch;
+  readonly emptyText: string;
   readonly hasMore: boolean;
   readonly loadingMore: boolean;
   readonly onMore: () => void;
 }): ReactNode {
   return (
     <>
-      <div className="order-grid">
-        {props.orders.map((order) => (
-          <OrderCard key={order.id} order={order} />
-        ))}
+      <div className="table-toolbar glass-panel">
+        <SearchBox search={props.search} label={t.orders.searchOrders} />
       </div>
+      {props.orders.length === 0 ? (
+        <div className="glass-panel empty-state">
+          <ShoppingBag size={32} aria-hidden="true" />
+          <p>{props.search.applied === "" ? props.emptyText : t.common.nothingMatches}</p>
+        </div>
+      ) : (
+        <div className="order-grid">
+          {props.orders.map((order) => (
+            <OrderCard key={order.id} order={order} />
+          ))}
+        </div>
+      )}
       {props.hasMore ? (
         <button
           type="button"
@@ -90,10 +103,15 @@ const VIEWS: readonly OrderView[] = ["open", "delivered", "archived", "all"];
 
 const DISPLAYS = ["table", "cards"] as const;
 
+const DISPLAY_ICONS: Readonly<Record<(typeof DISPLAYS)[number], ReactNode>> = {
+  table: <Table2 size={16} aria-hidden="true" />,
+  cards: <LayoutGrid size={16} aria-hidden="true" />,
+};
+
 /** Where this browser keeps the table-or-cards choice. */
 export const ORDER_DISPLAY_KEY = "open-parcels.orders-display";
 
-/** Linkable: `?view=open|delivered|archived|all`, `?sort=-total`, `?q=…` (the table's search). */
+/** Linkable: `?view=open|delivered|archived|all`, `?sort=-total`, `?q=…` (the search). */
 export function OrdersPage(): ReactNode {
   const [viewParam, setViewParam] = useUrlParam("view");
   const view = pickOne(viewParam, VIEWS, "open");
@@ -104,12 +122,7 @@ export function OrdersPage(): ReactNode {
   const [sorting, setSorting] = useTableSort("sort", ORDER_SORT_COLUMNS, ORDER_DEFAULT_SORT);
   const search = useTableSearch("q");
   const sort = sorting[0] ?? { id: "placed", desc: true };
-  // The search box is the table's: the cards show the whole view.
-  const orders = useOrders(
-    view,
-    `${sort.desc ? "-" : ""}${sort.id}` as OrderSort,
-    display === "table" ? search.applied : "",
-  );
+  const orders = useOrders(view, `${sort.desc ? "-" : ""}${sort.id}` as OrderSort, search.applied);
   const tab = ORDER_VIEW_TABS.find((entry) => entry.view === view);
   const list = orders.data?.pages.flat();
   const more = {
@@ -141,7 +154,11 @@ export function OrdersPage(): ReactNode {
         <Segmented
           legend={t.orders.display.legend}
           name="order-display"
-          options={DISPLAYS.map((value) => ({ value, label: t.orders.display[value] }))}
+          options={DISPLAYS.map((value) => ({
+            value,
+            label: t.orders.display[value],
+            icon: DISPLAY_ICONS[value],
+          }))}
           value={display}
           onChange={setDisplay}
         />
@@ -161,13 +178,13 @@ export function OrdersPage(): ReactNode {
           search={search}
           emptyText={t.orders.views[view].empty}
         />
-      ) : list.length === 0 ? (
-        <div className="glass-panel empty-state">
-          <ShoppingBag size={32} aria-hidden="true" />
-          <p>{t.orders.views[view].empty}</p>
-        </div>
       ) : (
-        <OrderCards orders={list} {...more} />
+        <OrderCards
+          orders={list}
+          {...more}
+          search={search}
+          emptyText={t.orders.views[view].empty}
+        />
       )}
     </section>
   );

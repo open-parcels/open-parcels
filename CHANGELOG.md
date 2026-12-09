@@ -7,10 +7,11 @@
 - **Orders** shows a table by default, like the parcel list: the item titles first (with "+N"
   for more, the shop and order number under them), status, parcels arrived, total, return
   deadline, when it was placed, and a link to the order on the shop's site. Columns sort on the
-  server. A switch beside the filters shows the cards instead; this browser remembers the choice.
-- **An order's page** has three layouts, switched at the top and remembered by this browser: two
-  columns with a facts box (default), one column with a facts line, or detail cards like a
-  parcel's page. The title shows once, an item's title no longer repeats as "In <parcel>" (the
+  server. A switch beside the filters (icons, named on hover) shows the cards instead; this
+  browser remembers the choice. The cards keep the same search box and search, and carry the
+  ↗ link to the order on the shop's site.
+- **An order's page** has one layout: items, parcels and returns in two columns beside a facts
+  box (a custom theme can rearrange it). The title shows once, an item's title no longer repeats as "In <parcel>" (the
   parcel is named by its tracking number when the order has several), and the header carries
   **Open at <shop>** next to Archive and Delete (all seven languages).
 - API: `sort` on `GET /api/v1/orders`: `placed` (default `-placed`), `name`, `status`, `total`,

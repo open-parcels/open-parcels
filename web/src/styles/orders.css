@@ -1,4 +1,4 @@
-/* An order's page (orders/OrderDetailPage.tsx) in its three layouts, and the orders table. */
+/* An order's page (orders/OrderDetailPage.tsx), and the orders table. */
 
 /* The header: title beside status and actions while they fit, actions wrapping under it. */
 .order-head-compact {
@@ -58,37 +58,6 @@
 .order-facts > div {
   grid-template-columns: minmax(5rem, max-content) 1fr;
   gap: 0.75rem;
-}
-
-/* B: placed · total · return deadline · parcels arrived, then the bar. */
-.order-facts-line {
-  margin-bottom: 24px;
-}
-
-.order-facts-line p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 0;
-  margin: 0 0 8px;
-}
-
-.order-facts-line p > * + *::before {
-  content: "·";
-  margin: 0 8px;
-  color: var(--muted);
-  font-weight: 400;
-}
-
-/* C: detail cards, as many columns of at least 24 rem as fit (one on a phone, four on ultrawide). */
-.order-detail-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  align-items: start;
-  gap: 0.75rem;
-}
-
-.order-detail-cards .detail-section {
-  margin-bottom: 0;
 }
 
 /*

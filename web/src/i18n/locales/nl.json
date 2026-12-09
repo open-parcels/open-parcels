@@ -988,18 +988,10 @@
     "itemParcelUnknown": "Pakket nog niet bekend",
     "itemIn": "In pakket {tracking}",
     "returns": "Retouren",
-    "returnWindow": "Retourperiode: tot {day}.",
     "allOrders": "Alle bestellingen",
     "parcels": "Pakketten",
     "sentence": "{text}.",
     "openAtShop": "Openen bij {shop}",
-    "order": "Bestelling",
-    "layout": {
-      "legend": "Indeling",
-      "columns": "Twee kolommen",
-      "single": "Eén kolom",
-      "cards": "Kaarten"
-    },
     "display": {
       "legend": "Weergeven als",
       "table": "Tabel",
@@ -1016,9 +1008,7 @@
       "shopPage": "Winkelpagina"
     },
     "moreItems": "+{count, number}",
-    "archiveFact": "Archief",
-    "returnBy": "Retour tot {day}",
-    "noReturn": "Geen retour aangemeld"
+    "archiveFact": "Archief"
   },
   "returns": {
     "title": "Retouren",

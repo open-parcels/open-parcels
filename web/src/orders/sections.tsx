@@ -1,4 +1,4 @@
-/** The parts of an order's page, arranged by each of its layouts (`OrderDetailPage`). */
+/** The parts of an order's page (`OrderDetailPage`). */
 import type { ReactNode } from "react";
 import { Time, Timed } from "../components/Time";
 import type { Order } from "../api/types";
@@ -7,7 +7,7 @@ import { formatMoment } from "../lib/format";
 import { timeMark } from "../lib/time-mark";
 import { ItemList } from "../parcels/ItemList";
 import { formatDay, ReturnCard } from "../returns/parts";
-import { formatTotal, noParcelText, OrderParcels, OrderProgress, OrderProgressBar } from "./parts";
+import { formatTotal, noParcelText, OrderParcels, OrderProgress } from "./parts";
 
 /** Says in words why the order is (or is not) in the archive. */
 export function archiveExplanation(order: Order): string {
@@ -27,7 +27,7 @@ export function archiveExplanation(order: Order): string {
 }
 
 /** Why the order is (not) archived, and since when. */
-export function ArchiveNote({ order }: { readonly order: Order }): ReactNode {
+function ArchiveNote({ order }: { readonly order: Order }): ReactNode {
   return (
     <>
       {archiveExplanation(order)}
@@ -64,17 +64,14 @@ export function OrderItems({ order }: { readonly order: Order }): ReactNode {
   );
 }
 
-/** The order's parcels; `progress` adds how many arrived (layouts without a facts line). */
-export function OrderParcelsSection(props: {
-  readonly order: Order;
-  readonly progress: boolean;
-}): ReactNode {
+/** The order's parcels and how many arrived. */
+export function OrderParcelsSection(props: { readonly order: Order }): ReactNode {
   const { order } = props;
   const none = order.parcels.length === 0;
   return (
     <section className="detail-section" aria-labelledby="order-parcels-title">
       <h2 id="order-parcels-title">{t.orders.parcels}</h2>
-      {props.progress && !none ? <OrderProgress order={order} /> : null}
+      {!none ? <OrderProgress order={order} /> : null}
       {none ? (
         <p className="muted">
           {t.orders.sentence({
@@ -88,38 +85,21 @@ export function OrderParcelsSection(props: {
   );
 }
 
-/**
- * The order's returns. `window` adds the shop's return deadline and says when none was started
- * (layouts that show the deadline nowhere else); without it, the section shows only returns.
- */
-export function OrderReturns(props: {
-  readonly order: Order;
-  readonly window: boolean;
-}): ReactNode {
-  const { order } = props;
-  const deadline = props.window ? order.return_until : null;
-  if (order.returns.length === 0 && deadline === null) return null;
+/** The order's returns, when any was started (the deadline is in the facts box). */
+export function OrderReturns({ order }: { readonly order: Order }): ReactNode {
+  if (order.returns.length === 0) return null;
   return (
     <section className="detail-section" aria-labelledby="order-returns-title">
       <h2 id="order-returns-title">{t.orders.returns}</h2>
-      {deadline === null ? null : (
-        <p className="muted">{t.orders.returnWindow({ day: formatDay(deadline) })}</p>
-      )}
-      {order.returns.length === 0 ? (
-        <p className="muted">{t.orders.noReturn}</p>
-      ) : (
-        order.returns.map((entry) => <ReturnCard key={entry.id} entry={entry} />)
-      )}
+      {order.returns.map((entry) => (
+        <ReturnCard key={entry.id} entry={entry} />
+      ))}
     </section>
   );
 }
 
-/** Placed, total, return deadline (unless `deadline` is false) and the archive rule. */
-export function OrderFacts(props: {
-  readonly order: Order;
-  readonly deadline: boolean;
-}): ReactNode {
-  const { order } = props;
+/** Placed, total, return deadline and the archive rule. */
+export function OrderFacts({ order }: { readonly order: Order }): ReactNode {
   const total = formatTotal(order.total);
   const rows: [string, ReactNode][] = [];
   if (order.placed_at !== null) {
@@ -134,7 +114,7 @@ export function OrderFacts(props: {
     ]);
   }
   if (total !== null) rows.push([t.orders.columns.total, total]);
-  if (props.deadline && order.return_until !== null) {
+  if (order.return_until !== null) {
     rows.push([t.orders.columns.returnUntil, formatDay(order.return_until)]);
   }
   rows.push([t.orders.archiveFact, <ArchiveNote order={order} />]);
@@ -147,36 +127,5 @@ export function OrderFacts(props: {
         </div>
       ))}
     </dl>
-  );
-}
-
-/** Layout B's one line: placed · total · return deadline · how many parcels arrived, and the bar. */
-export function OrderFactsLine({ order }: { readonly order: Order }): ReactNode {
-  const total = formatTotal(order.total);
-  const parts = [
-    order.placed_at === null ? null : t.orders.placed({ when: timeMark(order.placed_at) }),
-    total,
-  ].filter((part) => part !== null);
-  const parcels =
-    order.parcel_count === 0
-      ? order.digital
-        ? t.orders.digitalNoParcel
-        : noParcelText(order.status)
-      : t.orders.deliveredOf({ delivered: order.delivered_count, total: order.parcel_count });
-  return (
-    <div className="order-facts-line">
-      <p>
-        {parts.map((part) => (
-          <span key={part}>
-            <Timed text={part} />
-          </span>
-        ))}
-        {order.return_until === null ? null : (
-          <strong>{t.orders.returnBy({ day: formatDay(order.return_until) })}</strong>
-        )}
-        <span>{parcels}</span>
-      </p>
-      <OrderProgressBar order={order} />
-    </div>
   );
 }

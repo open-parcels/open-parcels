@@ -106,6 +106,33 @@ function SortIcon({ sorted }: { readonly sorted: false | "asc" | "desc" }): Reac
   return <Icon size={12} className="sort-icon active" aria-hidden="true" />;
 }
 
+/** The search box of a table's toolbar, also used above lists that search on the server. */
+export function SearchBox(props: {
+  readonly search: TableSearch;
+  readonly label: string;
+}): ReactNode {
+  const id = useId();
+  return (
+    <>
+      <label htmlFor={id} className="visually-hidden">
+        {props.label}
+      </label>
+      <div className="search-wrap">
+        <Search size={14} aria-hidden="true" />
+        <input
+          id={id}
+          type="search"
+          placeholder={`${props.label}…`}
+          value={props.search.draft}
+          onChange={(e) => {
+            props.search.setDraft(e.target.value);
+          }}
+        />
+      </div>
+    </>
+  );
+}
+
 /**
  * A table of rows the server searched, filtered, sorted and paged. Headers are buttons, so
  * sorting works by keyboard; the sort and the search live in the address.
@@ -115,7 +142,6 @@ export function DataTable<TData>(props: DataTableProps<TData>): ReactNode {
   const setSorting = (updater: Updater<SortingState>): void => {
     props.onSortingChange(typeof updater === "function" ? updater(sorting) : updater);
   };
-  const searchId = useId();
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table returns fresh functions on purpose.
   const table = useReactTable({
     data: props.data,
@@ -135,23 +161,7 @@ export function DataTable<TData>(props: DataTableProps<TData>): ReactNode {
       {search === undefined && props.extraControls === undefined ? null : (
         <div className="table-toolbar glass-panel">
           {search === undefined ? null : (
-            <>
-              <label htmlFor={searchId} className="visually-hidden">
-                {props.searchLabel ?? t.common.search}
-              </label>
-              <div className="search-wrap">
-                <Search size={14} aria-hidden="true" />
-                <input
-                  id={searchId}
-                  type="search"
-                  placeholder={`${props.searchLabel ?? t.common.search}…`}
-                  value={search.draft}
-                  onChange={(e) => {
-                    search.setDraft(e.target.value);
-                  }}
-                />
-              </div>
-            </>
+            <SearchBox search={search} label={props.searchLabel ?? t.common.search} />
           )}
           {props.extraControls}
           <span className="count" aria-live="polite">

@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Order } from "../api/types";
 import { carrier, mockApi, renderApp, SIGNED_IN } from "../test/helpers";
-import { ORDER_LAYOUT_KEY } from "./OrderDetailPage";
 import { ORDER_DISPLAY_KEY } from "./OrdersPage";
 
 const ORDER_ID = "00000000-0000-4000-8000-0000000000f2";
@@ -89,67 +88,35 @@ afterEach(() => {
 });
 
 describe("an order's page", () => {
-  it("offers three layouts, two columns first, and remembers the choice", async () => {
+  it("shows two columns with the facts box, and no layout switch", async () => {
     serve(order());
-    const user = userEvent.setup();
-    const first = renderApp(`/orders/${ORDER_ID}`);
-    await screen.findByRole("heading", { name: "Demo shop DEMO-2002" });
-    const layouts = screen.getByRole("group", { name: "Layout" });
-    expect(within(layouts).getByLabelText("Two columns")).toBeChecked();
-    // Icons only: each name is the tooltip and the radio's accessible name.
-    for (const name of ["Two columns", "One column", "Cards"]) {
-      const option = within(layouts).getByTitle(name);
-      expect(option.querySelector("svg")).not.toBeNull();
-      expect(within(option).getByText(name)).toHaveClass("visually-hidden");
-    }
+    renderApp(`/orders/${ORDER_ID}`);
+    await screen.findByRole("heading", { name: "Demo shop DEMO-2002", level: 1 });
     expect(document.querySelector(".order-columns")).not.toBeNull();
-
-    await user.click(within(layouts).getByLabelText("One column"));
-    expect(document.querySelector(".order-facts-line")).not.toBeNull();
-    expect(screen.getByText("Return by Fri, Jan 15, 2027")).toBeInTheDocument();
-    await user.click(within(layouts).getByLabelText("Cards"));
-    // The card layout titles the order by its number, under "Shop · Order".
-    expect(screen.getByRole("heading", { name: "DEMO-2002", level: 1 })).toBeInTheDocument();
-    expect(screen.getByText("Demo shop · Order")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Details" })).toBeInTheDocument();
-    expect(screen.getByText("No return started")).toBeInTheDocument();
-    expect(localStorage.getItem(ORDER_LAYOUT_KEY)).toBe("cards");
-
-    first.unmount();
-    renderApp(`/orders/${ORDER_ID}`);
-    expect(await screen.findByRole("heading", { name: "DEMO-2002", level: 1 })).toBeInTheDocument();
-    expect(screen.getByLabelText("Cards")).toBeChecked();
+    expect(screen.queryByRole("group", { name: "Layout" })).not.toBeInTheDocument();
+    const facts = document.querySelector<HTMLElement>(".order-facts-box");
+    if (facts === null) throw new Error("no facts box");
+    expect(within(facts).getByText("Fri, Jan 15, 2027")).toBeInTheDocument();
+    // No return started: the page shows no returns section.
+    expect(screen.queryByRole("heading", { name: "Returns" })).not.toBeInTheDocument();
   });
 
-  it("falls back to two columns for a layout it does not know", async () => {
-    localStorage.setItem(ORDER_LAYOUT_KEY, "carousel");
+  it("shows the title and each item once", async () => {
     serve(order());
     renderApp(`/orders/${ORDER_ID}`);
-    await screen.findByRole("heading", { name: "Demo shop DEMO-2002" });
-    expect(screen.getByLabelText("Two columns")).toBeChecked();
+    await screen.findByRole("heading", { name: "Demo shop DEMO-2002", level: 1 });
+    // Before: the shop and number stood above a title that said the same.
+    expect(screen.getAllByText(/DEMO-2002/)).toHaveLength(1);
+    // The item, and the parcel named after it: never "In Travel kettle" under the item.
+    expect(screen.getAllByText("Travel kettle")).toHaveLength(2);
+    expect(screen.queryByText(/^In /)).not.toBeInTheDocument();
+    // Archive and Delete sit in the header.
+    const header = document.querySelector<HTMLElement>(".order-head-compact");
+    if (header === null) throw new Error("no header");
+    const actions = within(header);
+    expect(actions.getByRole("button", { name: /Archive$/ })).toBeInTheDocument();
+    expect(actions.getByRole("button", { name: /Delete/ })).toBeInTheDocument();
   });
-
-  it.each(["columns", "single", "cards"])(
-    "shows the title and each item once (%s)",
-    async (layout) => {
-      localStorage.setItem(ORDER_LAYOUT_KEY, layout);
-      serve(order());
-      renderApp(`/orders/${ORDER_ID}`);
-      const title = layout === "cards" ? "DEMO-2002" : "Demo shop DEMO-2002";
-      await screen.findByRole("heading", { name: title, level: 1 });
-      // Before: the shop and number stood above a title that said the same.
-      expect(screen.getAllByText(/DEMO-2002/)).toHaveLength(1);
-      // The item, and the parcel named after it: never "In Travel kettle" under the item.
-      expect(screen.getAllByText("Travel kettle")).toHaveLength(2);
-      expect(screen.queryByText(/^In /)).not.toBeInTheDocument();
-      // Archive and Delete sit in the header.
-      const header = document.querySelector<HTMLElement>(".order-head-compact");
-      if (header === null) throw new Error("no header");
-      const actions = within(header);
-      expect(actions.getByRole("button", { name: /Archive$/ })).toBeInTheDocument();
-      expect(actions.getByRole("button", { name: /Delete/ })).toBeInTheDocument();
-    },
-  );
 
   it("names the carrying parcel by tracking number when the order has several", async () => {
     serve(
@@ -250,6 +217,13 @@ describe("the orders table", () => {
       SHOP_PAGE,
     );
     expect(screen.getByLabelText("Table")).toBeChecked();
+    // Icons only: each name is the tooltip and the radio's accessible name.
+    const displays = screen.getByRole("group", { name: "View as" });
+    for (const label of ["Table", "Cards"]) {
+      const option = within(displays).getByTitle(label);
+      expect(option.querySelector("svg")).not.toBeNull();
+      expect(within(option).getByText(label)).toHaveClass("visually-hidden");
+    }
   });
 
   it("sorts on the server by the column clicked", async () => {
@@ -281,7 +255,7 @@ describe("the orders table", () => {
     expect(screen.queryByRole("button", { name: "Parcels" })).not.toBeInTheDocument();
   });
 
-  it("searches on the server from the table's box, and the cards show the whole view", async () => {
+  it("searches on the server from the same box in both views, keeping the search", async () => {
     const calls = serve(order());
     const user = userEvent.setup();
     renderApp("/orders?view=all");
@@ -294,7 +268,37 @@ describe("the orders table", () => {
     });
     await user.click(screen.getByLabelText("Cards"));
     await screen.findByRole("region", { name: "Demo shop" });
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "Search orders" })).toHaveValue("kettle");
+    expect(searches().filter((q) => q !== "kettle" && q !== null)).toEqual([]);
+
+    await user.clear(screen.getByRole("searchbox", { name: "Search orders" }));
+    await user.type(screen.getByRole("searchbox", { name: "Search orders" }), "lid");
+    await waitFor(() => {
+      expect(searches()).toContain("lid");
+    });
+  });
+
+  it("links each card to the order at the shop when the shop gave its address", async () => {
+    serve(order({ url: SHOP_PAGE }));
+    const user = userEvent.setup();
+    renderApp("/orders");
+    await screen.findByRole("table", { name: "Orders" });
+    await user.click(screen.getByLabelText("Cards"));
+    const card = await screen.findByRole("region", { name: "Demo shop" });
+    const link = within(card).getByRole("link", { name: "Open at Demo shop" });
+    expect(link).toHaveAttribute("href", SHOP_PAGE);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("title", "Open at Demo shop");
+  });
+
+  it("shows no shop link on a card without the shop's address", async () => {
+    serve(order());
+    const user = userEvent.setup();
+    renderApp("/orders");
+    await screen.findByRole("table", { name: "Orders" });
+    await user.click(screen.getByLabelText("Cards"));
+    const card = await screen.findByRole("region", { name: "Demo shop" });
+    expect(within(card).queryByRole("link", { name: /Open at/ })).not.toBeInTheDocument();
   });
 
   it("switches to cards and remembers it", async () => {

@@ -988,18 +988,10 @@
     "itemParcelUnknown": "Paczka jeszcze nieznana",
     "itemIn": "W paczce {tracking}",
     "returns": "Zwroty",
-    "returnWindow": "Termin zwrotu: do {day}.",
     "allOrders": "Wszystkie zamówienia",
     "parcels": "Paczki",
     "sentence": "{text}.",
     "openAtShop": "Otwórz w {shop}",
-    "order": "Zamówienie",
-    "layout": {
-      "legend": "Układ",
-      "columns": "Dwie kolumny",
-      "single": "Jedna kolumna",
-      "cards": "Karty"
-    },
     "display": {
       "legend": "Pokaż jako",
       "table": "Tabela",
@@ -1016,9 +1008,7 @@
       "shopPage": "Strona sklepu"
     },
     "moreItems": "+{count, number}",
-    "archiveFact": "Archiwum",
-    "returnBy": "Zwrot do {day}",
-    "noReturn": "Nie zgłoszono zwrotu"
+    "archiveFact": "Archiwum"
   },
   "returns": {
     "title": "Zwroty",
