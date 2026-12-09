@@ -528,7 +528,9 @@
     "title": "Themes",
     "intro": "Themes ändern das Aussehen von open-parcels: eines pro Paketdienst, angeboten, sobald „Theme aktivieren“ eingeschaltet ist, die eingebauten und alle, die du installierst. Gewählt wird unten auf der Seite.",
     "previewAlt": "{name}: die Sendungsseite in diesem Theme",
-    "originHint": "Woher dieses Theme kommt"
+    "originHint": "Woher dieses Theme kommt",
+    "verifiedEmpty": "Die Registry listet noch keine geprüften Themes.",
+    "communityHint": "Community-Repositorys auf GitHub stehen unter Paketdienst-Plugins → Verfügbar → Community; ein Theme daraus erscheint hier, sobald es installiert ist. Niemand bei open-parcels hat sie geprüft."
   },
   "jobs": {
     "actions": "Aktionen",

@@ -10,6 +10,7 @@ import { hostAllowed, isPrivateAddress } from "../net/address.js";
 import { pruneFiles } from "../fs/cache.js";
 import { readCapped, type MinimalResponse } from "../net/body.js";
 import { guardedAgent } from "../net/guarded-fetch.js";
+import { userAgent } from "../version.js";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
@@ -195,7 +196,10 @@ export class ImageProxy {
     let url = start;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
       await this.#assertPublic(url);
-      const response = await this.#fetch(url, { headers: { accept: "image/*" } });
+      // An honest User-Agent: some hosts (GLS's, behind Cloudflare) refuse Node's default one.
+      const response = await this.#fetch(url, {
+        headers: { accept: "image/*", "user-agent": userAgent() },
+      });
       const location = response.headers.get("location");
       if (response.status >= 300 && response.status < 400 && location !== null) {
         url = new URL(location, url);

@@ -66,21 +66,35 @@
 }
 
 .theme-preview {
-  display: block;
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 256px;
   max-width: 100%;
-  height: auto;
   aspect-ratio: 8 / 5;
-  object-fit: cover;
+  overflow: hidden;
   border: 1px solid var(--panel-border);
   border-radius: calc(var(--radius) / 2);
   background: var(--tint);
+  color: var(--muted);
 }
 
-.theme-preview-none {
-  display: grid;
-  place-items: center;
-  color: var(--muted);
+/* Hidden, alt text included, until it has loaded; the palette shows meanwhile. */
+.theme-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.theme-preview-loaded img {
+  opacity: 1;
+}
+
+.theme-preview-loaded .theme-preview-placeholder {
+  visibility: hidden;
 }
 
 /* Where a theme comes from: a carrier, Open Parcels or a repository. */

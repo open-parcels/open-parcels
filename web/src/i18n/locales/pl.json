@@ -528,7 +528,9 @@
     "title": "Motywy",
     "intro": "Motywy zmieniają wygląd open-parcels: jeden na przewoźnika, dostępny po włączeniu „Włącz motyw”, wbudowane i te, które zainstalujesz. Wybiera się je na dole strony.",
     "previewAlt": "{name}: strona paczek w tym motywie",
-    "originHint": "Skąd pochodzi ten motyw"
+    "originHint": "Skąd pochodzi ten motyw",
+    "verifiedEmpty": "Rejestr nie zawiera jeszcze zweryfikowanych motywów.",
+    "communityHint": "Repozytoria społeczności na GitHubie są wymienione w Wtyczki przewoźników → Dostępne → Społeczność; motyw z jednego z nich pojawi się tutaj po instalacji. Nikt z open-parcels ich nie sprawdził."
   },
   "jobs": {
     "actions": "Akcje",

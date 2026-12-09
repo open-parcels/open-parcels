@@ -528,7 +528,9 @@
     "title": "Thema’s",
     "intro": "Thema’s veranderen hoe Open Parcels eruitziet: één per vervoerder, aangeboden zodra ‘Thema inschakelen’ aan staat, de ingebouwde en de thema’s die je installeert. Je kiest er een onderaan de pagina.",
     "previewAlt": "{name}: de pakkettenpagina in dit thema",
-    "originHint": "Waar dit thema vandaan komt"
+    "originHint": "Waar dit thema vandaan komt",
+    "verifiedEmpty": "Het register bevat nog geen geverifieerde thema’s.",
+    "communityHint": "Communityrepository’s op GitHub staan onder Vervoerdersplug-ins → Beschikbaar → Community; een thema daaruit verschijnt hier zodra het geïnstalleerd is. Niemand van Open Parcels heeft ze gecontroleerd."
   },
   "jobs": {
     "actions": "Acties",

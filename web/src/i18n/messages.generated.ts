@@ -540,6 +540,8 @@ export interface Messages {
     readonly intro: string;
     readonly previewAlt: (values: { name: string }) => string;
     readonly originHint: string;
+    readonly verifiedEmpty: string;
+    readonly communityHint: string;
   };
   readonly jobs: {
     readonly actions: string;

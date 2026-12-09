@@ -94,6 +94,17 @@
     padding: var(--space);
   }
 
+  /* Touch-sized pickers; 16 px text also keeps phones from zooming into them. */
+  .footer-picker select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  /* The section pills may wrap to two rows. */
+  .sections-page > section {
+    scroll-margin-top: 104px;
+  }
+
   .header-menu {
     display: block;
   }

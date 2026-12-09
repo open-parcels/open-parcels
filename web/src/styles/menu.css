@@ -165,12 +165,13 @@
   background: var(--bg);
 }
 
+/* The pills wrap rather than scroll: a section past the edge would be out of sight. */
 .section-nav ul {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin: 0;
   padding: 0;
-  overflow-x: auto;
   list-style: none;
 }
 

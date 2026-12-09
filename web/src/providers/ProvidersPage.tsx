@@ -17,7 +17,7 @@ import { useCarriers } from "../api/queries";
 import { LogoTile } from "../components/CarrierLogo";
 import { Segmented } from "../components/Segmented";
 import { ErrorNotice, ReadOnlyHint, Spinner } from "../components/ui";
-import { t } from "../i18n";
+import { LANGUAGE, t } from "../i18n";
 import { InstallDialog } from "./InstallDialog";
 import { ThemeHead, ThemeSwitch } from "./ThemeCard";
 
@@ -26,6 +26,19 @@ type Source = "verified" | "community";
 type Tier = InstalledItem["tier"];
 /** Which section lists an item: the themes, or everything else (Carrier plugins). */
 type Shelf = "plugins" | "themes";
+
+/**
+ * Cards sort as the footer's theme list does: built-in ones first, then by name as the reader's
+ * language sorts, ignoring case and accents (bpost, Česká pošta).
+ */
+const BY_NAME = new Intl.Collator(LANGUAGE, { sensitivity: "base" });
+
+function byName<T extends { readonly name: string; readonly tier: string }>(
+  items: readonly T[],
+): T[] {
+  const rank = (item: T): number => (item.tier === "builtin" ? 0 : 1);
+  return [...items].sort((a, b) => rank(a) - rank(b) || BY_NAME.compare(a.name, b.name));
+}
 
 /** Community hits have no kind until checked: they stay with the carrier plugins. */
 function onShelf(shelf: Shelf, kind: InstalledItem["kind"] | null): boolean {
@@ -166,7 +179,7 @@ function InstalledTab(props: {
   if (data === undefined)
     return installed.isPending ? <Spinner /> : <ErrorNotice error={installed.error} />;
   const needle = props.query.trim().toLowerCase();
-  const items = data.items.filter(
+  const items = byName(data.items).filter(
     (item) =>
       onShelf(props.shelf, item.kind) &&
       (needle === "" || `${item.name} ${item.id}`.toLowerCase().includes(needle)),
@@ -250,7 +263,7 @@ function AvailableTab(props: {
   const refresh = useRefreshAvailable();
   const data = available.data;
   const needle = props.query.trim().toLowerCase();
-  const items = (data?.items ?? []).filter(
+  const items = byName(data?.items ?? []).filter(
     (item) =>
       onShelf(props.shelf, item.kind) &&
       (needle === "" || `${item.name} ${item.repository}`.toLowerCase().includes(needle)),
@@ -280,7 +293,11 @@ function AvailableTab(props: {
           {t.providers.refresh}
         </button>
       </div>
-      <p className="muted">{t.providers.tierHint[source]}</p>
+      <p className="muted">
+        {props.shelf === "themes" && source === "community"
+          ? t.themes.communityHint
+          : t.providers.tierHint[source]}
+      </p>
       <ErrorNotice error={available.error ?? refresh.error} />
       {data?.error === null || data === undefined ? null : (
         <p className="notice notice-warning">
@@ -295,7 +312,11 @@ function AvailableTab(props: {
         ) : null
       ) : items.length === 0 ? (
         <p className="muted">
-          {source === "verified" ? t.providers.verifiedEmpty : t.providers.empty}
+          {source === "community"
+            ? t.providers.empty
+            : props.shelf === "themes"
+              ? t.themes.verifiedEmpty
+              : t.providers.verifiedEmpty}
         </p>
       ) : (
         <ul className="plain-list item-grid">

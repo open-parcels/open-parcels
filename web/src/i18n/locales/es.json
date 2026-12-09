@@ -528,7 +528,9 @@
     "title": "Temas",
     "intro": "Los temas cambian el aspecto de open-parcels: uno por transportista, que se ofrece al encender «Activar tema», los integrados y los que instales. Se eligen al pie de la página.",
     "previewAlt": "{name}: la página de paquetes con este tema",
-    "originHint": "De dónde viene este tema"
+    "originHint": "De dónde viene este tema",
+    "verifiedEmpty": "El registro aún no incluye temas verificados.",
+    "communityHint": "Los repositorios de la comunidad en GitHub aparecen en Plugins de transportistas → Disponibles → Comunidad; un tema de uno de ellos aparece aquí una vez instalado. Nadie de open-parcels los ha revisado."
   },
   "jobs": {
     "actions": "Acciones",

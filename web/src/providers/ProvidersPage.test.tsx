@@ -177,6 +177,12 @@ describe("providers page", () => {
     renderApp("/providers");
     await screen.findByText("Paper copy");
     const themes = section("Themes");
+    // Built-in first, then by name, ignoring case.
+    expect(
+      within(themes)
+        .getAllByRole("listitem")
+        .map((card) => card.querySelector("strong")?.textContent),
+    ).toEqual(["Open Parcels", "DHL", "Paper copy"]);
     // One card per theme, with its picture and where it comes from.
     const builtIn = within(themes).getByRole("img", {
       name: "Open Parcels: the parcels page in this theme",
@@ -245,5 +251,27 @@ describe("providers page", () => {
         source: "community",
       });
     });
+  });
+
+  it("words the Themes section's Available tab for themes", async () => {
+    const user = userEvent.setup();
+    mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/providers/installed": () => ({ body: INSTALLED }),
+      "GET /api/v1/providers/available": () => ({
+        body: { items: [], checked_at: null, error: null },
+      }),
+    });
+    renderApp("/providers");
+    await screen.findByText("Paper copy");
+    const themes = section("Themes");
+    await user.click(within(themes).getByRole("radio", { name: "Available" }));
+    expect(
+      await within(themes).findByText("The registry lists no verified themes yet."),
+    ).toBeInTheDocument();
+    await user.click(within(themes).getByRole("radio", { name: "Community" }));
+    expect(
+      within(themes).getByText(/Carrier plugins → Available → Community/u),
+    ).toBeInTheDocument();
   });
 });

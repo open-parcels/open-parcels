@@ -528,7 +528,9 @@
     "title": "Temi",
     "intro": "I temi cambiano l’aspetto di open-parcels: uno per corriere, offerto quando «Attiva tema» è acceso, quelli integrati e quelli che installi. Si scelgono in fondo alla pagina.",
     "previewAlt": "{name}: la pagina dei pacchi con questo tema",
-    "originHint": "Da dove viene questo tema"
+    "originHint": "Da dove viene questo tema",
+    "verifiedEmpty": "Il registro non elenca ancora temi verificati.",
+    "communityHint": "I repository della community su GitHub sono elencati in Plugin dei corrieri → Disponibili → Community; un tema di uno di essi compare qui una volta installato. Nessuno di open-parcels li ha controllati."
   },
   "jobs": {
     "actions": "Azioni",

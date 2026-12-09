@@ -79,8 +79,10 @@ describe("private address detection", () => {
 describe("image proxy", () => {
   it("serves signed images and caches them, sharing one download", async () => {
     let calls = 0;
-    const { instance } = proxy(() => {
+    let agent = "";
+    const { instance } = proxy((_url, init) => {
       calls += 1;
+      agent = init.headers["user-agent"] ?? "";
       return Promise.resolve(response(200, { "content-type": "image/jpeg" }));
     });
     const [token, signature] = parts(instance.pathFor("https://images.example.invalid/item.jpg"));
@@ -92,6 +94,8 @@ describe("image proxy", () => {
     expect(second.body.equals(first.body)).toBe(true);
     await instance.get(token, signature);
     expect(calls).toBe(1);
+    // An honest User-Agent: hosts behind Cloudflare refuse Node's default one (GLS's logo).
+    expect(agent).toMatch(/^open-parcels\//);
   });
 
   it("refuses forged or tampered addresses", async () => {

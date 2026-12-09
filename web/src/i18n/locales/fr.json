@@ -528,7 +528,9 @@
     "title": "Thèmes",
     "intro": "Les thèmes changent l’apparence d’open-parcels : un par transporteur, proposé dès que « Activer le thème » est coché, les thèmes intégrés et ceux que vous installez. Le choix se fait en bas de la page.",
     "previewAlt": "{name} : la page des colis avec ce thème",
-    "originHint": "D’où vient ce thème"
+    "originHint": "D’où vient ce thème",
+    "verifiedEmpty": "Le registre ne liste encore aucun thème vérifié.",
+    "communityHint": "Les dépôts de la communauté sur GitHub sont listés sous Plugins de transporteurs → Disponibles → Communauté ; un thème de l’un d’eux apparaît ici une fois installé. Personne chez open-parcels ne les a vérifiés."
   },
   "jobs": {
     "actions": "Actions",

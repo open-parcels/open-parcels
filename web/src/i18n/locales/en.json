@@ -528,7 +528,9 @@
     "title": "Themes",
     "intro": "Themes change how open-parcels looks: one per carrier, offered once its “Enable theme” switch is on, the built-in ones, and any you install. Pick one at the bottom of the page.",
     "previewAlt": "{name}: the parcels page in this theme",
-    "originHint": "Where this theme comes from"
+    "originHint": "Where this theme comes from",
+    "verifiedEmpty": "The registry lists no verified themes yet.",
+    "communityHint": "Community repositories on GitHub are listed under Carrier plugins → Available → Community; a theme from one shows here once it is installed. Nobody at open-parcels has reviewed them."
   },
   "jobs": {
     "actions": "Actions",
