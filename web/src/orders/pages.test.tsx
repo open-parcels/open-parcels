@@ -19,6 +19,7 @@ function orderParcel(overrides: Partial<OrderParcel> = {}): OrderParcel {
     carrier: "demo",
     tracking_number: "DEMO0000000011",
     direction: "receiving",
+    label: null,
     // Named after its item, as parcels are by default.
     display_name: "Travel kettle",
     status: "delivered",
@@ -197,7 +198,7 @@ describe("the orders table", () => {
     expect(headers).toEqual(["Order", "Status", "Parcels", "Total", "Return by", "Placed"]);
     const [, row] = within(table).getAllByRole("row");
     if (row === undefined) throw new Error("no order row");
-    const [name, status, parcels, total, deadline] = within(row).getAllByRole("cell");
+    const [name, status, parcels, total, deadline, placed] = within(row).getAllByRole("cell");
     expect(name).toHaveTextContent("Travel kettle +2");
     expect(name).toHaveTextContent("Demo shop · DEMO-2002");
     expect(within(row).getByRole("link", { name: /Travel kettle/ })).toHaveAttribute(
@@ -215,6 +216,9 @@ describe("the orders table", () => {
       SHOP_PAGE,
     );
     expect(deadline?.querySelector(".cell-date")).not.toBeNull();
+    expect(placed?.querySelector(".cell-date")).not.toBeNull();
+    // The whole name is the tooltip of the (on a phone clamped) name.
+    expect(name.querySelector(".cell-name")).toHaveAttribute("title", "Travel kettle");
     expect(screen.getByLabelText("Table")).toBeChecked();
     // Icons only: each name is the tooltip and the radio's accessible name.
     const displays = screen.getByRole("group", { name: "View as" });
@@ -359,18 +363,22 @@ describe("the orders table", () => {
 });
 
 describe("a parcel card beside the items", () => {
-  it("goes by its tracking number when it is named after an item, also shortened", async () => {
-    serve(order({ parcels: [orderParcel({ display_name: "Travel ket..." })] }));
+  it("goes by its tracking number when it has no label of its own", async () => {
+    // Named after several items, shortened, or after another order's item (shipped together).
+    serve(order({ parcels: [orderParcel({ display_name: "Shaver head, Travel ket..." })] }));
     renderApp(`/orders/${ORDER_ID}`);
     await screen.findByRole("heading", { name: "Demo shop DEMO-2002", level: 1 });
     expect(screen.getByText("DEMO0000000011")).toHaveClass("parcel-card-title");
-    expect(screen.queryByText("Travel ket...")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Shaver head/)).not.toBeInTheDocument();
   });
 
-  it("keeps its own name", async () => {
-    serve(order({ parcels: [orderParcel({ display_name: "Gift for Sam" })] }));
+  it("keeps the owner's label, with the tracking number under it", async () => {
+    serve(
+      order({ parcels: [orderParcel({ label: "Gift for Sam", display_name: "Gift for Sam" })] }),
+    );
     renderApp(`/orders/${ORDER_ID}`);
     expect(await screen.findByText("Gift for Sam")).toHaveClass("parcel-card-title");
+    expect(screen.getByText(/DEMO0000000011/)).toBeInTheDocument();
   });
 });
 
@@ -384,6 +392,24 @@ describe("an item's picture", () => {
     expect(picture).toHaveClass("picture-loading");
     fireEvent.load(picture);
     expect(picture).not.toHaveClass("picture-loading");
+  });
+});
+
+describe("the table or cards choice", () => {
+  it("is part of the address, ahead of the browser's choice", async () => {
+    localStorage.setItem(ORDER_DISPLAY_KEY, "table");
+    serve(order());
+    const user = userEvent.setup();
+    renderApp("/orders?display=cards");
+    expect(await screen.findByRole("region", { name: /^Travel kettle/ })).toBeInTheDocument();
+    expect(screen.getByLabelText("Cards")).toBeChecked();
+    await user.click(screen.getByLabelText("Table"));
+    await screen.findByRole("table", { name: "Orders" });
+    // The address says so: the order's back link returns to it.
+    await user.click(screen.getByRole("link", { name: /Travel kettle/ }));
+    const back = await screen.findByRole("link", { name: "All orders" });
+    expect(back.getAttribute("href")).toContain("display=table");
+    expect(localStorage.getItem(ORDER_DISPLAY_KEY)).toBe("table");
   });
 });
 

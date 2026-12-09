@@ -14,7 +14,8 @@
 
 /* A page title and its pencil: the title wraps, the pencil stays beside its last line. */
 .inline-title-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
   align-items: center;
   gap: 4px;
   min-width: 0;
@@ -23,6 +24,13 @@
 
 .inline-title-row h1 {
   min-width: 0;
+}
+
+/* The title's editor takes no more than its column, so the pencil is never pushed past a card's edge. */
+.inline-edit:has(> .inline-title-row) {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .icon-button.pencil {

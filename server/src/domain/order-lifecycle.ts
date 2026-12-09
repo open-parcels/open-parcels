@@ -155,6 +155,9 @@ const orderParcelSchema = z.object({
   carrier: z.string(),
   tracking_number: z.string(),
   direction: z.enum(DIRECTIONS),
+  /** The owner's name for the parcel, null for none. */
+  label: z.string().nullable(),
+  /** The label, else a name from its items (of any order it carries), else the tracking number. */
   display_name: z.string(),
   status: parcelStatusSchema,
   delivered: z.boolean(),

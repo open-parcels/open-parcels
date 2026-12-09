@@ -126,7 +126,10 @@ const DISPLAY_ICONS: Readonly<Record<(typeof DISPLAYS)[number], ReactNode>> = {
 /** Where this browser keeps the table-or-cards choice. */
 export const ORDER_DISPLAY_KEY = "open-parcels.orders-display";
 
-/** Linkable: `?view=open|delivered|archived|all`, `?sort=-total`, `?q=…` (the search). */
+/**
+ * Linkable: `?view=open|delivered|archived|all`, `?sort=-total`, `?q=…` (the search),
+ * `?display=table|cards`.
+ */
 export function OrdersPage(): ReactNode {
   useRememberOrdersList();
   const [viewParam, setViewParam] = useUrlParam("view");
@@ -134,7 +137,15 @@ export function OrdersPage(): ReactNode {
   const setView = (next: OrderView): void => {
     setViewParam(next === "open" ? null : next);
   };
-  const [display, setDisplay] = useStoredChoice(ORDER_DISPLAY_KEY, DISPLAYS, "table");
+  // `?display=` like the filter and search, so a link opens the same view; without it, the
+  // browser's last choice.
+  const [stored, setStored] = useStoredChoice(ORDER_DISPLAY_KEY, DISPLAYS, "table");
+  const [displayParam, setDisplayParam] = useUrlParam("display");
+  const display = pickOne(displayParam, DISPLAYS, stored);
+  const setDisplay = (next: (typeof DISPLAYS)[number]): void => {
+    setStored(next);
+    setDisplayParam(next);
+  };
   const [sorting, setSorting] = useTableSort("sort", ORDER_SORT_COLUMNS, ORDER_DEFAULT_SORT);
   const search = useTableSearch("q");
   const sort = sorting[0] ?? { id: "placed", desc: true };

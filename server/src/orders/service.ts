@@ -91,6 +91,7 @@ function toOrder(
       carrier: parcel.carrier,
       tracking_number: parcel.tracking_number,
       direction: parcel.direction,
+      label: parcel.label,
       display_name: parcel.display_name,
       status: parcel.status,
       delivered: parcel.delivered,

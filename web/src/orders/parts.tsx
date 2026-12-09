@@ -86,17 +86,12 @@ export function orderTitle(order: Order): { readonly title: string; readonly mor
 }
 
 /**
- * A parcel card's title beside the order's items: a parcel named after one of them (as parcels
- * are by default) would only repeat it, so it goes by its tracking number then.
+ * A parcel card's title in an order: the owner's label, else its tracking number. A parcel's own
+ * name is made from its items, which an order lists already, and a parcel carrying several
+ * orders (shipped together) is named after another order's item.
  */
-function parcelCardTitle(parcel: Order["parcels"][number], items: Order["items"]): string {
-  // Mails shorten titles ("UGREEN USB WLAN Stick for PC…"): a shortened one counts as well.
-  const name = parcel.display_name.replace(/\s*(\.\.\.|…)$/u, "");
-  const shortened = name !== parcel.display_name;
-  const repeats = items.some((item) =>
-    shortened ? name.length >= 8 && item.title.startsWith(name) : item.title === name,
-  );
-  return repeats ? parcel.tracking_number : parcel.display_name;
+function parcelCardTitle(parcel: Order["parcels"][number]): string {
+  return parcel.label ?? parcel.tracking_number;
 }
 
 export function formatTotal(total: Order["total"]): string | null {
@@ -162,7 +157,7 @@ export function OrderParcels({ order }: { readonly order: Order }): ReactNode {
       {order.parcels.map((parcel) => {
         const line = deliveryLine(parcel);
         const place = parcel.location?.name ?? null;
-        const title = parcelCardTitle(parcel, order.items);
+        const title = parcelCardTitle(parcel);
         return (
           <li key={parcel.id}>
             <Link to="/parcels/$parcelId" params={{ parcelId: parcel.id }} className="parcel-card">

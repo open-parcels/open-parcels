@@ -27,7 +27,8 @@ function OrderCell({ order }: { readonly order: Order }): ReactNode {
       <Link to="/orders/$orderId" params={{ orderId: order.id }} className="row-link">
         <OrderPicture order={order} size={40} />
         <span className="cell-title">
-          <span>
+          {/* A phone clamps a long name to two lines: the whole one is the tooltip. */}
+          <span className="cell-name" title={title}>
             <strong>{title}</strong>
             {more === 0 ? null : (
               <span className="muted"> {t.orders.moreItems({ count: more })}</span>
@@ -96,7 +97,13 @@ const COLUMNS = [
     header: t.orders.columns.placed,
     cell: (info) => {
       const at = info.getValue();
-      return at === null ? NONE : <Time at={at} />;
+      return at === null ? (
+        NONE
+      ) : (
+        <span className="cell-date">
+          <Time at={at} />
+        </span>
+      );
     },
   }),
 ];

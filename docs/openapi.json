@@ -8447,6 +8447,10 @@
                                 "sending"
                               ]
                             },
+                            "label": {
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "display_name": {
                               "type": "string"
                             },
@@ -8576,6 +8580,7 @@
                             "carrier",
                             "tracking_number",
                             "direction",
+                            "label",
                             "display_name",
                             "status",
                             "delivered",
@@ -9022,6 +9027,10 @@
                               "sending"
                             ]
                           },
+                          "label": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "display_name": {
                             "type": "string"
                           },
@@ -9151,6 +9160,7 @@
                           "carrier",
                           "tracking_number",
                           "direction",
+                          "label",
                           "display_name",
                           "status",
                           "delivered",
@@ -9706,6 +9716,10 @@
                               "sending"
                             ]
                           },
+                          "label": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "display_name": {
                             "type": "string"
                           },
@@ -9835,6 +9849,7 @@
                           "carrier",
                           "tracking_number",
                           "direction",
+                          "label",
                           "display_name",
                           "status",
                           "delivered",
@@ -22019,6 +22034,10 @@
                                     "sending"
                                   ]
                                 },
+                                "label": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "display_name": {
                                   "type": "string"
                                 },
@@ -22148,6 +22167,7 @@
                                 "carrier",
                                 "tracking_number",
                                 "direction",
+                                "label",
                                 "display_name",
                                 "status",
                                 "delivered",

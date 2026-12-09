@@ -110,3 +110,23 @@
       "main";
   }
 }
+
+/* A phone's table: a long product name takes two lines at most (the whole one is its tooltip). */
+@media (max-width: 480px) {
+  /* A flex item does not clamp: the name and the shop line stack as blocks here. */
+  .order-cell .cell-title {
+    display: block;
+  }
+
+  .order-cell .cell-title > .mono {
+    display: block;
+  }
+
+  .order-cell .cell-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+}

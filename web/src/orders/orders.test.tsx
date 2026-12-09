@@ -56,6 +56,7 @@ function order(overrides: Partial<Order> = {}): Order {
         carrier: "demo",
         tracking_number: "DEMO0000000002",
         direction: "receiving",
+        label: "Lamp parcel",
         display_name: "Lamp parcel",
         status: "in_transit",
         delivered: false,

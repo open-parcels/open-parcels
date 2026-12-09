@@ -4318,6 +4318,8 @@ export type GetApiV1Orders200ItemParcelsItem = {
   carrier: string;
   tracking_number: string;
   direction: GetApiV1Orders200ItemParcelsItemDirection;
+  /** @nullable */
+  label: string | null;
   display_name: string;
   status: GetApiV1Orders200ItemParcelsItemStatus;
   delivered: boolean;
@@ -4585,6 +4587,8 @@ export type GetApiV1OrdersId200ParcelsItem = {
   carrier: string;
   tracking_number: string;
   direction: GetApiV1OrdersId200ParcelsItemDirection;
+  /** @nullable */
+  label: string | null;
   display_name: string;
   status: GetApiV1OrdersId200ParcelsItemStatus;
   delivered: boolean;
@@ -4929,6 +4933,8 @@ export type PatchApiV1OrdersId200ParcelsItem = {
   carrier: string;
   tracking_number: string;
   direction: PatchApiV1OrdersId200ParcelsItemDirection;
+  /** @nullable */
+  label: string | null;
   display_name: string;
   status: PatchApiV1OrdersId200ParcelsItemStatus;
   delivered: boolean;
@@ -11438,6 +11444,8 @@ export type GetApiV1Sync200OrdersItemParcelsItem = {
   carrier: string;
   tracking_number: string;
   direction: GetApiV1Sync200OrdersItemParcelsItemDirection;
+  /** @nullable */
+  label: string | null;
   display_name: string;
   status: GetApiV1Sync200OrdersItemParcelsItemStatus;
   delivered: boolean;
