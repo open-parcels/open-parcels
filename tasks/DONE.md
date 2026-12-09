@@ -4,6 +4,10 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-09
 
+- Orders cosmetics: parcel cards by tracking number beside the items, order number breaks at
+  dashes with the pencil beside it, ↗ in the table's name cell, "Return by" on one line, cards
+  headed like their table row and aligned to the top, picture placeholders, one toolbar for table
+  and cards, "All orders" back to the list as it was (`371b0f7`, NAS only, healthy)
 - Order page: one layout (two columns; the one-column and cards layouts and their switch removed,
   other layouts via a custom theme); orders overview: icon-only Table/Cards switch, search box and
   ↗ shop link in the cards view (`b1832ff`, NAS only, healthy)
