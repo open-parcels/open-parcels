@@ -130,6 +130,26 @@ describe("items on orders and parcels", () => {
     expect(line?.image_url).toBe(ownPicture);
   });
 
+  it("announces a rename and an unarchive, so apps get a push ping (parcel.updated)", async () => {
+    const mug = await parcel("DEMO0000000001");
+    const updates = async (): Promise<string[]> =>
+      (
+        await context.services.db
+          .selectFrom("outbox")
+          .select("payload")
+          .where("type", "=", "parcel.updated")
+          .where("parcel_id", "=", mug.id)
+          .execute()
+      ).map((row) => row.payload);
+    const patch = (payload: object) =>
+      app.inject({ method: "PATCH", url: `/api/v1/parcels/${mug.id}`, headers, payload });
+    expect((await patch({ label: "Mugs" })).statusCode).toBe(200);
+    expect((await updates()).some((payload) => payload.includes('"label"'))).toBe(true);
+    await patch({ archived: true });
+    await patch({ archived: false });
+    expect((await updates()).some((payload) => payload.includes('"archived_at"'))).toBe(true);
+  });
+
   it("draws the item pictures as one square picture", async () => {
     const mugs = await parcel("DEMO0000000001");
     const picture = await app.inject({ url: `/api/v1/parcels/${mugs.id}/picture`, headers });

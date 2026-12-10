@@ -9,6 +9,7 @@ import { deriveEvents, type EventView } from "../engine/rules.js";
 import { recordStatus } from "../engine/timeline.js";
 import { removeOrphanedAutoConnections } from "../engine/connections.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
+import { announceParcelUpdate, type Changes } from "../events/changes.js";
 import { parcelEventPayload } from "../events/payload.js";
 import {
   clearConnectionData,
@@ -57,6 +58,19 @@ function view(parcel: Parcel): EventView {
 }
 
 /** User-initiated parcel changes. Carrier updates go through the reconciler instead. */
+/**
+ * What a hand edit changed that the status events do not cover: the label, and coming back from
+ * the archive. Without it the app and other open pages would not hear of a rename (no push ping).
+ */
+function editedFields(before: Parcel, after: Parcel): Changes {
+  const changes: Record<string, { old: string | null; new: string | null }> = {};
+  if (before.label !== after.label) changes["label"] = { old: before.label, new: after.label };
+  if (before.archived_at !== null && after.archived_at === null) {
+    changes["archived_at"] = { old: before.archived_at, new: null };
+  }
+  return changes;
+}
+
 export class ParcelService {
   readonly repository: ParcelRepository;
 
@@ -179,6 +193,10 @@ export class ParcelService {
           parcelId: id,
           payload: parcelEventPayload({ ...after, history: [] }),
         });
+      }
+      const edited = editedFields(before, after);
+      if (Object.keys(edited).length > 0) {
+        await announceParcelUpdate(trx, this.clock, after, edited);
       }
     });
     await this.bus.notify();

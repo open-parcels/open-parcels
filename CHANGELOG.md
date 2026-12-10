@@ -15,6 +15,17 @@ service answers 404 or 410 or after 20 failed pings in a row; at most 50 are kep
 Archived parcels no longer show in the calendar or its feed, not even on their delivery day. An
 archived order takes its parcels and its "return by" day with it; unarchiving brings them back.
 
+### Changed: shared rules 2.0.0-dev.22
+
+Tracking-number detection (mail watcher, carrier guessing) skips numbers nobody ships with: one
+repeated digit, a straight run like `123456789` (also before a check digit) or a sample word such
+as EXAMPLE. Carriers answer them with old test scans. SEUR and UniUni parcels get tracking links.
+
+### Fixed: renaming or unarchiving a parcel reaches other screens
+
+A new label or a parcel brought back from the archive now sends `parcel.updated`, so open pages
+and apps (by a push ping) see it at once instead of on their next sync.
+
 ### Fixed: pictures of an order's other items on the parcel page
 
 "Also in this order" showed empty picture boxes for items whose picture only their own parcel had

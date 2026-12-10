@@ -319,7 +319,7 @@ describe("parcels", () => {
       headers,
       payload: { manual_status: "delivered" },
     });
-    // Same status again: no event.
+    // Same status again: no status event; the new label is announced as an update.
     await app.inject({
       method: "PATCH",
       url: `/api/v1/parcels/${parcel.id}`,
@@ -330,6 +330,7 @@ describe("parcels", () => {
       "parcel.registered",
       "parcel.status_changed",
       "parcel.delivered",
+      "parcel.updated",
     ]);
 
     const listed = (await app.inject({ url: "/api/v1/parcels", headers })).json<unknown[]>();
