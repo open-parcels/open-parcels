@@ -1148,7 +1148,8 @@
       "tailscale_unavailable": "Tailscale is niet ingericht in deze container.",
       "tailscale_signed_in": "Dit apparaat is aangemeld; meld het eerst af.",
       "tailscale_invalid": "Deze Tailscale-instellingen passen niet bij elkaar.",
-      "tailscale_failed": "Tailscale heeft de wijziging geweigerd."
+      "tailscale_failed": "Tailscale heeft de wijziging geweigerd.",
+      "too_many_push_endpoints": "Er zijn te veel apps aangemeld voor pushberichten; verwijder eerst een oude."
     },
     "reasons": {
       "not_found": {

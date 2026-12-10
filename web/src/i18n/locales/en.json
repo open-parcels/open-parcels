@@ -1148,7 +1148,8 @@
       "tailscale_unavailable": "Tailscale is not set up in this container.",
       "tailscale_signed_in": "This machine is signed in; sign out first.",
       "tailscale_invalid": "These Tailscale settings do not fit together.",
-      "tailscale_failed": "Tailscale refused the change."
+      "tailscale_failed": "Tailscale refused the change.",
+      "too_many_push_endpoints": "Too many apps are registered for push messages; remove an old one first."
     },
     "reasons": {
       "not_found": {

@@ -52,6 +52,7 @@ import * as m0048 from "./migrations/0048-order-url.js";
 import * as m0049 from "./migrations/0049-dhl-deutsche-post.js";
 import * as m0050 from "./migrations/0050-old-order-status.js";
 import * as m0051 from "./migrations/0051-config-postal-code.js";
+import * as m0052 from "./migrations/0052-push-endpoints.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -110,6 +111,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0049-dhl-deutsche-post": m0049,
   "0050-old-order-status": m0050,
   "0051-config-postal-code": m0051,
+  "0052-push-endpoints": m0052,
 };
 
 const staticProvider: MigrationProvider = {

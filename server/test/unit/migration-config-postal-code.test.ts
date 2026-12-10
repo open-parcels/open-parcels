@@ -21,7 +21,7 @@ it("renames every connection's postcode setting to postalCode (0051)", async () 
       await sql`insert into connections (id, provider, kind, label, config, state, created_at, updated_at)
         values (${id}, ${provider}, 'tracking', ${id}, ${config}, 'ok', ${at}, ${at})`.execute(db);
     }
-    expect(await migrateToLatest(db)).toEqual(["0051-config-postal-code"]);
+    expect(await migrateToLatest(db)).toEqual(["0051-config-postal-code", "0052-push-endpoints"]);
     const rows = await db
       .selectFrom("connections")
       .select(["id", "config"])

@@ -55,6 +55,7 @@ const ERROR_CODES = [
   "tailscale_signed_in",
   "tailscale_invalid",
   "tailscale_failed",
+  "too_many_push_endpoints",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

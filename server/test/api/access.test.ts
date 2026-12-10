@@ -76,6 +76,9 @@ async function makeToken(app: App, admin: Session, scopes: string[]): Promise<st
 }
 
 /** Every documented operation: method and a concrete URL with dummy path parameters. */
+/** Stands in for every path parameter: a UUID, also a valid push installation id. */
+const ANY_ID = "00000000-0000-4000-8000-000000000000";
+
 async function operations(
   app: App,
   headers: Record<string, string>,
@@ -86,7 +89,7 @@ async function operations(
   return Object.entries(doc.paths).flatMap(([pathName, methods]) =>
     Object.entries(methods).map(([method, operation]) => ({
       method: method.toUpperCase(),
-      url: pathName.replaceAll(/\{[^}]+\}/g, "00000000-0000-4000-8000-000000000000"),
+      url: pathName.replaceAll(/\{[^}]+\}/g, ANY_ID),
       isPublic: Array.isArray(operation.security) && operation.security.length === 0,
     })),
   );
@@ -322,7 +325,7 @@ describe("percent-encoded paths (OP-001)", () => {
 });
 
 describe("writes", () => {
-  it("need the admin on every route that is not a sign-in", async () => {
+  it("need the admin on every route that is not a sign-in or an app's push endpoint", async () => {
     const { ctx, app } = await start({ env: { OPENPARCELS_PASSWORD: READER_PASSWORD } });
     const owner = await signIn(ctx, app);
     const reader = await signInWith(app, READER_PASSWORD);
@@ -342,7 +345,24 @@ describe("writes", () => {
       "POST /api/v1/session",
       "POST /api/v1/setup",
     ]);
-    for (const op of writes.filter((candidate) => !candidate.isPublic)) {
+    const readerWrites = writes.filter((op) => op.url.startsWith("/api/v1/push/"));
+    expect(readerWrites.map((op) => `${op.method} ${op.url}`).sort()).toEqual([
+      `DELETE /api/v1/push/endpoints/${ANY_ID}`,
+      `PUT /api/v1/push/endpoints/${ANY_ID}`,
+    ]);
+    for (const op of readerWrites) {
+      const label = `${op.method} ${op.url}`;
+      const method = op.method as "PUT" | "DELETE";
+      const anonymous = await app.inject({ method, url: op.url, payload: {} });
+      expect(anonymous.statusCode, `${label} anonymous`).toBe(401);
+      for (const headers of [headersOf(reader), { authorization: `Bearer ${readToken}` }]) {
+        const allowed = await app.inject({ method, url: op.url, headers, payload: {} });
+        // Let through: an empty body is refused by validation, not by access.
+        expect([204, 400], label).toContain(allowed.statusCode);
+      }
+    }
+    const adminWrites = writes.filter((op) => !op.isPublic && !readerWrites.includes(op));
+    for (const op of adminWrites) {
       const label = `${op.method} ${op.url}`;
       const method = op.method as "POST" | "PUT" | "PATCH" | "DELETE";
       const anonymous = await app.inject({ method, url: op.url, payload: {} });

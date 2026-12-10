@@ -37,6 +37,13 @@ declare module "fastify" {
   interface FastifyRequest {
     auth: AuthContext | null;
   }
+  interface FastifyContextConfig {
+    /**
+     * The few changes a reader may make (an app registering its push endpoint): the route checks
+     * the read scope itself instead of the access rule's admin-only writes.
+     */
+    readerMayWrite?: boolean;
+  }
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -187,6 +194,7 @@ function checkAccess(request: FastifyRequest): void {
   const auth = request.auth;
   if (auth === null) throw unauthorized();
   if (SAFE_METHODS.has(request.method) || auth.role === "admin") return;
+  if (request.routeOptions.config.readerMayWrite === true) return;
   if (auth.kind === "anonymous") throw unauthorized();
   throw new ApiError(
     403,

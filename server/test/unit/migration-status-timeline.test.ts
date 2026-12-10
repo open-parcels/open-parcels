@@ -34,6 +34,7 @@ it("keeps the timeline and starts the 8 hours of parcels out for delivery now (0
       "0049-dhl-deutsche-post",
       "0050-old-order-status",
       "0051-config-postal-code",
+      "0052-push-endpoints",
     ]);
 
     const rows = await db

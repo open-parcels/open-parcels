@@ -2,6 +2,14 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Added: push pings for apps
+
+Apps can register a UnifiedPush endpoint (`PUT /api/v1/push/endpoints/{id}`, readers too, and
+`DELETE` to remove it). When something changes, the server posts an empty message to it, at most
+one every 30 seconds per endpoint, so the app syncs at once instead of polling. The ping carries no
+parcel data. An endpoint goes with the token login that registered it, and is dropped when the push
+service answers 404 or 410 or after 20 failed pings in a row; at most 50 are kept.
+
 ### Changed: archived parcels and orders leave the calendar
 
 Archived parcels no longer show in the calendar or its feed, not even on their delivery day. An

@@ -1148,7 +1148,8 @@
       "tailscale_unavailable": "Tailscale ist in diesem Container nicht eingerichtet.",
       "tailscale_signed_in": "Dieses Gerät ist angemeldet; melde es zuerst ab.",
       "tailscale_invalid": "Diese Tailscale-Einstellungen passen nicht zusammen.",
-      "tailscale_failed": "Tailscale hat die Änderung abgelehnt."
+      "tailscale_failed": "Tailscale hat die Änderung abgelehnt.",
+      "too_many_push_endpoints": "Zu viele Apps sind für Push-Nachrichten angemeldet; entferne zuerst eine alte."
     },
     "reasons": {
       "not_found": {

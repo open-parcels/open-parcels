@@ -1148,7 +1148,8 @@
       "tailscale_unavailable": "Tailscale nie jest skonfigurowany w tym kontenerze.",
       "tailscale_signed_in": "Ta maszyna jest zalogowana; najpierw ją wyloguj.",
       "tailscale_invalid": "Te ustawienia Tailscale do siebie nie pasują.",
-      "tailscale_failed": "Tailscale odrzucił zmianę."
+      "tailscale_failed": "Tailscale odrzucił zmianę.",
+      "too_many_push_endpoints": "Zbyt wiele aplikacji jest zarejestrowanych do powiadomień push; najpierw usuń starą."
     },
     "reasons": {
       "not_found": {

@@ -99,6 +99,10 @@ otherwise only to these:
   name only a place ("Leipzig hub") are looked up on that service, so they can show on the map.
   Only those place names are sent, at most one a second, and each answer is cached. Turn it on
   under **Settings → Map** (admin only); preferably point it at your own Nominatim first.
+- **Push pings for apps**: an app (e.g. the Android app over UnifiedPush) may register a push
+  endpoint; when something changes the server sends it an empty message (`{}`), at most every 30
+  seconds, so the app syncs. The ping goes to the push service the app chose (e.g. an ntfy server)
+  and carries no parcel data.
 - **Map tiles** are fetched by the server from the map provider you choose and cached. Built-in
   layers' addresses can be changed (`OPENPARCELS_MAP_OSM_URL`, `OPENPARCELS_MAP_TOPO_URL`,
   `OPENPARCELS_MAP_EOX_URL`); the satellite layer is for non-commercial use only.

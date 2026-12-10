@@ -506,7 +506,8 @@ export type PostApiV1Session401Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -573,7 +574,8 @@ export type PostApiV1Session429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -656,7 +658,8 @@ export type PostApiV1Setup403Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -723,7 +726,8 @@ export type PostApiV1Setup409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -790,7 +794,8 @@ export type PostApiV1Setup429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -871,7 +876,8 @@ export type PutApiV1AdminPassword400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -938,7 +944,8 @@ export type DeleteApiV1AdminPassword409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1044,7 +1051,8 @@ export type PostApiV1Logins401Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1111,7 +1119,8 @@ export type PostApiV1Logins429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1217,7 +1226,8 @@ export type PostApiV1LoginsRefresh401Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1289,7 +1299,8 @@ export type DeleteApiV1LoginsId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1403,7 +1414,8 @@ export type DeleteApiV1TokensId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1789,7 +1801,8 @@ export type PatchApiV1SettingsConfig400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -1933,7 +1946,8 @@ export type DeleteApiV1SettingsConfigKey400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -2000,7 +2014,8 @@ export type DeleteApiV1SettingsConfigKey404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -2085,7 +2100,8 @@ export type GetApiV1Geocode400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -2152,7 +2168,8 @@ export type GetApiV1Geocode502Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -2936,7 +2953,8 @@ export type PostApiV1Parcels400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -3003,7 +3021,8 @@ export type PostApiV1Parcels409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -3569,7 +3588,8 @@ export type GetApiV1ParcelsId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -3985,7 +4005,8 @@ export type PatchApiV1ParcelsId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -4052,7 +4073,8 @@ export type DeleteApiV1ParcelsId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -4128,7 +4150,8 @@ export type PostApiV1ParcelsIdCheck404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -4762,7 +4785,8 @@ export type GetApiV1OrdersId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5108,7 +5132,8 @@ export type PatchApiV1OrdersId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5175,7 +5200,8 @@ export type DeleteApiV1OrdersId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5441,7 +5467,8 @@ export type GetApiV1ReturnsId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5609,7 +5636,8 @@ export type PutApiV1CarriersIdThemesTheme404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5868,7 +5896,8 @@ export type PostApiV1Connections400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -5999,7 +6028,8 @@ export type PatchApiV1ConnectionsId400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6066,7 +6096,8 @@ export type PatchApiV1ConnectionsId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6133,7 +6164,8 @@ export type DeleteApiV1ConnectionsId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6204,7 +6236,8 @@ export type PutApiV1ConnectionsIdSecret400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6271,7 +6304,8 @@ export type PutApiV1ConnectionsIdSecret404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6338,7 +6372,8 @@ export type PostApiV1ConnectionsIdSync404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6405,7 +6440,8 @@ export type PostApiV1ConnectionsIdSync429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6493,7 +6529,8 @@ export type GetApiV1ConnectionsIdData404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6581,7 +6618,8 @@ export type PostApiV1ConnectionsIdClear404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6697,7 +6735,8 @@ export type GetApiV1ConnectionsIdActions404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6822,7 +6861,8 @@ export type PostApiV1ConnectionsIdActionsAction400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6889,7 +6929,8 @@ export type PostApiV1ConnectionsIdActionsAction404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -6956,7 +6997,8 @@ export type PostApiV1ConnectionsIdActionsAction409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7023,7 +7065,8 @@ export type PostApiV1ConnectionsIdActionsAction429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7190,7 +7233,8 @@ export type GetApiV1JobsId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7303,7 +7347,8 @@ export type PostApiV1JobsIdCancel400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7370,7 +7415,8 @@ export type PostApiV1JobsIdCancel404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7437,7 +7483,8 @@ export type PostApiV1JobsIdCancel409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7504,7 +7551,8 @@ export type PostApiV1JobsIdCancel429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7617,7 +7665,8 @@ export type PostApiV1JobsIdResume400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7684,7 +7733,8 @@ export type PostApiV1JobsIdResume404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7751,7 +7801,8 @@ export type PostApiV1JobsIdResume409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7818,7 +7869,8 @@ export type PostApiV1JobsIdResume429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7931,7 +7983,8 @@ export type PostApiV1JobsIdRestart400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -7998,7 +8051,8 @@ export type PostApiV1JobsIdRestart404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8065,7 +8119,8 @@ export type PostApiV1JobsIdRestart409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8132,7 +8187,8 @@ export type PostApiV1JobsIdRestart429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8457,7 +8513,8 @@ export type PostApiV1Consumers400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8674,7 +8731,8 @@ export type PatchApiV1ConsumersId400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8741,7 +8799,8 @@ export type PatchApiV1ConsumersId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8808,7 +8867,8 @@ export type DeleteApiV1ConsumersId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -8883,7 +8943,8 @@ export type PostApiV1ConsumersIdTest404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9125,7 +9186,8 @@ export type PostApiV1DataBackups500Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9246,7 +9308,8 @@ export type PostApiV1DataClear400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9313,7 +9376,8 @@ export type PostApiV1DataClear500Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9393,7 +9457,8 @@ export type GetApiV1ConnectionsIdSignInFlows404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9530,7 +9595,8 @@ export type PostApiV1ConnectionsIdSignInAttempts400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9597,7 +9663,8 @@ export type PostApiV1ConnectionsIdSignInAttempts404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9664,7 +9731,8 @@ export type PostApiV1ConnectionsIdSignInAttempts409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9731,7 +9799,8 @@ export type PostApiV1ConnectionsIdSignInAttempts429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9798,7 +9867,8 @@ export type PostApiV1ConnectionsIdSignInAttempts503Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -9938,7 +10008,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10007,7 +10078,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10076,7 +10148,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10145,7 +10218,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10214,7 +10288,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptContinue503Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10348,7 +10423,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10417,7 +10493,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10486,7 +10563,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10555,7 +10633,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll429Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10624,7 +10703,8 @@ export type PostApiV1ConnectionsIdSignInAttemptsAttemptPoll503Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10693,7 +10773,8 @@ export type DeleteApiV1ConnectionsIdSignInAttemptsAttempt404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -10852,7 +10933,8 @@ export type GetApiV1Calendar400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -11794,7 +11876,8 @@ export type GetApiV1Sync410Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -11807,6 +11890,88 @@ export type GetApiV1Sync410 = {
   message: string;
   /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
   params: GetApiV1Sync410Params;
+};
+
+export type PutApiV1PushEndpointsIdBody = {
+  /**
+   * The UnifiedPush endpoint the distributor (e.g. ntfy) gave the app; https only.
+   * @maxLength 2048
+   */
+  endpoint: string;
+  /**
+   * What the app calls itself, e.g. "Android app on Pixel 8".
+   * @minLength 1
+   * @maxLength 100
+   */
+  name: string;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PutApiV1PushEndpointsId409Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PutApiV1PushEndpointsId409Params = { [key: string]: string | number };
+
+export type PutApiV1PushEndpointsId409 = {
+  /** Stable machine-readable error code. */
+  error: PutApiV1PushEndpointsId409Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PutApiV1PushEndpointsId409Params;
 };
 
 /**
@@ -12254,7 +12419,8 @@ export type PostApiV1ProvidersCheck400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12321,7 +12487,8 @@ export type PostApiV1ProvidersCheck404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12460,7 +12627,8 @@ export type PostApiV1ProvidersInstall400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12527,7 +12695,8 @@ export type PostApiV1ProvidersInstall404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12657,7 +12826,8 @@ export type PostApiV1ProvidersUpload400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12724,7 +12894,8 @@ export type PostApiV1ProvidersUpload404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12847,7 +13018,8 @@ export type PostApiV1ProvidersKindIdRollback400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12914,7 +13086,8 @@ export type PostApiV1ProvidersKindIdRollback404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -12985,7 +13158,8 @@ export type PatchApiV1ProvidersKindId400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -13052,7 +13226,8 @@ export type PatchApiV1ProvidersKindId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -13119,7 +13294,8 @@ export type DeleteApiV1ProvidersKindId400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -13186,7 +13362,8 @@ export type DeleteApiV1ProvidersKindId404Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -13619,7 +13796,8 @@ export type PatchApiV1Tailscale400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -13686,7 +13864,8 @@ export type PatchApiV1Tailscale409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -13753,7 +13932,8 @@ export type PatchApiV1Tailscale502Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -13981,7 +14161,8 @@ export type DeleteApiV1TailscaleSettings400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -14048,7 +14229,8 @@ export type DeleteApiV1TailscaleSettings409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -14115,7 +14297,8 @@ export type DeleteApiV1TailscaleSettings502Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -14199,7 +14382,8 @@ export type PostApiV1TailscaleSignIn400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -14266,7 +14450,8 @@ export type PostApiV1TailscaleSignIn409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -14333,7 +14518,8 @@ export type PostApiV1TailscaleSignIn502Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -14561,7 +14747,8 @@ export type PostApiV1TailscaleSignOut400Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -14628,7 +14815,8 @@ export type PostApiV1TailscaleSignOut409Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -14695,7 +14883,8 @@ export type PostApiV1TailscaleSignOut502Error =
   | "tailscale_unavailable"
   | "tailscale_signed_in"
   | "tailscale_invalid"
-  | "tailscale_failed";
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
 /**
  * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
  */
@@ -16415,6 +16604,45 @@ export const getApiV1Sync = async (
   return apiFetch<GetApiV1Sync200>(getGetApiV1SyncUrl(params), {
     ...options,
     method: "GET",
+  });
+};
+
+export const getPutApiV1PushEndpointsIdUrl = (id: string) => {
+  return `/api/v1/push/endpoints/${id}`;
+};
+
+/**
+ * When something changes, the server POSTs an empty JSON object (`{}`) to the endpoint, at most once every 30 seconds, so the app syncs (`GET /api/v1/sync`) instead of polling. The ping carries no parcel data. Allowed to readers, and to anyone while reading needs no login. An endpoint registered with a token login is removed when that login ends; one that answers 404 or 410, or fails 20 times in a row, is removed too. At most 50 endpoints are kept: a new one beyond that is refused with 409 `too_many_push_endpoints`.
+ * @summary Register or replace an app's UnifiedPush endpoint for sync pings.
+ */
+export const putApiV1PushEndpointsId = async (
+  id: string,
+  putApiV1PushEndpointsIdBody: PutApiV1PushEndpointsIdBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<null> => {
+  return apiFetch<null>(getPutApiV1PushEndpointsIdUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(putApiV1PushEndpointsIdBody),
+  });
+};
+
+export const getDeleteApiV1PushEndpointsIdUrl = (id: string) => {
+  return `/api/v1/push/endpoints/${id}`;
+};
+
+/**
+ * Answers 204 whether or not the endpoint was registered.
+ * @summary Remove an app's push endpoint.
+ */
+export const deleteApiV1PushEndpointsId = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<null> => {
+  return apiFetch<null>(getDeleteApiV1PushEndpointsIdUrl(id), {
+    ...options,
+    method: "DELETE",
   });
 };
 

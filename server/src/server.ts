@@ -131,6 +131,7 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
   services.courierAddresses.start();
   await services.mail.start();
   services.notifications.start();
+  services.pushPinger.start();
   // In the background, retried until the repository answers: the image carries no providers or
   // themes, a fresh server installs the official set from its repository (decision record 0007).
   services.installs.beginOfficialSet();
@@ -194,6 +195,7 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
       services.places.stop();
       services.courierAddresses.stop();
       services.notifications.stop();
+      services.pushPinger.stop();
       services.providerPool?.stop();
       services.installs.stop();
       await services.tailscale.stop();

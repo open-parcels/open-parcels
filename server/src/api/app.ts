@@ -34,6 +34,7 @@ import { registerOrderRoutes } from "./routes/orders.js";
 import { registerReturnRoutes } from "./routes/returns.js";
 import { registerParcelCheckRoute } from "./routes/parcel-check.js";
 import { registerParcelRoutes } from "./routes/parcels.js";
+import { registerPushRoutes } from "./routes/push.js";
 import { registerSessionRoutes } from "./routes/session.js";
 import { registerSettingsRoutes } from "./routes/settings.js";
 import { registerSignInRoutes } from "./routes/sign-in.js";
@@ -225,6 +226,7 @@ export async function buildApp(services: Services, options: BuildAppOptions = {}
   registerDiagnosticsRoutes(typed, services);
   registerEventRoutes(typed, services);
   registerSyncRoutes(typed, services);
+  registerPushRoutes(typed, services);
   registerThemeRoutes(typed, services);
   registerInstallRoutes(typed, services);
   registerTailscaleRoutes(typed, services);

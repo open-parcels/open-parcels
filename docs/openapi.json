@@ -1125,7 +1125,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1216,7 +1217,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1417,7 +1419,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1508,7 +1511,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1599,7 +1603,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1741,7 +1746,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -1854,7 +1860,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -2064,7 +2071,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -2155,7 +2163,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -2407,7 +2416,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -2578,7 +2588,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -2881,7 +2892,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -3641,7 +3653,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -3917,7 +3930,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -4008,7 +4022,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -4161,7 +4176,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -4252,7 +4268,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -5798,7 +5815,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -5889,7 +5907,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -6966,7 +6985,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -7750,7 +7770,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -7875,7 +7896,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -8028,7 +8050,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -9334,7 +9357,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -10023,7 +10047,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -10149,7 +10174,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -10699,7 +10725,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -11148,7 +11175,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -11681,7 +11709,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -11918,7 +11947,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12009,7 +12039,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12134,7 +12165,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12277,7 +12309,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12368,7 +12401,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12496,7 +12530,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12587,7 +12622,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12736,7 +12772,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -12886,7 +12923,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13118,7 +13156,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13392,7 +13431,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13483,7 +13523,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13574,7 +13615,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -13665,7 +13707,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14038,7 +14081,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14261,7 +14305,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14352,7 +14397,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14443,7 +14489,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14534,7 +14581,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14757,7 +14805,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14848,7 +14897,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -14939,7 +14989,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -15030,7 +15081,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -15253,7 +15305,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -15344,7 +15397,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -15435,7 +15489,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -15526,7 +15581,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16173,7 +16229,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16565,7 +16622,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16656,7 +16714,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16781,7 +16840,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -16923,7 +16983,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17328,7 +17389,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17591,7 +17653,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17682,7 +17745,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -17852,7 +17916,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18246,7 +18311,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18337,7 +18403,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18428,7 +18495,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18519,7 +18587,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -18610,7 +18679,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19019,7 +19089,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19110,7 +19181,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19201,7 +19273,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19292,7 +19365,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19383,7 +19457,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19770,7 +19845,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19861,7 +19937,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -19952,7 +20029,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -20043,7 +20121,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -20134,7 +20213,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -20271,7 +20351,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -20572,7 +20653,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -22708,7 +22790,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -22737,6 +22820,198 @@
                     "params"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/endpoints/{id}": {
+      "put": {
+        "summary": "Register or replace an app's UnifiedPush endpoint for sync pings.",
+        "tags": [
+          "push"
+        ],
+        "description": "When something changes, the server POSTs an empty JSON object (`{}`) to the endpoint, at most once every 30 seconds, so the app syncs (`GET /api/v1/sync`) instead of polling. The ping carries no parcel data. Allowed to readers, and to anyone while reading needs no login. An endpoint registered with a token login is removed when that login ends; one that answers 404 or 410, or fails 20 times in a row, is removed too. At most 50 endpoints are kept: a new one beyond that is refused with 409 `too_many_push_endpoints`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri",
+                    "description": "The UnifiedPush endpoint the distributor (e.g. ntfy) gave the app; https only."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "What the app calls itself, e.g. \"Android app on Pixel 8\"."
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{22,64}$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "The app installation's random id (22 to 64 letters, digits, `-` and `_`). Whoever knows it may replace or remove the endpoint, so it must be unguessable."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "nullable": true,
+                  "enum": [
+                    null
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove an app's push endpoint.",
+        "tags": [
+          "push"
+        ],
+        "description": "Answers 204 whether or not the endpoint was registered.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{22,64}$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "The app installation's random id (22 to 64 letters, digits, `-` and `_`). Whoever knows it may replace or remove the endpoint, so it must be unguessable."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "nullable": true,
+                  "enum": [
+                    null
+                  ]
                 }
               }
             }
@@ -23884,7 +24159,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -23975,7 +24251,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24247,7 +24524,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24338,7 +24616,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24584,7 +24863,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24675,7 +24955,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -24923,7 +25204,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -25014,7 +25296,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -25170,7 +25453,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -25261,7 +25545,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -25397,7 +25682,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -25488,7 +25774,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -26403,7 +26690,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -26494,7 +26782,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -26585,7 +26874,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -27044,7 +27334,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -27135,7 +27426,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -27226,7 +27518,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -27369,7 +27662,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -27460,7 +27754,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -27551,7 +27846,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -28010,7 +28306,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -28101,7 +28398,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },
@@ -28192,7 +28490,8 @@
                         "tailscale_unavailable",
                         "tailscale_signed_in",
                         "tailscale_invalid",
-                        "tailscale_failed"
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
                       ],
                       "description": "Stable machine-readable error code."
                     },

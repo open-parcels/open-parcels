@@ -37,6 +37,7 @@ it("links each parcel to its order and to every order with a line in it (0039)",
       "0049-dhl-deutsche-post",
       "0050-old-order-status",
       "0051-config-postal-code",
+      "0052-push-endpoints",
     ]);
 
     const links = await db.selectFrom("order_parcels").selectAll().orderBy("order_id").execute();

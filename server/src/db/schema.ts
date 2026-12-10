@@ -61,6 +61,23 @@ export interface LoginTable {
   last_used_at: Timestamp;
 }
 
+/** An app's UnifiedPush endpoint for "sync now" pings. See migration 0052. */
+export interface PushEndpointTable {
+  /** The app installation's random id; knowing it allows replacing or removing the row. */
+  id: string;
+  /** The push URL: a capability, never logged in full. */
+  endpoint: string;
+  /** What the app called itself, e.g. "Android app on Pixel 8". */
+  name: string;
+  /** The token login that registered it; the row ends with that login. */
+  login_id: string | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+  last_ok_at: Timestamp | null;
+  /** Failed pings in a row. */
+  failures: Generated<number>;
+}
+
 interface SettingTable {
   key: string;
   /** JSON value. */
@@ -480,6 +497,7 @@ export interface Database {
   sessions: SessionTable;
   api_tokens: ApiTokenTable;
   logins: LoginTable;
+  push_endpoints: PushEndpointTable;
   settings: SettingTable;
   /** OPENPARCELS_* values saved in the UI; same shape as `settings`. See migration 0011. */
   setting_overrides: SettingTable;

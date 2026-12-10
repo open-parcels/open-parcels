@@ -1148,7 +1148,8 @@
       "tailscale_unavailable": "Tailscale n'est pas configuré dans ce conteneur.",
       "tailscale_signed_in": "Cette machine est connectée ; déconnectez-la d'abord.",
       "tailscale_invalid": "Ces réglages Tailscale ne vont pas ensemble.",
-      "tailscale_failed": "Tailscale a refusé le changement."
+      "tailscale_failed": "Tailscale a refusé le changement.",
+      "too_many_push_endpoints": "Trop d’applications sont inscrites aux notifications push ; supprimez d’abord une ancienne."
     },
     "reasons": {
       "not_found": {

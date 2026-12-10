@@ -66,7 +66,9 @@ import { ConsumerDispatcher } from "./consumers/dispatcher.js";
 import { ConsumerStore } from "./consumers/store.js";
 import { InstallService } from "./installs/service.js";
 import { ThemeCatalog } from "./installs/themes.js";
-import { guardedFetch } from "./net/guarded-fetch.js";
+import { guardedFetch, privateNetworkFetch } from "./net/guarded-fetch.js";
+import { PushEndpointStore } from "./push/endpoints.js";
+import { PushPinger } from "./push/pinger.js";
 import { tailscaleEnv } from "./tailscale/env.js";
 import { TailscaleService, type TailscaleEnv } from "./tailscale/service.js";
 
@@ -127,6 +129,10 @@ export interface Services {
   readonly consumers: ConsumerStore;
   /** Live events to notifications to deliveries; loaded and started by main. */
   readonly notifications: ConsumerDispatcher;
+  /** The apps' UnifiedPush endpoints. */
+  readonly pushEndpoints: PushEndpointStore;
+  /** "Sync now" pings to those endpoints on live events; started by main. */
+  readonly pushPinger: PushPinger;
   /** Built-in and installed themes. */
   readonly themes: ThemeCatalog;
   /** Installs from git repositories, the registry and community discovery (Providers page). */
@@ -257,12 +263,17 @@ export async function repairOnStart(services: Services): Promise<void> {
   }
 }
 
-/** Consumers (`docs/consumers.md`): the installed ones, the configured ones and the dispatcher. */
+/**
+ * Consumers (`docs/consumers.md`): the installed ones, the configured ones and the dispatcher;
+ * and the apps' push pings.
+ */
 async function consumerServices(
   deps: ServiceDeps,
   bus: EventBus,
   providerName: (id: string) => string,
-): Promise<Pick<Services, "consumerCatalog" | "consumers" | "notifications">> {
+): Promise<
+  Pick<Services, "consumerCatalog" | "consumers" | "notifications" | "pushEndpoints" | "pushPinger">
+> {
   const { db, clock, logger } = deps;
   const consumerCatalog = new Map(builtinConsumers(clock));
   const consumers = new ConsumerStore(db, deps.secrets, clock, consumerCatalog);
@@ -278,7 +289,27 @@ async function consumerServices(
     providerName,
   });
   await notifications.load();
-  return { consumerCatalog, consumers, notifications };
+  return { consumerCatalog, consumers, notifications, ...pushServices(deps, bus) };
+}
+
+/**
+ * The apps' push endpoints and their pinger. Like a consumer's server, an endpoint may be on the
+ * user's own network (a LAN ntfy), so private addresses are allowed; the request is a fixed empty
+ * POST whose answer only counts by its status, and redirects are not followed.
+ */
+function pushServices(
+  deps: ServiceDeps,
+  bus: EventBus,
+): Pick<Services, "pushEndpoints" | "pushPinger"> {
+  const pushEndpoints = new PushEndpointStore(deps.db, deps.clock);
+  const pushPinger = new PushPinger({
+    store: pushEndpoints,
+    bus,
+    clock: deps.clock,
+    logger: deps.logger,
+    fetch: deps.fetchImpl ?? privateNetworkFetch,
+  });
+  return { pushEndpoints, pushPinger };
 }
 
 /** The themes and the install service (decision record 0002 §2.8). */

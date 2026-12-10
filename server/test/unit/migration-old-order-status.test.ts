@@ -37,7 +37,11 @@ it("gives old status words their meaning and old Amazon orders their delivery (0
     await sql`insert into order_parcels (order_id, parcel_id)
       values ('o-open-parcel', 'p-open')`.execute(db);
 
-    expect(await migrateToLatest(db)).toEqual(["0050-old-order-status", "0051-config-postal-code"]);
+    expect(await migrateToLatest(db)).toEqual([
+      "0050-old-order-status",
+      "0051-config-postal-code",
+      "0052-push-endpoints",
+    ]);
     const rows = await db.selectFrom("orders").select(["id", "status"]).orderBy("id").execute();
     expect(Object.fromEntries(rows.map((row) => [row.id, row.status]))).toEqual({
       "o-arriving-new": "shipped",

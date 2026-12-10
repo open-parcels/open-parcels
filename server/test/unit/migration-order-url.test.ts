@@ -49,6 +49,7 @@ it("gives Amazon orders the order page of their connection's storefront (0048)",
       "0049-dhl-deutsche-post",
       "0050-old-order-status",
       "0051-config-postal-code",
+      "0052-push-endpoints",
     ]);
     const rows = await db.selectFrom("orders").select(["id", "url"]).orderBy("id").execute();
     expect(rows).toEqual([
