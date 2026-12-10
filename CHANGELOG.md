@@ -15,6 +15,11 @@ service answers 404 or 410 or after 20 failed pings in a row; at most 50 are kep
 Archived parcels no longer show in the calendar or its feed, not even on their delivery day. An
 archived order takes its parcels and its "return by" day with it; unarchiving brings them back.
 
+### Fixed: pictures of an order's other items on the parcel page
+
+"Also in this order" showed empty picture boxes for items whose picture only their own parcel had
+(an order mail names items without pictures). It now takes that picture, as the order page did.
+
 ### Fixed: the API reference page
 
 \`/api/v1/docs\` drew an empty copy of itself above the real reference, and its "Open API Client"

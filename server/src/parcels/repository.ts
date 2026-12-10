@@ -138,11 +138,29 @@ function currentLocation(live: Live | null, lastScan: Parcel["location"]): Parce
   return lastScan;
 }
 
+/** A pictured item of one of an order's parcels. */
+interface OrderPicture {
+  readonly order_id: string | null;
+  readonly parcel_id: string;
+  readonly title: string;
+  readonly image_ref: string | null;
+}
+
+/**
+ * The picture of a line without one: the same item in its own parcel first, else in any of the
+ * order's parcels (the order page's rule, `pictureFromParcels`).
+ */
+function linePicture(line: OrderItemRow, pictures: readonly OrderPicture[]): string | null {
+  const same = pictures.filter((p) => p.order_id === line.order_id && p.title === line.title);
+  return (same.find((p) => p.parcel_id === line.parcel_id) ?? same[0])?.image_ref ?? null;
+}
+
 /** Orders with their lines and how many parcels they have. */
 function buildOrders(
   orders: readonly { id: string; shop: string; order_number: string }[],
   lines: readonly OrderItemRow[],
   sizes: readonly { order_id: string; count: number }[],
+  pictures: readonly OrderPicture[],
   imagePath: (ref: string | null) => string | null,
 ): Map<string, OrderInfo> {
   const linesByOrder = groupBy(lines, (line) => line.order_id);
@@ -157,7 +175,7 @@ function buildOrders(
         parcels: counts.get(order.id) ?? 0,
         items: (linesByOrder.get(order.id) ?? []).map((line) => ({
           title: line.title,
-          image_url: imagePath(line.image_ref),
+          image_url: imagePath(line.image_ref ?? linePicture(line, pictures)),
           url: line.url,
           quantity: line.quantity,
           price: line.price,
@@ -300,6 +318,21 @@ export class ParcelRepository {
       .execute();
   }
 
+  /**
+   * Pictured items of the orders' parcels, all of them (not only the parcels loaded), so an order
+   * line without its own picture can show the one its parcel has, as the order page does.
+   */
+  async #orderPictures(orderIds: readonly string[]): Promise<readonly OrderPicture[]> {
+    if (orderIds.length === 0) return [];
+    return this.db
+      .selectFrom("items")
+      .select(["order_id", "parcel_id", "title", "image_ref"])
+      .where("order_id", "in", orderIds)
+      .where("image_ref", "is not", null)
+      .orderBy("position")
+      .execute();
+  }
+
   async #loadRelated(rows: readonly ParcelRow[], withHistory: boolean): Promise<Related> {
     const ids = rows.map((row) => row.id);
     if (ids.length === 0) {
@@ -315,6 +348,7 @@ export class ParcelRepository {
     }
     const links = await this.#orderLinks(ids);
     const orderIds = [...new Set(links.map((link) => link.order_id))];
+    const pictures = this.#orderPictures(orderIds);
     const [events, placed, items, live, connections, orders, orderItems, orderSizes] =
       await Promise.all([
         withHistory
@@ -480,7 +514,7 @@ export class ParcelRepository {
         ),
       );
     }
-    const orderMap = buildOrders(orders, orderItems, orderSizes, (ref) =>
+    const orderMap = buildOrders(orders, orderItems, orderSizes, await pictures, (ref) =>
       this.presentation.imagePath(ref),
     );
 

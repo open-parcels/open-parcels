@@ -118,6 +118,18 @@ describe("items on orders and parcels", () => {
     expect(picture.statusCode).toBe(200);
   });
 
+  it("gives the parcel page's order lines the pictures of the order's other parcels", async () => {
+    // The order mail has no pictures; the lamp's own parcel has one (the order page showed it).
+    await context.services.db.updateTable("order_items").set({ image_ref: null }).execute();
+    const lamp = await parcel("DEMO0000000002");
+    const ownPicture = (lamp.items[0] as { image_url?: string | null } | undefined)?.image_url;
+    expect(ownPicture).toBeTruthy();
+    const mug = await parcel("DEMO0000000001");
+    const line = mug.orders[0]?.items.find((entry) => entry.title === "Desk lamp") as
+      { image_url?: string | null } | undefined;
+    expect(line?.image_url).toBe(ownPicture);
+  });
+
   it("draws the item pictures as one square picture", async () => {
     const mugs = await parcel("DEMO0000000001");
     const picture = await app.inject({ url: `/api/v1/parcels/${mugs.id}/picture`, headers });
