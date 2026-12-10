@@ -63,12 +63,20 @@
 /*
  * A page with a split view fits the window, whatever the window size or notices above it (the
  * reader-password notice, errors): the page takes what is left under the header and only the
- * panels scroll inside.
+ * panels scroll inside. The footer hangs just below that window-high page, so it shows only
+ * after scrolling down, as on every other page.
  */
 .app:has(.split-page) {
+  position: relative;
   height: 100dvh;
   min-height: 0;
-  overflow: hidden;
+}
+
+.app:has(.split-page) > .app-footer {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
 }
 
 .app:has(.split-page) .content {

@@ -5,7 +5,7 @@
 ### Changed: the footer sits below the page
 
 The theme and design pickers no longer take room at the bottom of the screen: the footer starts
-below a full screen of content and shows when you scroll down to it.
+below a full screen of content and shows when you scroll down to it, on the Live Map too.
 
 ### Added: declarative providers; 19 shops read their emails in them
 
