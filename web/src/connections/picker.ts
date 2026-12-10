@@ -61,7 +61,10 @@ export function pickerEntries(carriers: readonly Carrier[]): PickerEntry[] {
     logo: null,
     other: true,
   };
-  const providers = carriers.map((carrier): PickerEntry => ({
+  // A declarative provider offers no connection: it reads its shop's emails in every inbox.
+  const providers = carriers
+    .filter((carrier) => carrier.connection_kinds.length > 0)
+    .map((carrier): PickerEntry => ({
     id: carrier.id,
     name: carrier.name,
     countries: carrier.countries,

@@ -23411,6 +23411,17 @@
                             "nullable": true,
                             "description": "A theme's picture of the parcels page (URL); null for other kinds or without one.",
                             "type": "string"
+                          },
+                          "reads_email_from": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "A running provider's sender domains, whose emails inboxes hand it; empty otherwise."
+                          },
+                          "declarative": {
+                            "type": "boolean",
+                            "description": "A running provider that is data only: it reads email with its rules and offers no connection."
                           }
                         },
                         "required": [
@@ -23426,7 +23437,9 @@
                           "previous_version",
                           "blocked",
                           "update",
-                          "preview"
+                          "preview",
+                          "reads_email_from",
+                          "declarative"
                         ],
                         "additionalProperties": false
                       }
@@ -24141,6 +24154,17 @@
                       "nullable": true,
                       "description": "A theme's picture of the parcels page (URL); null for other kinds or without one.",
                       "type": "string"
+                    },
+                    "reads_email_from": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "A running provider's sender domains, whose emails inboxes hand it; empty otherwise."
+                    },
+                    "declarative": {
+                      "type": "boolean",
+                      "description": "A running provider that is data only: it reads email with its rules and offers no connection."
                     }
                   },
                   "required": [
@@ -24156,7 +24180,9 @@
                     "previous_version",
                     "blocked",
                     "update",
-                    "preview"
+                    "preview",
+                    "reads_email_from",
+                    "declarative"
                   ],
                   "additionalProperties": false
                 }
@@ -24465,6 +24491,17 @@
                       "nullable": true,
                       "description": "A theme's picture of the parcels page (URL); null for other kinds or without one.",
                       "type": "string"
+                    },
+                    "reads_email_from": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "A running provider's sender domains, whose emails inboxes hand it; empty otherwise."
+                    },
+                    "declarative": {
+                      "type": "boolean",
+                      "description": "A running provider that is data only: it reads email with its rules and offers no connection."
                     }
                   },
                   "required": [
@@ -24480,7 +24517,9 @@
                     "previous_version",
                     "blocked",
                     "update",
-                    "preview"
+                    "preview",
+                    "reads_email_from",
+                    "declarative"
                   ],
                   "additionalProperties": false
                 }
@@ -24791,6 +24830,17 @@
                       "nullable": true,
                       "description": "A theme's picture of the parcels page (URL); null for other kinds or without one.",
                       "type": "string"
+                    },
+                    "reads_email_from": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "A running provider's sender domains, whose emails inboxes hand it; empty otherwise."
+                    },
+                    "declarative": {
+                      "type": "boolean",
+                      "description": "A running provider that is data only: it reads email with its rules and offers no connection."
                     }
                   },
                   "required": [
@@ -24806,7 +24856,9 @@
                     "previous_version",
                     "blocked",
                     "update",
-                    "preview"
+                    "preview",
+                    "reads_email_from",
+                    "declarative"
                   ],
                   "additionalProperties": false
                 }

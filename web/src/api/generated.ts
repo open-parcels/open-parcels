@@ -12030,6 +12030,10 @@ export type GetApiV1ProvidersInstalled200ItemsItem = {
    * @nullable
    */
   preview: string | null;
+  /** A running provider's sender domains, whose emails inboxes hand it; empty otherwise. */
+  reads_email_from: string[];
+  /** A running provider that is data only: it reads email with its rules and offers no connection. */
+  declarative: boolean;
 };
 
 export type GetApiV1ProvidersInstalled200Registry = {
@@ -12398,6 +12402,10 @@ export type PostApiV1ProvidersInstall200 = {
    * @nullable
    */
   preview: string | null;
+  /** A running provider's sender domains, whose emails inboxes hand it; empty otherwise. */
+  reads_email_from: string[];
+  /** A running provider that is data only: it reads email with its rules and offers no connection. */
+  declarative: boolean;
 };
 
 /**
@@ -12591,6 +12599,10 @@ export type PostApiV1ProvidersUpload200 = {
    * @nullable
    */
   preview: string | null;
+  /** A running provider's sender domains, whose emails inboxes hand it; empty otherwise. */
+  reads_email_from: string[];
+  /** A running provider that is data only: it reads email with its rules and offers no connection. */
+  declarative: boolean;
 };
 
 /**
@@ -12777,6 +12789,10 @@ export type PostApiV1ProvidersKindIdRollback200 = {
    * @nullable
    */
   preview: string | null;
+  /** A running provider's sender domains, whose emails inboxes hand it; empty otherwise. */
+  reads_email_from: string[];
+  /** A running provider that is data only: it reads email with its rules and offers no connection. */
+  declarative: boolean;
 };
 
 /**

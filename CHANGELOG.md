@@ -7,6 +7,25 @@
 The theme and design pickers no longer take room at the bottom of the screen: the footer starts
 below a full screen of content and shows when you scroll down to it.
 
+### Added: declarative providers; 19 shops read their emails in them
+
+- **A provider can be data only** (`docs/provider-manifest-and-sandbox.md` §1): a manifest with no
+  connections, hosts or permissions but `email.from_domains`, and `email-rules.json`. No code: the
+  core registers it without a sandbox and runs its email rules as it runs a code provider's
+  `emailRules`. Only the official repository's signed package may bring one for now; another
+  repository's is offered as invalid.
+- **19 shops moved** from the shared rules into declarative providers (providers 1.0.32, rules
+  `2.0.0-dev.21`, vendored here in the same step): AliExpress, BerryBase, boykisser.gg, Eneba,
+  Fanatical, GAMIVO, GOG.com, Humble Bundle, Instant Gaming, JLCPCB, MediaMarkt, Mindfactory,
+  Netto Online, OTTO, PayPal, reichelt, Steam, Temu and Zalando. Their emails read exactly as
+  before (1,088 real emails compared); parcels found in them now say which shop read them. eBay,
+  MMOGA and Rasppishop stay in the shared rules (`docs/rules-split.md` step 5).
+- **Providers page:** a declarative provider's card says "Email rules only" and which senders it
+  reads; it is not offered as a connection. API: `reads_email_from` and `declarative` on
+  `GET /api/v1/providers/installed`.
+- **Older servers** install every other item of providers 1.0.32 and skip the declarative ones
+  (logged on each pass); their vendored rules still read those shops.
+
 ### Changed: provider kit helpers (audit items OP-110 … OP-114)
 
 - **New in the provider API** (`docs/provider-kit.md`, "Kit helpers"): `oauthToken` (one OAuth

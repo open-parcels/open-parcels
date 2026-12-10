@@ -78,6 +78,8 @@ workspace entries) when publishing on a new day. The image also carries its comm
   That covers regexes, status tables and locale tables, and the email rules of shops and carriers
   without a provider. The email rules of a shop or carrier with a provider live in that provider
   (`emailRules`, fixtures in the providers repo's `providers/<name>/fixtures/email/`; `docs/rules-split.md`).
+  A shop with a sender domain of its own whose emails pass DKIM/DMARC gets a declarative provider
+  (manifest and `email-rules.json`, no code) instead of shared rules.
 - **Don't name the projects an endpoint was learned from** in code, docs or commit messages.
 - **Migrate, don't keep legacy code.** A rename or format change is done in one step: no
   deprecated aliases, old fields next to new ones, old names accepted in requests or code that

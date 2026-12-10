@@ -83,7 +83,13 @@ It runs no code. The worst it can do is produce wrong parcels or a slow regular 
 sandbox (§2.7).
 
 The split matters because most of what the community will contribute is email rules and status
-tables, and those can be installed from any tier with almost no risk. Code is where the risk is,
+tables, and those can be installed from any tier with almost no risk.
+
+*Built 2026-12-10, email rules only:* a declarative provider is a manifest with no connections and
+`email-rules.json`; 19 shops of the official repository are declarative
+([`rules-split.md`](../rules-split.md) step 5, [`provider-manifest-and-sandbox.md`](../provider-manifest-and-sandbox.md) §1).
+For now only the official repository's signed package may bring them, since their patterns run
+in the core; installing one from any tier waits for the linear-time check of §2.7. Code is where the risk is,
 so the UI keeps the two visibly apart.
 
 **The inbox is in charge of email access, not the provider.** Inbox connections stay `imap` in the
@@ -1003,7 +1009,7 @@ shared library rather than deleting it.**
 |---|---|---|---|
 | `data/status/*.yaml` | 86 files, 6,349 lines; one table per carrier | **Yes** | Each provider's `data/status/` |
 | `data/keys.yaml` | 74 keys for 32 carriers, 453 lines | **Yes** (one carrier's app/web keys each) | Each provider's `data/keys.yaml` |
-| `data/mail/*.yaml` (shop/carrier rules) | 31 files, ~1,250 lines | **Yes** | The shop's or carrier's provider, as `mail:` routes (§2.14). Shops without code (Otto, Zalando, Berrybase, JLCPCB, eBay, Shopify, PayPal returns, …) become declarative providers |
+| `data/mail/*.yaml` (shop/carrier rules) | 31 files, ~1,250 lines | **Yes** | The shop's or carrier's provider, as `mail:` routes (§2.14). Shops without code (Otto, Zalando, Berrybase, JLCPCB, eBay, Shopify, PayPal returns, …) become declarative providers. *Done 2026-12-10 for 19 shops (rules 2.0.0-dev.21); eBay, MMOGA, Rasppishop and the relays stay ([`rules-split.md`](../rules-split.md) step 5)* |
 | `data/mail/ignore-*.yaml` | 2 files, 42 lines | No: generic noise suppression | Core (email router fallback) |
 | `data/carriers.yaml` | 95 carriers, 811 lines: names, aliases, domains, tracking URLs, UPU countries, cross-references | **Yes**, per entry | `provides.carriers` data in each provider. The core builds the union from installed providers. The 7 carriers without a provider get declarative providers |
 | `data/tracking-numbers/*.json` (our EU overlay) | 6 files, 229 lines | **Yes** | Each provider's `data/tracking-numbers/` |

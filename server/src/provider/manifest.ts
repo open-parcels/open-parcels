@@ -119,7 +119,8 @@ const providerManifestSchema = z.strictObject({
    */
   logo_url: z.url({ protocol: /^https$/ }).optional(),
   provides: z.strictObject({
-    connections: z.array(z.enum(CONNECTION_KINDS)).min(1),
+    /** None: a declarative provider (`isDeclarative`), which only reads email with its rules. */
+    connections: z.array(z.enum(CONNECTION_KINDS)),
     /** Reads the courier map (`readLive`). */
     live: z.boolean(),
     /**
@@ -182,6 +183,30 @@ const providerManifestSchema = z.strictObject({
 });
 export type ProviderManifest = z.infer<typeof providerManifestSchema>;
 
+/**
+ * A declarative provider (`docs/provider-manifest-and-sandbox.md` §1): no connections, no code, only
+ * email rules (`email-rules.json` next to the manifest) that the core runs itself for the emails
+ * of its sender domains. It offers nothing else, so it asks for nothing else either.
+ */
+export function isDeclarative(manifest: Pick<ProviderManifest, "provides">): boolean {
+  return manifest.provides.connections.length === 0;
+}
+
+/** Why a declarative manifest is not one, one message each; empty when it is fine. */
+function declarativeProblems(manifest: ProviderManifest): string[] {
+  const { provides, permissions } = manifest;
+  const problems: [boolean, string][] = [
+    [manifest.email === undefined, "email: a declarative provider reads email, or it does nothing"],
+    [provides.live || provides.fallback, "provides: a declarative provider is neither live nor a fallback"],
+    [permissions.network.length > 0, "permissions.network: a declarative provider reaches no host"],
+    [permissions.image_hosts.length > 0, "permissions.image_hosts: a declarative provider shows no pictures"],
+    [permissions.secrets.length > 0 || permissions.session, "permissions: a declarative provider signs in nowhere"],
+    [permissions.user_agent || permissions.home_postcode === true, "permissions: a declarative provider sends no request"],
+    [manifest.actions.length > 0, "actions: a declarative provider has no connection cards"],
+  ];
+  return problems.flatMap(([wrong, message]) => (wrong ? [message] : []));
+}
+
 /** The ids of the carrier themes a provider ships: its manifest's `themes`, else `carrier_<id>`. */
 export function carrierThemeIds(
   manifest: Pick<ProviderManifest, "id" | "themes">,
@@ -223,6 +248,10 @@ export function parseManifest(raw: unknown, source: string): ProviderManifest {
       .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`)
       .join("; ");
     throw new Error(`The provider manifest ${source} is invalid: ${paths}.`);
+  }
+  const problems = isDeclarative(parsed.data) ? declarativeProblems(parsed.data) : [];
+  if (problems.length > 0) {
+    throw new Error(`The provider manifest ${source} is invalid: ${problems.join("; ")}.`);
   }
   return parsed.data;
 }

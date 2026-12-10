@@ -88,8 +88,20 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
       ) : (
         <ItemHead id={item.id} name={item.name}>
           <span className="badge">{t.providers.kind[item.kind]}</span>
+          {item.declarative ? (
+            <span className="badge" title={t.providers.declarativeHint}>
+              {t.providers.declarative}
+            </span>
+          ) : null}
           <TierBadge tier={item.tier} />
         </ItemHead>
+      )}
+      {item.reads_email_from.length === 0 ? null : (
+        <p className="muted">
+          {t.providers.readsEmailFrom({
+            domains: item.reads_email_from.map((domain) => domain.replace(/^\./u, "")).join(", "),
+          })}
+        </p>
       )}
       {item.repository === null ? null : (
         <p className="muted">

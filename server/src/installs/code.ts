@@ -6,7 +6,7 @@ import type { Clock } from "../clock.js";
 import type { Consumer } from "../consumers/api.js";
 import { parseConsumerManifest } from "../consumers/manifest.js";
 import type { ProviderRegistry } from "../engine/registry.js";
-import { parseManifest } from "../provider/manifest.js";
+import { isDeclarative, parseManifest } from "../provider/manifest.js";
 import type { Sandbox } from "../sandbox/host.js";
 import { startConsumer, startProvider } from "../sandbox/installed.js";
 import type { SandboxFiles } from "../sandbox/providers.js";
@@ -83,6 +83,9 @@ export class InstalledCode {
     const raw = JSON.parse(readFileSync(path.join(folder, CODE_MANIFEST[kind]), "utf8")) as unknown;
     if (kind === "provider") {
       const manifest = parseManifest(raw, folder);
+      if (isDeclarative(manifest)) {
+        throw new Error("Declarative providers come only from the official repository for now.");
+      }
       const { item, sandbox } = await startProvider(files, folder, manifest, clock);
       const add = (): void => {
         registry.set(item);

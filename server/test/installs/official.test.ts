@@ -252,9 +252,11 @@ describe("the official providers", () => {
     expect(themes.map((record) => record.id)).not.toContain("carrier_deutsche_post");
   }, 120_000);
 
-  it("stay off from the sources, where the shared sandbox cannot start", async () => {
+  it("stay off from the sources, where the shared sandbox cannot start; declarative ones run", async () => {
     context = await serverWithOfficialSet({ sources: true });
     expect((await installedProviders()).length).toBe(OFFICIAL_CARRIERS.length);
     expect(context.services.registry.get("dhl_deutsche_post")).toBeUndefined();
+    // Data only: the core runs their rules itself, no sandbox needed.
+    expect(context.services.registry.get("zalando")?.emailRules).not.toBeNull();
   }, 120_000);
 });

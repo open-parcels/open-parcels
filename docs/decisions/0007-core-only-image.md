@@ -75,3 +75,14 @@
   12-hourly update pass covers later releases.
 - **No Status check of its own** (`checks` unchanged): an unreachable repository is shown but
   does not turn the server's health to "needs attention".
+
+## Declarative providers in the official set (2026-12-10)
+
+- **Installed by the same pass**, verified, from the release: a declarative provider is an item
+  of the signed package with its manifest and `email-rules.json` instead of a bundle
+  (`docs/official-providers-repo.md`, "Declarative providers"). It needs no sandbox, so it runs
+  in the core as soon as it is placed, also where the shared sandbox cannot start.
+- **Older servers** skip it: the package format is unchanged, the item fails its install there
+  and is tried again with every pass, with a warning each time; nothing else changes and their
+  vendored rules still read those shops. Accepted rather than a new item kind, which their strict
+  package parser would refuse as a whole, failing every install and update.

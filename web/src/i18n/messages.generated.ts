@@ -482,6 +482,9 @@ export interface Messages {
     };
     readonly version: (values: { version: string }) => string;
     readonly autoUpdate: string;
+    readonly declarative: string;
+    readonly declarativeHint: string;
+    readonly readsEmailFrom: (values: { domains: string }) => string;
     readonly enableTheme: string;
     readonly enableThemeHint: string;
     readonly uninstall: string;

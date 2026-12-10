@@ -15,10 +15,14 @@ Migration plan for TODO §3 "Split `open-parcels-rules`". It narrows decision re
   unknown senders, and the email rules of shops and carriers without a provider. Rules for
   senders that relay for many shops (`allegromail.pl`, eBay member relays, Shopify) stay too:
   no single provider may claim those domains.
-- **Not yet:** status tables, keys and carrier entries (0002 §3.2, P5), and shops without a
-  provider, which wait for declarative providers.
+- **Not yet:** status tables, keys and carrier entries (0002 §3.2, P5).
 
 ## How a provider reads with rules
+
+A shop that only reads its own emails needs no code: a **declarative provider** is its manifest
+(no connections, no hosts, `email.from_domains`) and `email-rules.json`
+([`provider-manifest-and-sandbox.md`](provider-manifest-and-sandbox.md) §1). A code provider brings
+its rules in its bundle as `emailRules`; both are read the same way:
 
 A provider declares either `parseEmail` (code) or `emailRules` (data), never both; its manifest
 has `email` exactly when it has one of them. The core runs `emailRules` itself, as 0002 §2.14
@@ -56,5 +60,29 @@ by default; off, that inbox routes by the sender's domain alone.
    `2.0.0-dev.15`, and the server moves to it in lockstep.
 4. **Carriers with providers and one sender of their own:** DPD Germany, UPS, FedEx, USPS,
    Evri and Canada Post, released as rules `2.0.0-dev.16` with the server in lockstep.
-5. **Next:** shops as declarative providers once those exist (eBay,
-   AliExpress, Temu, Otto, Zalando, …).
+5. **Shops as declarative providers** (2026-12-10, rules `2.0.0-dev.21`, providers `1.0.32`): the
+   shops with a sender domain of their own: AliExpress, BerryBase, boykisser.gg, Eneba, Fanatical,
+   GAMIVO, GOG.com, Humble Bundle, Instant Gaming, JLCPCB, MediaMarkt, Mindfactory, Netto Online,
+   OTTO, PayPal, reichelt, Steam, Temu and Zalando (32 rules, 44 fixtures). Each provider's sender
+   domains are exactly the domains its rules read, with a leading dot (a rule's domain matches
+   its subdomains), so no email reads differently: re-reading 1,088 real emails of these shops
+   gave the same parcels, orders and returns as rules `2.0.0-dev.20` did, with "Check senders" on
+   and off (30 of them failed DKIM/DMARC and read nothing either way). A test checks that no
+   shared rule reads a sender a provider is routed.
+
+   **Stayed in the shared rules**, and why:
+   - **eBay:** its own emails come from subdomains (`reply.ebay.de`, `info.ebay.com`, …) and its
+     member relays from `members.ebay.*`, all under one suffix. A provider claiming `.ebay.de`
+     would take the relays too; claiming the exact domains would leave the subdomains' emails to
+     no rule. Needs either an exclusion in `from_domains` or the relay rule moving into an eBay
+     provider (an owner decision).
+   - **MMOGA and Rasppishop:** every one of their emails in the owner's backup fails DKIM and
+     DMARC (no signature for their domain). Routed, an inbox that checks senders (the default)
+     would give them to no provider and the shared rules would no longer know them: 38 orders and
+     a parcel of the sample would have gone. They move once a declarative provider can accept
+     unauthenticated senders, or when the shops sign their mail.
+   - **KSP** (`dunning-ksp`): a debt collector writing for PayPal, not a shop; its domain is not
+     PayPal's.
+   - **Relays** (`allegromail.pl`, eBay member relays, Shopify) and the **carriers without a
+     provider** (Australia Post, Royal Mail; DPD Poland, GLS, InPost and Poczta Polska read
+     relayed Allegro emails).

@@ -204,7 +204,10 @@ image are shipped (see `DONE.md`). Left:
 - [ ] Split `open-parcels-rules`: provider data into providers, slim shared core stays
       (`docs/rules-split.md`). Email rules of Amazon, DHL and Hermes (rules
       2.0.0-dev.15) and DPD Germany, UPS, FedEx, USPS, Evri, Canada Post (2.0.0-dev.16) moved;
-      next: shops as declarative providers; status tables, keys and carrier entries later (P5)
+      19 shops as declarative providers (2.0.0-dev.21, providers 1.0.32; needs the signed
+      package and both releases); open: eBay (relay suffix), MMOGA and Rasppishop (unsigned
+      mail), declarative providers from other repositories; status tables, keys and carrier
+      entries later (P5)
 - [x] One repo with a folder per provider for the official providers; repo manifest lists them
       (`open-parcels/open-parcels-providers`, release 1.0.0 vendored and pinned;
       `docs/official-providers-repo.md`)

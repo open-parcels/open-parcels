@@ -14,6 +14,23 @@ const INSTALLED = {
   items: [
     {
       kind: "provider",
+      id: "zalando",
+      name: "Zalando",
+      tier: "verified",
+      version: "1.0.32",
+      repository: "https://github.com/open-parcels/open-parcels-providers",
+      commit: COMMIT,
+      auto_update: true,
+      auto_update_fixed: false,
+      previous_version: null,
+      blocked: null,
+      update: null,
+      preview: null,
+      reads_email_from: [".zalando.de", ".zalando.at"],
+      declarative: true,
+    },
+    {
+      kind: "provider",
       id: "dhl",
       name: "DHL",
       tier: "builtin",
@@ -26,6 +43,8 @@ const INSTALLED = {
       blocked: null,
       update: null,
       preview: null,
+      reads_email_from: [],
+      declarative: false,
     },
     {
       kind: "theme",
@@ -41,6 +60,8 @@ const INSTALLED = {
       blocked: null,
       update: null,
       preview: null,
+      reads_email_from: [],
+      declarative: false,
     },
     {
       kind: "theme",
@@ -56,6 +77,8 @@ const INSTALLED = {
       blocked: null,
       update: null,
       preview: "/api/v1/themes/carrier_dhl/files/preview.webp?v=abc",
+      reads_email_from: [],
+      declarative: false,
     },
     {
       kind: "theme",
@@ -71,6 +94,8 @@ const INSTALLED = {
       blocked: null,
       update: null,
       preview: "/api/v1/themes/default/files/preview.webp?v=def",
+      reads_email_from: [],
+      declarative: false,
     },
   ],
   registry: { checked_at: "2026-11-18T12:00:00.000Z", stale_days: 0, error: null },
@@ -196,6 +221,10 @@ describe("providers page", () => {
     expect(within(paper).getByText("Custom")).toBeInTheDocument();
     // Where it comes from: its repository.
     expect(within(paper).getByText("example/op-extras")).toBeInTheDocument();
+    // A declarative provider: email rules only, with the senders it reads.
+    const zalando = within(plugins).getByText("Zalando").closest("li") ?? document.body;
+    expect(within(zalando).getByText("Email rules only")).toBeInTheDocument();
+    expect(within(zalando).getByText("Reads emails from zalando.de, zalando.at")).toBeInTheDocument();
     await user.click(within(paper).getByRole("checkbox", { name: "Update automatically" }));
     await waitFor(() => {
       expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ auto_update: true });

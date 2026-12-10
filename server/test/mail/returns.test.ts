@@ -1,4 +1,5 @@
 import { loadRules, withEmailRules } from "open-parcels-rules";
+import { withDeclarativeRules } from "../official-carriers.js";
 import { describe, expect, it } from "vitest";
 import { AMAZON_EMAIL_RULES } from "../../src/carriers/amazon/email-rules.js";
 import { createReturnInterpreter } from "../../src/mail/returns.js";
@@ -166,7 +167,7 @@ describe("return mails", () => {
 });
 
 describe("return emails of other shops and payment services", () => {
-  const shared = createReturnInterpreter(loadRules(), "Europe/Berlin");
+  const shared = createReturnInterpreter(withDeclarativeRules(loadRules()), "Europe/Berlin");
 
   it("files a shop's return email under the sender's domain and the subject's order", () => {
     const [report] = shared(

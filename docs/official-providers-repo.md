@@ -79,6 +79,39 @@ for verified installs in the data folder. Deploy 1 moved the carrier themes (sig
 bundles (`tools/build-bundles.mjs`), their translations and the shared sandbox. The sources are
 still laid out into `server/src/carriers/`, for the tests only.
 
+## Declarative providers (2026-12-10)
+
+A shop that only reads its own emails is a folder with `open-parcels-provider.json` (no
+connections) and `email-rules.json`, `kind: "declarative"` in the repo manifest, no code and no
+bundle (`provider-manifest-and-sandbox.md` §1). `tools/build-bundles.mjs` skips them;
+`tools/package-manifest.mjs` lists their manifest and rules. `npm run providers` lays them out
+like any provider (manifest and rules into `server/src/carriers/<id>/`, fixtures into
+`server/test/fixtures/email/<id>/`); the tests read them from there
+(`test/official-carriers.ts`), run their vectors (`test/carriers/email-rules.test.ts`) and check
+that no two providers share a sender domain and that no shared rule reads one.
+
+- **The official set** installs them as it installs every item: verified, files checked against
+  the signed package, recorded in `official-set.json`; they then update with the releases. The
+  shared sandbox is not involved: `OfficialProviders` registers them in the core before it starts
+  the child for the code providers, so they run even when that child cannot start (a server run
+  from its sources).
+- **An older server** (the published `b7893f9` and before) reads the same signed package: its
+  item format is unchanged (no new keys, which its strict parser would refuse), so the package
+  verifies and every other item installs and updates as before. A declarative item fails its
+  install ("has no provider.mjs"), is logged as "An item of the official set could not be
+  installed" and stays unrecorded, so each later pass (start, every 12 hours) downloads its two
+  files and logs it again; nothing else changes. Checked on 2026-12-10 by loading package 1.0.32
+  (signed with a throwaway key the old code was made to trust) into `b7893f9` in `node:26`: 177 of
+  196 items installed, the 19 declarative ones left out, the status `ready`, a second pass
+  installed nothing, an update pass to a newer tag had no errors.
+  That server keeps reading those shops' emails with the rules it vendors (`2.0.0-dev.20`), which
+  still have them.
+- **Older servers and the moved rules:** the rules leave `open-parcels-rules` in `2.0.0-dev.21`,
+  and only a server that vendors dev.21 also knows declarative providers, so no server version
+  loses the shops' emails. Before such a server reaches the repository (a fresh start without
+  network), it reads those shops' emails with no rule, as it reads every carrier's then
+  (decision 0007).
+
 ## Renaming or retiring an official provider (DHL & Deutsche Post, 2026-12-09)
 
 `dhl` and the unreleased `deutsche_post` became one provider, `dhl_deutsche_post` (TODO §0c). A

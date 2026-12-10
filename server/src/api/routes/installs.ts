@@ -2,6 +2,7 @@ import { z } from "zod";
 import { editDistance } from "../../installs/community.js";
 import { InstallError, type InstalledRecord, type WaitingUpdate } from "../../installs/service.js";
 import { blocked, INSTALL_KINDS, type InstallKind } from "../../installs/registry.js";
+import { isDeclarative } from "../../provider/manifest.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
 import { themeFileUrl } from "./themes.js";
@@ -47,6 +48,14 @@ const installedSchema = z.object({
     .string()
     .nullable()
     .describe("A theme's picture of the parcels page (URL); null for other kinds or without one."),
+  reads_email_from: z
+    .array(z.string())
+    .describe("A running provider's sender domains, whose emails inboxes hand it; empty otherwise."),
+  declarative: z
+    .boolean()
+    .describe(
+      "A running provider that is data only: it reads email with its rules and offers no connection.",
+    ),
 });
 
 const registrySchema = z.object({
@@ -135,6 +144,20 @@ function installedView(
     blocked: record.blocked,
     update: waiting === null ? null : { ...waiting, adds: [...waiting.adds] },
     preview: previewUrl(services, record.kind, record.id),
+    ...emailOf(services, record.kind, record.id),
+  };
+}
+
+/** What a running provider reads: its sender domains, and whether that is all it does. */
+function emailOf(
+  services: Services,
+  itemKind: InstallKind,
+  id: string,
+): { reads_email_from: string[]; declarative: boolean } {
+  const manifest = itemKind === "provider" ? services.registry.get(id)?.manifest : undefined;
+  return {
+    reads_email_from: [...(manifest?.email?.from_domains ?? [])],
+    declarative: manifest !== undefined && isDeclarative(manifest),
   };
 }
 
@@ -153,6 +176,7 @@ function builtinItems(services: Services): z.infer<typeof installedSchema>[] {
     blocked: null,
     update: null,
     preview: previewUrl(services, itemKind, id),
+    ...emailOf(services, itemKind, id),
   });
   return [
     ...services.registry

@@ -1,4 +1,5 @@
 import { loadRules, withEmailRules } from "open-parcels-rules";
+import { withDeclarativeRules } from "../official-carriers.js";
 import { describe, expect, it } from "vitest";
 import {
   carrierFor,
@@ -32,7 +33,7 @@ describe("mail interpretation with email rules", () => {
 
   it("files a shop's number of a carrier no rule knows for the fallback service", () => {
     const snapshots = createMailInterpreter(
-      rules,
+      withDeclarativeRules(rules),
       "Europe/Berlin",
     )({
       messageId: null,

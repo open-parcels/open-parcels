@@ -10,7 +10,8 @@ import {
   TRANSLATED_LANGUAGES,
   type ProviderTables,
 } from "../i18n/translate.js";
-import { parseManifest } from "../provider/manifest.js";
+import { declarativeProvider, readEmailRules } from "../engine/declarative.js";
+import { isDeclarative, parseManifest, type ProviderManifest } from "../provider/manifest.js";
 import { Sandbox } from "../sandbox/host.js";
 import { available, DESCRIBE_TIMEOUT_MS, describedProvider } from "../sandbox/installed.js";
 import type { SandboxFiles } from "../sandbox/providers.js";
@@ -19,7 +20,8 @@ import { rebuildProviderError } from "../sandbox/provider-wire.js";
 /**
  * The official repository's providers (decision record 0006): verified installs in
  * `<data>/installs/providers/<id>/` (manifest, `provider.mjs`, `i18n/<lang>.json`), served from
- * ONE sandbox child for all of them (`sandbox/official-guest.ts`). At start the core asks each for
+ * ONE sandbox child for all of them (`sandbox/official-guest.ts`). A declarative provider (manifest
+ * and `email-rules.json`, no code) runs in the core, without the sandbox. At start the core asks each for
  * its description, registers it and adds its texts, then stops the child: the next call starts a
  * fresh one that loads only the providers called, which are those with a connection.
  */
@@ -94,52 +96,89 @@ export class OfficialProviders {
     return this.serve(new Map(ids.map((id) => [id, this.folder(id)])));
   }
 
-  /** As `start`, for providers in other folders (the import tools serve a data folder's installs). */
+  /**
+   * As `start`, for providers in other folders (the import tools serve a data folder's installs).
+   * Declarative providers need no sandbox: they are registered first, so they read email even when
+   * the server runs from its sources (then the code providers stay off and this throws).
+   */
   async serve(folders: ReadonlyMap<string, string>): Promise<readonly string[]> {
     this.stop();
     if (folders.size === 0) return [];
-    const sandbox = this.#sandboxFor(folders);
     const running: string[] = [];
     const failed: string[] = [];
-    try {
-      for (const [id, folder] of folders) {
-        try {
-          this.#register(sandbox, id, folder);
-          const answer = await sandbox.call("describe", id, {
-            capabilities: {},
-            timeoutMs: DESCRIBE_TIMEOUT_MS,
-          });
-          this.#register(sandbox, id, folder, answer);
-          running.push(id);
-        } catch (error) {
-          this.deps.registry.remove(id);
-          removeProviderTexts(id);
-          failed.push(id);
-          this.deps.logger.warn(
-            { install: id, error: (error as Error).message },
-            "An official provider could not start.",
+    const code = new Map<string, string>();
+    const fail = (id: string, error: unknown): void => {
+      this.deps.registry.remove(id);
+      removeProviderTexts(id);
+      failed.push(id);
+      this.deps.logger.warn(
+        { install: id, error: (error as Error).message },
+        "An official provider could not start.",
+      );
+    };
+    for (const [id, folder] of folders) {
+      try {
+        const manifest = this.#manifest(id, folder);
+        if (!isDeclarative(manifest)) {
+          code.set(id, folder);
+          continue;
+        }
+        this.deps.registry.set(declarativeProvider(manifest, readEmailRules(folder)));
+        setProviderTexts(id, readProviderTexts(folder));
+        running.push(id);
+      } catch (error) {
+        fail(id, error);
+      }
+    }
+    this.#running = [...running];
+    if (code.size > 0) {
+      const sandbox = this.#sandboxFor(code);
+      try {
+        for (const [id, folder] of code) {
+          await this.#describe(sandbox, id, folder).then(
+            () => running.push(id),
+            (error: unknown) => {
+              fail(id, error);
+            },
           );
         }
+      } finally {
+        // Every provider was loaded to describe it: the next call starts a child that loads only
+        // the providers it is asked for.
+        sandbox.stop();
       }
-    } finally {
-      // Every provider was loaded to describe it: the next call starts a child that loads only
-      // the providers it is asked for.
-      sandbox.stop();
+      this.#sandbox = sandbox;
     }
-    this.#sandbox = sandbox;
     this.#running = running;
     this.deps.logger.info(
-      { providers: running.length, failed: failed.length },
-      "The official providers run in one shared sandbox.",
+      { providers: running.length, code: code.size, failed: failed.length },
+      "The official providers run in one shared sandbox, the declarative ones in the core.",
     );
     return failed;
   }
 
-  /** Checks the manifest and texts; with the guest's answer, registers the provider. */
-  #register(sandbox: Sandbox, id: string, folder: string, answer?: unknown): void {
+  /** Asks the shared child what a code provider is and registers it. */
+  async #describe(sandbox: Sandbox, id: string, folder: string): Promise<void> {
+    this.#register(sandbox, id, folder);
+    const answer = await sandbox.call("describe", id, {
+      capabilities: {},
+      timeoutMs: DESCRIBE_TIMEOUT_MS,
+    });
+    this.#register(sandbox, id, folder, answer);
+  }
+
+  /** The manifest in a provider's folder, which must be the provider `id`. */
+  #manifest(id: string, folder: string): ProviderManifest {
     const file = path.join(folder, "open-parcels-provider.json");
     const manifest = parseManifest(JSON.parse(readFileSync(file, "utf8")), file);
     if (manifest.id !== id) throw new Error(`The folder ${id} holds provider ${manifest.id}.`);
+    return manifest;
+  }
+
+  /** Checks the manifest and texts; with the guest's answer, registers the provider. */
+  #register(sandbox: Sandbox, id: string, folder: string, answer?: unknown): void {
+    const manifest = this.#manifest(id, folder);
+    if (isDeclarative(manifest)) throw new Error(`${id} is a declarative provider: it has no code.`);
     const texts = readProviderTexts(folder);
     if (answer === undefined) return;
     this.deps.registry.set(describedProvider(manifest, answer, sandbox));
@@ -148,9 +187,16 @@ export class OfficialProviders {
 
   /**
    * Tries a provider's new files in a child of their own before they replace the installed ones:
-   * it must load, describe itself and fit its manifest. Throws when it does not.
+   * it must load, describe itself and fit its manifest. Throws when it does not. A declarative
+   * provider's rules must compile instead.
    */
   async try(id: string, folder: string): Promise<void> {
+    const manifest = this.#manifest(id, folder);
+    if (isDeclarative(manifest)) {
+      declarativeProvider(manifest, readEmailRules(folder));
+      readProviderTexts(folder);
+      return;
+    }
     const sandbox = this.#sandboxFor(new Map([[id, folder]]));
     try {
       this.#register(sandbox, id, folder);
@@ -158,10 +204,6 @@ export class OfficialProviders {
         capabilities: {},
         timeoutMs: DESCRIBE_TIMEOUT_MS,
       });
-      const manifest = parseManifest(
-        JSON.parse(readFileSync(path.join(folder, "open-parcels-provider.json"), "utf8")),
-        folder,
-      );
       describedProvider(manifest, answer, sandbox);
     } finally {
       sandbox.stop();

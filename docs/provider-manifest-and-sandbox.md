@@ -47,6 +47,27 @@ parsed into the same schema then. The schema moves to the engine package with th
   the sender domains whose emails the provider reads (§3), with `parseEmail` or with email rules
   (`emailRules`, [`rules-split.md`](rules-split.md)). Exact or a leading-dot suffix, as
   `network` hosts; webmail domains (`gmail.com`, `web.de`, …) are refused.
+- **Declarative providers** (no code): `provides.connections` is empty, and then the manifest must
+  have `email`, `live` and `fallback` false, no `network`, `image_hosts`, `secrets`, `session`,
+  `user_agent`, `home_postcode` or `actions`. The folder holds the manifest and
+  `email-rules.json` (the rules' email rule format, 1 to 50 rules with their test vectors), and
+  no `provider.mjs`: the core registers it without a sandbox (`server/src/engine/declarative.ts`)
+  and runs its rules as it runs a code provider's `emailRules` (§3). An empty connection list is
+  the one signal, so a manifest cannot say "declarative" and ask for more.
+  - **Package and signature:** the signed package lists its manifest and `email-rules.json` (and
+    `i18n/` if it had texts) with their SHA-256, as a code provider's manifest and bundle; the
+    install refuses one without `email-rules.json`, with a `provider.mjs`, or with a rule that
+    does not compile against the rule schema. The blocklist digest is that of `email-rules.json`.
+  - **Where from:** only the official repository's signed package, for now: their patterns run in
+    the core, which 0002 §2.7 allows only for reviewed rules (the same reason an installed code
+    provider's `emailRules` stay in its sandbox). Another repository's declarative provider is
+    offered as `invalid` ("Declarative providers come only from the official repository for
+    now").
+  - **In the UI:** a card on the Providers page like any installed provider, with the badge
+    "Email rules only" and "Reads emails from …"; it is not in the add-connection picker (there
+    is nothing to connect), and every inbox lists it among the providers that read emails, with
+    its switch. Chosen over a connection of its own because it reads every inbox's emails of its
+    senders anyway, as the shared rules did, and a connection would add a step that does nothing.
 - **Themes** (`themes`, optional): the ids of the carrier themes the provider ships
   (`carrier_<name>`), each with its own "Enable theme" switch ([`themes.md`](themes.md)). Unset:
   the one named after it, `carrier_<id>`.
@@ -82,7 +103,8 @@ parsed into the same schema then. The schema moves to the engine package with th
   code implements (`account`/`shop` need `fetchAccount`, `tracking` needs `track`); `live` iff
   `readLive`; `secrets` equals what the sign-in flows produce; `user_agent` iff the code sets one;
   every host in `http.limits` is covered by `network`; `email` iff `parseEmail` or `emailRules`
-  (never both); the logo exists.
+  (never both); the logo exists. A declarative provider passes the same checks with its rules as
+  the only "code".
 - **Enforced at run time:** `ProviderHttp` refuses any request, and any redirect hop, to a host
   the manifest does not list (`HostNotAllowedError`: not a transient error, so the run is logged
   as a bug, and never a sign-in problem). A session store of a provider without `session` refuses
@@ -179,7 +201,9 @@ Narrows decision record 0002 §2.14 to what is built now.
   the provider's email rules in place of the shared ones (the `ignore` rules stay), through the
   same interpreters as unrouted email. Their reading is complete even when it finds nothing, so a
   routed email never reaches the shared rules too ([`rules-split.md`](rules-split.md)). Amazon,
-  DHL, Hermes, DPD Germany, UPS, FedEx, USPS, Evri and Canada Post read their emails this way.
+  DHL, Hermes, DPD Germany, UPS, FedEx, USPS, Evri and Canada Post read their emails this way, and
+  the declarative shop providers (§1; AliExpress, PayPal, Steam, Zalando and 15 more) do nothing
+  else.
 - **Filed under the inbox:** results are ingested under the inbox connection (role `mail`), as the
   rules' results are.
 - **The switch:** `OPENPARCELS_EMAIL_ROUTING` (live, on by default). Off: the rules read every

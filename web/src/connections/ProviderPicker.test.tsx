@@ -15,6 +15,8 @@ const CARRIERS = [
   carrier("ceska_posta", "Česká pošta", { countries: ["CZ"] }),
   carrier("postnord", "PostNord", { countries: ["DK", "SE", "NO", "FI", "IS"] }),
   carrier("universal_lookup", "Universal lookup", { countries: ["*"], fallback: true }),
+  // Declarative: reads its shop's emails in every inbox, offers no connection.
+  carrier("zalando", "Zalando", { countries: ["DE"], connection_kinds: [] }),
 ];
 const ENTRIES = pickerEntries(CARRIERS);
 
@@ -28,6 +30,10 @@ describe("provider search", () => {
     expect(names(searchEntries(ENTRIES, "se"))).toContain("PostNord");
     expect(names(searchEntries(ENTRIES, "imap"))).toEqual([t.connections.inboxOption]);
     expect(searchEntries(ENTRIES, "  ")).toHaveLength(ENTRIES.length);
+  });
+
+  it("leaves out providers that offer no connection", () => {
+    expect(names(ENTRIES)).not.toContain("Zalando");
   });
 });
 

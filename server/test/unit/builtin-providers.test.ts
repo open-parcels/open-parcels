@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { OFFICIAL_CARRIERS } from "../official-carriers.js";
+import { EMAIL_RULES_FILE } from "../../src/engine/declarative.js";
+import { isDeclarative } from "../../src/provider/manifest.js";
 import { parseRepoManifest } from "../../src/provider/repo-manifest.js";
 
 /** Laid out from an open-parcels-providers checkout by `npm run providers`. */
@@ -24,15 +26,21 @@ describe("the official providers laid out from open-parcels-providers", () => {
     expect([...registered].sort()).toEqual([...listed].sort());
   });
 
-  it("lays out exactly the listed folders, each a code provider", () => {
+  it("lays out exactly the listed folders: code with its sources, declarative with its rules", () => {
     const entries = vendored();
     const folders = readdirSync(CARRIERS, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && !SERVER_PROVIDERS.includes(entry.name))
       .map((entry) => entry.name);
     expect(folders.sort()).toEqual(entries.map((entry) => entry.folder.slice(10)).sort());
     for (const entry of entries) {
-      expect(entry.kind).toBe("code");
       expect(entry.folder).toMatch(/^providers\//);
+      const files = readdirSync(new URL(`${entry.folder.slice(10)}/`, CARRIERS));
+      const declarative = OFFICIAL_CARRIERS.find((p) => p.info.id === entry.id)?.manifest;
+      expect(entry.kind === "declarative", entry.id).toBe(
+        declarative !== undefined && isDeclarative(declarative),
+      );
+      if (entry.kind === "code") expect(files, entry.id).toContain("index.ts");
+      else expect(files.sort(), entry.id).toEqual([EMAIL_RULES_FILE, "open-parcels-provider.json"]);
     }
   });
 });

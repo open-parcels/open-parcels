@@ -1,11 +1,12 @@
 import { parseConsumerManifest } from "../consumers/manifest.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
-import { parseManifest } from "../provider/manifest.js";
+import { isDeclarative, parseManifest } from "../provider/manifest.js";
 import { parseRepoManifest } from "../provider/repo-manifest.js";
 import { parseThemeManifest, type ThemeManifest } from "../themes/manifest.js";
 import { rawFileUrl, resolveRef, type Repository } from "./forge.js";
 import { blocked, type BlockEntry, type InstallKind } from "./registry.js";
 import { CODE_CAP, CODE_FILE } from "./code.js";
+import { OFFICIAL_REPOSITORY } from "./package.js";
 import { getBytes, getJson, RemoteError } from "./remote.js";
 
 /**
@@ -74,6 +75,7 @@ function describe(kind: InstallKind, raw: unknown, where: string) {
         name: manifest.name,
         description: null,
         emailDomains: manifest.email?.from_domains ?? [],
+        declarative: isDeclarative(manifest),
         hosts: manifest.permissions.network.map((entry) =>
           "host" in entry ? entry.host : `config:${entry.config}`,
         ),
@@ -143,12 +145,19 @@ async function offerOne(
   } catch (error) {
     return { ...base, hosts: [], refusal: "invalid", detail: (error as Error).message };
   }
+  const { declarative, ...offered } = { declarative: false, ...described };
+  if (declarative && context.repo.url !== OFFICIAL_REPOSITORY) {
+    // Its email rules would run in the core: only the official repository's signed package may
+    // bring those for now (`docs/provider-manifest-and-sandbox.md` §1).
+    const detail = "Declarative providers come only from the official repository for now.";
+    return { ...base, ...offered, refusal: "invalid", detail };
+  }
   const refusal: Refusal | null = context.reserved(kind, entry.id)
     ? "reserved"
-    : kind === "theme" || (await hasCode(context, kind, entry.folder))
+    : kind === "theme" || declarative || (await hasCode(context, kind, entry.folder))
       ? null
       : "needs_bundles";
-  return { ...base, ...described, refusal, detail: null };
+  return { ...base, ...offered, refusal, detail: null };
 }
 
 /** What `repo` offers at `ref` (a release tag or full commit; default: the newest release tag). */

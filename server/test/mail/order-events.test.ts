@@ -1,4 +1,5 @@
 import { loadRules } from "open-parcels-rules";
+import { withDeclarativeRules } from "../official-carriers.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { App } from "../../src/api/app.js";
 import type { Order } from "../../src/domain/order-lifecycle.js";
@@ -9,7 +10,7 @@ import { toMailInput } from "../../src/mail/watcher.js";
 import { createTestContext, signIn, type TestContext } from "../helpers.js";
 
 /** Made-up emails in the shapes the rules (2.0.0-dev.11) read. */
-const rules = loadRules();
+const rules = withDeclarativeRules(loadRules());
 const ZONE = "Europe/Berlin";
 const interpretOrders = createOrderInterpreter(rules, ZONE);
 const interpretParcels = createMailInterpreter(rules, ZONE);

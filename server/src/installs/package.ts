@@ -3,7 +3,8 @@ import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { FetchLike } from "../net/guarded-fetch.js";
-import { parseManifest } from "../provider/manifest.js";
+import { EMAIL_RULES_FILE, parseEmailRules } from "../engine/declarative.js";
+import { isDeclarative, parseManifest } from "../provider/manifest.js";
 import { loadTheme, type Theme } from "../themes/loader.js";
 import { parseRepositoryUrl, rawFileUrl, type Repository } from "./forge.js";
 import { REGISTRY_KEYS, INSTALL_KINDS } from "./registry.js";
@@ -120,7 +121,10 @@ function stage(root: string, item: PackageItem, files: ReadonlyMap<string, Buffe
   return staging;
 }
 
-/** A provider item as installed: its name and the SHA-256 of its code (for the blocklist). */
+/**
+ * A provider item as installed: its name and the SHA-256 of its code, or of a declarative
+ * provider's email rules (for the blocklist).
+ */
 export interface PlacedProvider {
   readonly name: string;
   readonly digest: string;
@@ -140,13 +144,22 @@ export async function placePackageProvider(
 ): Promise<PlacedProvider> {
   if (item.kind !== "provider") throw new PackageError(`${item.id} is no provider`);
   checkFiles(item, files);
-  const code = files.get("provider.mjs");
-  if (code === undefined) throw new PackageError(`${item.id} has no provider.mjs`);
   const raw: unknown = JSON.parse(
     files.get("open-parcels-provider.json")?.toString("utf8") ?? "{}",
   );
   const manifest = parseManifest(raw, item.folder);
   if (manifest.id !== item.id) throw new PackageError(`${item.folder} is provider ${manifest.id}`);
+  // A declarative provider has its email rules where a code provider has its bundle; the digest
+  // the blocklist names is theirs.
+  const declarative = isDeclarative(manifest);
+  const code = files.get(declarative ? EMAIL_RULES_FILE : "provider.mjs");
+  if (code === undefined) {
+    throw new PackageError(`${item.id} has no ${declarative ? EMAIL_RULES_FILE : "provider.mjs"}`);
+  }
+  if (declarative && files.has("provider.mjs")) {
+    throw new PackageError(`${item.id} is a declarative provider with code`);
+  }
+  if (declarative) parseEmailRules(code, `${item.folder}/${EMAIL_RULES_FILE}`);
   mkdirSync(root, { recursive: true });
   const staging = stage(root, item, files);
   try {

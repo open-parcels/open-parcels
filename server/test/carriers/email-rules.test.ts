@@ -44,16 +44,54 @@ function senderDomains(definition: EmailRuleDefinition): string[] {
 describe("email rules of built-in providers", () => {
   it("are those of the providers whose rules have moved so far", () => {
     expect(ruled.map((provider) => provider.id).sort()).toEqual([
+      "aliexpress",
       "amazon",
+      "berrybase",
+      "boykisser",
       "canadapost",
       "dhl_deutsche_post",
       "dpd",
+      "eneba",
       "evri",
+      "fanatical",
       "fedex",
+      "gamivo",
+      "gog",
       "hermes",
+      "humble_bundle",
+      "instant_gaming",
+      "jlcpcb",
+      "mediamarkt",
+      "mindfactory",
+      "netto_online",
+      "otto",
+      "paypal",
+      "reichelt",
+      "steam",
+      "temu",
       "ups",
       "usps",
+      "zalando",
     ]);
+  });
+
+  it("leave no shared rule that reads a sender routed to a provider", () => {
+    // Such a rule would never see those emails again: the provider reads them in full.
+    const readers = ALL_CARRIERS.flatMap((provider) => provider.manifest.email?.from_domains ?? []);
+    const shared = rules.mailRules
+      .filter((rule) => rule.kind !== "ignore")
+      .flatMap((rule) =>
+        [...rule.domains, ...[...rule.addresses].map((a) => a.slice(a.indexOf("@") + 1))].map(
+          (domain) => ({ id: rule.id, domain }),
+        ),
+      );
+    const overlaps = shared.filter(({ domain }) =>
+      readers.some(
+        (pattern) =>
+          hostMatches(pattern, domain) || hostMatches(`.${domain}`, pattern.replace(/^\./u, "")),
+      ),
+    );
+    expect(overlaps).toEqual([]);
   });
 
   for (const provider of ruled) {
