@@ -547,7 +547,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     scheduler,
     jobs: jobService(deps, { registry, runner, reconciler, bus, mail }),
     live,
-    calendar: new CalendarService(db, clock, deps.config.timeZone, presentation, returns),
+    calendar: new CalendarService(db, clock, deps.config.timeZone, presentation, returns, orders),
     signIn: new SignInService({
       db,
       registry,

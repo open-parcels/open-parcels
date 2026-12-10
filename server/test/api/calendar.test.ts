@@ -189,7 +189,7 @@ describe("calendar entries", () => {
 });
 
 describe("archived parcels", () => {
-  it("keep their delivery in the calendar and the feed; archived undelivered ones do not show", async () => {
+  it("do not show in the calendar or the feed, delivered or not", async () => {
     const delivered = await context.services.parcels.create({
       carrier: "dhl_deutsche_post",
       trackingNumber: "00340434000000000011",
@@ -203,34 +203,26 @@ describe("archived parcels", () => {
     );
     await context.services.db
       .updateTable("parcels")
-      .set({
-        delivered: 1,
-        status: "delivered",
-        delivered_at: "2026-11-17T09:30:00Z",
-        archived_at: "2026-11-18T00:00:00Z",
-      })
+      .set({ delivered: 1, status: "delivered", delivered_at: "2026-11-17T09:30:00Z" })
       .where("id", "=", delivered.id)
       .execute();
+    const range = ["2026-11-16T00:00:00Z", "2026-11-20T00:00:00Z"] as const;
+    expect((await calendar(...range)).map((entry) => entry.uid).sort()).toEqual(
+      [`${delivered.id}@open-parcels`, `${lost}@open-parcels`].sort(),
+    );
+
     await context.services.db
       .updateTable("parcels")
       .set({ archived_at: "2026-11-18T00:00:00Z" })
-      .where("id", "=", lost)
+      .where("id", "in", [delivered.id, lost])
       .execute();
-
-    const entries = await calendar("2026-11-16T00:00:00Z", "2026-11-20T00:00:00Z");
-    expect(entries.map((entry) => [entry.uid, entry.kind])).toEqual([
-      [`${delivered.id}@open-parcels`, "delivered"],
-    ]);
+    expect(await calendar(...range)).toEqual([]);
     const { path } = (
       await app.inject({ method: "POST", url: "/api/v1/calendar/feed", headers })
     ).json<{ path: string }>();
     const feed = (await app.inject({ url: path })).body;
-    expect(feed).toContain(`UID:${delivered.id}@open-parcels`);
+    expect(feed).not.toContain(delivered.id);
     expect(feed).not.toContain(lost);
-
-    // Deleted is gone everywhere.
-    await context.services.parcels.delete(delivered.id);
-    expect(await calendar("2026-11-16T00:00:00Z", "2026-11-20T00:00:00Z")).toEqual([]);
   });
 });
 

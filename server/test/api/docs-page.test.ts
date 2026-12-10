@@ -53,6 +53,8 @@ describe("API reference page", () => {
     const init = await app.inject("/api/v1/docs/init.js");
     expect(init.statusCode).toBe(200);
     expect(init.headers["content-type"]).toBe("text/javascript; charset=utf-8");
+    // Checked every time: a cached start script from before an update would leave the page blank.
+    expect(init.headers["cache-control"]).toBe("no-cache");
     for (const setting of [
       'url: new URL("openapi.json", page).href',
       'servers: [{ url: new URL("../../", page).href',

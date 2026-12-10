@@ -11,6 +11,7 @@ import {
 import { localParts, nextLocalMidnight, zonedTime } from "../engine/tz.js";
 import { awaitingDropOff, type Return, type ReturnStatus } from "../domain/return.js";
 import { ParcelRepository, RAW_PRESENTATION, type Presentation } from "../parcels/repository.js";
+import type { OrderService } from "../orders/service.js";
 import type { ReturnService } from "../returns/service.js";
 
 /** How long a delivered parcel's marker lasts on the calendar. */
@@ -116,7 +117,17 @@ export class CalendarService {
     private readonly presentation: Presentation = RAW_PRESENTATION,
     /** Adds each return's "return by" day; without it the calendar shows parcels only. */
     private readonly returns?: ReturnService,
+    /** Leaves out parcels and returns of archived orders; without it only archived parcels go. */
+    private readonly orders?: Pick<OrderService, "byIds">,
   ) {}
+
+  /** Of these orders, the archived ones (by the owner or automatically). */
+  async #archivedOrders(ids: readonly (string | null)[]): Promise<Set<string>> {
+    const wanted = [...new Set(ids.filter((id): id is string => id !== null))];
+    if (this.orders === undefined || wanted.length === 0) return new Set();
+    const found = await this.orders.byIds(wanted);
+    return new Set(found.filter((order) => order.archived_at !== null).map((order) => order.id));
+  }
 
   async entries(from: Date, to: Date): Promise<CalendarEntry[]> {
     const [parcels, returns] = await Promise.all([
@@ -133,9 +144,10 @@ export class CalendarService {
   async #returnEntries(from: Date, to: Date): Promise<CalendarEntry[]> {
     if (this.returns === undefined) return [];
     const all = await this.returns.list("all");
+    const archived = await this.#archivedOrders(all.map((entry) => entry.order_id));
     const entries: CalendarEntry[] = [];
     for (const entry of all) {
-      if (entry.return_by === null) continue;
+      if (entry.return_by === null || archived.has(entry.order_id)) continue;
       if (!awaitingDropOff(entry.status) && entry.status !== "expired") continue;
       const start = zonedDayStart(entry.return_by, this.timeZone);
       const end = nextLocalMidnight(start, this.timeZone);
@@ -187,10 +199,11 @@ export class CalendarService {
         "label",
         "url",
         "pickup_point",
-        "archived_at",
+        "order_id",
       ])
-      // A calendar is a history too: archived deliveries stay (decided per row below). Deleted
-      // parcels are gone from the table; removed ones (vanished undelivered) never show.
+      // Archived parcels never show, delivered or not (owner, 2026-12-10). Deleted parcels are
+      // gone from the table; removed ones (vanished undelivered) never show either.
+      .where("archived_at", "is", null)
       .where("removed_at", "is", null)
       .where(parcelVisible)
       // Candidates only; whether a parcel counts as delivered (a manual status wins) is decided
@@ -217,8 +230,10 @@ export class CalendarService {
     const parcels = await new ParcelRepository(this.db, this.presentation).byIds(
       rows.map((row) => row.id),
     );
+    const archivedOrders = await this.#archivedOrders(rows.map((row) => row.order_id));
     const now = this.clock.now();
     return rows
+      .filter((row) => row.order_id === null || !archivedOrders.has(row.order_id))
       .map((row): CalendarEntry | undefined => {
         const parcel = parcels.get(row.id);
         const base = {
@@ -252,8 +267,7 @@ export class CalendarService {
             : new Date(start.getTime() + DELIVERED_MARKER_MS);
           return { ...base, kind: "delivered", late: false, ...this.#span(start, end, dateOnly) };
         }
-        // Archived parcels stay in the calendar only as past deliveries.
-        if (row.archived_at !== null || row.expected_from === null || row.expected_from >= toIso) {
+        if (row.expected_from === null || row.expected_from >= toIso) {
           return undefined;
         }
         const start = new Date(row.expected_from);

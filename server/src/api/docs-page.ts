@@ -71,10 +71,19 @@ interface Bundle {
   readonly gzip: Buffer;
 }
 
-function sendScript(reply: FastifyReply, body: string | Buffer, gzip: boolean): FastifyReply {
+/**
+ * Scalar's build may be cached for an hour; the small start script is checked every time, so a
+ * browser never pairs a new page with a start script from before an update (a blank page).
+ */
+function sendScript(
+  reply: FastifyReply,
+  body: string | Buffer,
+  gzip: boolean,
+  cache: "hour" | "revalidate",
+): FastifyReply {
   return reply
     .type("text/javascript; charset=utf-8")
-    .header("cache-control", "public, max-age=3600")
+    .header("cache-control", cache === "hour" ? "public, max-age=3600" : "no-cache")
     .header("vary", "accept-encoding")
     .headers(gzip ? { "content-encoding": "gzip" } : {})
     .send(body);
@@ -100,10 +109,12 @@ export function registerDocsPage(app: FastifyInstance, scalarFile: string): void
   );
   // Its relative URLs need the address without a trailing slash.
   app.get(`${PAGE_PATH}/`, { schema }, (_request, reply) => reply.redirect("../docs"));
-  app.get(`${PAGE_PATH}/init.js`, { schema }, (_request, reply) => sendScript(reply, INIT, false));
+  app.get(`${PAGE_PATH}/init.js`, { schema }, (_request, reply) =>
+    sendScript(reply, INIT, false, "revalidate"),
+  );
   app.get(`${PAGE_PATH}/scalar.js`, { schema }, (request, reply) => {
     const gzip = acceptsGzip(request);
     const { plain, gzip: packed } = load();
-    return sendScript(reply, gzip ? packed : plain, gzip);
+    return sendScript(reply, gzip ? packed : plain, gzip, "hour");
   });
 }

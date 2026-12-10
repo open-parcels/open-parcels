@@ -245,3 +245,32 @@ describe("returns in the calendar", () => {
     expect(entries.filter((entry) => entry.kind === "return_by")).toEqual([]);
   });
 });
+
+describe("archived orders in the calendar", () => {
+  it("leave out their parcels and return deadline until the order is unarchived", async () => {
+    await report({
+      ...requested,
+      tracking: { carrier: "dhl_deutsche_post", trackingNumber: "00340000000000000099" },
+    });
+    const [entry] = await list();
+    const orderId = entry?.order_id ?? "";
+    // The return's parcel belongs to the same order and is expected in the range.
+    await context.services.db
+      .updateTable("parcels")
+      .set({ expected_from: "2026-11-20T10:00:00Z", expected_to: "2026-11-20T12:00:00Z" })
+      .where("id", "=", entry?.parcel_id ?? "")
+      .execute();
+    const kinds = async () =>
+      (
+        await context.services.calendar.entries(
+          new Date("2026-11-01T00:00:00Z"),
+          new Date("2026-12-31T00:00:00Z"),
+        )
+      ).map((one) => one.kind);
+    expect((await kinds()).sort()).toEqual(["expected", "return_by"]);
+    await context.services.orders.update(orderId, { archived: true });
+    expect(await kinds()).toEqual([]);
+    await context.services.orders.update(orderId, { archived: null });
+    expect((await kinds()).sort()).toEqual(["expected", "return_by"]);
+  });
+});

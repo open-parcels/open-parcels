@@ -2,6 +2,17 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: archived parcels and orders leave the calendar
+
+Archived parcels no longer show in the calendar or its feed, not even on their delivery day. An
+archived order takes its parcels and its "return by" day with it; unarchiving brings them back.
+
+### Fixed: the API reference page
+
+\`/api/v1/docs\` drew an empty copy of itself above the real reference, and its "Open API Client"
+button handed the page's address to client.scalar.com; both are gone. Its start script is now
+checked on every visit, so an update cannot leave a cached old one behind (a blank page).
+
 ### Changed: the footer sits below the page
 
 The theme and design pickers no longer take room at the bottom of the screen: the footer starts
