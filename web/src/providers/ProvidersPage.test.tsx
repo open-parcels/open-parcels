@@ -224,7 +224,9 @@ describe("providers page", () => {
     // A declarative provider: email rules only, with the senders it reads.
     const zalando = within(plugins).getByText("Zalando").closest("li") ?? document.body;
     expect(within(zalando).getByText("Email rules only")).toBeInTheDocument();
-    expect(within(zalando).getByText("Reads emails from zalando.de, zalando.at")).toBeInTheDocument();
+    expect(
+      within(zalando).getByText("Reads emails from zalando.de, zalando.at"),
+    ).toBeInTheDocument();
     await user.click(within(paper).getByRole("checkbox", { name: "Update automatically" }));
     await waitFor(() => {
       expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ auto_update: true });

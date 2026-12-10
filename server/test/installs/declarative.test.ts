@@ -7,7 +7,11 @@ import { pino } from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadRules } from "open-parcels-rules";
 import { systemClock } from "../../src/clock.js";
-import { declarativeProvider, EMAIL_RULES_FILE, readEmailRules } from "../../src/engine/declarative.js";
+import {
+  declarativeProvider,
+  EMAIL_RULES_FILE,
+  readEmailRules,
+} from "../../src/engine/declarative.js";
 import { ProviderRegistry } from "../../src/engine/registry.js";
 import { OfficialProviders } from "../../src/installs/official.js";
 import { placePackageProvider, type PackageItem } from "../../src/installs/package.js";
@@ -74,7 +78,10 @@ describe("a declarative provider's manifest", () => {
     );
     expect(provider.info.connectionKinds).toEqual([]);
     expect(provider.canTrack || provider.canFetchAccount || provider.canParseEmail).toBe(false);
-    expect(provider.emailRules?.map((rule) => rule.id)).toEqual(["order-zalando", "parcel-zalando"]);
+    expect(provider.emailRules?.map((rule) => rule.id)).toEqual([
+      "order-zalando",
+      "parcel-zalando",
+    ]);
   });
 });
 
@@ -157,6 +164,8 @@ describe("the official declarative providers", () => {
     // The shared rules no longer know the shop: only the provider reads it.
     expect(loadRules().mailRules.some((rule) => rule.id === "order-zalando")).toBe(false);
     // Switched off in this inbox, the email goes to the shared rules as an unknown sender's.
-    expect(await router.read("inbox", mail, { ...options, mutedProviders: ["zalando"] })).toBeNull();
+    expect(
+      await router.read("inbox", mail, { ...options, mutedProviders: ["zalando"] }),
+    ).toBeNull();
   });
 });

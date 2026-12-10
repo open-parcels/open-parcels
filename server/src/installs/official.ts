@@ -178,7 +178,8 @@ export class OfficialProviders {
   /** Checks the manifest and texts; with the guest's answer, registers the provider. */
   #register(sandbox: Sandbox, id: string, folder: string, answer?: unknown): void {
     const manifest = this.#manifest(id, folder);
-    if (isDeclarative(manifest)) throw new Error(`${id} is a declarative provider: it has no code.`);
+    if (isDeclarative(manifest))
+      throw new Error(`${id} is a declarative provider: it has no code.`);
     const texts = readProviderTexts(folder);
     if (answer === undefined) return;
     this.deps.registry.set(describedProvider(manifest, answer, sandbox));

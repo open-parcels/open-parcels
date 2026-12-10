@@ -44,7 +44,6 @@ export function readEmailRules(folder: string): EmailRuleDefinition[] {
   return parseEmailRules(readFileSync(file), file);
 }
 
-
 /**
  * A declarative provider in the registry: the manifest and its rules, registered like any provider
  * (so the manifest checks apply), with no connections, sign-in, network or code of its own.

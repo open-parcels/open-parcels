@@ -65,12 +65,12 @@ export function pickerEntries(carriers: readonly Carrier[]): PickerEntry[] {
   const providers = carriers
     .filter((carrier) => carrier.connection_kinds.length > 0)
     .map((carrier): PickerEntry => ({
-    id: carrier.id,
-    name: carrier.name,
-    countries: carrier.countries,
-    aliases: carrier.aliases,
-    logo: carrier.logo,
-    other: carrier.fallback,
-  }));
+      id: carrier.id,
+      name: carrier.name,
+      countries: carrier.countries,
+      aliases: carrier.aliases,
+      logo: carrier.logo,
+      other: carrier.fallback,
+    }));
   return [inbox, ...providers].sort((a, b) => a.name.localeCompare(b.name, LANGUAGE));
 }

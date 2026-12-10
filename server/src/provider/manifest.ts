@@ -197,11 +197,23 @@ function declarativeProblems(manifest: ProviderManifest): string[] {
   const { provides, permissions } = manifest;
   const problems: [boolean, string][] = [
     [manifest.email === undefined, "email: a declarative provider reads email, or it does nothing"],
-    [provides.live || provides.fallback, "provides: a declarative provider is neither live nor a fallback"],
+    [
+      provides.live || provides.fallback,
+      "provides: a declarative provider is neither live nor a fallback",
+    ],
     [permissions.network.length > 0, "permissions.network: a declarative provider reaches no host"],
-    [permissions.image_hosts.length > 0, "permissions.image_hosts: a declarative provider shows no pictures"],
-    [permissions.secrets.length > 0 || permissions.session, "permissions: a declarative provider signs in nowhere"],
-    [permissions.user_agent || permissions.home_postcode === true, "permissions: a declarative provider sends no request"],
+    [
+      permissions.image_hosts.length > 0,
+      "permissions.image_hosts: a declarative provider shows no pictures",
+    ],
+    [
+      permissions.secrets.length > 0 || permissions.session,
+      "permissions: a declarative provider signs in nowhere",
+    ],
+    [
+      permissions.user_agent || permissions.home_postcode === true,
+      "permissions: a declarative provider sends no request",
+    ],
     [manifest.actions.length > 0, "actions: a declarative provider has no connection cards"],
   ];
   return problems.flatMap(([wrong, message]) => (wrong ? [message] : []));

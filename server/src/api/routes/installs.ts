@@ -50,7 +50,9 @@ const installedSchema = z.object({
     .describe("A theme's picture of the parcels page (URL); null for other kinds or without one."),
   reads_email_from: z
     .array(z.string())
-    .describe("A running provider's sender domains, whose emails inboxes hand it; empty otherwise."),
+    .describe(
+      "A running provider's sender domains, whose emails inboxes hand it; empty otherwise.",
+    ),
   declarative: z
     .boolean()
     .describe(
