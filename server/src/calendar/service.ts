@@ -108,6 +108,14 @@ function zonedDayStart(day: string, timeZone: string): Date {
   return zonedTime({ year, month, day: date, hour: 0, minute: 0 }, timeZone);
 }
 
+/** What the calendar reads besides parcels. */
+interface CalendarSources {
+  /** Adds each return's "return by" day; without it the calendar shows parcels only. */
+  readonly returns?: ReturnService;
+  /** Leaves out parcels and returns of archived orders; without it only archived parcels go. */
+  readonly orders?: Pick<OrderService, "byIds">;
+}
+
 export class CalendarService {
   constructor(
     private readonly db: Kysely<Database>,
@@ -115,11 +123,44 @@ export class CalendarService {
     private readonly timeZone: string,
     /** Remote pictures become the server's image-proxy addresses, as everywhere else. */
     private readonly presentation: Presentation = RAW_PRESENTATION,
-    /** Adds each return's "return by" day; without it the calendar shows parcels only. */
-    private readonly returns?: ReturnService,
-    /** Leaves out parcels and returns of archived orders; without it only archived parcels go. */
-    private readonly orders?: Pick<OrderService, "byIds">,
+    private readonly related: CalendarSources = {},
   ) {}
+
+  private get returns(): ReturnService | undefined {
+    return this.related.returns;
+  }
+
+  private get orders(): Pick<OrderService, "byIds"> | undefined {
+    return this.related.orders;
+  }
+
+  /**
+   * Of these parcels, the ones whose orders are all archived. A parcel can carry items of several
+   * orders (or send back a return of one); while one of them is not archived, the parcel still
+   * belongs on the calendar.
+   */
+  async #inArchivedOrdersOnly(parcelIds: readonly string[]): Promise<Set<string>> {
+    if (this.orders === undefined || parcelIds.length === 0) return new Set();
+    // Shipped items link through `order_parcels`; a return's parcel through its return.
+    const links = [
+      ...(await this.db
+        .selectFrom("order_parcels")
+        .select(["parcel_id", "order_id"])
+        .where("parcel_id", "in", parcelIds)
+        .execute()),
+      ...(await this.db
+        .selectFrom("returns")
+        .select(["parcel_id", "order_id"])
+        .where("parcel_id", "in", parcelIds)
+        .$narrowType<{ parcel_id: string }>()
+        .execute()),
+    ];
+    const archived = await this.#archivedOrders(links.map((link) => link.order_id));
+    const open = new Set(
+      links.filter((link) => !archived.has(link.order_id)).map((link) => link.parcel_id),
+    );
+    return new Set(links.map((link) => link.parcel_id).filter((id) => !open.has(id)));
+  }
 
   /** Of these orders, the archived ones (by the owner or automatically). */
   async #archivedOrders(ids: readonly (string | null)[]): Promise<Set<string>> {
@@ -199,7 +240,6 @@ export class CalendarService {
         "label",
         "url",
         "pickup_point",
-        "order_id",
       ])
       // Archived parcels never show, delivered or not (owner, 2026-12-10). Deleted parcels are
       // gone from the table; removed ones (vanished undelivered) never show either.
@@ -230,10 +270,10 @@ export class CalendarService {
     const parcels = await new ParcelRepository(this.db, this.presentation).byIds(
       rows.map((row) => row.id),
     );
-    const archivedOrders = await this.#archivedOrders(rows.map((row) => row.order_id));
+    const hidden = await this.#inArchivedOrdersOnly(rows.map((row) => row.id));
     const now = this.clock.now();
     return rows
-      .filter((row) => row.order_id === null || !archivedOrders.has(row.order_id))
+      .filter((row) => !hidden.has(row.id))
       .map((row): CalendarEntry | undefined => {
         const parcel = parcels.get(row.id);
         const base = {

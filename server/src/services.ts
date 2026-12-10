@@ -523,6 +523,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
   const consumerParts = await consumerServices(deps, bus, (id) => presentation.providerName(id));
   const returns = new ReturnService(db, clock, deps.config.timeZone);
   const orders = new OrderService(db, bus, clock, presentation, returns);
+  const calendarSources = { returns, orders };
   return {
     ...deps,
     providerPool,
@@ -547,7 +548,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     scheduler,
     jobs: jobService(deps, { registry, runner, reconciler, bus, mail }),
     live,
-    calendar: new CalendarService(db, clock, deps.config.timeZone, presentation, returns, orders),
+    calendar: new CalendarService(db, clock, deps.config.timeZone, presentation, calendarSources),
     signIn: new SignInService({
       db,
       registry,
