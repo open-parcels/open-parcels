@@ -2,6 +2,11 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: the footer sits below the page
+
+The theme and design pickers no longer take room at the bottom of the screen: the footer starts
+below a full screen of content and shows when you scroll down to it.
+
 ### Changed: provider kit helpers (audit items OP-110 … OP-114)
 
 - **New in the provider API** (`docs/provider-kit.md`, "Kit helpers"): `oauthToken` (one OAuth
