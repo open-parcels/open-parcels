@@ -27,6 +27,9 @@ describe("API reference page", () => {
     expect(page.headers["x-frame-options"]).toBe("SAMEORIGIN");
     const scripts = [...page.body.matchAll(/<script\b([^>]*)>/gu)].map((match) => match[1]);
     expect(scripts).toEqual([' src="docs/scalar.js"', ' src="docs/init.js"']);
+    // Scalar's legacy HTML API would mount a second, empty reference above `#api-reference`.
+    expect(page.body).not.toContain('id="api-reference"');
+    expect(page.body).toContain('<div id="open-parcels-api"></div>');
     // Without the slash the relative URLs resolve; with it the page redirects there.
     const slash = await app.inject("/api/v1/docs/");
     expect(slash.statusCode).toBe(302);
@@ -57,6 +60,7 @@ describe("API reference page", () => {
       "telemetry: false",
       "agent: { disabled: true }",
       "persistAuth: false",
+      "hideClientButton: true",
       'preferredSecurityScheme: "bearer"',
     ]) {
       expect(init.body).toContain(setting);

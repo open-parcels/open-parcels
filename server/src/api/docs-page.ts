@@ -21,7 +21,7 @@ const PAGE = `<!doctype html>
     <title>open-parcels API</title>
   </head>
   <body>
-    <div id="api-reference"></div>
+    <div id="open-parcels-api"></div>
     <script src="docs/scalar.js"></script>
     <script src="docs/init.js"></script>
   </body>
@@ -32,8 +32,11 @@ const PAGE = `<!doctype html>
  * Starts Scalar. API paths start with `/api/v1`, so the server they go to is the page's base: two
  * levels up from `<base>api/v1/docs`. Light or dark follows the web UI's stored mode (the same
  * origin's local storage), else the device. Nothing reaches Scalar's services: no telemetry, no AI
- * agent, no request proxy; its web fonts, which 1.82.1 declares even with `withDefaultFonts:
- * false`, are blocked by the CSP (`font-src 'self'`), so system fonts show.
+ * agent, no request proxy, no "Open API Client" button (it hands the page's address to
+ * client.scalar.com); its web fonts, which 1.82.1 declares even with `withDefaultFonts:
+ * false`, are blocked by the CSP (`font-src 'self'`), so system fonts show. The mount element must
+ * not have the id `api-reference`: Scalar's legacy HTML API mounts a second, empty reference above
+ * any element with that id when its script loads.
  */
 const INIT = `"use strict";
 (function () {
@@ -47,7 +50,7 @@ const INIT = `"use strict";
   var dark =
     mode === "dark" ||
     (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  window.Scalar.createApiReference("#api-reference", {
+  window.Scalar.createApiReference("#open-parcels-api", {
     url: new URL("openapi.json", page).href,
     servers: [{ url: new URL("../../", page).href.replace(/\\/$/, "") }],
     darkMode: dark,
@@ -56,6 +59,7 @@ const INIT = `"use strict";
     agent: { disabled: true },
     showDeveloperTools: "never",
     persistAuth: false,
+    hideClientButton: true,
     authentication: { preferredSecurityScheme: "bearer" },
   });
 })();
