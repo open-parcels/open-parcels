@@ -2,6 +2,17 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2026-12-10
+
+- Footer below the page, Live Map too (`86f6621`, `5f85fba`); declarative providers: 19 shops as
+  data-only providers (providers 1.0.32, rules 2.0.0-dev.21, `f284474`); all published as `5f85fba`
+- Providers 1.0.31: USPS filters beside the search; Geniki, Speedee, Matkahuolto, NZ Post labels
+- Amazon "Import history" run on the owner's request (2026-12-10): 385 orders (was 80); paging
+  works, but Amazon ignored `startIndex` 8 times (`history_index_ignored`), so some years may be
+  incomplete
+- Gate runs on the owner's PC in a node:26 container (Docker on demand, budget-capped, ~6–13 min
+  instead of ~45 on the NAS); NAS heavy jobs share `nas-heavy`
+
 ## 2026-12-09
 
 - Website WS-017…WS-024 (`acbc85d`, `7590fde`, `950071a`), org profile GH-015…GH-017 (`2905a91`,

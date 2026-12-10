@@ -51,7 +51,7 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       pre-reported-status words (placed/arriving/confirmed/unknown) read as "ordered" and were
       wiped by such reports. Fixed on `feat/amazon-followups` (providers 1.0.29 unsigned, server
       migration 0050: 353 Amazon orders become delivered); waits for signing, release, pin
-- [ ] Amazon after 1.0.29 is live: run "Import history" once (owner only) and check
+- [x] Amazon after 1.0.29 is live: run "Import history" once (owner only) and check
       `unknown_vocab` for `order_status:*` and `page:history_index_ignored` (whether the mobile
       list honours `startIndex`); Amazon orders that leave the 3-month list while "shipped" are
       only fixed by an import (no rule for them in the polling run)
@@ -73,6 +73,13 @@ Assistant integration, `AP-` Home Assistant app, `EX-` extension, `WS-` website,
       ['Settings'] instead of ['Status'] in the full gate (2026-12-09), passes alone. Fixed on
       `feat/core-image`: the scrollspy's mount effect could still be pending and overwrite the
       section the test set; the test now waits for it
+
+- [ ] Amazon history paging: Amazon ignored `startIndex` 8 times in the 2026-12-10 import, so
+      years stopped early there; find the mobile list's real paging (a page token?) before the next
+      import
+- [ ] Declarative providers follow-ups (owner to decide): eBay (own mail and member relays share
+      domains), MMOGA/Rasppishop (all mail fails DKIM/DMARC), declarative providers from other
+      repositories, logos for the 19 shops; the HTML-only mail wrap at 80 columns cuts item titles
 
 ## 0c. DHL & Deutsche Post as one provider (owner 2026-12-09)
 
