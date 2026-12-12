@@ -9,7 +9,7 @@ import {
   subjectAsStatus,
 } from "../../src/mail/interpret.js";
 import { DHL_EMAIL_RULES } from "../../src/carriers/dhl_deutsche_post/email-rules.js";
-import { TO_FALLBACK_SERVICE } from "../../src/mail/types.js";
+import { CARRIER_BY_NUMBER } from "../../src/mail/types.js";
 
 const rules = loadRules();
 /** DHL emails are read with the DHL provider's email rules, as the inbox routes them. */
@@ -31,7 +31,7 @@ describe("mail interpretation with email rules", () => {
     ]);
   });
 
-  it("files a shop's number of a carrier no rule knows for the fallback service", () => {
+  it("files a shop's number of a carrier no rule knows for the best source of the number", () => {
     const snapshots = createMailInterpreter(
       withDeclarativeRules(rules),
       "Europe/Berlin",
@@ -45,7 +45,7 @@ describe("mail interpretation with email rules", () => {
       date: new Date("2026-11-18T07:00:00Z"),
     });
     expect(snapshots.map((s) => [s.carrier, s.trackingNumber, s.order?.orderNumber])).toEqual([
-      [TO_FALLBACK_SERVICE, "QX7KW2PL9M", "123456"],
+      [CARRIER_BY_NUMBER, "QX7KW2PL9M", "123456"],
     ]);
   });
 

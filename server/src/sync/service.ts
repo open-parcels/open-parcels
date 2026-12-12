@@ -150,10 +150,12 @@ export class SyncService {
     if (ids.length === 0) return [];
     const rows = await this.db
       .selectFrom("parcel_events")
-      .selectAll()
-      .where("id", "in", ids.map(Number))
+      .leftJoin("connections", "connections.id", "parcel_events.connection_id")
+      .selectAll("parcel_events")
+      .select("connections.provider")
+      .where("parcel_events.id", "in", ids.map(Number))
       .where("parcel_id", "in", this.db.selectFrom("parcels").select("id").where(parcelVisible))
-      .orderBy("id")
+      .orderBy("parcel_events.id")
       .execute();
     return rows.map((event) => ({
       id: String(event.id),
@@ -165,6 +167,8 @@ export class SyncService {
       latitude: event.latitude,
       longitude: event.longitude,
       approximate: event.geocoded === 1 && event.latitude !== null,
+      connection_id: event.connection_id,
+      provider: event.provider,
       updated_at: event.updated_at,
     }));
   }

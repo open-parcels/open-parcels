@@ -20,7 +20,6 @@ import { CONFIG_REASONS } from "../provider/errors.js";
 import { coreHttp, type HostLimiter, type ProviderHttp } from "../provider/http.js";
 import { redactText } from "../log/redact.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
-import { fallbackProviders, linkFallbacks } from "./fallback.js";
 import { KeyedMutex } from "./locks.js";
 import type { FailureKind } from "./policy.js";
 import type { LiveTargetOfParcel, Reconciler } from "./reconciler.js";
@@ -32,6 +31,7 @@ import {
 } from "./registry.js";
 import { secretAad, sessionAad } from "./connections.js";
 import { cause, type StateCause } from "./state-reason.js";
+import { relinkSources } from "./sources.js";
 import { recordUnknown } from "./vocab.js";
 
 export type RunOutcome =
@@ -118,7 +118,10 @@ interface TrackedParcel {
   readonly carrier: string;
 }
 
-/** A fallback service's answers, each filed under the carrier of the parcel it was asked about. */
+/**
+ * A tracking source's answers, each filed under the carrier of the parcel it was asked about: every
+ * source that accepts a number answers for that one parcel (decision record 0008).
+ */
 function underParcelCarrier(result: FetchResult, tracked: readonly TrackedParcel[]): FetchResult {
   const carrierOf = new Map(tracked.map((parcel) => [parcel.tracking_number, parcel.carrier]));
   return {
@@ -169,18 +172,16 @@ export class ConnectionRunner {
     }
     const log = this.deps.logger.child({ provider: row.provider, connection: row.id });
     try {
-      const { result, asked } = await this.#fetch(row, provider, log);
+      const { result, asked, empty } = await this.#fetch(row, provider, log);
       if (result.idle !== undefined) {
         // Nothing was asked, so nothing is reconciled: an empty answer must not count as "not found".
         return { ok: true, created: 0, updated: 0, events: 0, liveTargets: [], idle: result.idle };
       }
       // Let this run's unknown-value reports land before its result is applied.
       await this.#reports;
-      const summary = await this.deps.reconciler.ingest(row.id, result, asked);
-      if (row.kind === "tracking") {
-        // What this run did not find may now be due for a fallback service.
-        await linkFallbacks(this.deps.db, this.deps.registry, this.deps.clock);
-      }
+      const summary = await this.deps.reconciler.ingest(row.id, result, asked, { empty });
+      // Parcels this run brought (or that wait from before) gain every source that accepts them.
+      await relinkSources(this.deps.db, this.deps.registry, this.deps.clock);
       if (asked.length > 0) {
         // Counts only: the codes themselves never go to the log.
         log.info(
@@ -256,19 +257,22 @@ export class ConnectionRunner {
     return provider.readLive(base, config, secret, target);
   }
 
-  /** Runs the provider; for a tracking connection also returns the ids of the parcels it asked about. */
+  /**
+   * Runs the provider; for a tracking connection also returns the ids of the parcels it asked
+   * about, and of those it knows but had nothing to say about (`ParcelSnapshot.empty`).
+   */
   async #fetch(
     row: ConnectionRow,
     provider: RegisteredProvider,
     log: Logger,
-  ): Promise<{ result: FetchResult; asked: readonly string[] }> {
+  ): Promise<{ result: FetchResult; asked: readonly string[]; empty: readonly string[] }> {
     const { base, config, secret } = this.contextFor(row, provider, log);
     if (row.kind !== "tracking") {
-      return { result: await provider.fetchAccount(base, config, secret), asked: [] };
+      return { result: await provider.fetchAccount(base, config, secret), asked: [], empty: [] };
     }
     const tracked = await this.#trackedParcels(row.id);
     if (tracked.length === 0) {
-      return { result: { snapshots: [], complete: false }, asked: [] };
+      return { result: { snapshots: [], complete: false }, asked: [], empty: [] };
     }
     const answer = await provider.track(
       base,
@@ -276,37 +280,21 @@ export class ConnectionRunner {
       secret,
       tracked.map((parcel) => parcel.tracking_number),
     );
-    // A fallback service answers for parcels of other carriers: filed under the parcel's own.
-    const result = provider.info.fallback ? underParcelCarrier(answer, tracked) : answer;
-    // Once a parcel is handed to a fallback service, that service's answers say whether it is
-    // found; its carrier's "not found" no longer does.
-    const handedOver = provider.info.fallback ? new Set<string>() : await this.#handedOver(tracked);
+    const result = underParcelCarrier(answer, tracked);
     const really = result.asked === undefined ? undefined : new Set(result.asked);
+    const emptyNumbers = new Set(
+      result.snapshots.filter((found) => found.empty === true).map((found) => found.trackingNumber),
+    );
+    const asked = tracked.filter(
+      (parcel) => really === undefined || really.has(parcel.tracking_number),
+    );
     return {
       result,
-      asked: tracked
-        .filter((parcel) => really === undefined || really.has(parcel.tracking_number))
-        .filter((parcel) => !handedOver.has(parcel.id))
+      asked: asked.map((parcel) => parcel.id),
+      empty: asked
+        .filter((parcel) => emptyNumbers.has(parcel.tracking_number))
         .map((parcel) => parcel.id),
     };
-  }
-
-  /** Parcels among `tracked` that a fallback tracking service also follows. */
-  async #handedOver(tracked: readonly { id: string }[]): Promise<Set<string>> {
-    const providers = fallbackProviders(this.deps.registry);
-    if (tracked.length === 0 || providers.length === 0) return new Set();
-    const rows = await this.deps.db
-      .selectFrom("parcel_connections")
-      .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
-      .select("parcel_connections.parcel_id")
-      .where(
-        "parcel_connections.parcel_id",
-        "in",
-        tracked.map((parcel) => parcel.id),
-      )
-      .where("connections.provider", "in", providers)
-      .execute();
-    return new Set(rows.map((row) => row.parcel_id));
   }
 
   /** What a provider call for this connection gets: the core's side of its context, config and secret. */
@@ -347,6 +335,15 @@ export class ConnectionRunner {
         .innerJoin("parcels", "parcels.id", "parcel_connections.parcel_id")
         .select(["parcels.id", "parcels.tracking_number", "parcels.carrier"])
         .where("parcel_connections.connection_id", "=", connectionId)
+        // Unticked by the owner: never asked about this parcel again (decision record 0008).
+        .where("parcel_connections.ignored", "=", 0)
+        // A source that keeps missing the parcel is held back for a while, never dropped.
+        .where((eb) =>
+          eb.or([
+            eb("parcel_connections.next_ask_at", "is", null),
+            eb("parcel_connections.next_ask_at", "<=", isoNow(this.deps.clock)),
+          ]),
+        )
         .where("parcels.delivered", "=", 0)
         // Marked delivered by hand: the owner closed it, so the carrier is not asked any more.
         .where((eb) =>

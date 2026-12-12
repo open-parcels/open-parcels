@@ -25,7 +25,7 @@ import {
   type MailReturnInterpreter,
   type MailProgress,
   type MailSecret,
-  TO_FALLBACK_SERVICE,
+  CARRIER_BY_NUMBER,
   isGenericInboxLabel,
   inboxLabel,
 } from "./types.js";
@@ -52,8 +52,8 @@ export interface MailWatcherDeps {
   readonly interpretOrders?: MailOrderInterpreter;
   /** Links parcels found in mail to their carrier's tracking connection, so they get polled. */
   readonly followUp: (connectionId: string) => Promise<void>;
-  /** The user's first fallback service, for parcels whose carrier no rule knows. */
-  readonly fallbackCarrier: () => Promise<string | undefined>;
+  /** The best source for a number no rule knows the carrier of (`carrierByNumber`). */
+  readonly carrierByNumber: (trackingNumber: string) => Promise<string | undefined>;
 }
 
 /** What one email gave. */
@@ -388,7 +388,7 @@ export class MailWatcher {
     }
     if (snapshots.length > 0 || returns.length > 0 || orders.length > 0) {
       await this.deps.reconciler.ingest(connectionId, {
-        snapshots: await this.withFallbackCarrier(snapshots),
+        snapshots: await this.withCarrierByNumber(snapshots),
         returns,
         orders,
         complete: false,
@@ -419,7 +419,7 @@ export class MailWatcher {
   /**
    * What one email says: read by the providers of its sender's domain, else by the shared rules
    * (never both, so no parcel twice). Parcels of carriers no rule knows are still unresolved
-   * (`withFallbackCarrier`). Read for one provider only (`options.only`), the shared rules are left
+   * (`withCarrierByNumber`). Read for one provider only (`options.only`), the shared rules are left
    * out.
    */
   async read(connectionId: string, mail: MailInput, options: RouteOptions): Promise<MailReading> {
@@ -433,19 +433,20 @@ export class MailWatcher {
     };
   }
 
-  /** Files parcels without a known carrier under the first fallback service; drops them without. */
-  async withFallbackCarrier(
+  /** Files parcels without a known carrier under the best source for their number; drops the rest. */
+  async withCarrierByNumber(
     snapshots: readonly ParcelSnapshot[],
   ): Promise<readonly ParcelSnapshot[]> {
-    if (!snapshots.some((parcel) => parcel.carrier === TO_FALLBACK_SERVICE)) return snapshots;
-    const fallback = await this.deps.fallbackCarrier();
-    return snapshots.flatMap((parcel) =>
-      parcel.carrier !== TO_FALLBACK_SERVICE
-        ? [parcel]
-        : fallback === undefined
-          ? []
-          : [{ ...parcel, carrier: fallback }],
-    );
+    const filed: ParcelSnapshot[] = [];
+    for (const parcel of snapshots) {
+      if (parcel.carrier !== CARRIER_BY_NUMBER) {
+        filed.push(parcel);
+        continue;
+      }
+      const carrier = await this.deps.carrierByNumber(parcel.trackingNumber);
+      if (carrier !== undefined) filed.push({ ...parcel, carrier });
+    }
+    return filed;
   }
 
   #interpret<T>(

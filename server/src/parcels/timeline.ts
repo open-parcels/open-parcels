@@ -8,6 +8,7 @@ const EMPTY = {
   value: null,
   status: null,
   text: null,
+  provider: null,
   location: null,
   stops_away: null,
   latitude: null,
@@ -107,6 +108,7 @@ export async function buildTimeline(
       kind: "tracking",
       status: event.status,
       text: event.raw_status,
+      provider: event.provider,
       location: event.location,
       distance_km: legs.get(event) ?? null,
     });

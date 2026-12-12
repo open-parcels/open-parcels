@@ -42,6 +42,16 @@ import { closeImport, deliveredLongAgo, lastSeq } from "./imported.js";
 import { OrderService } from "../orders/service.js";
 import { ReturnService } from "../returns/service.js";
 import { maskIdentifiers, recordUnknown, type UnknownValue } from "./vocab.js";
+import { scansOfOtherSources } from "./scan-dedup.js";
+import {
+  followLeads,
+  leadCandidates,
+  lookupStates,
+  pickLead,
+  recordAnswers,
+  storeLookupStates,
+  type RunAnswers,
+} from "./source-answers.js";
 
 /** A parcel missing from every complete listing for this long, undelivered, counts as removed. */
 const REMOVAL_GRACE_MS = 6 * 60 * 60 * 1000;
@@ -193,6 +203,22 @@ async function storedHistory(trx: Trx, parcelId: string): Promise<SnapshotEvent[
   }));
 }
 
+/** The parcel this tracking connection asked about under this number, by its link. */
+async function askedParcel(
+  trx: Trx,
+  connectionId: string,
+  trackingNumber: string,
+): Promise<ParcelRow | undefined> {
+  return trx
+    .selectFrom("parcels")
+    .innerJoin("parcel_connections", "parcel_connections.parcel_id", "parcels.id")
+    .selectAll("parcels")
+    .where("parcel_connections.connection_id", "=", connectionId)
+    .where("parcels.tracking_number", "=", trackingNumber)
+    .orderBy("parcels.first_seen_at")
+    .executeTakeFirst();
+}
+
 /**
  * The only writer of carrier data. Turns provider snapshots into stored parcels and canonical
  * events, in one transaction per connection run.
@@ -286,8 +312,11 @@ export class Reconciler {
     connectionId: string,
     result: FetchResult,
     asked: readonly string[] = [],
-    /** `imported`: an import job's batch, stored as history (`./imported.ts`). */
-    options: { readonly imported?: boolean } = {},
+    /**
+     * `imported`: an import job's batch, stored as history (`./imported.ts`). `empty`: asked
+     * parcels the source knows but had nothing to say about (`ParcelSnapshot.empty`).
+     */
+    options: { readonly imported?: boolean; readonly empty?: readonly string[] } = {},
   ): Promise<IngestSummary> {
     const connection = await this.db
       .selectFrom("connections")
@@ -348,6 +377,8 @@ export class Reconciler {
       // Orders first, so an order an email starts is announced as created before its parcels.
       summary.events += await applyOrders(trx, env, connection.id, result.orders ?? []);
       for (const reported of result.snapshots) {
+        // Known but nothing to say: never data (the runner records it as the source's answer).
+        if (reported.empty === true) continue;
         const snapshot = withSafeLinks(normalisedCodes(contractSnapshot(utcSnapshot(reported))));
         const value = connection.kind === "mail" ? unmappedMail(snapshot) : null;
         if (value !== null) {
@@ -372,7 +403,11 @@ export class Reconciler {
           await foldShippedLines(trx, this.#twinEnv(), connectionId, seen);
         }
       }
-      summary.found = await this.#recordLookup(trx, asked, seen);
+      summary.found = await this.#recordLookup(trx, connection, updates, {
+        asked,
+        seen,
+        empty: options.empty ?? [],
+      });
       summary.events += await applyReturns(trx, env, connection.id, result.returns ?? []);
       summary.events += await updates.announce();
       if (importedAt !== null) {
@@ -484,17 +519,23 @@ export class Reconciler {
     if (snapshot.handoff === null && connection.kind !== "shop" && connection.kind !== "mail") {
       await adoptShopTwin(trx, this.#twinEnv(), snapshot);
     }
-    const key = snapshot.handoff ?? {
-      carrier: snapshot.carrier,
-      trackingNumber: snapshot.trackingNumber,
+    const key = {
+      carrier: snapshot.handoff?.carrier ?? snapshot.carrier,
+      trackingNumber: snapshot.handoff?.trackingNumber ?? snapshot.trackingNumber,
     };
-    const authority: Authority =
-      snapshot.handoff === null && connection.kind !== "mail" ? "carrier" : "secondary";
     const role =
       snapshot.handoff !== null ? "handoff" : connection.kind === "mail" ? "mail" : "primary";
     const now = isoNow(this.clock);
 
-    let existing = await findParcel(trx, key.carrier, key.trackingNumber);
+    let existing =
+      connection.kind === "tracking" && snapshot.handoff === null
+        ? await askedParcel(trx, connection.id, key.trackingNumber)
+        : undefined;
+    if (existing !== undefined) {
+      // A source answers for the parcel it was asked about, whatever carrier the parcel is under.
+      key.carrier = existing.carrier;
+    }
+    existing ??= await findParcel(trx, key.carrier, key.trackingNumber);
     if (existing === undefined && snapshot.handoff === null) {
       existing = await findListedParcel(trx, connection, key.carrier, snapshot.externalRef);
     }
@@ -502,6 +543,7 @@ export class Reconciler {
       existing = await foldShopDuplicate(trx, this.#twinEnv(), snapshot, existing);
     }
     if (existing !== undefined) await updates.parcel(existing.id);
+    const authority = await this.#authority(trx, connection, snapshot, existing);
     const known = snapshot.order === null ? undefined : await findOrder(trx, snapshot.order);
     if (known !== undefined) await updates.order(known.id);
     const before = existing === undefined ? null : rowToState(existing);
@@ -701,7 +743,10 @@ export class Reconciler {
         }),
       )
       .execute();
+    // The same scan from two sources is shown once: the one stored first keeps it.
+    const reported = await scansOfOtherSources(trx, parcelId, connectionId, snapshot.history);
     for (const event of snapshot.history) {
+      if (reported.has(event)) continue;
       const position = coordinates(event);
       await trx
         .insertInto("parcel_events")
@@ -803,41 +848,58 @@ export class Reconciler {
     return stored === undefined;
   }
 
-  /** Marks the asked parcels found or not found; `since` moves only when the state changes. */
+  /**
+   * How much this snapshot may change the parcel: a carrier's account or shop as before; a mail or
+   * a shop's hand-off as someone else's view; of the tracking sources the one that leads it
+   * (`pickLead`, counting this answer as found; `takeover` when another one led until now), every
+   * other one only adds scans.
+   */
+  async #authority(
+    trx: Trx,
+    connection: ConnectionRow,
+    snapshot: ParcelSnapshot,
+    existing: ParcelRow | undefined,
+  ): Promise<Authority> {
+    if (snapshot.handoff !== null || connection.kind === "mail") return "secondary";
+    if (connection.kind !== "tracking" || existing === undefined) return "carrier";
+    const links = await leadCandidates(trx, [existing.id]);
+    const lead = pickLead(links, connection.id);
+    if (lead !== undefined && lead.connection_id !== connection.id) return "follower";
+    const before = pickLead(links);
+    // Another source led until now: this one's word replaces what that one set.
+    return before === undefined || before.connection_id === connection.id ? "carrier" : "takeover";
+  }
+
+  /**
+   * Records a tracking run's answer per asked parcel on its link (found, empty, not found; misses
+   * back off), then each parcel's lookup state from all its sources (`since` moves only when the
+   * state changes) and its carrier: the provider of the source that leads it.
+   */
   async #recordLookup(
     trx: Trx,
-    asked: readonly string[],
-    seen: ReadonlySet<string>,
+    connection: ConnectionRow,
+    updates: UpdateLog,
+    run: {
+      readonly asked: readonly string[];
+      readonly seen: ReadonlySet<string>;
+      readonly empty: readonly string[];
+    },
   ): Promise<number> {
+    const { asked, seen } = run;
     if (asked.length === 0) {
       return 0;
     }
-    const now = isoNow(this.clock);
-    const found = asked.filter((id) => seen.has(id));
-    const missing = asked.filter((id) => !seen.has(id));
-    for (const [ids, state] of [
-      [found, "found"],
-      [missing, "not_found"],
-    ] as const) {
-      if (ids.length === 0) {
-        continue;
-      }
-      await trx
-        .updateTable("parcels")
-        .set((eb) => ({
-          lookup_since: eb
-            .case()
-            .when("lookup_state", "=", state)
-            .then(eb.ref("lookup_since"))
-            .else(now)
-            .end(),
-          lookup_state: state,
-          lookup_checked_at: now,
-        }))
-        .where("id", "in", ids)
-        .execute();
-    }
-    return found.length;
+    const empty = new Set(run.empty);
+    const answers: RunAnswers = {
+      found: asked.filter((id) => seen.has(id)),
+      empty: asked.filter((id) => !seen.has(id) && empty.has(id)),
+      notFound: asked.filter((id) => !seen.has(id) && !empty.has(id)),
+    };
+    await recordAnswers(trx, this.clock, connection.id, answers);
+    const links = await leadCandidates(trx, asked);
+    await storeLookupStates(trx, this.clock, lookupStates(links, asked));
+    await followLeads(trx, { clock: this.clock, updates }, asked, links);
+    return answers.found.length;
   }
 
   async #markMissing(trx: Trx, connectionId: string, seen: ReadonlySet<string>): Promise<void> {

@@ -200,6 +200,30 @@ interface ParcelConnectionTable {
   missing_since: ColumnType<Timestamp | null, Timestamp | null | undefined>;
   /** Inboxes: the provider that read the email naming the parcel. See 0037. */
   read_by: ColumnType<string | null, string | null | undefined>;
+  /** 1: the owner unticked this source on the parcel; it is never asked about it again. See 0053. */
+  ignored: ColumnType<number, number | undefined, number>;
+  /** A tracking source's last answer about the parcel; null before it answered. */
+  answer: ColumnType<SourceAnswer | null, SourceAnswer | null | undefined>;
+  answered_at: ColumnType<Timestamp | null, Timestamp | null | undefined>;
+  /** Answers in a row that did not find the parcel (`not_found` or `empty`). */
+  misses: ColumnType<number, number | undefined, number>;
+  /** A source that keeps missing is not asked again before this; null: whenever it runs. */
+  next_ask_at: ColumnType<Timestamp | null, Timestamp | null | undefined>;
+  /** How well the provider accepts the number (`acceptanceRank`); lower leads. Null: not ranked. */
+  rank: ColumnType<number | null, number | null | undefined>;
+}
+
+/**
+ * What a source said about a parcel the last time it was asked: it found it, it knows the number
+ * but has nothing to say yet (`empty`, see `ParcelSnapshot.empty`), or it does not know it.
+ */
+export type SourceAnswer = "found" | "empty" | "not_found";
+
+/** For which number and set of installed providers a parcel's sources were last linked. See 0053. */
+interface SourceCheckTable {
+  parcel_id: string;
+  number: string;
+  registry: string;
 }
 
 /** Which connections reported an order. See migration 0015. */
@@ -508,6 +532,7 @@ export interface Database {
   parcels: ParcelTable;
   order_parcels: OrderParcelTable;
   parcel_connections: ParcelConnectionTable;
+  source_checks: SourceCheckTable;
   order_connections: OrderConnectionTable;
   returns: ReturnTable;
   return_connections: ReturnConnectionTable;

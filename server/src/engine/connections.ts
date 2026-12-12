@@ -4,13 +4,7 @@ import type { SecretBox } from "../crypto/secrets.js";
 import type { Database, ConnectionRow } from "../db/schema.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
 import { MAIL_PROVIDER, mailConfigSchema, mailSecretSchema } from "../mail/types.js";
-import { linkFallbacks } from "./fallback.js";
-import {
-  linkUntrackedParcels,
-  trackingConnectionIn,
-  type LinkOptions,
-  type LinkResult,
-} from "./linking.js";
+import { trackingConnectionIn } from "./linking.js";
 import { InvalidConnectionConfigError, type ProviderRegistry } from "./registry.js";
 import { cause, NO_CAUSE, type StateCause, type StateReason } from "./state-reason.js";
 
@@ -276,21 +270,6 @@ export class ConnectionService {
       );
     }
     return id;
-  }
-
-  /** Links active parcels no carrier connection follows to their tracking connection; see `linking.ts`. */
-  async linkUntracked(options: LinkOptions = {}): Promise<LinkResult> {
-    return linkUntrackedParcels(
-      this.db,
-      this.clock,
-      trackingConnectionIn(this.db, this.registry, this.clock),
-      options,
-    );
-  }
-
-  /** Hands parcels no carrier follows or finds to the fallback services; see `fallback.ts`. */
-  async linkFallbacks(): Promise<number> {
-    return linkFallbacks(this.db, this.registry, this.clock);
   }
 
   /**

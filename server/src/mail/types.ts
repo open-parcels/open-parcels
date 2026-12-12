@@ -5,10 +5,11 @@ import type { OrderSnapshot, ParcelSnapshot, ReturnSnapshot } from "../provider/
 export const MAIL_PROVIDER = "imap" as const;
 
 /**
- * The carrier of a parcel an email names without one the rules know: filed under the user's
- * first fallback service before it is stored, or dropped when there is none.
+ * The carrier of a parcel an email names without one the rules know: before it is stored, it is
+ * filed under the best source that accepts its number (`carrierByNumber`), or dropped when no
+ * installed provider can be asked about it.
  */
-export const TO_FALLBACK_SERVICE = "<fallback service>";
+export const CARRIER_BY_NUMBER = "<carrier by number>";
 
 /** The inbox form's fields; the titles and descriptions are translated like a provider's. */
 export const mailConfigSchema = z.object({

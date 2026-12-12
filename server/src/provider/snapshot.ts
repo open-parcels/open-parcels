@@ -95,6 +95,13 @@ export interface ParcelSnapshot {
   readonly live: LiveTarget | null;
   /** The provider that read this in an inbox's email. Set by the core, never by a provider. */
   readonly readBy?: string;
+  /**
+   * A tracking answer that knows the code but has nothing to say yet (a lookup service's "pending,
+   * the parcel may not have been sent yet"): the source stays linked and is asked again later, but
+   * the answer never counts as found and nothing of it is stored, so it never overrides another
+   * source's data. Build one with the kit's `emptyAnswer` (decision record 0008).
+   */
+  readonly empty?: boolean;
 }
 
 /**

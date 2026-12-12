@@ -51,7 +51,7 @@ export function trackingConnectionIn(
       return existing.id;
     }
     if (provider.info.fallback || !acceptsEmptyConfig(provider)) {
-      // GLS, Evri and others need a postcode or a country, and a fallback service is the user's
+      // GLS, Evri and others need a postcode or a country, and a lookup service is the user's
       // own choice (a service address, an API key): the user has to add the connection.
       return undefined;
     }
@@ -97,31 +97,26 @@ export function trackingConnectionIn(
   };
 }
 
-export interface LinkResult {
+interface LinkResult {
   readonly connections: ReadonlySet<string>;
   readonly parcels: number;
   /** Carriers whose parcels stayed unfollowed: no provider tracks them, or it needs settings. */
   readonly unlinkedCarriers: ReadonlySet<string>;
 }
 
-export interface LinkOptions {
-  /** Only parcels linked to this connection (an inbox), as the mail watcher's follow-up does. */
-  readonly viaConnection?: string;
-}
-
 /**
  * Links every active parcel (undelivered, not archived, not removed) that no carrier connection
  * follows to its carrier's tracking connection, the same link `POST /parcels` makes. Idempotent: a
  * parcel already followed is never touched. Returns the tracking connections that gained parcels and
- * how many parcels were linked.
+ * how many parcels were linked. Used by the import of the old app; the other sources that accept a
+ * parcel's number are linked by the next relink pass (`sources.ts`).
  */
 export async function linkUntrackedParcels(
   db: Kysely<Database>,
   clock: Clock,
   connectionFor: TrackingConnectionFor,
-  options: LinkOptions = {},
 ): Promise<LinkResult> {
-  let query = db
+  const unfollowed = await db
     .selectFrom("parcels")
     .select(["parcels.id", "parcels.carrier"])
     .where("parcels.delivered", "=", 0)
@@ -137,20 +132,8 @@ export async function linkUntrackedParcels(
             .where("followed.role", "in", ["primary", "handoff"]),
         ),
       ),
-    );
-  if (options.viaConnection !== undefined) {
-    const via = options.viaConnection;
-    query = query.where((eb) =>
-      eb.exists(
-        eb
-          .selectFrom("parcel_connections as via")
-          .select("via.parcel_id")
-          .whereRef("via.parcel_id", "=", "parcels.id")
-          .where("via.connection_id", "=", via),
-      ),
-    );
-  }
-  const unfollowed = await query.execute();
+    )
+    .execute();
   const touched = new Set<string>();
   const unlinked = new Set<string>();
   let parcels = 0;

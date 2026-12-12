@@ -18,6 +18,7 @@ import { expectedDays } from "./expected-days.js";
 import { transportOf } from "./transport.js";
 import { distanceKm, type Point } from "../geo/route-choice.js";
 import { rulesTrackingUrl } from "../provider/rules.js";
+import { pickLead, type LeadCandidate } from "../engine/source-answers.js";
 
 export function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<string, T[]> {
   const groups = new Map<string, T[]>();
@@ -254,6 +255,29 @@ function itemsOf(parcelId: string, own: readonly OwnItem[], orders: readonly Ord
   return [...perOrder, ...unfiled.map((entry) => entry.item)];
 }
 
+/** A parcel's links as clients see them, its sources with their answers and which one leads. */
+function connectionRefs(
+  list: readonly (LeadCandidate &
+    Omit<Parcel["connections"][number], "ignored" | "answer" | "lead"> & {
+      readonly ignored: number;
+    })[],
+): Parcel["connections"] {
+  const lead = pickLead(list);
+  return list.map((connection) => ({
+    connection_id: connection.connection_id,
+    provider: connection.provider,
+    label: connection.label,
+    kind: connection.kind,
+    role: connection.role,
+    read_by: connection.read_by,
+    last_seen_at: connection.last_seen_at,
+    ignored: connection.ignored === 1,
+    answer: connection.kind === "tracking" ? connection.answer : null,
+    answered_at: connection.kind === "tracking" ? connection.answered_at : null,
+    lead: connection === lead,
+  }));
+}
+
 /** Reads parcels in the normalised shape, loading related rows in one query per table. */
 export class ParcelRepository {
   constructor(
@@ -423,6 +447,10 @@ export class ParcelRepository {
             "parcel_connections.last_seen_at",
             "parcel_connections.missing_since",
             "parcel_connections.read_by",
+            "parcel_connections.ignored",
+            "parcel_connections.answer",
+            "parcel_connections.answered_at",
+            "parcel_connections.rank",
             "connections.provider",
             "connections.label",
             "connections.kind",
@@ -455,6 +483,7 @@ export class ParcelRepository {
               .groupBy("order_id")
               .execute(),
       ]);
+    const providerOf = new Map(connections.map((link) => [link.connection_id, link.provider]));
     const history = new Map<string, HistoryEntry[]>();
     for (const [parcelId, list] of groupBy(events, (event) => event.parcel_id)) {
       history.set(
@@ -467,6 +496,9 @@ export class ParcelRepository {
           latitude: event.latitude,
           longitude: event.longitude,
           approximate: event.geocoded === 1 && event.latitude !== null,
+          connection_id: event.connection_id,
+          provider:
+            event.connection_id === null ? null : (providerOf.get(event.connection_id) ?? null),
           home_km:
             event.latitude === null || event.longitude === null
               ? null
@@ -518,18 +550,7 @@ export class ParcelRepository {
     const connectionMap = new Map<string, Parcel["connections"]>();
     const listedBy = new Map<string, Set<string>>();
     for (const [parcelId, list] of groupBy(connections, (connection) => connection.parcel_id)) {
-      connectionMap.set(
-        parcelId,
-        list.map((connection) => ({
-          connection_id: connection.connection_id,
-          provider: connection.provider,
-          label: connection.label,
-          kind: connection.kind,
-          role: connection.role,
-          read_by: connection.read_by,
-          last_seen_at: connection.last_seen_at,
-        })),
-      );
+      connectionMap.set(parcelId, connectionRefs(list));
       // Account and shop connections that currently list the parcel, by provider: proof that the
       // carrier knows the code even when its public tracking does not return it.
       listedBy.set(

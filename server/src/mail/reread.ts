@@ -207,7 +207,7 @@ class Reread {
       this.#batch.returns.push(...read.returns);
       next = { ...next, emails: next.emails + 1, afterUid: Math.max(next.afterUid, message.uid) };
     }
-    const snapshots = await this.deps.watcher.withFallbackCarrier(this.#batch.snapshots);
+    const snapshots = await this.deps.watcher.withCarrierByNumber(this.#batch.snapshots);
     const { orders, returns } = this.#batch;
     if (snapshots.length > 0 || orders.length > 0 || returns.length > 0) {
       await this.call.emit({ snapshots, orders, returns });

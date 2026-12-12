@@ -66,9 +66,11 @@ export function testManifest(
     readonly provides?: Partial<ProviderManifest["provides"]>;
     readonly permissions?: Partial<ProviderManifest["permissions"]>;
     readonly actions?: ProviderManifest["actions"];
+    readonly tracking?: ProviderManifest["tracking"];
   } = {},
 ): ProviderManifest {
   return {
+    ...(changes.tracking === undefined ? {} : { tracking: changes.tracking }),
     schema: 1,
     id,
     name: changes.name ?? id,

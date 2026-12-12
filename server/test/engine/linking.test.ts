@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ALL_CARRIERS } from "../official-carriers.js";
-import { acceptsEmptyConfig } from "../../src/engine/linking.js";
+import {
+  acceptsEmptyConfig,
+  linkUntrackedParcels,
+  trackingConnectionIn,
+} from "../../src/engine/linking.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
 /* Linking parcels to their carrier's tracking connection. Every code is made up. */
@@ -37,13 +41,19 @@ async function insertParcel(carrier: string, trackingNumber: string): Promise<st
   return id;
 }
 
+/** Links parcels no connection follows to their carrier's connection, as the old app's import does. */
+function linkUntracked() {
+  const { db, registry, clock } = context.services;
+  return linkUntrackedParcels(db, clock, trackingConnectionIn(db, registry, clock));
+}
+
 describe("linking untracked parcels", () => {
   it("links a parcel of every built-in carrier without throwing", async () => {
     const carriers = context.services.registry.list();
     for (const [index, provider] of carriers.entries()) {
       await insertParcel(provider.info.id, `TEST${String(index).padStart(6, "0")}`);
     }
-    const result = await context.services.connections.linkUntracked();
+    const result = await linkUntracked();
 
     for (const provider of carriers) {
       const connection = await context.services.db
@@ -65,7 +75,7 @@ describe("linking untracked parcels", () => {
 
   it("links a postcode carrier's parcel at once: Home's postcode stands in for its settings", async () => {
     const parcelId = await insertParcel("gls", "TESTGLS000001");
-    expect((await context.services.connections.linkUntracked()).parcels).toBe(1);
+    expect((await linkUntracked()).parcels).toBe(1);
     const link = await context.services.db
       .selectFrom("parcel_connections")
       .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
@@ -75,13 +85,13 @@ describe("linking untracked parcels", () => {
     expect(link?.provider).toBe("gls");
   });
 
-  it("links a code added by hand for a postcode carrier to its tracking connection", async () => {
+  it("links a code added by hand for a postcode carrier to its tracking connection too", async () => {
     const parcel = await context.services.parcels.create({
       carrier: "gls",
       trackingNumber: "TESTGLS000002",
       direction: "receiving",
       label: null,
     });
-    expect(parcel.connections.map((connection) => connection.provider)).toEqual(["gls"]);
+    expect(parcel.connections.map((connection) => connection.provider)).toContain("gls");
   });
 });

@@ -1,0 +1,410 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { App } from "../../src/api/app.js";
+import { MAX_SOURCES, relinkSources } from "../../src/engine/sources.js";
+import { missBackoffMs, pickLead } from "../../src/engine/source-answers.js";
+import type { RegisteredProvider } from "../../src/engine/registry.js";
+import { FakeWorld, fakeSource, scan, snapshot } from "../fakes/carriers.js";
+import { createTestContext, signIn, type TestContext } from "../helpers.js";
+
+/* Decision record 0008: every provider that accepts a number is asked. Every code is made up. */
+
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+
+let context: TestContext;
+let app: App;
+let headers: Record<string, string>;
+let worlds: Map<string, FakeWorld>;
+
+/** The scripted world of a source, made on first use. */
+function world(name: string): FakeWorld {
+  const known = worlds.get(name);
+  if (known !== undefined) return known;
+  const made = new FakeWorld();
+  worlds.set(name, made);
+  return made;
+}
+
+async function setUp(providers: () => RegisteredProvider[]) {
+  worlds = new Map();
+  context = await createTestContext({ providers: providers() });
+  app = await context.app();
+  const session = await signIn(context, app);
+  headers = { cookie: session.cookie, "x-csrf-token": session.csrf };
+}
+
+/** A carrier whose check digit is the last digit being even; a broader format; two any-number services. */
+function standard(): RegisteredProvider[] {
+  return [
+    fakeSource("alpha", world("alpha"), {
+      accepts: "AL[0-9]{6}",
+      check: (code) => Number(code.at(-1)) % 2 === 0,
+    }),
+    fakeSource("beta", world("beta"), { accepts: "[A-Z]{2}[0-9]{6}" }),
+    fakeSource("anyfree", world("anyfree"), { accepts: ".*" }),
+    fakeSource("lookup", world("lookup"), {
+      accepts: ".*",
+      lookup: true,
+      empty: ["AL000004"],
+    }),
+  ];
+}
+
+afterEach(async () => {
+  await context.close();
+});
+
+async function add(trackingNumber: string, extra: Record<string, unknown> = {}) {
+  const response = await app.inject({
+    method: "POST",
+    url: "/api/v1/parcels",
+    headers,
+    payload: { tracking_number: trackingNumber, ...extra },
+  });
+  return response;
+}
+
+async function addLookupConnection(): Promise<string> {
+  const connection = await context.services.connections.create({
+    provider: "lookup",
+    kind: "tracking",
+    label: "Lookup",
+    config: {},
+    secret: null,
+  });
+  return connection.id;
+}
+
+async function links(parcelId: string) {
+  return context.services.db
+    .selectFrom("parcel_connections")
+    .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+    .select([
+      "connections.provider",
+      "connections.id",
+      "parcel_connections.rank",
+      "parcel_connections.ignored",
+      "parcel_connections.answer",
+      "parcel_connections.misses",
+      "parcel_connections.next_ask_at",
+    ])
+    .where("parcel_connections.parcel_id", "=", parcelId)
+    .execute();
+}
+
+/** Asks every tracking connection now, as a due run would. */
+async function runAll(): Promise<void> {
+  for (const connection of await context.services.connections.list()) {
+    await context.services.connections.requestRun(connection.id);
+  }
+  await context.services.scheduler.runDue();
+}
+
+const found = (
+  provider: string,
+  trackingNumber: string,
+  status: "in_transit" | "out_for_delivery" | "delivered",
+  history: ReturnType<typeof scan>[],
+) => snapshot({ carrier: provider, trackingNumber, status, rawStatus: status, history });
+
+describe("asking every provider that accepts a number", () => {
+  beforeEach(async () => {
+    await setUp(standard);
+  });
+
+  it("links every accepting source with a connection, at once, without a carrier picker", async () => {
+    const response = await add("al 123456", { carrier: "beta" });
+    expect(response.statusCode).toBe(201);
+    const parcel = response.json<{ id: string; carrier: string }>();
+    // The carrier field of older clients is ignored: the check digit decides.
+    expect(parcel.carrier).toBe("alpha");
+    const linked = await links(parcel.id);
+    expect(linked.map((link) => [link.provider, link.rank]).sort()).toEqual([
+      ["alpha", 0],
+      ["anyfree", 3],
+      ["beta", 1],
+    ]);
+    // Asked on the very first run: no day of waiting for a fallback.
+    await context.services.scheduler.runDue();
+    for (const name of ["alpha", "beta", "anyfree"]) {
+      expect(world(name).trackCalls, name).toEqual([["AL123456"]]);
+    }
+  });
+
+  it("links a lookup service only once the user added its connection", async () => {
+    const before = (await add("AL123458")).json<{ id: string }>();
+    expect((await links(before.id)).map((link) => link.provider)).not.toContain("lookup");
+    await addLookupConnection();
+    // The next relink pass (after any run) adds it to parcels stored before.
+    await relinkSources(context.services.db, context.services.registry, context.clock);
+    expect((await links(before.id)).map((link) => link.provider)).toContain("lookup");
+  });
+
+  it("adds the other sources to a parcel stored before, on the next pass", async () => {
+    const parcel = await context.services.parcels.create({
+      carrier: "beta",
+      trackingNumber: "AL123456",
+      direction: "receiving",
+      label: null,
+    });
+    // As stored before decision record 0008: one link, no check made.
+    await context.services.db
+      .deleteFrom("parcel_connections")
+      .where("parcel_id", "=", parcel.id)
+      .where("rank", "!=", 1)
+      .execute();
+    await context.services.db.deleteFrom("source_checks").execute();
+    expect((await links(parcel.id)).map((link) => link.provider)).toEqual(["beta"]);
+    const touched = await relinkSources(
+      context.services.db,
+      context.services.registry,
+      context.clock,
+    );
+    expect(touched.size).toBe(2);
+    expect((await links(parcel.id)).map((link) => link.provider).sort()).toEqual([
+      "alpha",
+      "anyfree",
+      "beta",
+    ]);
+    // Checked once: the next pass leaves it be.
+    expect(
+      (await relinkSources(context.services.db, context.services.registry, context.clock)).size,
+    ).toBe(0);
+  });
+});
+
+describe("a number nothing accepts", () => {
+  it("is refused", async () => {
+    await setUp(() => [fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" })]);
+    const response = await add("ZZ-NOT-A-CODE");
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ error: string }>().error).toBe("carrier_not_detected");
+  });
+});
+
+describe("the cap on sources", () => {
+  it(`links at most ${String(MAX_SOURCES)}, every specific carrier before any-number services`, async () => {
+    await setUp(() => [
+      ...Array.from({ length: MAX_SOURCES - 2 }, (_, index) => {
+        const id = `carrier${String(index).padStart(2, "0")}`;
+        return fakeSource(id, world(id), { accepts: "[0-9]{12}" });
+      }),
+      ...Array.from({ length: 5 }, (_, index) => {
+        const id = `service${String(index)}`;
+        return fakeSource(id, world(id), { accepts: ".*" });
+      }),
+    ]);
+    const parcel = (await add("123456789012")).json<{ id: string }>();
+    const linked = await links(parcel.id);
+    expect(linked).toHaveLength(MAX_SOURCES);
+    expect(linked.filter((link) => link.rank === 1)).toHaveLength(MAX_SOURCES - 2);
+    expect(
+      linked
+        .filter((link) => link.rank === 3)
+        .map((link) => link.provider)
+        .sort(),
+    ).toEqual(["service0", "service1"]);
+  });
+});
+
+describe("per parcel, per source", () => {
+  beforeEach(async () => {
+    await setUp(standard);
+  });
+
+  it("never asks an unticked source again, keeps its scans, and asks it at once when ticked", async () => {
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    world("beta").listing.push(
+      found("beta", "AL123456", "in_transit", [
+        scan("2026-11-10T08:00:00Z", "Sorted", "in_transit"),
+      ]),
+    );
+    await runAll();
+    const beta = (await links(parcel.id)).find((link) => link.provider === "beta");
+    const patch = (ignored: boolean) =>
+      app.inject({
+        method: "PATCH",
+        url: `/api/v1/parcels/${parcel.id}/sources/${beta?.id ?? ""}`,
+        headers,
+        payload: { ignored },
+      });
+    const response = await patch(true);
+    expect(response.statusCode).toBe(200);
+    const shown = response.json<{ connections: { provider: string; ignored: boolean }[] }>();
+    expect(shown.connections.find((link) => link.provider === "beta")?.ignored).toBe(true);
+    const asked = world("beta").trackCalls.length;
+    context.clock.advance(DAY);
+    await runAll();
+    expect(world("beta").trackCalls.length).toBe(asked);
+    const detail = await app.inject({ url: `/api/v1/parcels/${parcel.id}`, headers });
+    expect(detail.json<{ history: { raw_status: string }[] }>().history).toHaveLength(1);
+
+    expect((await patch(false)).statusCode).toBe(200);
+    await context.services.scheduler.runDue();
+    expect(world("beta").trackCalls.length).toBe(asked + 1);
+  });
+
+  it("refuses to untick a source that is not a tracking one, or not the parcel's", async () => {
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    const response = await app.inject({
+      method: "PATCH",
+      url: `/api/v1/parcels/${parcel.id}/sources/no-such-connection`,
+      headers,
+      payload: { ignored: true },
+    });
+    expect(response.statusCode).toBe(404);
+  });
+
+  it("backs a source off after misses, doubling up to a day, and never unlinks it", async () => {
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    await runAll();
+    let beta = (await links(parcel.id)).find((link) => link.provider === "beta");
+    expect(beta).toMatchObject({ answer: "not_found", misses: 1 });
+    const calls = () => world("beta").trackCalls.length;
+    const before = calls();
+    // Held back for half an hour: a run before then does not ask it.
+    context.clock.advance(HOUR / 4);
+    await runAll();
+    expect(calls()).toBe(before);
+    context.clock.advance(HOUR / 4);
+    await runAll();
+    expect(calls()).toBe(before + 1);
+    beta = (await links(parcel.id)).find((link) => link.provider === "beta");
+    expect(beta?.misses).toBe(2);
+    for (let miss = 0; miss < 10; miss += 1) {
+      context.clock.advance(DAY);
+      await runAll();
+    }
+    beta = (await links(parcel.id)).find((link) => link.provider === "beta");
+    expect(beta?.misses).toBeGreaterThan(6);
+    expect(Date.parse(beta?.next_ask_at ?? "") - context.clock.now().getTime()).toBe(DAY);
+    // Found at last: the misses are forgotten.
+    world("beta").listing.push(found("beta", "AL123456", "in_transit", []));
+    context.clock.advance(DAY);
+    await runAll();
+    beta = (await links(parcel.id)).find((link) => link.provider === "beta");
+    expect(beta).toMatchObject({ answer: "found", misses: 0, next_ask_at: null });
+  });
+
+  it("keeps an empty answer apart: linked, not found, nothing stored, nothing overridden", async () => {
+    await addLookupConnection();
+    const parcel = (await add("AL000004")).json<{ id: string }>();
+    await runAll();
+    const lookup = (await links(parcel.id)).find((link) => link.provider === "lookup");
+    expect(lookup).toMatchObject({ answer: "empty", misses: 1 });
+    let shown = await context.services.parcels.repository.get(parcel.id);
+    expect(shown?.lookup.state).toBe("not_found");
+    expect(shown?.history).toEqual([]);
+
+    world("beta").listing.push(
+      found("beta", "AL000004", "in_transit", [
+        scan("2026-11-10T08:00:00Z", "Sorted", "in_transit"),
+      ]),
+    );
+    context.clock.advance(DAY);
+    await runAll();
+    shown = await context.services.parcels.repository.get(parcel.id);
+    expect(shown).toMatchObject({ status: "in_transit", lookup: { state: "found" } });
+    expect(shown?.connections.find((link) => link.provider === "lookup")?.answer).toBe("empty");
+  });
+});
+
+describe("merging: the carrier leads", () => {
+  beforeEach(async () => {
+    await setUp(standard);
+  });
+
+  it("lets the best source that found the parcel set status and carrier; others only add scans", async () => {
+    const parcel = (await add("AL123457")).json<{ id: string; carrier: string }>();
+    // The check fails: a failed check never leads ahead of a specific format.
+    expect(parcel.carrier).toBe("beta");
+    world("anyfree").listing.push(
+      found("anyfree", "AL123457", "out_for_delivery", [
+        scan("2026-11-10T08:00:00Z", "Parcel sorted.", "in_transit"),
+        scan("2026-11-12T08:00:00Z", "With the courier", "out_for_delivery"),
+      ]),
+    );
+    await runAll();
+    // Only the any-number service found it: it leads, and the parcel is filed under it.
+    let shown = await context.services.parcels.repository.get(parcel.id);
+    expect(shown).toMatchObject({ carrier: "anyfree", status: "out_for_delivery" });
+
+    world("alpha").listing.push(
+      found("alpha", "AL123457", "in_transit", [
+        scan("2026-11-10T08:00:00Z", "parcel  sorted", "in_transit"),
+        scan("2026-11-11T08:00:00Z", "In the hub", "in_transit"),
+      ]),
+    );
+    context.clock.advance(DAY);
+    await runAll();
+    shown = await context.services.parcels.repository.get(parcel.id);
+    // The carrier found it too: it leads now, even though its check failed (it is still more
+    // specific than an any-number service), and its word replaces the service's newer one.
+    expect(shown).toMatchObject({ carrier: "alpha", status: "in_transit" });
+    expect(shown?.connections.find((link) => link.lead)?.provider).toBe("alpha");
+    expect(shown?.connections.filter((link) => link.lead)).toHaveLength(1);
+    // One "sorted" scan (the same moment and text, spelled differently), each scan with its source.
+    expect(shown?.history.map((entry) => [entry.timestamp, entry.provider]).sort()).toEqual([
+      ["2026-11-10T08:00:00.000Z", "anyfree"],
+      ["2026-11-11T08:00:00.000Z", "alpha"],
+      ["2026-11-12T08:00:00.000Z", "anyfree"],
+    ]);
+    const detail = await app.inject({ url: `/api/v1/parcels/${parcel.id}`, headers });
+    const timeline = detail
+      .json<{ timeline: { kind: string; provider: string | null }[] }>()
+      .timeline.filter((entry) => entry.kind === "tracking");
+    expect(timeline.map((entry) => entry.provider)).toEqual(["anyfree", "alpha", "anyfree"]);
+  });
+
+  it("keeps the lead's status when a follower reports a newer one", async () => {
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    world("alpha").listing.push(
+      found("alpha", "AL123456", "in_transit", [scan("2026-11-11T08:00:00Z", "Hub", "in_transit")]),
+    );
+    world("beta").listing.push(
+      found("beta", "AL123456", "delivered", [scan("2026-11-12T08:00:00Z", "Done", "delivered")]),
+    );
+    await runAll();
+    const shown = await context.services.parcels.repository.get(parcel.id);
+    expect(shown).toMatchObject({ carrier: "alpha", status: "in_transit" });
+    expect(shown?.history.map((entry) => entry.raw_status).sort()).toEqual(["Done", "Hub"]);
+  });
+});
+
+describe("source helpers", () => {
+  it("doubles the miss backoff from half an hour up to a day", () => {
+    expect(missBackoffMs(1)).toBe(HOUR / 2);
+    expect(missBackoffMs(2)).toBe(HOUR);
+    expect(missBackoffMs(3)).toBe(2 * HOUR);
+    expect(missBackoffMs(7)).toBe(DAY);
+    expect(missBackoffMs(500)).toBe(DAY);
+  });
+
+  it("picks the best ranked ticked tracking source that found the parcel", () => {
+    const link = (
+      connection_id: string,
+      rank: number | null,
+      answer: "found" | null,
+      ignored = 0,
+    ) => ({
+      connection_id,
+      provider: connection_id,
+      kind: "tracking",
+      ignored,
+      answer,
+      rank,
+    });
+    const links = [
+      link("service", 3, "found"),
+      link("carrier", 1, null),
+      link("checked", 0, "found", 1),
+      link("format", 2, "found"),
+    ];
+    expect(pickLead(links)?.connection_id).toBe("format");
+    // The source whose answer is being applied counts as found.
+    expect(pickLead(links, "carrier")?.connection_id).toBe("carrier");
+    expect(pickLead([link("mail", 0, "found")].map((row) => ({ ...row, kind: "mail" })))).toBe(
+      undefined,
+    );
+  });
+});

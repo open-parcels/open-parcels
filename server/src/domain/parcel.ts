@@ -57,6 +57,13 @@ export const historyEntrySchema = z.object({
    */
   approximate: z.boolean(),
   /**
+   * The source that reported the scan: its connection (`connections[].connection_id`) and
+   * provider; null for scans of a connection deleted since. Two sources reporting the same scan
+   * (same moment, same text) show it once, under the one that reported it first.
+   */
+  connection_id: z.string().nullable(),
+  provider: z.string().nullable(),
+  /**
    * Straight-line kilometres from the home location, set by this server on the parcels it returns
    * (null without coordinates or a home); providers leave it out.
    */
@@ -137,6 +144,29 @@ const parcelConnectionRefSchema = z.object({
     .nullable()
     .describe("Inboxes: id of the provider that read the email; null when the shared rules did."),
   last_seen_at: isoDateTime,
+  ignored: z
+    .boolean()
+    .describe(
+      "Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH " +
+        "/api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking " +
+        "sources can be unticked.",
+    ),
+  answer: z
+    .enum(["found", "empty", "not_found"])
+    .nullable()
+    .describe(
+      "A tracking source's last answer about the parcel: `found`; `empty`, it knows the number " +
+        "but has nothing to say yet (never counts as found); `not_found`. Null before it " +
+        "answered, and for other connections.",
+    ),
+  answered_at: isoDateTime.nullable(),
+  lead: z
+    .boolean()
+    .describe(
+      "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking " +
+        "source that found it. Its status and dates count; the others only add scans it lacks. " +
+        "`carrier` is its provider.",
+    ),
 });
 
 const LOOKUP_STATES = ["pending", "found", "not_found"] as const;
@@ -241,6 +271,8 @@ const timelineEntrySchema = z.object({
   status: parcelStatusSchema.nullable(),
   /** `tracking`: what the carrier wrote. `live`: the courier map's message, if any. */
   text: z.string().nullable(),
+  /** `tracking`: the provider of the source that reported the scan, when known. */
+  provider: z.string().nullable(),
   location: z.string().nullable(),
   /** `live`: stops before this parcel's, when the courier map says. */
   stops_away: z.number().int().nullable(),

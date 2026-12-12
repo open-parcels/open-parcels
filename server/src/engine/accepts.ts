@@ -31,9 +31,12 @@ function compiled(manifest: ProviderManifest): RegExp | null {
   return pattern;
 }
 
-/** A tracking number as the patterns see it: upper case, without spaces. */
+/**
+ * A tracking number as the patterns see it: upper case, without spaces, dashes, dots or slashes
+ * (people and emails write `1Z-999.AA/1`; patterns are written without separators).
+ */
 export function normalizedNumber(raw: string): string {
-  return raw.replace(/\s+/gu, "").toUpperCase();
+  return raw.replace(/[\s./-]+/gu, "").toUpperCase();
 }
 
 /**
@@ -70,9 +73,15 @@ async function ownCheck(provider: Candidate, number: string): Promise<boolean | 
   return answer;
 }
 
-/** Best first: a passed check, a specific format, a failed check, then any-number services. */
-function rank(item: Acceptance): number {
-  if (item.any) return 3;
+/** The rank of a service that takes any number (`".*"`): asked, but never before a carrier. */
+export const ANY_NUMBER_RANK = 3;
+
+/**
+ * Best first: a passed check (0), a specific format (1), a failed check (2), then any-number
+ * services (3). The lower, the more a source's answer counts when answers are merged.
+ */
+export function acceptanceRank(item: Acceptance): number {
+  if (item.any) return ANY_NUMBER_RANK;
   if (item.checked === true) return 0;
   return item.checked === false ? 2 : 1;
 }
@@ -93,5 +102,7 @@ export async function acceptingProviders(
         checked: await ownCheck(provider, number),
       })),
   );
-  return found.sort((a, b) => rank(a) - rank(b) || a.providerId.localeCompare(b.providerId));
+  return found.sort(
+    (a, b) => acceptanceRank(a) - acceptanceRank(b) || a.providerId.localeCompare(b.providerId),
+  );
 }

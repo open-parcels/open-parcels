@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { App } from "../../src/api/app.js";
 import { createTestContext, signIn, type TestContext } from "../helpers.js";
+import { waitingCarriers } from "../fakes/carriers.js";
 
 let context: TestContext;
 let app: App;
 let headers: Record<string, string>;
 
 beforeEach(async () => {
-  context = await createTestContext();
+  // Carriers that take the made-up numbers added here (decision record 0008: no carrier picker).
+  context = await createTestContext({ providers: waitingCarriers() });
   app = await context.app();
   const session = await signIn(context, app);
   headers = { cookie: session.cookie, "x-csrf-token": session.csrf };

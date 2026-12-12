@@ -3,6 +3,7 @@ import { register, type RegisteredProvider } from "../../src/engine/registry.js"
 import {
   CaptchaError,
   defineCarrier,
+  emptyAnswer,
   pastedRedirect,
   SignInRejectedError,
   snapshot,
@@ -306,24 +307,70 @@ export function scan(
 
 export { snapshot };
 
-/** A fallback tracking service that answers with what its world lists, filed under its own id. */
-export function fakeFallback(id: string, world: FakeWorld): RegisteredProvider {
+/** How a fake tracking source takes numbers (decision record 0008). */
+export interface SourceOptions {
+  /** Its manifest's `tracking.accepts`. */
+  readonly accepts: string;
+  /** A lookup service: its connection is the user's own, never made on its own. */
+  readonly lookup?: boolean;
+  /** Its `checkTrackingNumber`. */
+  readonly check?: (trackingNumber: string) => boolean | null;
+  /** Codes it knows but has nothing to say about (`emptyAnswer`). */
+  readonly empty?: readonly string[];
+  /** Needs a setting (a postcode), so its connection is never made on its own. */
+  readonly needsSettings?: boolean;
+}
+
+/**
+ * A tracking source that answers with what its world lists, filed under its own id as a real
+ * source would (the core files it under the parcel it asked about).
+ */
+export function fakeSource(
+  id: string,
+  world: FakeWorld,
+  options: SourceOptions,
+): RegisteredProvider {
   return register(
     defineCarrier({
       id,
-      configSchema: z.looseObject({}),
+      configSchema:
+        options.needsSettings === true
+          ? z.looseObject({ postalCode: z.string() })
+          : z.looseObject({}),
       secretSchema: z.null(),
       signIn: { type: "none" },
       http: { limits: { "*": { intervalMs: 1000, burst: 2 } } },
+      ...(options.check === undefined ? {} : { checkTrackingNumber: options.check }),
       track(_context, trackingNumbers) {
         world.trackCalls.push([...trackingNumbers]);
+        if (world.failWith !== undefined) return Promise.reject(world.failWith);
         const listed = world.listing.filter((s) => trackingNumbers.includes(s.trackingNumber));
+        const empty = (options.empty ?? []).filter((code) => trackingNumbers.includes(code));
         return Promise.resolve({
-          snapshots: listed.map((s) => ({ ...s, carrier: id })),
+          snapshots: [
+            ...listed.map((s) => ({ ...s, carrier: id })),
+            ...empty.map((code) => emptyAnswer(id, code)),
+          ],
           complete: false,
         });
       },
     }),
-    testManifest(id, { name: `Fallback ${id}`, provides: { fallback: true } }),
+    testManifest(id, {
+      name: `Source ${id}`,
+      provides: { fallback: options.lookup === true },
+      tracking: { accepts: options.accepts },
+    }),
   );
+}
+
+/**
+ * Carriers that take the numbers the API tests add but need a setting first: a parcel added by
+ * hand is filed under its carrier and waits for the connection, and nothing is ever asked.
+ */
+export function waitingCarriers(): RegisteredProvider[] {
+  return [
+    fakeSource("dhl_deutsche_post", new FakeWorld(), { accepts: "[0-9]{20}", needsSettings: true }),
+    fakeSource("hermes", new FakeWorld(), { accepts: "H[0-9]{19}", needsSettings: true }),
+    fakeSource("dpd", new FakeWorld(), { accepts: "[0-9]{14}", needsSettings: true }),
+  ];
 }

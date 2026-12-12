@@ -4,9 +4,9 @@ import type { ParcelSnapshot } from "../provider/snapshot.js";
 /** The warning logged when a provider files an answer under anything but a tracked code. */
 export const NOT_FILED_AS_TRACKED = "A lookup answer was not filed under the tracked code.";
 
-/** A code's comparable form: upper case, without spaces, dashes or dots. */
+/** A code's comparable form: upper case, without spaces, dashes, dots or slashes. */
 function canonical(code: string): string {
-  return code.toUpperCase().replace(/[\s.-]/gu, "");
+  return code.toUpperCase().replace(/[\s./-]/gu, "");
 }
 
 function refiled(found: ParcelSnapshot, tracked: string): ParcelSnapshot {

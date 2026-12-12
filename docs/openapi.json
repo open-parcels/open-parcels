@@ -4568,6 +4568,14 @@
                             "approximate": {
                               "type": "boolean"
                             },
+                            "connection_id": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "provider": {
+                              "nullable": true,
+                              "type": "string"
+                            },
                             "home_km": {
                               "nullable": true,
                               "type": "number",
@@ -4587,7 +4595,9 @@
                             "location",
                             "latitude",
                             "longitude",
-                            "approximate"
+                            "approximate",
+                            "connection_id",
+                            "provider"
                           ],
                           "additionalProperties": false
                         }
@@ -5017,6 +5027,30 @@
                               "type": "string",
                               "format": "date-time",
                               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "ignored": {
+                              "type": "boolean",
+                              "description": "Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked."
+                            },
+                            "answer": {
+                              "nullable": true,
+                              "description": "A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.",
+                              "type": "string",
+                              "enum": [
+                                "found",
+                                "empty",
+                                "not_found"
+                              ]
+                            },
+                            "answered_at": {
+                              "nullable": true,
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "lead": {
+                              "type": "boolean",
+                              "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
                             }
                           },
                           "required": [
@@ -5026,7 +5060,11 @@
                             "kind",
                             "role",
                             "read_by",
-                            "last_seen_at"
+                            "last_seen_at",
+                            "ignored",
+                            "answer",
+                            "answered_at",
+                            "lead"
                           ],
                           "additionalProperties": false
                         }
@@ -5118,10 +5156,11 @@
         }
       },
       "post": {
-        "summary": "Start tracking a tracking number. Without a carrier it is detected from the number.",
+        "summary": "Start tracking a tracking number.",
         "tags": [
           "parcels"
         ],
+        "description": "Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them, and later the source that leads it. There is no carrier to choose: `carrier` is still accepted from older clients and ignored.",
         "requestBody": {
           "required": true,
           "content": {
@@ -5130,8 +5169,8 @@
                 "type": "object",
                 "properties": {
                   "carrier": {
+                    "description": "Ignored: the server decides which providers to ask.",
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 64
                   },
                   "tracking_number": {
@@ -5299,6 +5338,14 @@
                           "approximate": {
                             "type": "boolean"
                           },
+                          "connection_id": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "provider": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "home_km": {
                             "nullable": true,
                             "type": "number",
@@ -5318,7 +5365,9 @@
                           "location",
                           "latitude",
                           "longitude",
-                          "approximate"
+                          "approximate",
+                          "connection_id",
+                          "provider"
                         ],
                         "additionalProperties": false
                       }
@@ -5748,6 +5797,30 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "ignored": {
+                            "type": "boolean",
+                            "description": "Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked."
+                          },
+                          "answer": {
+                            "nullable": true,
+                            "description": "A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.",
+                            "type": "string",
+                            "enum": [
+                              "found",
+                              "empty",
+                              "not_found"
+                            ]
+                          },
+                          "answered_at": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "lead": {
+                            "type": "boolean",
+                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
                           }
                         },
                         "required": [
@@ -5757,7 +5830,11 @@
                           "kind",
                           "role",
                           "read_by",
-                          "last_seen_at"
+                          "last_seen_at",
+                          "ignored",
+                          "answer",
+                          "answered_at",
+                          "lead"
                         ],
                         "additionalProperties": false
                       }
@@ -6289,6 +6366,14 @@
                           "approximate": {
                             "type": "boolean"
                           },
+                          "connection_id": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "provider": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "home_km": {
                             "nullable": true,
                             "type": "number",
@@ -6308,7 +6393,9 @@
                           "location",
                           "latitude",
                           "longitude",
-                          "approximate"
+                          "approximate",
+                          "connection_id",
+                          "provider"
                         ],
                         "additionalProperties": false
                       }
@@ -6738,6 +6825,30 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "ignored": {
+                            "type": "boolean",
+                            "description": "Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked."
+                          },
+                          "answer": {
+                            "nullable": true,
+                            "description": "A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.",
+                            "type": "string",
+                            "enum": [
+                              "found",
+                              "empty",
+                              "not_found"
+                            ]
+                          },
+                          "answered_at": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "lead": {
+                            "type": "boolean",
+                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
                           }
                         },
                         "required": [
@@ -6747,7 +6858,11 @@
                           "kind",
                           "role",
                           "read_by",
-                          "last_seen_at"
+                          "last_seen_at",
+                          "ignored",
+                          "answer",
+                          "answered_at",
+                          "lead"
                         ],
                         "additionalProperties": false
                       }
@@ -6836,6 +6951,10 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "provider": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "location": {
                             "nullable": true,
                             "type": "string"
@@ -6870,6 +6989,7 @@
                           "value",
                           "status",
                           "text",
+                          "provider",
                           "location",
                           "stops_away",
                           "latitude",
@@ -7387,6 +7507,14 @@
                           "approximate": {
                             "type": "boolean"
                           },
+                          "connection_id": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "provider": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "home_km": {
                             "nullable": true,
                             "type": "number",
@@ -7406,7 +7534,9 @@
                           "location",
                           "latitude",
                           "longitude",
-                          "approximate"
+                          "approximate",
+                          "connection_id",
+                          "provider"
                         ],
                         "additionalProperties": false
                       }
@@ -7836,6 +7966,30 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "ignored": {
+                            "type": "boolean",
+                            "description": "Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked."
+                          },
+                          "answer": {
+                            "nullable": true,
+                            "description": "A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.",
+                            "type": "string",
+                            "enum": [
+                              "found",
+                              "empty",
+                              "not_found"
+                            ]
+                          },
+                          "answered_at": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "lead": {
+                            "type": "boolean",
+                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
                           }
                         },
                         "required": [
@@ -7845,7 +7999,11 @@
                           "kind",
                           "role",
                           "read_by",
-                          "last_seen_at"
+                          "last_seen_at",
+                          "ignored",
+                          "answer",
+                          "answered_at",
+                          "lead"
                         ],
                         "additionalProperties": false
                       }
@@ -8055,6 +8213,962 @@
                   "enum": [
                     null
                   ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/parcels/{id}/sources/{connection_id}": {
+      "patch": {
+        "summary": "Tick or untick one tracking source of a parcel.",
+        "tags": [
+          "parcels"
+        ],
+        "description": "`ignored: true`: the source (one of the parcel's `connections`, a tracking one) is no longer asked about this parcel; its earlier scans stay, and it no longer counts for the lookup state or the lead. `ignored: false` asks it again at once. Returns the parcel. Not a tracking source: `invalid_request`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ignored": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ignored"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "connection_id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "carrier": {
+                      "type": "string"
+                    },
+                    "tracking_number": {
+                      "type": "string"
+                    },
+                    "sender": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "receiver": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "registered",
+                        "in_transit",
+                        "out_for_delivery",
+                        "at_pickup_point",
+                        "delivered",
+                        "returning",
+                        "problem",
+                        "unknown"
+                      ]
+                    },
+                    "raw_status": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "delivered": {
+                      "type": "boolean"
+                    },
+                    "delivered_at": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "expected_from": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "expected_to": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "expected_days": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pickup": {
+                      "type": "boolean"
+                    },
+                    "pickup_point": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "delivery_photo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "timestamp": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "status": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "registered",
+                              "in_transit",
+                              "out_for_delivery",
+                              "at_pickup_point",
+                              "delivered",
+                              "returning",
+                              "problem",
+                              "unknown"
+                            ]
+                          },
+                          "raw_status": {
+                            "type": "string"
+                          },
+                          "location": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "latitude": {
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
+                          },
+                          "longitude": {
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                          },
+                          "approximate": {
+                            "type": "boolean"
+                          },
+                          "connection_id": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "provider": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "home_km": {
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "speed_kmh": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "timestamp",
+                          "status",
+                          "raw_status",
+                          "location",
+                          "latitude",
+                          "longitude",
+                          "approximate",
+                          "connection_id",
+                          "provider"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "url": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "receiving",
+                        "sending"
+                      ]
+                    },
+                    "label": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "display_name": {
+                      "type": "string"
+                    },
+                    "manual_status": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "registered",
+                        "in_transit",
+                        "out_for_delivery",
+                        "at_pickup_point",
+                        "delivered",
+                        "returning",
+                        "problem",
+                        "unknown"
+                      ]
+                    },
+                    "carrier_status": {
+                      "type": "string",
+                      "enum": [
+                        "registered",
+                        "in_transit",
+                        "out_for_delivery",
+                        "at_pickup_point",
+                        "delivered",
+                        "returning",
+                        "problem",
+                        "unknown"
+                      ]
+                    },
+                    "carrier_delivered": {
+                      "type": "boolean"
+                    },
+                    "archived_at": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "image_url": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "url": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "exclusiveMinimum": true,
+                            "maximum": 9007199254740991
+                          },
+                          "price": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "currency": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "image_url",
+                          "url",
+                          "quantity",
+                          "price",
+                          "currency"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "live": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "en_route",
+                            "next_stop",
+                            "delivered",
+                            "ended"
+                          ]
+                        },
+                        "stops_away": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "latitude": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": -90,
+                          "maximum": 90
+                        },
+                        "longitude": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        },
+                        "accuracy": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "position_at": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "speed_kmh": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "message": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "stops_away",
+                        "latitude",
+                        "longitude",
+                        "accuracy",
+                        "position_at",
+                        "speed_kmh",
+                        "message",
+                        "updated_at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "location": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "latitude": {
+                          "type": "number",
+                          "minimum": -90,
+                          "maximum": 90
+                        },
+                        "longitude": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "courier",
+                            "event"
+                          ]
+                        },
+                        "precision": {
+                          "type": "string",
+                          "enum": [
+                            "exact",
+                            "street",
+                            "area"
+                          ]
+                        },
+                        "name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "address": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "at": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "home_km": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "latitude",
+                        "longitude",
+                        "source",
+                        "precision",
+                        "name",
+                        "address",
+                        "at",
+                        "home_km"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "last_scan": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "latitude": {
+                          "type": "number",
+                          "minimum": -90,
+                          "maximum": 90
+                        },
+                        "longitude": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "courier",
+                            "event"
+                          ]
+                        },
+                        "precision": {
+                          "type": "string",
+                          "enum": [
+                            "exact",
+                            "street",
+                            "area"
+                          ]
+                        },
+                        "name": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "address": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "at": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "home_km": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "latitude",
+                        "longitude",
+                        "source",
+                        "precision",
+                        "name",
+                        "address",
+                        "at",
+                        "home_km"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "plane",
+                        "ship",
+                        "heli",
+                        "train",
+                        "bike",
+                        "van",
+                        "truck",
+                        "unknown"
+                      ]
+                    },
+                    "orders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "shop": {
+                            "type": "string"
+                          },
+                          "order_number": {
+                            "type": "string"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "image_url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "quantity": {
+                                  "nullable": true,
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "exclusiveMinimum": true,
+                                  "maximum": 9007199254740991
+                                },
+                                "price": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "currency": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "parcel_id": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "title",
+                                "image_url",
+                                "url",
+                                "quantity",
+                                "price",
+                                "currency",
+                                "parcel_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
+                        "required": [
+                          "shop",
+                          "order_number",
+                          "items",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders."
+                    },
+                    "connections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "connection_id": {
+                            "type": "string"
+                          },
+                          "provider": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "account",
+                              "tracking",
+                              "shop",
+                              "mail"
+                            ]
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "primary",
+                              "handoff",
+                              "mail"
+                            ]
+                          },
+                          "read_by": {
+                            "nullable": true,
+                            "description": "Inboxes: id of the provider that read the email; null when the shared rules did.",
+                            "type": "string"
+                          },
+                          "last_seen_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "ignored": {
+                            "type": "boolean",
+                            "description": "Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked."
+                          },
+                          "answer": {
+                            "nullable": true,
+                            "description": "A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.",
+                            "type": "string",
+                            "enum": [
+                              "found",
+                              "empty",
+                              "not_found"
+                            ]
+                          },
+                          "answered_at": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "lead": {
+                            "type": "boolean",
+                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
+                          }
+                        },
+                        "required": [
+                          "connection_id",
+                          "provider",
+                          "label",
+                          "kind",
+                          "role",
+                          "read_by",
+                          "last_seen_at",
+                          "ignored",
+                          "answer",
+                          "answered_at",
+                          "lead"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "lookup": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "found",
+                            "not_found"
+                          ]
+                        },
+                        "since": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "checked_at": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "since",
+                        "checked_at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "first_seen_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "carrier",
+                    "tracking_number",
+                    "sender",
+                    "receiver",
+                    "status",
+                    "raw_status",
+                    "delivered",
+                    "delivered_at",
+                    "expected_from",
+                    "expected_to",
+                    "expected_days",
+                    "pickup",
+                    "pickup_point",
+                    "delivery_photo",
+                    "history",
+                    "url",
+                    "id",
+                    "direction",
+                    "label",
+                    "display_name",
+                    "manual_status",
+                    "carrier_status",
+                    "carrier_delivered",
+                    "archived_at",
+                    "items",
+                    "live",
+                    "location",
+                    "last_scan",
+                    "transport",
+                    "orders",
+                    "connections",
+                    "lookup",
+                    "first_seen_at",
+                    "updated_at"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -11086,7 +12200,7 @@
                       },
                       "fallback": {
                         "type": "boolean",
-                        "description": "A fallback tracking service, not a carrier: asked only about parcels no built-in carrier follows or finds."
+                        "description": "A lookup service, not a carrier: asked about every number it accepts once the user added its connection (it is never added on its own), and never leads a parcel ahead of the number's carrier."
                       },
                       "sign_in": {
                         "type": "string",
@@ -21944,6 +23058,30 @@
                                   "type": "string",
                                   "format": "date-time",
                                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "ignored": {
+                                  "type": "boolean",
+                                  "description": "Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked."
+                                },
+                                "answer": {
+                                  "nullable": true,
+                                  "description": "A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.",
+                                  "type": "string",
+                                  "enum": [
+                                    "found",
+                                    "empty",
+                                    "not_found"
+                                  ]
+                                },
+                                "answered_at": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "lead": {
+                                  "type": "boolean",
+                                  "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
                                 }
                               },
                               "required": [
@@ -21953,7 +23091,11 @@
                                 "kind",
                                 "role",
                                 "read_by",
-                                "last_seen_at"
+                                "last_seen_at",
+                                "ignored",
+                                "answer",
+                                "answered_at",
+                                "lead"
                               ],
                               "additionalProperties": false
                             }
@@ -22084,6 +23226,14 @@
                           "approximate": {
                             "type": "boolean"
                           },
+                          "connection_id": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "provider": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "home_km": {
                             "nullable": true,
                             "type": "number",
@@ -22115,6 +23265,8 @@
                           "latitude",
                           "longitude",
                           "approximate",
+                          "connection_id",
+                          "provider",
                           "id",
                           "parcel_id",
                           "updated_at"

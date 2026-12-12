@@ -68,8 +68,9 @@ const carrierSchema = z.object({
   fallback: z
     .boolean()
     .describe(
-      "A fallback tracking service, not a carrier: asked only about parcels no built-in carrier " +
-        "follows or finds.",
+      "A lookup service, not a carrier: asked about every number it accepts once the user " +
+        "added its connection (it is never added on its own), and never leads a parcel ahead of " +
+        "the number's carrier.",
     ),
   sign_in: z
     .string()

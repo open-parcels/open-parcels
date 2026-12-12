@@ -8,6 +8,7 @@ import { applyRetention, type RetentionPolicy, type RetentionResult } from "../e
 import { deriveEvents, type EventView } from "../engine/rules.js";
 import { recordStatus } from "../engine/timeline.js";
 import { removeOrphanedAutoConnections } from "../engine/connections.js";
+import { linkPlanned, markChecked, type PlannedSource } from "../engine/sources.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
 import { announceParcelUpdate, type Changes } from "../events/changes.js";
 import { parcelEventPayload } from "../events/payload.js";
@@ -41,10 +42,17 @@ export interface ParcelPatch {
 }
 
 /**
- * Called after a code was added by hand, so the carrier's tracking connection picks it up. Returns the
- * connection id it was linked to, or undefined when no installed provider can track this carrier.
+ * Links a code added by hand to its sources (decision record 0008): `plan` gives every source that
+ * accepts it (`plannedSources`) and the set of installed providers they were planned for; `due`
+ * makes the connections that gained it due at once.
  */
-export type TrackingLinker = (carrier: string) => Promise<string | undefined>;
+export interface SourceLinker {
+  plan(parcel: {
+    readonly carrier: string;
+    readonly trackingNumber: string;
+  }): Promise<{ readonly sources: readonly PlannedSource[]; readonly registry: string }>;
+  due(connectionIds: ReadonlySet<string>): Promise<void>;
+}
 
 /** Parcels as read through the repository already carry the effective status and flag. */
 function view(parcel: Parcel): EventView {
@@ -78,7 +86,7 @@ export class ParcelService {
     private readonly db: Kysely<Database>,
     private readonly bus: EventBus,
     private readonly clock: Clock,
-    private readonly linkTracking: TrackingLinker,
+    private readonly sources: SourceLinker,
     private readonly presentation: Presentation = RAW_PRESENTATION,
   ) {
     this.repository = new ParcelRepository(db, presentation);
@@ -95,8 +103,9 @@ export class ParcelService {
     if (known !== undefined) {
       throw new DuplicateParcelError(known);
     }
-    const connectionId = await this.linkTracking(input.carrier);
+    const planned = await this.sources.plan(input);
     const id = crypto.randomUUID();
+    const linked = new Set<string>();
     const now = isoNow(this.clock);
     await this.db.transaction().execute(async (trx) => {
       // Checked inside the transaction, so two adds of one code can never both pass the check.
@@ -122,18 +131,10 @@ export class ParcelService {
           ),
         )
         .execute();
-      if (connectionId !== undefined) {
-        await trx
-          .insertInto("parcel_connections")
-          .values({
-            parcel_id: id,
-            connection_id: connectionId,
-            external_ref: null,
-            role: "primary",
-            last_seen_at: now,
-          })
-          .execute();
+      for (const connectionId of await linkPlanned(trx, this.clock, id, planned.sources)) {
+        linked.add(connectionId);
       }
+      await markChecked(trx, id, input.trackingNumber, planned.registry);
       const parcel = await new ParcelRepository(trx, this.presentation).get(id);
       if (parcel === undefined) {
         throw new Error("Inserted parcel could not be read back.");
@@ -147,6 +148,7 @@ export class ParcelService {
         });
       }
     });
+    await this.sources.due(linked);
     await this.bus.notify();
     return this.#mustGet(id);
   }

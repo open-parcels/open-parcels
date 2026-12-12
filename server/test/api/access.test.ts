@@ -20,6 +20,7 @@ import {
   type TestOptions,
   migrateBefore,
 } from "../helpers.js";
+import { waitingCarriers } from "../fakes/carriers.js";
 
 const NEW_PASSWORD = ["a", "brand", "new", "admin", "secret"].join(" ");
 const ENV_ADMIN = ["admin", "from", "the", "environment"].join(" ");
@@ -32,7 +33,8 @@ afterEach(async () => {
 });
 
 async function start(options: TestOptions = {}): Promise<{ ctx: TestContext; app: App }> {
-  const ctx = await createTestContext(options);
+  // Carriers that take the made-up numbers added here (decision record 0008: no carrier picker).
+  const ctx = await createTestContext({ providers: waitingCarriers(), ...options });
   context = ctx;
   return { ctx, app: await ctx.app() };
 }

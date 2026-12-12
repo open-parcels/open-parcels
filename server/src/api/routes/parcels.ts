@@ -6,7 +6,8 @@ import {
   parcelStatusSchema,
   type Parcel,
 } from "../../domain/parcel.js";
-import { detectCarrier } from "../../engine/detect.js";
+import { carrierByNumber } from "../../engine/sources.js";
+import { setSourceIgnored } from "../../parcels/sources.js";
 import {
   PARCEL_PAGE_DEFAULT,
   PARCEL_SORT_KEYS,
@@ -23,7 +24,6 @@ import { buildTimeline } from "../../parcels/timeline.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
 import { requireScope } from "../auth-plugin.js";
-import { fallbackCarrier } from "../../engine/fallback.js";
 import { ApiError, errorBodySchema, notFound } from "../errors.js";
 import { idParams, markNextPage, pageQuery } from "../schemas.js";
 
@@ -174,61 +174,7 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
     },
   );
 
-  app.post(
-    "/api/v1/parcels",
-    {
-      preHandler: write,
-      schema: {
-        tags: ["parcels"],
-        summary:
-          "Start tracking a tracking number. Without a carrier it is detected from the number.",
-        body: z.object({
-          carrier: z.string().min(1).max(64).optional(),
-          tracking_number: trackingNumberField,
-          direction: z.enum(DIRECTIONS).default("receiving"),
-          label: z.string().max(120).nullable().default(null),
-        }),
-        response: { 201: parcelSchema, 400: errorBodySchema, 409: errorBodySchema },
-      },
-    },
-    async (request, reply) => {
-      const { tracking_number: trackingNumber, direction, label } = request.body;
-      // No provider recognises the number: a fallback tracking service, if added.
-      const carrier =
-        (request.body.carrier === undefined
-          ? undefined
-          : services.registry.resolve(request.body.carrier)) ??
-        detectCarrier(services.registry, trackingNumber, null) ??
-        (await fallbackCarrier(services.db, services.registry));
-      if (carrier === undefined) {
-        throw new ApiError(
-          400,
-          "carrier_not_detected",
-          "The carrier could not be detected from this tracking number. Choose one, or add a " +
-            "fallback tracking connection (Universal lookup, 17TRACK).",
-        );
-      }
-      try {
-        const parcel = await services.parcels.create({
-          carrier,
-          trackingNumber,
-          direction,
-          label,
-        });
-        return await reply.code(201).send(parcel);
-      } catch (error) {
-        if (error instanceof DuplicateParcelError) {
-          throw new ApiError(
-            409,
-            "duplicate",
-            `This parcel is already tracked as ${error.existingId}.`,
-            { parcel_id: error.existingId },
-          );
-        }
-        throw error;
-      }
-    },
-  );
+  registerCreateRoute(app, services);
 
   app.patch(
     "/api/v1/parcels/:id",
@@ -261,6 +207,8 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
     },
   );
 
+  registerSourceRoute(app, services);
+
   app.delete(
     "/api/v1/parcels/:id",
     {
@@ -277,6 +225,123 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
         throw notFound("parcel");
       }
       return reply.code(204).send(null);
+    },
+  );
+}
+
+/** `POST /api/v1/parcels`: start tracking a number; the server decides whom to ask. */
+function registerCreateRoute(app: TypedApp, services: Services): void {
+  app.post(
+    "/api/v1/parcels",
+    {
+      preHandler: requireScope("write"),
+      schema: {
+        tags: ["parcels"],
+        summary: "Start tracking a tracking number.",
+        description:
+          "Every installed provider whose `tracking.accepts` takes the number is asked about it " +
+          "(decision record 0008); the parcel's `carrier` is the best of them, and later the " +
+          "source that leads it. There is no carrier to choose: `carrier` is still accepted from " +
+          "older clients and ignored.",
+        body: z.object({
+          carrier: z
+            .string()
+            .max(64)
+            .optional()
+            .describe("Ignored: the server decides which providers to ask."),
+          tracking_number: trackingNumberField,
+          direction: z.enum(DIRECTIONS).default("receiving"),
+          label: z.string().max(120).nullable().default(null),
+        }),
+        response: { 201: parcelSchema, 400: errorBodySchema, 409: errorBodySchema },
+      },
+    },
+    async (request, reply) => {
+      const { tracking_number: trackingNumber, direction, label } = request.body;
+      const carrier = await carrierByNumber(
+        services.db,
+        services.registry,
+        services.clock,
+        trackingNumber,
+      );
+      if (carrier === undefined) {
+        throw new ApiError(
+          400,
+          "carrier_not_detected",
+          "No installed provider takes this tracking number. Install the carrier's provider, or " +
+            "add a lookup service (Universal lookup, 17TRACK).",
+        );
+      }
+      try {
+        const parcel = await services.parcels.create({
+          carrier,
+          trackingNumber,
+          direction,
+          label,
+        });
+        return await reply.code(201).send(parcel);
+      } catch (error) {
+        if (error instanceof DuplicateParcelError) {
+          throw new ApiError(
+            409,
+            "duplicate",
+            `This parcel is already tracked as ${error.existingId}.`,
+            { parcel_id: error.existingId },
+          );
+        }
+        throw error;
+      }
+    },
+  );
+}
+
+/** `PATCH /api/v1/parcels/{id}/sources/{connection_id}`: tick or untick one source of a parcel. */
+function registerSourceRoute(app: TypedApp, services: Services): void {
+  app.patch(
+    "/api/v1/parcels/:id/sources/:connection_id",
+    {
+      preHandler: requireScope("write"),
+      schema: {
+        tags: ["parcels"],
+        summary: "Tick or untick one tracking source of a parcel.",
+        description:
+          "`ignored: true`: the source (one of the parcel's `connections`, a tracking one) is no " +
+          "longer asked about this parcel; its earlier scans stay, and it no longer counts for " +
+          "the lookup state or the lead. `ignored: false` asks it again at once. Returns the " +
+          "parcel. Not a tracking source: `invalid_request`.",
+        params: z.object({ id: z.uuid(), connection_id: z.string().min(1).max(64) }),
+        body: z.object({ ignored: z.boolean() }),
+        response: { 200: parcelSchema, 400: errorBodySchema, 404: errorBodySchema },
+      },
+    },
+    async (request) => {
+      const { id, connection_id: connectionId } = request.params;
+      if ((await services.parcels.repository.getVisible(id)) === undefined) {
+        throw notFound("parcel");
+      }
+      const { ignored } = request.body;
+      const change = await setSourceIgnored(
+        services.db,
+        services.clock,
+        { parcelId: id, connectionId },
+        ignored,
+      );
+      if (change === "no_such_source") throw notFound("connection");
+      if (change === "not_tracking") {
+        throw new ApiError(
+          400,
+          "invalid_request",
+          "Only a tracking source can be unticked; an inbox or a shop reports what it reads.",
+        );
+      }
+      if (change === "changed") {
+        if (!ignored) await services.connections.requestRun(connectionId);
+        await services.bus.notify();
+        services.scheduler.wake();
+      }
+      const parcel = await services.parcels.repository.getVisible(id);
+      if (parcel === undefined) throw notFound("parcel");
+      return parcel;
     },
   );
 }

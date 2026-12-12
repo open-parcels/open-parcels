@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { App } from "../../src/api/app.js";
 import { credentialCheck, type CredentialRequest } from "../../src/api/auth-plugin.js";
 import { createTestContext, READER_PASSWORD, signIn, type TestContext } from "../helpers.js";
+import { waitingCarriers } from "../fakes/carriers.js";
 
 let context: TestContext;
 let app: App;
@@ -10,7 +11,8 @@ let baseUrl: string;
 let token: string;
 
 beforeEach(async () => {
-  context = await createTestContext();
+  // Carriers that take the made-up numbers added here (decision record 0008: no carrier picker).
+  context = await createTestContext({ providers: waitingCarriers() });
   app = await context.app();
   await app.listen({ host: "127.0.0.1", port: 0 });
   baseUrl = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;

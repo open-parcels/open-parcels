@@ -48,6 +48,31 @@ describe("a connection without history", () => {
   });
 });
 
+describe("several tracking sources (decision record 0008)", () => {
+  const timed = (status: "in_transit" | "delivered", at: string) =>
+    snapshot({
+      carrier: "fakepost",
+      trackingNumber: "FP0001",
+      status,
+      rawStatus: status,
+      history: [{ at, status, rawStatus: status, location: null }],
+    });
+
+  it("lets a follower change nothing of the parcel, however new its scans", () => {
+    const merged = mergeParcel(SCANNED, timed("delivered", "2026-11-19T09:00:00.000Z"), "follower");
+    expect(merged).toEqual(SCANNED);
+  });
+
+  it("lets a source that takes over the lead replace the status the one before set", () => {
+    const older = timed("in_transit", "2026-11-17T09:00:00.000Z");
+    expect(mergeParcel(SCANNED, older, "carrier").status).toBe("out_for_delivery");
+    expect(mergeParcel(SCANNED, older, "takeover")).toMatchObject({
+      status: "in_transit",
+      statusAt: "2026-11-17T09:00:00.000Z",
+    });
+  });
+});
+
 describe("a delivery without a time", () => {
   let context: TestContext;
   let post: FakeWorld;

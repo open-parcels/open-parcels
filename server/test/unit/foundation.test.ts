@@ -222,6 +222,7 @@ describe("migrations", () => {
         "0050-old-order-status",
         "0051-config-postal-code",
         "0052-push-endpoints",
+        "0053-parcel-sources",
       ]);
       expect(await migrateToLatest(db)).toEqual([]);
       // Every table rebuild kept its references whole (OP-025).

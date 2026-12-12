@@ -63,6 +63,7 @@ describe("migration 0032-ha-marker-fingerprints", () => {
         "0050-old-order-status",
         "0051-config-postal-code",
         "0052-push-endpoints",
+        "0053-parcel-sources",
       ]);
 
       const stored = await db.selectFrom("settings").select(["key", "value"]).execute();

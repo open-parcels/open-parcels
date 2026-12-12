@@ -21,10 +21,20 @@ export interface ParcelState {
 }
 
 /**
- * `carrier`: the company carrying the parcel reports on its own parcel.
+ * `carrier`: the company carrying the parcel reports on its own parcel (for a parcel several
+ * tracking sources follow: the source that leads it, decision record 0008).
  * `secondary`: someone else's view of it, e.g. the shop after a hand-off, or a mail.
+ * `follower`: a tracking source behind the one that leads: it only adds scans the lead lacks
+ * (stored by the reconciler) and changes nothing of the parcel's state.
+ * `takeover`: a tracking source that now leads instead of another one: as `carrier`, but its
+ * status replaces the one the source before set, even when that one's scans were newer.
  */
-export type Authority = "carrier" | "secondary";
+export type Authority = "carrier" | "secondary" | "follower" | "takeover";
+
+/** The company's own word: the carrier, or the source that leads a parcel. */
+function isCarrier(authority: Authority): boolean {
+  return authority === "carrier" || authority === "takeover";
+}
 
 function newest(events: readonly SnapshotEvent[]): SnapshotEvent | undefined {
   let best: SnapshotEvent | undefined;
@@ -68,7 +78,7 @@ function maySetStatus(
   snapshotAt: string | null,
   signal: ParcelStatus,
 ): boolean {
-  if (current === null || current.status === "unknown") {
+  if (current === null || current.status === "unknown" || authority === "takeover") {
     return true;
   }
   // A mail or a shop lags behind the carrier; it never takes a delivered parcel back.
@@ -77,14 +87,14 @@ function maySetStatus(
   }
   if (snapshotAt !== null && current.statusAt !== null) {
     const order = compareTimes(snapshotAt, current.statusAt);
-    return authority === "carrier" ? order >= 0 : order > 0;
+    return isCarrier(authority) ? order >= 0 : order > 0;
   }
   // A connection without history cannot show that it is newer than a status set by a timed scan;
   // it may lag behind (DHL NL's account, the DHL PL lookup), so only its delivered stands.
   if (snapshotAt === null && current.statusAt !== null) {
-    return authority === "carrier" && signal === "delivered";
+    return isCarrier(authority) && signal === "delivered";
   }
-  return authority === "carrier";
+  return isCarrier(authority);
 }
 
 interface StatusDecision {
@@ -172,6 +182,9 @@ export function mergeParcel(
   authority: Authority,
   storedHistory: readonly SnapshotEvent[] = [],
 ): ParcelState {
+  if (authority === "follower" && current !== null) {
+    return current;
+  }
   const snapshotAt = newestEventAt(snapshot);
   const { setStatus, status, delivered, fallback } = decideStatus(
     current,
@@ -180,7 +193,7 @@ export function mergeParcel(
     storedHistory,
   );
   const prefer = <T>(fromSnapshot: T | null, stored: T | null | undefined): T | null =>
-    authority === "carrier" ? (fromSnapshot ?? stored ?? null) : (stored ?? fromSnapshot ?? null);
+    isCarrier(authority) ? (fromSnapshot ?? stored ?? null) : (stored ?? fromSnapshot ?? null);
   // A kept mapped status keeps its own raw value; a fallback shows the entry it came from.
   const keepRaw = !setStatus && current !== null && current.status !== "unknown";
   const rawStatus = keepRaw
@@ -192,7 +205,7 @@ export function mergeParcel(
   // A carrier that reports its complete history (a story that starts over) also states the
   // pickup and the expected delivery as they are now, instead of keeping ones an earlier state set:
   // an estimate it withdrew after a missed delivery is gone (OP-022).
-  const wholeTruth = setStatus && authority === "carrier" && snapshot.historyComplete === true;
+  const wholeTruth = setStatus && isCarrier(authority) && snapshot.historyComplete === true;
   // Either end is an estimate: some carriers send only the latest time (OP-089).
   const windowFromSnapshot =
     setStatus && (snapshot.expectedFrom !== null || snapshot.expectedTo !== null || wholeTruth);

@@ -10,12 +10,14 @@ import {
   type TestContext,
 } from "../helpers.js";
 import { ALL_CARRIERS } from "../official-carriers.js";
+import { waitingCarriers } from "../fakes/carriers.js";
 
 let context: TestContext;
 let app: App;
 
 beforeEach(async () => {
-  context = await createTestContext();
+  // Carriers that take the made-up numbers added here (decision record 0008: no carrier picker).
+  context = await createTestContext({ providers: waitingCarriers() });
   app = await context.app();
 });
 afterEach(async () => {
@@ -248,7 +250,21 @@ describe("Home Assistant ingress", () => {
 });
 
 describe("parcels", () => {
-  it("detects the carrier when none is given, and says so when it cannot", async () => {
+  const csrfHeaders = async () => {
+    const session = await signIn(context, app);
+    return { cookie: session.cookie, "x-csrf-token": session.csrf };
+  };
+
+  it("detects the carrier from the number, and says so when nothing takes it", async () => {
+    // Here only carriers of fixed formats are installed: nothing takes this number.
+    const refused = await app.inject({
+      method: "POST",
+      url: "/api/v1/parcels",
+      headers: await csrfHeaders(),
+      payload: { tracking_number: "NOFORMAT0001" },
+    });
+    expect(refused.statusCode).toBe(400);
+    expect(refused.json<{ error: string }>().error).toBe("carrier_not_detected");
     // Detection names only providers the server has: here every one, from its sources.
     await context.close();
     context = await createTestContext({ providers: ALL_CARRIERS });
@@ -265,14 +281,15 @@ describe("parcels", () => {
     expect(detected.statusCode).toBe(201);
     expect(detected.json<{ carrier: string }>().carrier).toBe("ups");
 
-    const unknown = await app.inject({
+    // The carrier field of older clients is ignored: the number decides (decision record 0008).
+    const named = await app.inject({
       method: "POST",
       url: "/api/v1/parcels",
       headers,
-      payload: { tracking_number: "NOFORMAT0001" },
+      payload: { carrier: "dhl_deutsche_post", tracking_number: "1Z999AA10123456785" },
     });
-    expect(unknown.statusCode).toBe(400);
-    expect(unknown.json<{ error: string }>().error).toBe("carrier_not_detected");
+    expect(named.statusCode).toBe(201);
+    expect(named.json<{ carrier: string }>().carrier).not.toBe("dhl_deutsche_post");
   });
 
   it("creates, reads, overrides and deletes, writing the canonical events", async () => {

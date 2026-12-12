@@ -163,8 +163,9 @@ const providerManifestSchema = z.strictObject({
     /** Reads the courier map (`readLive`). */
     live: z.boolean(),
     /**
-     * A fallback service rather than a carrier: consulted only for parcels no built-in carrier
-     * follows or finds; its answers are filed under the parcel's own carrier.
+     * A lookup service rather than a carrier: its tracking connection is the user's own (a service
+     * address, an API key), never made on its own; once added it is asked about every number its
+     * `tracking.accepts` takes, and its answers are filed under the parcel it was asked about.
      */
     fallback: z.boolean(),
   }),

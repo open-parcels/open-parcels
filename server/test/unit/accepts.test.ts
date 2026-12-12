@@ -38,6 +38,12 @@ function candidate(
 describe("tracking.accepts", () => {
   it("normalises numbers", () => {
     expect(normalizedNumber(" rr 123 de ")).toBe("RR123DE");
+    // Separators people and emails write are dropped too: patterns are written without them.
+    expect(normalizedNumber("1z-999.aa/10 1")).toBe("1Z999AA101");
+  });
+
+  it("matches a number written with dashes, dots or slashes", () => {
+    expect(accepts(manifestAccepting("AB[0-9]{6}"), "ab-123.45/6")).toBe(true);
   });
 
   it("takes nothing from a manifest without tracking", () => {

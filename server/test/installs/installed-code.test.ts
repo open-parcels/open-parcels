@@ -21,6 +21,7 @@ const MANIFEST = {
   name: "Extra Post",
   countries: ["DE"],
   provides: { connections: ["tracking"], live: false, fallback: false },
+  tracking: { accepts: "X[0-9]{4}" },
   permissions: {
     network: [{ host: "api.extra.example", reason: "Tracking." }],
     image_hosts: [],

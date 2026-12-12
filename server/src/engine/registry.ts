@@ -114,7 +114,7 @@ interface ProviderInfo {
   readonly imageHosts: readonly string[];
   /** Fixed time between runs, or null for the adaptive schedule (see `CarrierProvider`). */
   readonly pollIntervalMs: number | null;
-  /** A fallback tracking service, not a carrier (see `CarrierProvider`). */
+  /** A lookup service, not a carrier (manifest `provides.fallback`). */
   readonly fallback: boolean;
   /** Its actions as the manifest declares them. */
   readonly actions: ProviderManifest["actions"];

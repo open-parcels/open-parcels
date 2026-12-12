@@ -15,7 +15,13 @@ import type { Database } from "./db/schema.js";
 import { LiveTracker } from "./engine/live.js";
 import { repairTrackingNumbers } from "./engine/tracking-number-repair.js";
 import { scrubStoredRaw } from "./engine/raw-scrub.js";
-import { trackingConnectionIn } from "./engine/linking.js";
+import {
+  carrierByNumber,
+  makeDue,
+  plannedSources,
+  relinkSources,
+  sourcesSignature,
+} from "./engine/sources.js";
 import { Reconciler } from "./engine/reconciler.js";
 import { ProviderRegistry, type RegisteredProvider } from "./engine/registry.js";
 import { ConnectionRunner } from "./engine/runner.js";
@@ -41,7 +47,6 @@ import { EmailRuleReader } from "./mail/rule-reader.js";
 import { EmailRouter } from "./mail/routing.js";
 import { MailWatcher } from "./mail/watcher.js";
 import { inboxActions } from "./mail/reread.js";
-import { fallbackCarrier } from "./engine/fallback.js";
 import type { Presentation } from "./parcels/repository.js";
 import { ParcelService } from "./parcels/service.js";
 import { OrderService } from "./orders/service.js";
@@ -161,34 +166,16 @@ export interface ServiceDeps {
 }
 
 /**
- * Links active parcels that no carrier connection follows (found in mail, imported, or left over from
- * an older version) to their carrier's tracking connection and makes those connections due. Returns true
- * when anything was linked.
+ * Links active parcels to every source that accepts their number (found in mail, imported, left
+ * over from an older version, or after providers changed; see `relinkSources`) and makes those
+ * connections due. Returns true when anything was linked.
  */
 async function followUntracked(
-  connections: ConnectionService,
+  db: Kysely<Database>,
   registry: ProviderRegistry,
-  logger: Logger,
-  viaConnection?: string,
+  clock: Clock,
 ): Promise<boolean> {
-  const linked = await connections.linkUntracked(
-    viaConnection === undefined ? {} : { viaConnection },
-  );
-  // What no carrier follows goes to a fallback tracking service, when the user added one.
-  const handedOver = await connections.linkFallbacks();
-  for (const connectionId of linked.connections) {
-    await connections.requestRun(connectionId);
-  }
-  const needSettings = [...linked.unlinkedCarriers].filter(
-    (carrier) => registry.get(carrier)?.canTrack === true,
-  );
-  if (needSettings.length > 0) {
-    logger.warn(
-      { carriers: needSettings },
-      "Parcels wait for a tracking connection: these carriers need settings, add the connection by hand.",
-    );
-  }
-  return linked.parcels > 0 || handedOver > 0;
+  return (await relinkSources(db, registry, clock)).size > 0;
 }
 
 /**
@@ -225,7 +212,7 @@ function mailInterpreters(timeZone: string, interpret: MailInterpreter | undefin
  * imported or added before they could be linked are then followed by the surviving one.
  */
 export async function repairOnStart(services: Services): Promise<void> {
-  const { db, clock, logger, bus, connections, registry } = services;
+  const { db, clock, logger, bus, registry } = services;
   await services.installs.start();
   const mergedConnections = await mergeDuplicateTrackingConnections(db, clock);
   if (mergedConnections > 0) {
@@ -258,8 +245,8 @@ export async function repairOnStart(services: Services): Promise<void> {
     await bus.notify();
     logger.info({ revived }, "Revived parcels removed only because a lookup did not find them.");
   }
-  if (await followUntracked(connections, registry, logger)) {
-    logger.info("Linked parcels without a tracking connection to their carrier.");
+  if (await followUntracked(db, registry, clock)) {
+    logger.info("Linked parcels to the sources that accept their numbers.");
   }
 }
 
@@ -532,15 +519,15 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     db,
     bus,
     clock,
-    async (carrier) => {
-      // Undefined when no provider tracks the carrier, or its provider needs settings first.
-      const connectionId = await trackingConnectionIn(db, registry, clock)(carrier);
-      if (connectionId === undefined) {
-        return undefined;
-      }
-      await connections.requestRun(connectionId);
-      scheduler.wake();
-      return connectionId;
+    {
+      plan: async (parcel) => ({
+        sources: await plannedSources(db, registry, clock, parcel),
+        registry: await sourcesSignature(db, registry),
+      }),
+      due: async (connectionIds) => {
+        await makeDue(db, clock, connectionIds);
+        if (connectionIds.size > 0) scheduler.wake();
+      },
     },
     presentation,
   );
@@ -563,12 +550,12 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     clientFactory: deps.mailClientFactory ?? imapClientFactory,
     router: emailRouter(registry, deps),
     ...mailInterpreters(deps.config.timeZone, deps.mailInterpreter),
-    followUp: async (connectionId) => {
-      if (await followUntracked(connections, registry, logger, connectionId)) {
+    followUp: async () => {
+      if (await followUntracked(db, registry, clock)) {
         scheduler.wake();
       }
     },
-    fallbackCarrier: () => fallbackCarrier(db, registry),
+    carrierByNumber: (trackingNumber) => carrierByNumber(db, registry, clock, trackingNumber),
   });
   const access = await AccessControl.create(auth, logins, deps.config, configSettings, logger);
   const consumerParts = await consumerServices(deps, bus, (id) => presentation.providerName(id));

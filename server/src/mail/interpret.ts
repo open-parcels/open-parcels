@@ -20,7 +20,7 @@ import type { ParcelStatus } from "../domain/parcel.js";
 import { redactText } from "../log/redact.js";
 import { snapshot, type OrderSnapshot, type ParcelSnapshot } from "../provider/snapshot.js";
 import {
-  TO_FALLBACK_SERVICE,
+  CARRIER_BY_NUMBER,
   type MailInput,
   type MailInterpreter,
   type MailOrderInterpreter,
@@ -175,10 +175,10 @@ export function createMailInterpreter(rules: Rules, timeZone: string): MailInter
         fromOrderEmail;
       for (const trackingNumber of result.trackingNumbers) {
         // A shop's order email may name a number of a carrier the rules do not know: it is filed
-        // under the user's fallback service (the inbox resolves the placeholder, or drops it).
+        // under the best source that accepts it (the inbox resolves the placeholder, or drops it).
         const carrier =
           carrierFor(rules, result, trackingNumber, domain) ??
-          (order !== null && shopOfRule(result.ruleId) !== null ? TO_FALLBACK_SERVICE : null);
+          (order !== null && shopOfRule(result.ruleId) !== null ? CARRIER_BY_NUMBER : null);
         if (carrier === null) {
           continue;
         }

@@ -1,7 +1,7 @@
 import type { FetchResult, ProviderContext } from "../api.js";
 import { TransientError } from "../errors.js";
 import type { HttpResponse, ProviderHttp, RequestOptions } from "../http.js";
-import type { ParcelSnapshot } from "../snapshot.js";
+import { snapshot, type ParcelSnapshot } from "../snapshot.js";
 import { readJson } from "./json.js";
 
 export type { ParcelStatus } from "../../domain/parcel.js";
@@ -57,8 +57,16 @@ export function asTracked(found: ParcelSnapshot, tracked: string): ParcelSnapsho
   };
 }
 
-/** A code's comparable form, as the engine compares codes: upper case, no spaces, dashes or dots. */
-const spelling = (code: string): string => code.toUpperCase().replace(/[\s.-]/gu, "");
+/**
+ * The answer for a code the service knows but has nothing to say about yet (its "pending, may not
+ * have been sent yet"): not "not found", and never data. See `ParcelSnapshot.empty`.
+ */
+export function emptyAnswer(carrier: string, trackingNumber: string): ParcelSnapshot {
+  return { ...snapshot({ carrier, trackingNumber, status: null, rawStatus: null }), empty: true };
+}
+
+/** A code's comparable form, as the engine compares codes: upper case, no spaces, dashes, dots or slashes. */
+const spelling = (code: string): string => code.toUpperCase().replace(/[\s./-]/gu, "");
 
 /**
  * The carrier's own number for a tracked parcel, as the external reference: null when it is

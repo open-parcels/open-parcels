@@ -10,6 +10,7 @@ import {
   type TestContext,
   type TestOptions,
 } from "../helpers.js";
+import { waitingCarriers } from "../fakes/carriers.js";
 
 const ID = "made-up-install-id-0000000001";
 const OTHER_ID = "made-up-install-id-0000000002";
@@ -24,7 +25,8 @@ afterEach(async () => {
 });
 
 async function start(options: TestOptions = {}): Promise<{ ctx: TestContext; app: App }> {
-  const ctx = await createTestContext(options);
+  // Carriers that take the made-up numbers added here (decision record 0008: no carrier picker).
+  const ctx = await createTestContext({ providers: waitingCarriers(), ...options });
   context = ctx;
   const app = await ctx.app();
   await signIn(ctx, app);

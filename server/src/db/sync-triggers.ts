@@ -29,7 +29,8 @@ const ENTITIES = {
 const IGNORED: Readonly<Record<string, readonly string[]>> = {
   parcels: ["last_seen_at", "lookup_checked_at"],
   parcel_events: ["updated_at"],
-  parcel_connections: ["last_seen_at"],
+  // A source asked again changes when; only its answer and the owner's tick are changes.
+  parcel_connections: ["last_seen_at", "answered_at", "misses", "next_ask_at"],
 };
 
 /** Embedded rows → the entity they belong to, by the column that names it. */

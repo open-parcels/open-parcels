@@ -1,4 +1,5 @@
 import { detectTrackingNumbers, loadRules } from "open-parcels-rules";
+import { normalizedNumber } from "./accepts.js";
 import type { ProviderRegistry } from "./registry.js";
 
 /** Carriers the shared rules know but no provider tracks, mapped to the provider that does. */
@@ -28,7 +29,7 @@ export function detectCarrier(
   trackingNumber: string,
   hint: string | null,
 ): string | undefined {
-  const normalised = trackingNumber.replace(/\s+/g, "").toUpperCase();
+  const normalised = normalizedNumber(trackingNumber);
   const candidates = detectTrackingNumbers(
     loadRules(),
     normalised,
