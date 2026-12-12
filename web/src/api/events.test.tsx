@@ -153,6 +153,7 @@ describe("useLiveUpdates (OP-163)", () => {
         longitude: 9,
         accuracy: null,
         position_at: null,
+        speed_kmh: null,
         message: null,
         updated_at: "2026-11-24T09:00:00.000Z",
       },
@@ -168,6 +169,7 @@ describe("useLiveUpdates (OP-163)", () => {
         accuracy: 10,
         position_at: "2026-11-18T10:00:00.000Z",
         stops_away: 2,
+        speed_kmh: 40,
       });
       stream().emit("parcel.live_position", { parcel_id: ID, latitude: "bad" });
     });

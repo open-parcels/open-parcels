@@ -337,6 +337,7 @@ describe("parcel timeline", () => {
       stops_away: null,
       latitude: null,
       longitude: null,
+      distance_km: null,
     };
     mockApi({
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
@@ -357,9 +358,12 @@ describe("parcel timeline", () => {
               kind: "tracking",
               status: "out_for_delivery",
               text: "Out for delivery",
+              location: "Testtown",
+              distance_km: 255,
             },
             { ...empty, at: "2026-11-18T10:00:00.000Z", kind: "live", stops_away: 2 },
           ],
+          trip: { distance_km: 300, hours: 26.5, speed_kmh: 11 },
           prediction: {
             at: "2026-11-18T12:00:00.000Z",
             from: "2026-11-18T11:00:00.000Z",
@@ -391,6 +395,11 @@ describe("parcel timeline", () => {
     expect(
       screen.getByText(/5 earlier parcels took about 4 hr from “Out for delivery” in Testtown/),
     ).toBeInTheDocument();
+    expect(screen.getByText("+255 km", { exact: false })).toHaveAttribute(
+      "title",
+      "Straight line from the scan before",
+    );
+    expect(screen.getByText(/300 km in 1 day 2 hr.*on average 11 km\/h/)).toBeInTheDocument();
     // Rows without a value are left out.
     expect(screen.queryByText("Sender")).toBeNull();
     expect(screen.queryByText("Pickup point")).toBeNull();

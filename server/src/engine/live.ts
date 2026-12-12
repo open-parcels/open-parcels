@@ -6,7 +6,8 @@ import type { LiveState } from "../domain/parcel.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
 import { announceParcelUpdate } from "../events/changes.js";
 import { parcelEventPayload } from "../events/payload.js";
-import { recordCourierPosition } from "../parcels/courier-track.js";
+import { courierSpeedKmh } from "../geo/speed.js";
+import { recentCourierTrack, recordCourierPosition } from "../parcels/courier-track.js";
 import { ParcelRepository, type LivePosition, type Presentation } from "../parcels/repository.js";
 import { RateLimitedError, type LiveReading, type LiveTarget } from "../provider/api.js";
 import type { ConnectionRunner } from "./runner.js";
@@ -159,6 +160,7 @@ export class LiveTracker {
         longitude,
         accuracy: null,
         positionAt: row.position_at,
+        speedKmh: null,
       });
     }
     for (const connectionId of new Set(rows.map((row) => row.connection_id))) {
@@ -368,18 +370,20 @@ export class LiveTracker {
     // the journey on the parcel's page (owner's decision 2026-12-03).
     const hasFix = onRoad(session) && reading.latitude !== null && reading.longitude !== null;
     if (hasFix) {
+      await recordCourierPosition(this.deps.db, parcelId, {
+        at: reading.positionAt ?? isoNow(this.deps.clock),
+        latitude: reading.latitude,
+        longitude: reading.longitude,
+      });
+      const recent = await recentCourierTrack(this.deps.db, parcelId);
       const position: LivePosition = {
         latitude: reading.latitude,
         longitude: reading.longitude,
         accuracy: reading.accuracy,
         positionAt: reading.positionAt,
+        speedKmh: courierSpeedKmh(recent, this.deps.clock.now().getTime()),
       };
       this.#positions.set(parcelId, position);
-      await recordCourierPosition(this.deps.db, parcelId, {
-        at: position.positionAt ?? isoNow(this.deps.clock),
-        latitude: reading.latitude,
-        longitude: reading.longitude,
-      });
       this.deps.bus.publishEphemeral({
         type: "parcel.live_position",
         payload: {
@@ -388,6 +392,7 @@ export class LiveTracker {
           longitude: position.longitude,
           accuracy: position.accuracy,
           position_at: position.positionAt,
+          speed_kmh: position.speedKmh,
           stops_away: reading.stopsAway,
         },
       });

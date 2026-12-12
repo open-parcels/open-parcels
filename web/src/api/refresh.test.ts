@@ -87,12 +87,18 @@ describe("a courier position from the live stream (OP-061)", () => {
     accuracy: 20,
     position_at: "2026-11-24T10:00:00.000Z",
     stops_away: 3,
+    speed_kmh: 42,
   };
 
   it("is read only when every field has its type", () => {
     expect(parseLivePosition(JSON.stringify(message))).toEqual(message);
     expect(parseLivePosition(JSON.stringify({ ...message, latitude: "53" }))).toBeNull();
     expect(parseLivePosition("not json")).toBeNull();
+    // A server without speeds leaves it out: unknown.
+    const older = Object.fromEntries(
+      Object.entries(message).filter(([key]) => key !== "speed_kmh"),
+    );
+    expect(parseLivePosition(JSON.stringify(older))).toEqual({ ...message, speed_kmh: null });
   });
 
   it("moves the courier of a parcel on the road and leaves others alone", () => {
@@ -107,12 +113,18 @@ describe("a courier position from the live stream (OP-061)", () => {
         longitude: 9,
         accuracy: null,
         position_at: null,
+        speed_kmh: null,
         message: null,
         updated_at: "2026-11-24T09:00:00.000Z",
       },
     };
     const moved = withLivePosition(onRoad, message);
-    expect(moved.live).toMatchObject({ latitude: 53.5, longitude: 10, stops_away: 3 });
+    expect(moved.live).toMatchObject({
+      latitude: 53.5,
+      longitude: 10,
+      stops_away: 3,
+      speed_kmh: 42,
+    });
     expect(moved.location).toMatchObject({ latitude: 53.5, longitude: 10, source: "courier" });
   });
 });

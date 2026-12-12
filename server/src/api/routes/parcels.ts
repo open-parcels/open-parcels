@@ -4,6 +4,7 @@ import {
   parcelDetailSchema,
   parcelSchema,
   parcelStatusSchema,
+  type Parcel,
 } from "../../domain/parcel.js";
 import { detectCarrier } from "../../engine/detect.js";
 import {
@@ -14,7 +15,7 @@ import {
 } from "../../parcels/list-query.js";
 import { DuplicateParcelError } from "../../parcels/service.js";
 import { DeliveryPredictor } from "../../parcels/prediction.js";
-import { courierTrack } from "../../parcels/courier-track.js";
+import { courierTrack, parcelTrip } from "../../parcels/courier-track.js";
 import { buildTimeline } from "../../parcels/timeline.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
@@ -36,6 +37,18 @@ const sortQuery = z
   }));
 
 const countSchema = z.number().int().nonnegative();
+
+/** A parcel as its page shows it: timeline, learned arrival, courier track and the trip so far. */
+async function parcelDetail(
+  db: Services["db"],
+  predictor: DeliveryPredictor,
+  parcel: Parcel,
+): Promise<z.infer<typeof parcelDetailSchema>> {
+  const timeline = await buildTimeline(db, parcel);
+  const prediction = await predictor.predict(parcel, timeline);
+  const track = await courierTrack(db, parcel.id);
+  return { ...parcel, timeline, courier_track: track, prediction, trip: parcelTrip(parcel, track) };
+}
 
 export function registerParcelRoutes(app: TypedApp, services: Services): void {
   // Learns delivery times from earlier parcels for the parcel page's "usually arrives".
@@ -114,7 +127,8 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
         summary: "One parcel with its full history, its timeline and when it usually arrives.",
         description:
           "`timeline` tells the whole story oldest first (order, scans, courier map, returns); " +
-          "`prediction` is learned from how long earlier parcels took from the same step.",
+          "`prediction` is learned from how long earlier parcels took from the same step; `trip` is " +
+          "the way so far with its average speed.",
         params: idParams,
         response: { 200: parcelDetailSchema, 404: errorBodySchema },
       },
@@ -124,10 +138,7 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
       if (parcel === undefined) {
         throw notFound("parcel");
       }
-      const timeline = await buildTimeline(services.db, parcel);
-      const prediction = await predictor.predict(parcel, timeline);
-      const track = await courierTrack(services.db, parcel.id);
-      return { ...parcel, timeline, courier_track: track, prediction };
+      return parcelDetail(services.db, predictor, parcel);
     },
   );
 

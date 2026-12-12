@@ -10,7 +10,7 @@ export function parcelForEvent(parcel: Parcel): Parcel {
     live:
       parcel.live === null
         ? null
-        : { ...parcel.live, latitude: null, longitude: null, accuracy: null },
+        : { ...parcel.live, latitude: null, longitude: null, accuracy: null, speed_kmh: null },
     // While a courier is shown, `location` is the courier: stored events keep the last scan.
     location: parcel.location?.source === "courier" ? parcel.last_scan : parcel.location,
   };

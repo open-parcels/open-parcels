@@ -43,6 +43,11 @@ export function formatDistance(km: number, locale: string = UI_LOCALE): string {
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(km)} km`;
 }
 
+/** A speed such as "95 km/h". */
+export function formatSpeed(kmh: number, locale: string = UI_LOCALE): string {
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(kmh)} km/h`;
+}
+
 /**
  * Points to fit so that `center` ends up in the middle: every point plus its mirror image around
  * the centre. Fitting these shows all points with the centre (the home location) in the middle.

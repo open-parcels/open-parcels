@@ -9,7 +9,7 @@ import type { Parcel } from "../api/types";
 import { SplitContainer } from "../components/SplitContainer";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
-import { boundsAround } from "../lib/geo";
+import { boundsAround, formatSpeed } from "../lib/geo";
 import { STATUS_LABELS } from "../lib/format";
 import { useHome } from "../settings/home";
 import { ParcelCard } from "../parcels/ParcelCard";
@@ -33,6 +33,9 @@ function PinMarker({ pin }: { readonly pin: Pin }): ReactNode {
           {pin.parcel.raw_status ?? STATUS_LABELS[pin.parcel.status]}
           {typeof pin.parcel.live?.stops_away === "number"
             ? t.map.stopsAway({ stops: pin.parcel.live.stops_away })
+            : null}
+          {typeof pin.parcel.live?.speed_kmh === "number"
+            ? t.map.speed({ speed: formatSpeed(pin.parcel.live.speed_kmh) })
             : null}
         </span>
         <PopupMeta at={pin.at} point={pin.point} />

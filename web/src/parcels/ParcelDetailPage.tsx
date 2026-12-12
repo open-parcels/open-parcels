@@ -28,7 +28,7 @@ import {
   STATUS_LABELS,
 } from "../lib/format";
 import { ArchivedBadge, LookupBadge } from "./badges";
-import { formatDistance } from "../lib/geo";
+import { formatDistance, formatSpeed } from "../lib/geo";
 import { safeHref } from "../lib/links";
 import { apiUrl } from "../api/fetcher";
 import { useHome } from "../settings/home";
@@ -74,6 +74,20 @@ function Facts({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
           ))}
         </ul>
       ),
+    ],
+    [
+      t.parcels.courierSpeed,
+      typeof parcel.live?.speed_kmh === "number" ? formatSpeed(parcel.live.speed_kmh) : null,
+    ],
+    [
+      t.parcels.trip,
+      parcel.trip === null
+        ? null
+        : t.parcels.tripValue({
+            distance: formatDistance(parcel.trip.distance_km),
+            duration: formatDuration(Math.round(parcel.trip.hours * 60)),
+            speed: formatSpeed(parcel.trip.speed_kmh),
+          }),
     ],
     [t.parcels.columnUpdated, <Time at={parcel.updated_at} />],
   ];
@@ -273,6 +287,12 @@ function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
                 <div className="timeline-location">
                   <MapPin size={12} aria-hidden="true" />
                   {entry.location}
+                  {entry.distance_km === null ? null : (
+                    <span className="muted" title={t.parcels.legTitle}>
+                      {" "}
+                      +{formatDistance(entry.distance_km)}
+                    </span>
+                  )}
                 </div>
               )}
             </li>

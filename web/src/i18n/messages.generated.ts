@@ -239,6 +239,10 @@ export interface Messages {
     }) => string;
     readonly usuallyIn: (values: { place: string }) => string;
     readonly usuallyAway: (values: { distance: string }) => string;
+    readonly courierSpeed: string;
+    readonly trip: string;
+    readonly tripValue: (values: { distance: string; duration: string; speed: string }) => string;
+    readonly legTitle: string;
     readonly items: string;
     readonly noItems: string;
     readonly alsoInOrder: string;
@@ -1117,6 +1121,7 @@ export interface Messages {
     readonly home: string;
     readonly stopsAway: (values: { stops: number }) => string;
     readonly approximateTown: string;
+    readonly speed: (values: { speed: string }) => string;
     readonly inTransit: string;
     readonly noneInTransit: string;
     readonly mapStyle: string;

@@ -89,6 +89,8 @@ const liveSchema = z.object({
   longitude: z.number().min(-180).max(180).nullable(),
   accuracy: z.number().nonnegative().nullable(),
   position_at: isoDateTime.nullable(),
+  /** The courier's speed in km/h over about the last two minutes; null when not known. */
+  speed_kmh: z.number().int().nonnegative().nullable(),
   message: z.string().nullable(),
   updated_at: isoDateTime,
 });
@@ -224,6 +226,11 @@ const timelineEntrySchema = z.object({
   /** `live`: where the courier was, when the courier map said. */
   latitude: z.number().min(-90).max(90).nullable(),
   longitude: z.number().min(-180).max(180).nullable(),
+  /**
+   * `tracking`: straight-line kilometres from the scan before that had coordinates; null for the
+   * first, a scan without coordinates, or one under a kilometre away.
+   */
+  distance_km: z.number().nonnegative().nullable(),
 });
 export type TimelineEntry = z.infer<typeof timelineEntrySchema>;
 
@@ -283,6 +290,18 @@ export const parcelDetailSchema = parcelSchema.extend({
   timeline: z.array(timelineEntrySchema),
   courier_track: z.array(courierPositionSchema),
   prediction: predictionSchema.nullable(),
+  /**
+   * The way so far along the scans with coordinates and the courier's positions: straight-line
+   * kilometres, hours from the first place to the newest, and the average km/h (time in depots
+   * included). Null while it is under a kilometre or ten minutes.
+   */
+  trip: z
+    .object({
+      distance_km: z.number().nonnegative(),
+      hours: z.number().nonnegative(),
+      speed_kmh: z.number().int().nonnegative(),
+    })
+    .nullable(),
 });
 
 /** A parcel counts as active until it is delivered; a manual status always wins. */

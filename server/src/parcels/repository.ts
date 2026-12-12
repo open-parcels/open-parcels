@@ -54,6 +54,29 @@ export interface LivePosition {
   readonly longitude: number | null;
   readonly accuracy: number | null;
   readonly positionAt: string | null;
+  /** km/h over the last positions; null when not known. */
+  readonly speedKmh: number | null;
+}
+
+/** The stored live state with the courier's position from memory laid over it. */
+function liveOf(
+  row: Pick<
+    Selectable<Database["live_state"]>,
+    "state" | "stops_away" | "position_at" | "message" | "updated_at"
+  >,
+  position: LivePosition | undefined,
+): Live {
+  return {
+    state: row.state,
+    stops_away: row.stops_away,
+    latitude: position?.latitude ?? null,
+    longitude: position?.longitude ?? null,
+    accuracy: position?.accuracy ?? null,
+    position_at: position?.positionAt ?? row.position_at,
+    speed_kmh: position?.speedKmh ?? null,
+    message: row.message,
+    updated_at: row.updated_at,
+  };
 }
 
 /**
@@ -466,22 +489,7 @@ export class ParcelRepository {
       );
     }
     const liveMap = new Map<string, Live>(
-      live.map((row) => {
-        const position = this.presentation.position(row.parcel_id);
-        return [
-          row.parcel_id,
-          {
-            state: row.state,
-            stops_away: row.stops_away,
-            latitude: position?.latitude ?? null,
-            longitude: position?.longitude ?? null,
-            accuracy: position?.accuracy ?? null,
-            position_at: position?.positionAt ?? row.position_at,
-            message: row.message,
-            updated_at: row.updated_at,
-          },
-        ];
-      }),
+      live.map((row) => [row.parcel_id, liveOf(row, this.presentation.position(row.parcel_id))]),
     );
     const connectionMap = new Map<string, Parcel["connections"]>();
     const listedBy = new Map<string, Set<string>>();

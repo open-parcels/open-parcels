@@ -118,7 +118,14 @@ export function parcel(overrides: Partial<Parcel> = {}): Parcel {
 
 /** A made-up parcel as its page loads it: with a timeline and no learned arrival. */
 export function parcelDetail(overrides: Partial<ParcelDetail> = {}): ParcelDetail {
-  return { ...parcel(overrides), timeline: [], courier_track: [], prediction: null, ...overrides };
+  return {
+    ...parcel(overrides),
+    timeline: [],
+    courier_track: [],
+    prediction: null,
+    trip: null,
+    ...overrides,
+  };
 }
 
 /** A made-up connection; every value is invented. */

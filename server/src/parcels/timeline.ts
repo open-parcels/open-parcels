@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 import type { Database } from "../db/schema.js";
 import { knownAddresses } from "../geo/courier-addresses.js";
+import { legsKm } from "../geo/speed.js";
 import { parseStatus, type Parcel, type TimelineEntry } from "../domain/parcel.js";
 
 const EMPTY = {
@@ -11,7 +12,23 @@ const EMPTY = {
   stops_away: null,
   latitude: null,
   longitude: null,
+  distance_km: null,
 } as const;
+
+type HistoryEntry = Parcel["history"][number];
+
+/** Each scan with coordinates and how far it is from the scan with coordinates before it. */
+function scanLegs(history: readonly HistoryEntry[]): Map<HistoryEntry, number | null> {
+  const placed = history
+    .flatMap((event) =>
+      event.latitude === null || event.longitude === null
+        ? []
+        : [{ event, at: event.timestamp, latitude: event.latitude, longitude: event.longitude }],
+    )
+    .sort((a, b) => a.at.localeCompare(b.at));
+  const legs = legsKm(placed);
+  return new Map(placed.map((point, index) => [point.event, legs[index] ?? null]));
+}
 
 function byTime(a: TimelineEntry, b: TimelineEntry): number {
   return a.at.localeCompare(b.at);
@@ -82,6 +99,7 @@ export async function buildTimeline(
       longitude,
     });
   }
+  const legs = scanLegs(parcel.history);
   for (const event of parcel.history) {
     entries.push({
       ...EMPTY,
@@ -90,6 +108,7 @@ export async function buildTimeline(
       status: event.status,
       text: event.raw_status,
       location: event.location,
+      distance_km: legs.get(event) ?? null,
     });
   }
   const deliveredScan = parcel.history.some((event) => event.status === "delivered");

@@ -10,6 +10,15 @@ one every 30 seconds per endpoint, so the app syncs at once instead of polling. 
 parcel data. An endpoint goes with the token login that registered it, and is dropped when the push
 service answers 404 or 410 or after 20 failed pings in a row; at most 50 are kept.
 
+### Added: speeds and distances
+
+A parcel's page shows the courier's speed while one is on the road (over the last two minutes),
+how far each scan with coordinates is from the one before ("+255 km", a straight line), and the
+way so far with its average ("300 km in 1 day 2 hr, on average 11 km/h", time in depots
+included). The API carries them as `live.speed_kmh` (also in `parcel.live_position` messages),
+`distance_km` on timeline lines and `trip` on `GET /api/v1/parcels/{id}`. Stored events never
+carry the speed.
+
 ### Changed: archived parcels and orders leave the calendar
 
 Archived parcels no longer show in the calendar or its feed, not even on their delivery day. An
