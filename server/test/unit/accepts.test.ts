@@ -5,7 +5,7 @@ import {
   normalizedNumber,
   type Candidate,
 } from "../../src/engine/accepts.js";
-import { checkDigit } from "../../src/provider/api.js";
+import { checkDigit, checkDigits, type CheckDigitFormat } from "../../src/provider/api.js";
 import { builtinManifest } from "../manifests.js";
 import type { ProviderManifest } from "../../src/provider/manifest.js";
 
@@ -17,7 +17,10 @@ function manifestAccepting(pattern: string | undefined, id = "demo"): ProviderMa
   };
 }
 
-const S10_DE = /^[A-Z]{2}(?<SerialNumber>\d{8})(?<CheckDigit>\d)DE$/u;
+const S10_DE: CheckDigitFormat = {
+  pattern: /^[A-Z]{2}(?<SerialNumber>\d{8})(?<CheckDigit>\d)DE$/u,
+  checksum: { name: "s10", weightings: [8, 6, 4, 2, 3, 5, 9, 7], modulo: 11 },
+};
 
 function candidate(
   id: string,
@@ -51,13 +54,20 @@ describe("tracking.accepts", () => {
   });
 
   it("checks a check digit with the kit", () => {
-    expect(checkDigit("rr 473124829 de", S10_DE, { name: "s10" })).toBe(true);
-    expect(checkDigit("RR473124828DE", S10_DE, { name: "s10" })).toBe(false);
-    expect(checkDigit("12345", S10_DE, { name: "s10" })).toBeNull();
+    expect(checkDigit("rr 473124829 de", S10_DE)).toBe(true);
+    expect(checkDigit("RR473124828DE", S10_DE)).toBe(false);
+    expect(checkDigit("12345", S10_DE)).toBeNull();
+  });
+
+  it("takes any fitting format, and says nothing when none fits", () => {
+    const other = { ...S10_DE, pattern: /^(?<SerialNumber>\d{8})(?<CheckDigit>\d)$/u };
+    expect(checkDigits("RR473124829DE", [other, S10_DE])).toBe(true);
+    expect(checkDigits("RR473124828DE", [other, S10_DE])).toBe(false);
+    expect(checkDigits("ABC", [other, S10_DE])).toBeNull();
   });
 
   it("lists accepting providers, best first, with their own check", async () => {
-    const s10 = (number: string): boolean | null => checkDigit(number, S10_DE, { name: "s10" });
+    const s10 = (number: string): boolean | null => checkDigits(number, [S10_DE]);
     let refusedCalls = 0;
     const list = [
       candidate("lookup", ".*"),

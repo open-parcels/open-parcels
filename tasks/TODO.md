@@ -10,6 +10,20 @@ org profile).
 
 ## 1. Next up (no owner input needed)
 
+- [ ] Tracking rewrite, decision record 0008 (in progress on `feat/accepts-0008`): ask every
+      provider whose `accepts` matches, merge with the carrier leading, per-parcel source
+      checkbox, per-provider queue and backoff, no carrier picker (web and app)
+- [ ] After the tracking rewrite: new carrier providers. First the carriers of the owner's
+      parcels that matched no carrier (or only a lookup service), then the big EU ones missing
+      (Asendia, Chronopost, Correos Express, Allegro One), then a full comparison with
+      universal-parcel-scraper's carrier list (1000+, aliases and courier codes included) for a
+      ranked shortlist. Candidates seen 2026-12-12 by name only: Australia Post, CouriersPlease,
+      CDEK, CJ Logistics, Coupang, Andreani, Chilexpress, Coordinadora, 99minutos, Aras Kargo,
+      Amazon Logistics (unless `amazon` covers it)
+- [ ] Own `checkTrackingNumber` for ACS and Geniki (mod-7) and Vinted Go (Luhn), so shared
+      digit-only shapes stop reaching them; Slovak Parcel Service must strip dashes before
+      sending (its `accepts` takes the dashed form)
+
 - [ ] Amazon history paging: Amazon ignored `startIndex` 8 times in the 2026-12-10 import, so
       years stopped early there; find the mobile list's real paging (a page token?) before the
       next import

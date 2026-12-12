@@ -19,7 +19,7 @@ wants every source that knows a parcel to feed it.
    shared rules where it does not belong). Carrier providers write their own (moved out of the
    shared rules' tracking-number data, as the rules split already plans); aggregators and lookup
    services write `".*"`; a provider without a known format writes `"^$"` (asked only when an
-   email or the user names it). The pattern is the cheap filter the core runs itself. Anything a
+   email names it; to be replaced by a real pattern, see 2). The pattern is the cheap filter the core runs itself. Anything a
    pattern cannot say (check digits, hashing, lookup tables) is the provider's optional
    `checkTrackingNumber(number) → true | false | null` (owner, 2026-12-12): called only for
    numbers its `accepts` matched, pure and quick (no network, no secrets), remembered per number;
@@ -30,8 +30,9 @@ wants every source that knows a parcel to feed it.
    behind a declared pattern, since every call crosses the sandbox.
 2. **Every accepting provider is asked.** When a parcel is added (by hand, from an email, from a
    shop) the core links it to every installed provider with a tracking connection whose `accepts`
-   matches, and queues a lookup for each, at once. The carrier field of the add dialog becomes an
-   optional hint ("Detect automatically" stays the default).
+   matches, and queues a lookup for each, at once. There is no carrier picker (owner, 2026-12-12): the
+   core alone decides which providers to ask and links every one that answers. So every
+   tracking provider needs a real `accepts` pattern; `"^$"` is only a migration placeholder.
 3. **"Not found" is not an answer, and neither is an empty one.** A provider reports not found as
    today. It may also mark an answer as empty (known, but nothing to say, such as pkge's "Pending:
    your package may not have been sent yet"): the link stays, the answer does not count as found
