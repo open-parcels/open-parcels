@@ -1,6 +1,9 @@
 # 0008: Ask every provider that accepts a number, merge their answers
 
-Status: accepted by the owner, 2026-12-12; being built (step 1: matching, `engine/accepts.ts`).
+Status: accepted by the owner, 2026-12-12; being built. Built: matching (`engine/accepts.ts`),
+asking every accepting provider with a cap of 12 sources (`engine/sources.ts`), per-source answers,
+ticks and backoff (`engine/source-answers.ts`, migration 0053), merging with the lead
+(`merge.ts`, `scan-dedup.ts`). Open: the per-provider queue with manifest `limits` (7), the apps.
 
 ## Context
 

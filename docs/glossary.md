@@ -17,8 +17,9 @@ events, the web UI, Home Assistant, the website and every document. Chosen by th
 | --- | --- | --- |
 | Provider | Installable package that talks to one carrier, shop or other service (e.g. the Amazon provider, the DHL provider) | plugin, plug-in, integration, connector, carrier module |
 | Consumer | Installable package that takes open-parcels' events out to a service the user chose (ntfy, email, webhook, Apprise); providers bring information in, consumers send it out (decision record 0005) | notifier, output, sink, channel, notification provider, event provider |
-| Connection | One configured use of a provider: a signed-in account, a keyless tracking setup or a mailbox (e.g. "Amazon.de · Bluscream", "DHL tracking") | source, account, link, instance |
-| Fallback service | A provider that is not a carrier but asks many of them (universal lookup, 17TRACK); asked only about parcels no built-in carrier follows or finds | aggregator, meta tracker, universal tracker, fallback provider |
+| Connection | One configured use of a provider: a signed-in account, a keyless tracking setup or a mailbox (e.g. "Amazon.de · Bluscream", "DHL tracking") | account, link, instance |
+| Source | One of a parcel's connections, as its page lists them: every tracking connection whose provider accepts the parcel's number (decision record 0008), and the inboxes, shops and accounts that report it; the one that leads sets status and dates | origin, feed, data source |
+| Lookup service | A provider that is not a carrier but asks many of them (universal lookup, 17TRACK; manifest `provides.fallback`); its connection is the user's own, and it is asked about every number it accepts, never leading ahead of the number's carrier | aggregator, meta tracker, universal tracker, fallback service |
 | Parcel | One physical box or envelope travelling under one tracking number | shipment, package, consignment, Sendung, Paket |
 | Tracking number | The code that identifies a parcel at its carrier (may contain letters) | barcode, tracking code, parcel number, tracking id, Sendungsnummer |
 | Carrier | The company that transports a parcel (DHL, Hermes, DPD) | courier company, delivery company, shipping company, Paketdienst, Zusteller (company) |

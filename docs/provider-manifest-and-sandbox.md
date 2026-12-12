@@ -40,7 +40,8 @@ parsed into the same schema then. The schema moves to the engine package with th
 - **No `version` yet:** a built-in provider is versioned by the image it ships in. `version`,
   `engine` and `entry` come with installs (P3), as additions to format 1.
 - **Capabilities** (`provides`): the connection kinds (`account`, `tracking`, `shop`), `live`
-  (courier map) and `fallback` (a fallback service). Data capabilities (status tables, email
+  (courier map) and `fallback` (a lookup service: its connection is the user's own, never made on
+  its own). Data capabilities (status tables, email
   rules, tracking-number patterns) are added to `provides` by the phases that build them (P2c,
   P5); format 1 refuses unknown keys, so a manifest cannot claim them early.
 - **Email** (`email`, optional): `{ "from_domains": ["example-shop.de", ".example-shop.com"] }`,

@@ -2,6 +2,40 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: every provider that accepts a number is asked (decision record 0008)
+
+A parcel is linked to the tracking connection of every installed provider whose
+`tracking.accepts` takes its number (at most 12, the number's carriers before any-number
+services; a connection is made when the provider needs no settings, a lookup service or a carrier
+that needs settings only when you added its connection), and all of them are asked at once. The
+fallback chain ("a fallback only after 24 hours, one after another") is gone. Parcels stored before
+gain their other sources on the next runs (50 per pass), and again whenever providers or your own
+tracking connections change. Numbers are matched without spaces, dashes, dots or slashes.
+
+The source that leads a parcel is the best-ranked one that found it (a passed check digit, a
+specific format, a failed check, then any-number services): it sets status and dates, and
+`carrier` follows it; the others only add scans it lacks, and the same scan from two sources is
+shown once. A source that does not find a parcel is asked less often (from half an hour, doubling
+up to a day), never dropped. A provider may answer "known, nothing to say yet"
+(`ParcelSnapshot.empty`, the kit's `emptyAnswer`): it never counts as found.
+
+API, for clients:
+
+- `POST /api/v1/parcels`: there is no carrier to choose; `carrier` is still accepted and ignored.
+  `carrier_not_detected` now means no installed provider takes the number.
+- `parcel.connections[]` gains `provider_name`, `ignored`, `answer` (`found`, `empty`,
+  `not_found` or null), `answered_at` and `lead`.
+- `PATCH /api/v1/parcels/{id}/sources/{connection_id}` with `{ "ignored": true | false }` unticks
+  or ticks one tracking source of a parcel (an unticked one is never asked about it again; its
+  scans stay) and returns the parcel; not a tracking source: 400 `invalid_request`.
+- History entries (`parcel.history[]`, sync `events[]`) gain `connection_id` and `provider`, the
+  source that reported the scan; timeline lines gain `provider`.
+- A connection's `fallback` flag now means a lookup service (its connection is never made on its
+  own).
+
+The web UI drops the carrier field from "Track a parcel", lists the parcel's sources with a tick
+each, and names each scan's source in the timeline.
+
 ### Added: push pings for apps
 
 Apps can register a UnifiedPush endpoint (`PUT /api/v1/push/endpoints/{id}`, readers too, and
