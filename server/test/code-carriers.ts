@@ -55,6 +55,7 @@ import { ontrac } from "../src/carriers/ontrac/index.js";
 import { orlenPaczka } from "../src/carriers/orlen_paczka/index.js";
 import { paack } from "../src/carriers/paack/index.js";
 import { packeta } from "../src/carriers/packeta/index.js";
+import { parcelScraper } from "../src/carriers/parcel_scraper/index.js";
 import { pdnExpress } from "../src/carriers/pdn_express/index.js";
 import { planzer } from "../src/carriers/planzer/index.js";
 import { pocztaPolska } from "../src/carriers/poczta_polska/index.js";
@@ -144,6 +145,7 @@ import mOntrac from "../src/carriers/ontrac/open-parcels-provider.json" with { t
 import mOrlenPaczka from "../src/carriers/orlen_paczka/open-parcels-provider.json" with { type: "json" };
 import mPaack from "../src/carriers/paack/open-parcels-provider.json" with { type: "json" };
 import mPacketa from "../src/carriers/packeta/open-parcels-provider.json" with { type: "json" };
+import mParcelScraper from "../src/carriers/parcel_scraper/open-parcels-provider.json" with { type: "json" };
 import mPdnExpress from "../src/carriers/pdn_express/open-parcels-provider.json" with { type: "json" };
 import mPlanzer from "../src/carriers/planzer/open-parcels-provider.json" with { type: "json" };
 import mPocztaPolska from "../src/carriers/poczta_polska/open-parcels-provider.json" with { type: "json" };
@@ -253,6 +255,7 @@ export const CODE_CARRIERS: readonly RegisteredProvider[] = [
   official(orlenPaczka, mOrlenPaczka, "orlen_paczka"),
   official(paack, mPaack, "paack"),
   official(packeta, mPacketa, "packeta"),
+  official(parcelScraper, mParcelScraper, "parcel_scraper"),
   official(pdnExpress, mPdnExpress, "pdn_express"),
   official(planzer, mPlanzer, "planzer"),
   official(pocztaPolska, mPocztaPolska, "poczta_polska"),

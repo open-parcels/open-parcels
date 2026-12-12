@@ -19,6 +19,13 @@ included). The API carries them as `live.speed_kmh` (also in `parcel.live_positi
 `distance_km` on timeline lines and `trip` on `GET /api/v1/parcels/{id}`. Stored events never
 carry the speed.
 
+### Added: Universal Parcel Scraper as a fallback tracking service
+
+Providers 1.0.34 add `parcel_scraper`: a Universal Parcel Scraper server you run yourself (the
+engine behind Peek, github.com/plhery/universal-parcel-scraper), added with its address and token.
+It is asked after your universal lookup and before 17TRACK, only for parcels no carrier here
+follows.
+
 ### Changed: the server says how a parcel travels
 
 Every parcel carries `transport` (plane, ship, heli, train, bike, van, truck or unknown), guessed

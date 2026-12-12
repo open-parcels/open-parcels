@@ -6,8 +6,11 @@ import type { ProviderRegistry } from "./registry.js";
 /** How long a parcel's carrier (or a fallback before) has to not find it before the next is asked. */
 const FALLBACK_AFTER_MS = 24 * 60 * 60 * 1000;
 
-/** Fallback providers in the order they are asked: the user's own service first, then 17TRACK. */
-const ORDER = ["universal_lookup", "17track"];
+/**
+ * Fallback providers in the order they are asked: the user's own services first (a universal
+ * lookup, a Universal Parcel Scraper), then 17TRACK.
+ */
+const ORDER = ["universal_lookup", "parcel_scraper", "17track"];
 
 function rank(provider: string): number {
   const index = ORDER.indexOf(provider);
