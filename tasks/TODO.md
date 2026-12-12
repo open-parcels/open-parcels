@@ -13,6 +13,16 @@ org profile).
 - [ ] Tracking rewrite, decision record 0008 (in progress on `feat/accepts-0008`): ask every
       provider whose `accepts` matches, merge with the carrier leading, per-parcel source
       checkbox, per-provider queue and backoff, no carrier picker (web and app)
+- [ ] Number normalisation also drops dashes, dots and slashes (patterns are written without
+      them; SPS, scraper ports)
+- [ ] Thousands of installed providers (the noncommercial port of universal-parcel-scraper's
+      ~3200 carriers, local repo `/workspace/work/open-parcels-providers-nc`, its
+      `docs/install.md`): one shared sandbox per installed repository instead of one process per
+      provider; bulk install and a higher item limit than `MAX_ITEMS` 250; shared code between
+      bundles (core, cheerio, luxon repeat in each, ~1.1 MB × 3200); pass a 429's body to the
+      provider when it asks (DSV's puzzle); and under 0008 a broad number must not wake hundreds
+      of providers (rank and cap who is asked). Licensing of that repo (PolyForm NC code, AGPL
+      catalog data) stays private and unpublished until the owner decides
 - [ ] After the tracking rewrite: new carrier providers. First the carriers of the owner's
       parcels that matched no carrier (or only a lookup service), then the big EU ones missing
       (Asendia, Chronopost, Correos Express, Allegro One), then a full comparison with
