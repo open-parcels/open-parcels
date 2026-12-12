@@ -1,4 +1,3 @@
-import { timeMark } from "../lib/time-mark";
 import { Time, Timed } from "../components/Time";
 import { Link } from "@tanstack/react-router";
 import {
@@ -13,7 +12,7 @@ import {
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useParcel, useUpdateParcel } from "../api/queries";
 import type { ParcelDetail } from "../api/types";
-import { ProviderName, useProviderName } from "../components/CarrierLogo";
+import { ProviderName, useProviderName, useProviderNames } from "../components/CarrierLogo";
 import { ParcelPicture } from "../components/EntityPicture";
 import { SplitContainer } from "../components/SplitContainer";
 import { ErrorNotice, Spinner } from "../components/ui";
@@ -24,7 +23,6 @@ import {
   formatExpected,
   formatMoment,
   formatWindow,
-  CONNECTION_KIND_LABELS,
   STATUS_LABELS,
 } from "../lib/format";
 import { ArchivedBadge, LookupBadge } from "./badges";
@@ -35,6 +33,7 @@ import { kmToHome } from "./distance";
 import { useIsAdmin } from "../auth/session";
 import { EditableStatus, EditableTitle, ParcelActions } from "./InlineEdit";
 import { ItemList } from "./ItemList";
+import { Sources } from "./Sources";
 import { t } from "../i18n";
 
 const LocationMap = lazy(() => import("../map/LocationMap"));
@@ -257,6 +256,7 @@ const TIMELINE_PREVIEW = 8;
 
 function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const [all, setAll] = useState(false);
+  const providerName = useProviderNames();
   const newestFirst = [...parcel.timeline].reverse();
   const entries = all ? newestFirst : newestFirst.slice(0, TIMELINE_PREVIEW);
   return (
@@ -274,6 +274,14 @@ function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
               <div className="timeline-row">
                 <div className="timeline-text">
                   {entryText(entry)}
+                  {entry.provider === null ? null : (
+                    <span
+                      className="timeline-source"
+                      title={t.parcels.reportedBy({ name: providerName(entry.provider) })}
+                    >
+                      {providerName(entry.provider)}
+                    </span>
+                  )}
                   {entry.kind === "tracking" ? (
                     entry.status === null ? null : (
                       <span className="chip">{STATUS_LABELS[entry.status]}</span>
@@ -361,36 +369,6 @@ function Items({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   );
 }
 
-/** Its own section, so assistive tech does not read the connections as part of "Items" (OP-157). */
-function Connections({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
-  return (
-    <section className="detail-section" aria-labelledby="connections-title">
-      <h2 id="connections-title">{t.parcels.connections}</h2>
-      {parcel.connections.length === 0 ? (
-        <p className="muted">{t.parcels.noConnections}</p>
-      ) : (
-        <ul>
-          {parcel.connections.map((connection) => (
-            <li key={`${connection.connection_id}-${connection.role}`}>
-              {connection.label}{" "}
-              <span className="muted">
-                ({CONNECTION_KIND_LABELS[connection.kind]}, {connection.role}
-                {connection.read_by === null ? null : (
-                  <>
-                    , {t.parcels.readBy} <ProviderName id={connection.read_by} />
-                  </>
-                )}
-                )
-              </span>
-              <Timed text={t.parcels.seen({ relative: timeMark(connection.last_seen_at) })} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 /** Titles longer than this get the smaller heading, so they wrap less. */
 const LONG_TITLE = 60;
 
@@ -444,7 +422,7 @@ function Overview({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
         <PredictionCard parcel={parcel} />
         <Timeline parcel={parcel} />
         <Items parcel={parcel} />
-        <Connections parcel={parcel} />
+        <Sources parcel={parcel} />
         <Facts parcel={parcel} />
       </div>
     </div>

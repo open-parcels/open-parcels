@@ -36,6 +36,8 @@ const scan = (timestamp: string, latitude: number, longitude: number) => ({
   latitude,
   longitude,
   approximate: false,
+  connection_id: null,
+  provider: null,
 });
 
 const DETAIL: ParcelDetail = parcelDetail({

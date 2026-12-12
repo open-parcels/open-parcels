@@ -166,7 +166,7 @@ describe("parcel list", () => {
     // 450 table rows in jsdom took just over the 5 s default on the NAS's capped test container.
   }, 15_000);
 
-  it("adds a parcel with carrier detection and sends the CSRF header", async () => {
+  it("adds a parcel without a carrier to choose and sends the CSRF header", async () => {
     const calls = mockApi({
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
       "GET /api/v1/parcels": () => ({ body: [] }),
@@ -180,6 +180,8 @@ describe("parcel list", () => {
     renderApp();
     await user.click(await screen.findByRole("button", { name: "Track a parcel" }));
     await user.type(screen.getByLabelText("Tracking number"), " TEST0000000009 ");
+    // The server asks every provider that takes the number (decision record 0008).
+    expect(within(screen.getByRole("dialog")).queryByRole("combobox")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Track" }));
 
     expect(await screen.findByRole("heading", { name: "Book" })).toBeInTheDocument();
@@ -278,7 +280,7 @@ describe("an ended session and a deleted parcel", () => {
 });
 
 describe("parcel detail", () => {
-  it("shows an archived parcel as archived, offers Unarchive and names its connections", async () => {
+  it("shows an archived parcel as archived, offers Unarchive and names its sources", async () => {
     const calls = mockApi({
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
       "GET /api/v1/parcels/00000000-0000-4000-8000-0000000000a1": () => ({
@@ -293,6 +295,10 @@ describe("parcel detail", () => {
               role: "primary",
               read_by: null,
               last_seen_at: "2026-11-18T09:00:00.000Z",
+              ignored: false,
+              answer: null,
+              answered_at: null,
+              lead: false,
             },
             {
               connection_id: "s2",
@@ -302,6 +308,10 @@ describe("parcel detail", () => {
               role: "primary",
               read_by: null,
               last_seen_at: "2026-11-18T09:00:00.000Z",
+              ignored: false,
+              answer: "found",
+              answered_at: "2026-11-18T09:00:00.000Z",
+              lead: true,
             },
           ],
         },
@@ -316,13 +326,57 @@ describe("parcel detail", () => {
     renderApp("/parcels/00000000-0000-4000-8000-0000000000a1");
     await screen.findByRole("heading", { name: "Old lamp" });
     expect(screen.getByText("Archived")).toBeInTheDocument();
-    // The connections are their own region, not part of "Items" (OP-157).
-    const connections = screen.getByRole("region", { name: "Connections" });
-    expect(within(connections).getByText(/DHL account/)).toBeInTheDocument();
-    expect(within(connections).getByText(/DHL tracking/)).toBeInTheDocument();
+    // The sources are their own region, not part of "Items" (OP-157).
+    const sources = screen.getByRole("region", { name: "Sources" });
+    expect(within(sources).getAllByText("dhl")).toHaveLength(2);
+    expect(within(sources).getByText(/found it/)).toBeInTheDocument();
+    expect(within(sources).getByText("leads")).toBeInTheDocument();
+    // Only a tracking source has a tick; an account reports what it lists.
+    expect(within(sources).getAllByRole("checkbox")).toHaveLength(1);
     await user.click(screen.getByRole("button", { name: "Unarchive" }));
     expect(await screen.findByText("Restored from the archive.")).toBeInTheDocument();
     expect(calls.find((call) => call.method === "PATCH")?.body).toEqual({ archived: false });
+  });
+});
+
+describe("parcel sources", () => {
+  it("unticks a source so it is no longer asked about the parcel", async () => {
+    const id = "00000000-0000-4000-8000-0000000000c1";
+    const source = {
+      connection_id: "c-lookup",
+      provider: "lookup",
+      label: "Lookup tracking",
+      kind: "tracking" as const,
+      role: "primary" as const,
+      read_by: null,
+      last_seen_at: "2026-11-18T09:00:00.000Z",
+      ignored: false,
+      answer: "empty" as const,
+      answered_at: "2026-11-18T09:00:00.000Z",
+      lead: false,
+    };
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/carriers": () => ({ body: [] }),
+      "GET /api/v1/settings": () => ({ body: { home: null } }),
+      [`GET /api/v1/parcels/${id}`]: () => ({
+        body: parcelDetail({ id, connections: [source] }),
+      }),
+      [`PATCH /api/v1/parcels/${id}/sources/c-lookup`]: () => ({
+        body: parcel({ id, connections: [{ ...source, ignored: true }] }),
+      }),
+      "GET /api/v1/parcels": () => ({ body: [] }),
+    });
+    const user = userEvent.setup();
+    renderApp(`/parcels/${id}`);
+    const sources = await screen.findByRole("region", { name: "Sources" });
+    expect(within(sources).getByText(/knows it, nothing to say yet/)).toBeInTheDocument();
+    await user.click(
+      within(sources).getByRole("checkbox", { name: "Ask lookup about this parcel" }),
+    );
+    const patch = calls.find((call) => call.method === "PATCH");
+    expect(patch?.path).toBe(`/api/v1/parcels/${id}/sources/c-lookup`);
+    expect(patch?.body).toEqual({ ignored: true });
   });
 });
 
@@ -338,6 +392,7 @@ describe("parcel timeline", () => {
       latitude: null,
       longitude: null,
       distance_km: null,
+      provider: null,
       at: `2026-11-18T${String(n + 10)}:00:00.000Z`,
       kind: "tracking" as const,
     }));
@@ -369,6 +424,7 @@ describe("parcel timeline", () => {
       latitude: null,
       longitude: null,
       distance_km: null,
+      provider: null,
     };
     mockApi({
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
@@ -391,6 +447,7 @@ describe("parcel timeline", () => {
               text: "Out for delivery",
               location: "Testtown",
               distance_km: 255,
+              provider: "testpost",
             },
             { ...empty, at: "2026-11-18T10:00:00.000Z", kind: "live", stops_away: 2 },
           ],
@@ -433,6 +490,8 @@ describe("parcel timeline", () => {
     expect(
       lines.map((line) => line.querySelector(".timeline-text")?.firstChild?.textContent),
     ).toEqual(["2 stops away", "Out for delivery", "Order: Shipped", "Order placed"]);
+    // Each scan names its source, small, after its text.
+    expect(screen.getByTitle("Reported by testpost")).toHaveTextContent("testpost");
     expect(screen.getByText("Usually arrives")).toBeInTheDocument();
     expect(
       screen.getByText(/5 earlier parcels took about 4 hr from “Out for delivery” in Testtown/),

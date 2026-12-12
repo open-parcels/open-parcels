@@ -2284,6 +2284,10 @@ export type GetApiV1Parcels200ItemHistoryItem = {
    */
   longitude: number | null;
   approximate: boolean;
+  /** @nullable */
+  connection_id: string | null;
+  /** @nullable */
+  provider: string | null;
   /**
    * @minimum 0
    * @nullable
@@ -2487,6 +2491,11 @@ export type GetApiV1Parcels200ItemOrdersItem = {
 
 export type GetApiV1Parcels200ItemConnectionsItemKind = "account" | "tracking" | "shop" | "mail";
 export type GetApiV1Parcels200ItemConnectionsItemRole = "primary" | "handoff" | "mail";
+/**
+ * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+ * @nullable
+ */
+export type GetApiV1Parcels200ItemConnectionsItemAnswer = "found" | "empty" | "not_found" | null;
 export type GetApiV1Parcels200ItemConnectionsItem = {
   connection_id: string;
   provider: string;
@@ -2500,6 +2509,20 @@ export type GetApiV1Parcels200ItemConnectionsItem = {
   read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
+  /** Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked. */
+  ignored: boolean;
+  /**
+   * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+   * @nullable
+   */
+  answer: GetApiV1Parcels200ItemConnectionsItemAnswer;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  answered_at: string | null;
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  lead: boolean;
 };
 
 export type GetApiV1Parcels200ItemLookupState = "pending" | "found" | "not_found";
@@ -2589,7 +2612,7 @@ export type GetApiV1Parcels200Item = {
 export type PostApiV1ParcelsBodyDirection = "receiving" | "sending";
 export type PostApiV1ParcelsBody = {
   /**
-   * @minLength 1
+   * Ignored: the server decides which providers to ask.
    * @maxLength 64
    */
   carrier?: string;
@@ -2659,6 +2682,10 @@ export type PostApiV1Parcels201HistoryItem = {
    */
   longitude: number | null;
   approximate: boolean;
+  /** @nullable */
+  connection_id: string | null;
+  /** @nullable */
+  provider: string | null;
   /**
    * @minimum 0
    * @nullable
@@ -2862,6 +2889,11 @@ export type PostApiV1Parcels201OrdersItem = {
 
 export type PostApiV1Parcels201ConnectionsItemKind = "account" | "tracking" | "shop" | "mail";
 export type PostApiV1Parcels201ConnectionsItemRole = "primary" | "handoff" | "mail";
+/**
+ * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+ * @nullable
+ */
+export type PostApiV1Parcels201ConnectionsItemAnswer = "found" | "empty" | "not_found" | null;
 export type PostApiV1Parcels201ConnectionsItem = {
   connection_id: string;
   provider: string;
@@ -2875,6 +2907,20 @@ export type PostApiV1Parcels201ConnectionsItem = {
   read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
+  /** Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked. */
+  ignored: boolean;
+  /**
+   * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+   * @nullable
+   */
+  answer: PostApiV1Parcels201ConnectionsItemAnswer;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  answered_at: string | null;
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  lead: boolean;
 };
 
 export type PostApiV1Parcels201LookupState = "pending" | "found" | "not_found";
@@ -3198,6 +3244,10 @@ export type GetApiV1ParcelsId200HistoryItem = {
    */
   longitude: number | null;
   approximate: boolean;
+  /** @nullable */
+  connection_id: string | null;
+  /** @nullable */
+  provider: string | null;
   /**
    * @minimum 0
    * @nullable
@@ -3401,6 +3451,11 @@ export type GetApiV1ParcelsId200OrdersItem = {
 
 export type GetApiV1ParcelsId200ConnectionsItemKind = "account" | "tracking" | "shop" | "mail";
 export type GetApiV1ParcelsId200ConnectionsItemRole = "primary" | "handoff" | "mail";
+/**
+ * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+ * @nullable
+ */
+export type GetApiV1ParcelsId200ConnectionsItemAnswer = "found" | "empty" | "not_found" | null;
 export type GetApiV1ParcelsId200ConnectionsItem = {
   connection_id: string;
   provider: string;
@@ -3414,6 +3469,20 @@ export type GetApiV1ParcelsId200ConnectionsItem = {
   read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
+  /** Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked. */
+  ignored: boolean;
+  /**
+   * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+   * @nullable
+   */
+  answer: GetApiV1ParcelsId200ConnectionsItemAnswer;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  answered_at: string | null;
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  lead: boolean;
 };
 
 export type GetApiV1ParcelsId200LookupState = "pending" | "found" | "not_found";
@@ -3456,6 +3525,8 @@ export type GetApiV1ParcelsId200TimelineItem = {
   status: GetApiV1ParcelsId200TimelineItemStatus;
   /** @nullable */
   text: string | null;
+  /** @nullable */
+  provider: string | null;
   /** @nullable */
   location: string | null;
   /**
@@ -3804,6 +3875,10 @@ export type PatchApiV1ParcelsId200HistoryItem = {
    */
   longitude: number | null;
   approximate: boolean;
+  /** @nullable */
+  connection_id: string | null;
+  /** @nullable */
+  provider: string | null;
   /**
    * @minimum 0
    * @nullable
@@ -4007,6 +4082,11 @@ export type PatchApiV1ParcelsId200OrdersItem = {
 
 export type PatchApiV1ParcelsId200ConnectionsItemKind = "account" | "tracking" | "shop" | "mail";
 export type PatchApiV1ParcelsId200ConnectionsItemRole = "primary" | "handoff" | "mail";
+/**
+ * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+ * @nullable
+ */
+export type PatchApiV1ParcelsId200ConnectionsItemAnswer = "found" | "empty" | "not_found" | null;
 export type PatchApiV1ParcelsId200ConnectionsItem = {
   connection_id: string;
   provider: string;
@@ -4020,6 +4100,20 @@ export type PatchApiV1ParcelsId200ConnectionsItem = {
   read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
+  /** Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked. */
+  ignored: boolean;
+  /**
+   * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+   * @nullable
+   */
+  answer: PatchApiV1ParcelsId200ConnectionsItemAnswer;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  answered_at: string | null;
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  lead: boolean;
 };
 
 export type PatchApiV1ParcelsId200LookupState = "pending" | "found" | "not_found";
@@ -4240,6 +4334,531 @@ export type DeleteApiV1ParcelsId404 = {
   message: string;
   /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
   params: DeleteApiV1ParcelsId404Params;
+};
+
+export type PatchApiV1ParcelsIdSourcesConnectionIdBody = {
+  ignored: boolean;
+};
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200Status =
+  | "registered"
+  | "in_transit"
+  | "out_for_delivery"
+  | "at_pickup_point"
+  | "delivered"
+  | "returning"
+  | "problem"
+  | "unknown";
+/**
+ * @nullable
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId200ExpectedDays = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  from: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  to: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId200HistoryItemStatus =
+  | "registered"
+  | "in_transit"
+  | "out_for_delivery"
+  | "at_pickup_point"
+  | "delivered"
+  | "returning"
+  | "problem"
+  | "unknown"
+  | null;
+export type PatchApiV1ParcelsIdSourcesConnectionId200HistoryItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  timestamp: string;
+  /** @nullable */
+  status: PatchApiV1ParcelsIdSourcesConnectionId200HistoryItemStatus;
+  raw_status: string;
+  /** @nullable */
+  location: string | null;
+  /**
+   * @minimum -90
+   * @maximum 90
+   * @nullable
+   */
+  latitude: number | null;
+  /**
+   * @minimum -180
+   * @maximum 180
+   * @nullable
+   */
+  longitude: number | null;
+  approximate: boolean;
+  /** @nullable */
+  connection_id: string | null;
+  /** @nullable */
+  provider: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km?: number | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  speed_kmh?: number | null;
+};
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200Direction = "receiving" | "sending";
+/**
+ * @nullable
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId200ManualStatus =
+  | "registered"
+  | "in_transit"
+  | "out_for_delivery"
+  | "at_pickup_point"
+  | "delivered"
+  | "returning"
+  | "problem"
+  | "unknown"
+  | null;
+export type PatchApiV1ParcelsIdSourcesConnectionId200CarrierStatus =
+  | "registered"
+  | "in_transit"
+  | "out_for_delivery"
+  | "at_pickup_point"
+  | "delivered"
+  | "returning"
+  | "problem"
+  | "unknown";
+export type PatchApiV1ParcelsIdSourcesConnectionId200ItemsItem = {
+  title: string;
+  /** @nullable */
+  image_url: string | null;
+  /** @nullable */
+  url: string | null;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   * @nullable
+   */
+  quantity: number | null;
+  /** @nullable */
+  price: number | null;
+  /** @nullable */
+  currency: string | null;
+};
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200LiveState =
+  "en_route" | "next_stop" | "delivered" | "ended";
+/**
+ * @nullable
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId200Live = {
+  state: PatchApiV1ParcelsIdSourcesConnectionId200LiveState;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  stops_away: number | null;
+  /**
+   * @minimum -90
+   * @maximum 90
+   * @nullable
+   */
+  latitude: number | null;
+  /**
+   * @minimum -180
+   * @maximum 180
+   * @nullable
+   */
+  longitude: number | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  accuracy: number | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  position_at: string | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  speed_kmh: number | null;
+  /** @nullable */
+  message: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  updated_at: string;
+} | null;
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200LocationSource = "courier" | "event";
+export type PatchApiV1ParcelsIdSourcesConnectionId200LocationPrecision =
+  "exact" | "street" | "area";
+/**
+ * @nullable
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId200Location = {
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  latitude: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  longitude: number;
+  source: PatchApiV1ParcelsIdSourcesConnectionId200LocationSource;
+  precision: PatchApiV1ParcelsIdSourcesConnectionId200LocationPrecision;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  address: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
+} | null;
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200LastScanSource = "courier" | "event";
+export type PatchApiV1ParcelsIdSourcesConnectionId200LastScanPrecision =
+  "exact" | "street" | "area";
+/**
+ * @nullable
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId200LastScan = {
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  latitude: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  longitude: number;
+  source: PatchApiV1ParcelsIdSourcesConnectionId200LastScanSource;
+  precision: PatchApiV1ParcelsIdSourcesConnectionId200LastScanPrecision;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  address: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
+} | null;
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200Transport =
+  "plane" | "ship" | "heli" | "train" | "bike" | "van" | "truck" | "unknown";
+export type PatchApiV1ParcelsIdSourcesConnectionId200OrdersItemItemsItem = {
+  title: string;
+  /** @nullable */
+  image_url: string | null;
+  /** @nullable */
+  url: string | null;
+  /**
+   * @maximum 9007199254740991
+   * @exclusiveMinimum 0
+   * @nullable
+   */
+  quantity: number | null;
+  /** @nullable */
+  price: number | null;
+  /** @nullable */
+  currency: string | null;
+  /**
+   * @nullable
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   */
+  parcel_id: string | null;
+};
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200OrdersItem = {
+  shop: string;
+  order_number: string;
+  items: PatchApiV1ParcelsIdSourcesConnectionId200OrdersItemItemsItem[];
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+};
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItemKind =
+  "account" | "tracking" | "shop" | "mail";
+export type PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItemRole =
+  "primary" | "handoff" | "mail";
+/**
+ * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+ * @nullable
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItemAnswer =
+  "found" | "empty" | "not_found" | null;
+export type PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItem = {
+  connection_id: string;
+  provider: string;
+  label: string;
+  kind: PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItemKind;
+  role: PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItemRole;
+  /**
+   * Inboxes: id of the provider that read the email; null when the shared rules did.
+   * @nullable
+   */
+  read_by: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  last_seen_at: string;
+  /** Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked. */
+  ignored: boolean;
+  /**
+   * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+   * @nullable
+   */
+  answer: PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItemAnswer;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  answered_at: string | null;
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  lead: boolean;
+};
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200LookupState =
+  "pending" | "found" | "not_found";
+export type PatchApiV1ParcelsIdSourcesConnectionId200Lookup = {
+  state: PatchApiV1ParcelsIdSourcesConnectionId200LookupState;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  since: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  checked_at: string | null;
+};
+
+export type PatchApiV1ParcelsIdSourcesConnectionId200 = {
+  carrier: string;
+  tracking_number: string;
+  /** @nullable */
+  sender: string | null;
+  /** @nullable */
+  receiver: string | null;
+  status: PatchApiV1ParcelsIdSourcesConnectionId200Status;
+  /** @nullable */
+  raw_status: string | null;
+  delivered: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  delivered_at: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  expected_from: string | null;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  expected_to: string | null;
+  /** @nullable */
+  expected_days: PatchApiV1ParcelsIdSourcesConnectionId200ExpectedDays;
+  pickup: boolean;
+  /** @nullable */
+  pickup_point: string | null;
+  /** @nullable */
+  delivery_photo: string | null;
+  history: PatchApiV1ParcelsIdSourcesConnectionId200HistoryItem[];
+  /** @nullable */
+  url: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  direction: PatchApiV1ParcelsIdSourcesConnectionId200Direction;
+  /** @nullable */
+  label: string | null;
+  display_name: string;
+  /** @nullable */
+  manual_status: PatchApiV1ParcelsIdSourcesConnectionId200ManualStatus;
+  carrier_status: PatchApiV1ParcelsIdSourcesConnectionId200CarrierStatus;
+  carrier_delivered: boolean;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  archived_at: string | null;
+  items: PatchApiV1ParcelsIdSourcesConnectionId200ItemsItem[];
+  /** @nullable */
+  live: PatchApiV1ParcelsIdSourcesConnectionId200Live;
+  /** @nullable */
+  location: PatchApiV1ParcelsIdSourcesConnectionId200Location;
+  /** @nullable */
+  last_scan: PatchApiV1ParcelsIdSourcesConnectionId200LastScan;
+  transport: PatchApiV1ParcelsIdSourcesConnectionId200Transport;
+  /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
+  orders: PatchApiV1ParcelsIdSourcesConnectionId200OrdersItem[];
+  connections: PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItem[];
+  lookup: PatchApiV1ParcelsIdSourcesConnectionId200Lookup;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  first_seen_at: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  updated_at: string;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId400Params = { [key: string]: string | number };
+
+export type PatchApiV1ParcelsIdSourcesConnectionId400 = {
+  /** Stable machine-readable error code. */
+  error: PatchApiV1ParcelsIdSourcesConnectionId400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PatchApiV1ParcelsIdSourcesConnectionId400Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId404Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PatchApiV1ParcelsIdSourcesConnectionId404Params = { [key: string]: string | number };
+
+export type PatchApiV1ParcelsIdSourcesConnectionId404 = {
+  /** Stable machine-readable error code. */
+  error: PatchApiV1ParcelsIdSourcesConnectionId404Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PatchApiV1ParcelsIdSourcesConnectionId404Params;
 };
 
 export type PostApiV1ParcelsIdCheck202 = {
@@ -5732,7 +6351,7 @@ export type GetApiV1Carriers200Item = {
    */
   logo: string | null;
   connection_kinds: GetApiV1Carriers200ItemConnectionKindsItem[];
-  /** A fallback tracking service, not a carrier: asked only about parcels no built-in carrier follows or finds. */
+  /** A lookup service, not a carrier: asked about every number it accepts once the user added its connection (it is never added on its own), and never leads a parcel ahead of the number's carrier. */
   fallback: boolean;
   /** Type of the default sign-in flow: none, credentials, api_key or interactive. */
   sign_in: string;
@@ -11433,6 +12052,12 @@ export type GetApiV1Sync200ParcelsItemOrdersItem = {
 export type GetApiV1Sync200ParcelsItemConnectionsItemKind =
   "account" | "tracking" | "shop" | "mail";
 export type GetApiV1Sync200ParcelsItemConnectionsItemRole = "primary" | "handoff" | "mail";
+/**
+ * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+ * @nullable
+ */
+export type GetApiV1Sync200ParcelsItemConnectionsItemAnswer =
+  "found" | "empty" | "not_found" | null;
 export type GetApiV1Sync200ParcelsItemConnectionsItem = {
   connection_id: string;
   provider: string;
@@ -11446,6 +12071,20 @@ export type GetApiV1Sync200ParcelsItemConnectionsItem = {
   read_by: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
   last_seen_at: string;
+  /** Unticked by the owner on this parcel: the source is no longer asked about it (`PATCH /api/v1/parcels/{id}/sources/{connection_id}`); its earlier scans stay. Only tracking sources can be unticked. */
+  ignored: boolean;
+  /**
+   * A tracking source's last answer about the parcel: `found`; `empty`, it knows the number but has nothing to say yet (never counts as found); `not_found`. Null before it answered, and for other connections.
+   * @nullable
+   */
+  answer: GetApiV1Sync200ParcelsItemConnectionsItemAnswer;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  answered_at: string | null;
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  lead: boolean;
 };
 
 export type GetApiV1Sync200ParcelsItemLookupState = "pending" | "found" | "not_found";
@@ -11565,6 +12204,10 @@ export type GetApiV1Sync200EventsItem = {
    */
   longitude: number | null;
   approximate: boolean;
+  /** @nullable */
+  connection_id: string | null;
+  /** @nullable */
+  provider: string | null;
   /**
    * @minimum 0
    * @nullable
@@ -15644,7 +16287,8 @@ export const getPostApiV1ParcelsUrl = () => {
 };
 
 /**
- * @summary Start tracking a tracking number. Without a carrier it is detected from the number.
+ * Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them, and later the source that leads it. There is no carrier to choose: `carrier` is still accepted from older clients and ignored.
+ * @summary Start tracking a tracking number.
  */
 export const postApiV1Parcels = async (
   postApiV1ParcelsBody: PostApiV1ParcelsBody,
@@ -15728,6 +16372,31 @@ export const deleteApiV1ParcelsId = async (
     ...options,
     method: "DELETE",
   });
+};
+
+export const getPatchApiV1ParcelsIdSourcesConnectionIdUrl = (id: string, connectionId: string) => {
+  return `/api/v1/parcels/${id}/sources/${connectionId}`;
+};
+
+/**
+ * `ignored: true`: the source (one of the parcel's `connections`, a tracking one) is no longer asked about this parcel; its earlier scans stay, and it no longer counts for the lookup state or the lead. `ignored: false` asks it again at once. Returns the parcel. Not a tracking source: `invalid_request`.
+ * @summary Tick or untick one tracking source of a parcel.
+ */
+export const patchApiV1ParcelsIdSourcesConnectionId = async (
+  id: string,
+  connectionId: string,
+  patchApiV1ParcelsIdSourcesConnectionIdBody: PatchApiV1ParcelsIdSourcesConnectionIdBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PatchApiV1ParcelsIdSourcesConnectionId200> => {
+  return apiFetch<PatchApiV1ParcelsIdSourcesConnectionId200>(
+    getPatchApiV1ParcelsIdSourcesConnectionIdUrl(id, connectionId),
+    {
+      ...options,
+      method: "PATCH",
+      headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+      body: JSON.stringify(patchApiV1ParcelsIdSourcesConnectionIdBody),
+    },
+  );
 };
 
 export const getPostApiV1ParcelsIdCheckUrl = (id: string) => {

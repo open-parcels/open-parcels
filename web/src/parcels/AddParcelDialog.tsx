@@ -4,17 +4,15 @@ import { useAddParcel, useCarriers } from "../api/queries";
 import { Dialog, ErrorNotice, Field } from "../components/ui";
 import { t } from "../i18n";
 
-const AUTO = "";
-
 export function AddParcelDialog(props: {
   readonly open: boolean;
   readonly onClose: () => void;
 }): ReactNode {
-  const carriers = useCarriers();
+  // Mounted with the shell: loads the providers' display names every page shows, early.
+  useCarriers();
   const add = useAddParcel();
   const navigate = useNavigate();
   const [trackingNumber, setTrackingNumber] = useState("");
-  const [carrier, setCarrier] = useState(AUTO);
   const [label, setLabel] = useState("");
 
   const close = (): void => {
@@ -26,23 +24,20 @@ export function AddParcelDialog(props: {
     event.preventDefault();
     add.mutate(
       {
+        // No carrier to choose: the server asks every provider that takes the number.
         tracking_number: trackingNumber.trim(),
-        ...(carrier === AUTO ? {} : { carrier }),
         label: label.trim() === "" ? null : label.trim(),
       },
       {
         onSuccess: (parcel) => {
           setTrackingNumber("");
           setLabel("");
-          setCarrier(AUTO);
           props.onClose();
           void navigate({ to: "/parcels/$parcelId", params: { parcelId: parcel.id } });
         },
       },
     );
   };
-
-  const trackable = (carriers.data ?? []).filter((c) => c.connection_kinds.includes("tracking"));
 
   return (
     <Dialog title={t.parcels.track} open={props.open} onClose={close}>
@@ -61,25 +56,6 @@ export function AddParcelDialog(props: {
                 setTrackingNumber(e.target.value);
               }}
             />
-          )}
-        </Field>
-        <Field label={t.parcels.carrier} hint={t.parcels.carrierHint}>
-          {(id, hint) => (
-            <select
-              id={id}
-              aria-describedby={hint}
-              value={carrier}
-              onChange={(e) => {
-                setCarrier(e.target.value);
-              }}
-            >
-              <option value={AUTO}>{t.parcels.detectCarrier}</option>
-              {trackable.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
           )}
         </Field>
         <Field label={t.parcels.labelOptional}>

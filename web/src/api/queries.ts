@@ -48,6 +48,7 @@ import {
   getApiV1Tokens,
   patchApiV1OrdersId,
   patchApiV1ParcelsId,
+  patchApiV1ParcelsIdSourcesConnectionId,
   patchApiV1ConnectionsId,
   postApiV1DataClear,
   postApiV1Parcels,
@@ -299,6 +300,18 @@ export function useAddParcel() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: PostApiV1ParcelsBody) => postApiV1Parcels(body),
+    onSuccess: () => invalidateParcelViews(client),
+  });
+}
+
+/** Ticks or unticks one tracking source of a parcel; the parcel comes back as it is now. */
+export function useSetSourceIgnored(parcelId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (args: { connectionId: string; ignored: boolean }) =>
+      patchApiV1ParcelsIdSourcesConnectionId(parcelId, args.connectionId, {
+        ignored: args.ignored,
+      }),
     onSuccess: () => invalidateParcelViews(client),
   });
 }

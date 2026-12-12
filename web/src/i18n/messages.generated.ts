@@ -149,8 +149,6 @@ export interface Messages {
     readonly adding: string;
     readonly trackingNumber: string;
     readonly carrier: string;
-    readonly carrierHint: string;
-    readonly detectCarrier: string;
     readonly labelOptional: string;
     readonly setByHand: string;
     readonly archived: string;
@@ -248,8 +246,20 @@ export interface Messages {
     readonly alsoInOrder: string;
     readonly parcelNotKnown: string;
     readonly inAnotherParcel: string;
-    readonly connections: string;
-    readonly noConnections: string;
+    readonly sources: string;
+    readonly noSources: string;
+    readonly sourcesHint: string;
+    readonly askSource: (values: { name: string }) => string;
+    readonly sourceLeads: string;
+    readonly sourceLeadsTitle: string;
+    readonly sourceAnswers: {
+      readonly found: string;
+      readonly empty: string;
+      readonly not_found: string;
+      readonly pending: string;
+    };
+    readonly sourceNotAsked: string;
+    readonly reportedBy: (values: { name: string }) => string;
     readonly readBy: string;
     readonly seen: (values: { relative: string }) => string;
     readonly markNotDelivered: string;

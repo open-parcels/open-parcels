@@ -229,6 +229,49 @@
   border: 1px solid var(--panel-border);
 }
 
+/* Which source reported a scan (decision record 0008): small, after its text. */
+.timeline-source {
+  margin-left: 8px;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.sources-hint {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+
+.sources .source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 0;
+}
+
+.sources .checkbox,
+.source-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+
+.source.ignored .source-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.source-facts {
+  font-size: 12px;
+}
+
+.chip.chip-lead {
+  margin-left: 0;
+  color: var(--accent-hover);
+}
+
 .items {
   list-style: none;
   padding: 0;
