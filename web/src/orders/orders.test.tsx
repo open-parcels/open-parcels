@@ -165,7 +165,9 @@ describe("orders page", () => {
     expect(
       calls.filter((call) => call.path === "/api/v1/orders").map((c) => c.query.get("offset")),
     ).toEqual(["0", "200"]);
-  });
+    // A full page is 200 cards, rendered twice: 5 s ran out under the gate's parallel load
+    // (2026-12-12, 5.2 s), so this test alone gets more time.
+  }, 15_000);
 
   it("renames, archives and deletes an order on its page", async () => {
     let current = order();

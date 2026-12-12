@@ -10,17 +10,9 @@ org profile).
 
 ## 1. Next up (no owner input needed)
 
-- [ ] Check digits in tracking-number detection for the big carriers (owner agreed 2026-12-10,
-      after the placeholder filter in rules 2.0.0-dev.22): UPU S10 (mod 11), UPS `1Z` (mod 10),
-      USPS IMpb (mod 10), DHL Express 10 digits (mod 7), FedEx 12/15 digits, DPD and GLS where
-      their formats carry one; in `open-parcels-rules` and its Python twin, with real-shaped test
-      numbers, then a rules release and the server pin
 - [ ] Amazon history paging: Amazon ignored `startIndex` 8 times in the 2026-12-10 import, so
       years stopped early there; find the mobile list's real paging (a page token?) before the
       next import
-- [ ] Flaky web test under load: `orders.test.tsx` "loads further pages of orders from the
-      server on request" ran into its 5 s timeout (5.2 s) in the gate on 2026-12-12 and passed
-      on the next run
 - [ ] Android app parity gaps (`open-parcels-android/docs/parity.md`, the ❌ rows that are not a
       deliberate phone decision): overlay map layers (borders & labels), the animated route and
       vehicle icons of the web's maps, which providers read the inbox

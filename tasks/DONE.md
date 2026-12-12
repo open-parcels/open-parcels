@@ -20,6 +20,14 @@ Shipped work, newest first, with the commit that shipped it.
 - Android app: live event stream while on screen (`07c2688`); themes colour the whole app from
   their tokens, with corners and bundled fonts (`9c3399d`); distance from home and tappable map
   points (`af572c8`, `1626cf9`)
+- Check digits: already in the rules for every format with a published algorithm (UPU S10,
+  UPS, USPS, FedEx, DHL Express, DHL Paket NVE/SSCC and 12-digit, DPD's check character, …);
+  all 15 real DHL NVE numbers in the owner's data pass. The seven formats without one (Amazon DE,
+  Deutsche Post Matrixcode, DHL JJD, DPD without check character, GLS 11, Hermes 20, PostNL 3S)
+  have no published algorithm, and the data holds too few real numbers to prove one, so they
+  stay unchecked rather than risk dropping real parcels
+- Flaky `orders.test.tsx` "loads further pages": 200 cards rendered twice ran past 5 s under the
+  gate's load; that test gets 15 s
 - Task files sorted: `TODO.md` holds open items only, most important first; finished items moved
   out of it (their shipping is recorded in the entries below)
 
