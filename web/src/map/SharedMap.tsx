@@ -15,8 +15,11 @@ import { useResolvedMode } from "../lib/theme";
  * their usage policies ask. Dark mode is a CSS filter on the tile pane (see `.map-dark`), left
  * off for satellite imagery, where inverted colours make no sense.
  */
-/** How far past a style's deepest tiles the map still zooms in, drawing those tiles larger. */
-const OVERZOOM = 2;
+/**
+ * How far past a style's deepest tiles the map still zooms in, drawing those tiles larger: one
+ * level (2x), like the app, where 4x left holes on tablets.
+ */
+const OVERZOOM = 1;
 
 /**
  * Keeps the map sized to its container and fitted to the given points, until the user pans or

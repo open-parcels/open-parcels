@@ -31,7 +31,7 @@ Maps zoom in quarter steps (pinch, wheel) and have a magnifier that opens a zoom
 half steps and "show everything" (closed until the magnifier is pressed); Leaflet's whole-level
 buttons are gone. A fullscreen button
 shows the map on the whole screen. The CARTO styles now say they end at level 18, where CARTO's
-free key stops (it refused 19 and 20, which left the map blank), and every map zooms two levels
+free key stops (it refused 19 and 20, which left the map blank), and every map zooms one level
 past a style's deepest tiles by drawing them larger.
 
 ### Changed: archived parcels and orders leave the calendar
