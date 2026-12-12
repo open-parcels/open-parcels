@@ -35,6 +35,7 @@ function Harness(): ReactNode {
         layers={style.layers}
         base={style.base}
         overlay={style.overlay}
+        recenter={style.recenter}
         onChoose={style.choose}
       />
       <output aria-label="active">{`${style.base.id}+${style.overlay?.id ?? "none"}`}</output>
@@ -75,6 +76,18 @@ describe("map layers", () => {
     expect(JSON.parse(window.localStorage.getItem("open-parcels.map-style") ?? "{}")).toEqual({
       base: "satellite",
       overlay: "labels",
+    });
+  });
+
+  it('remembers "Recenter on every update" with the style', async () => {
+    renderHarness();
+    await screen.findByText("borders+none");
+    await userEvent.click(screen.getByRole("button", { name: "Map style" }));
+    const recenter = screen.getByRole("checkbox", { name: "Recenter on every update" });
+    expect(recenter).not.toBeChecked();
+    await userEvent.click(recenter);
+    expect(JSON.parse(window.localStorage.getItem("open-parcels.map-style") ?? "{}")).toEqual({
+      recenter: true,
     });
   });
 

@@ -30,6 +30,8 @@ export function tileUrl(layerId: string): string {
 export interface MapStyle {
   readonly base: string;
   readonly overlay: string | null;
+  /** Fit the map to its places on every update, also after the user moved it. */
+  readonly recenter: boolean;
 }
 
 function readStored(): Partial<MapStyle> {
@@ -38,10 +40,11 @@ function readStored(): Partial<MapStyle> {
     if (raw === null) return {};
     const parsed = JSON.parse(raw) as unknown;
     if (typeof parsed !== "object" || parsed === null) return {};
-    const { base, overlay } = parsed as Record<string, unknown>;
+    const { base, overlay, recenter } = parsed as Record<string, unknown>;
     return {
       ...(typeof base === "string" ? { base } : {}),
       ...(typeof overlay === "string" || overlay === null ? { overlay } : {}),
+      ...(typeof recenter === "boolean" ? { recenter } : {}),
     };
   } catch {
     return {};
@@ -60,6 +63,8 @@ export interface ActiveStyle {
   readonly layers: readonly MapLayer[];
   readonly base: MapLayer;
   readonly overlay: MapLayer | null;
+  /** "Recenter on every update" (off: a map follows updates until the user moves it). */
+  readonly recenter: boolean;
   readonly choose: (change: Partial<MapStyle>) => void;
 }
 
@@ -90,5 +95,5 @@ export function useMapStyle(): ActiveStyle {
       return next;
     });
   }, []);
-  return { layers, base, overlay, choose };
+  return { layers, base, overlay, recenter: stored.recenter ?? false, choose };
 }

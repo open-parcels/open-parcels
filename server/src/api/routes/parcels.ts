@@ -17,6 +17,7 @@ import { DuplicateParcelError } from "../../parcels/service.js";
 import { DeliveryPredictor } from "../../parcels/prediction.js";
 import { courierTrack, parcelTrip } from "../../parcels/courier-track.js";
 import { homeKm } from "../../parcels/repository.js";
+import { legSpeeds } from "../../geo/speed.js";
 import type { Point } from "../../geo/route-choice.js";
 import { buildTimeline } from "../../parcels/timeline.js";
 import type { Services } from "../../services.js";
@@ -40,6 +41,25 @@ const sortQuery = z
 
 const countSchema = z.number().int().nonnegative();
 
+/** A courier faster than this between two fixes is a GPS jump. */
+const COURIER_MAX_KMH = 200;
+/** Between two scans a parcel may have flown. */
+const SCAN_MAX_KMH = 1000;
+
+/** Each scan with coordinates gets its speed from the one before (in time order). */
+function withScanSpeeds(history: Parcel["history"]): Parcel["history"] {
+  const placed = history
+    .flatMap((entry) =>
+      entry.latitude === null || entry.longitude === null
+        ? []
+        : [{ entry, at: entry.timestamp, latitude: entry.latitude, longitude: entry.longitude }],
+    )
+    .sort((a, b) => a.at.localeCompare(b.at));
+  const speeds = legSpeeds(placed, SCAN_MAX_KMH);
+  const byEntry = new Map(placed.map((point, index) => [point.entry, speeds[index] ?? null]));
+  return history.map((entry) => ({ ...entry, speed_kmh: byEntry.get(entry) ?? null }));
+}
+
 /** A parcel as its page shows it: timeline, learned arrival, courier track and the trip so far. */
 async function parcelDetail(
   db: Services["db"],
@@ -50,9 +70,16 @@ async function parcelDetail(
   const timeline = await buildTimeline(db, parcel);
   const prediction = await predictor.predict(parcel, timeline);
   const track = await courierTrack(db, parcel.id);
-  // Each place says how far from home, so a client's map popups need not work it out.
-  const courier_track = track.map((point) => ({ ...point, home_km: homeKm(home, point) }));
-  return { ...parcel, timeline, courier_track, prediction, trip: parcelTrip(parcel, track) };
+  // Each place says how far from home and how fast it was reached, so clients need not work it out.
+  const trackSpeeds = legSpeeds(track, COURIER_MAX_KMH);
+  const courier_track = track.map((point, index) => ({
+    ...point,
+    home_km: homeKm(home, point),
+    speed_kmh: trackSpeeds[index] ?? null,
+  }));
+  const history = withScanSpeeds(parcel.history);
+  const trip = parcelTrip(parcel, track);
+  return { ...parcel, history, timeline, courier_track, prediction, trip };
 }
 
 export function registerParcelRoutes(app: TypedApp, services: Services): void {

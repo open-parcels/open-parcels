@@ -60,6 +60,11 @@ export const historyEntrySchema = z.object({
    * (null without coordinates or a home); providers leave it out.
    */
   home_km: z.number().nonnegative().nullable().optional(),
+  /**
+   * km/h from the scan with coordinates before it (straight line over the time between, depots
+   * included), set on a parcel's page; null for the first or without coordinates.
+   */
+  speed_kmh: z.number().int().nonnegative().nullable().optional(),
 });
 export type HistoryEntry = z.infer<typeof historyEntrySchema>;
 
@@ -295,6 +300,8 @@ export type CourierPosition = z.infer<typeof courierPositionSchema>;
 /** A courier position on a parcel's page, with how far it was from home (null without a home). */
 const courierTrackPointSchema = courierPositionSchema.extend({
   home_km: z.number().nonnegative().nullable(),
+  /** km/h from the position before (null for the first, under ten seconds or a GPS jump). */
+  speed_kmh: z.number().int().nonnegative().nullable(),
 });
 
 /**

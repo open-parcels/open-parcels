@@ -49,6 +49,7 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
               label: null,
               approximate: false,
               homeKm: location?.home_km ?? null,
+              speedKmh: parcel.live?.speed_kmh ?? null,
             },
           ];
     const travelled = [...journey, ...now];
@@ -112,13 +113,26 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
           <CircleMarker
             key={`${stop.at}-${String(index)}`}
             center={stop.point}
-            radius={4}
-            pathOptions={{ color: routeColor, fillOpacity: 0.8, weight: 1 }}
+            radius={5}
+            // An invisible 12 px ring around the dot takes clicks too, so the whole dot and a
+            // little around it opens the popup.
+            pathOptions={{
+              color: routeColor,
+              fillColor: routeColor,
+              fillOpacity: 0.8,
+              opacity: 0,
+              weight: 12,
+            }}
           >
             <Popup>
               <div className="popup-content">
                 <strong>{t.map.courier}</strong>
-                <PopupMeta at={stop.at} point={stop.point} homeKm={stop.homeKm} />
+                <PopupMeta
+                  at={stop.at}
+                  point={stop.point}
+                  homeKm={stop.homeKm}
+                  speedKmh={stop.speedKmh}
+                />
               </div>
             </Popup>
           </CircleMarker>
@@ -143,7 +157,12 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
               <Popup>
                 <div className="popup-content">
                   <strong>{stop.label}</strong>
-                  <PopupMeta at={stop.at} point={stop.point} homeKm={stop.homeKm} />
+                  <PopupMeta
+                    at={stop.at}
+                    point={stop.point}
+                    homeKm={stop.homeKm}
+                    speedKmh={stop.speedKmh}
+                  />
                   {stop.approximate ? (
                     <span className="muted">{t.map.approximatePlace}</span>
                   ) : null}

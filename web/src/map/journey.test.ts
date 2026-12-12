@@ -36,9 +36,27 @@ describe("a parcel's journey", () => {
         { ...scan("2026-11-18T14:00:00Z", 12, 22), approximate: true },
       ],
       courier_track: [
-        { at: "2026-11-18T13:00:00.000Z", latitude: 11.5, longitude: 21.5, home_km: 3 },
-        { at: "2026-11-18T13:00:30.000Z", latitude: 11.5, longitude: 21.5, home_km: 3 },
-        { at: "2026-11-18T13:01:00.000Z", latitude: 11.6, longitude: 21.5, home_km: 2 },
+        {
+          at: "2026-11-18T13:00:00.000Z",
+          latitude: 11.5,
+          longitude: 21.5,
+          home_km: 3,
+          speed_kmh: null,
+        },
+        {
+          at: "2026-11-18T13:00:30.000Z",
+          latitude: 11.5,
+          longitude: 21.5,
+          home_km: 3,
+          speed_kmh: null,
+        },
+        {
+          at: "2026-11-18T13:01:00.000Z",
+          latitude: 11.6,
+          longitude: 21.5,
+          home_km: 2,
+          speed_kmh: 40,
+        },
       ],
     }),
   );
@@ -54,6 +72,7 @@ describe("a parcel's journey", () => {
 
   it("keeps the server's distance from home for each place", () => {
     expect(stops.map((stop) => stop.homeKm)).toEqual([10, 11, 3, 2]);
+    expect(stops.at(-1)?.speedKmh).toBe(40);
   });
 
   it("runs straight along the courier's positions", () => {

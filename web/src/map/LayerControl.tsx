@@ -8,9 +8,10 @@ export function LayerControl(props: {
   readonly layers: readonly MapLayer[];
   readonly base: MapLayer;
   readonly overlay: MapLayer | null;
+  readonly recenter: boolean;
   readonly onChoose: (change: Partial<MapStyle>) => void;
 }): ReactNode {
-  const { layers, base, overlay, onChoose } = props;
+  const { layers, base, overlay, recenter, onChoose } = props;
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -36,7 +37,6 @@ export function LayerControl(props: {
     };
   }, [open]);
 
-  if (bases.length + overlays.length <= 1) return null;
   return (
     // Leaflet must not turn clicks and scrolls in the menu into map pans and zooms.
     <div
@@ -93,6 +93,16 @@ export function LayerControl(props: {
               {layer.label}
             </label>
           ))}
+          <label className="map-layer-overlay">
+            <input
+              type="checkbox"
+              checked={recenter}
+              onChange={(event) => {
+                onChoose({ recenter: event.target.checked });
+              }}
+            />
+            {t.map.recenter}
+          </label>
         </fieldset>
       ) : null}
     </div>

@@ -1089,6 +1089,7 @@
     "home": "Home",
     "stopsAway": ", {stops, plural, one {# stop} other {# stops}} away",
     "approximateTown": "Approximate: the event named only the town",
+    "recenter": "Recenter on every update",
     "zoom": "Zoom",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",

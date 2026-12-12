@@ -29,12 +29,19 @@ const OVERZOOM = 1;
 function MapResizer({
   bounds,
   maxZoom,
+  recenter,
 }: {
   readonly bounds: readonly LatLng[] | undefined;
+  /** "Recenter on every update": new points refit the map even after the user moved it. */
+  readonly recenter: boolean;
   readonly maxZoom: number;
 }): ReactNode {
   const map = useMap();
   const userMoved = useRef(false);
+  const recenterRef = useRef(recenter);
+  useEffect(() => {
+    recenterRef.current = recenter;
+  }, [recenter]);
   useEffect(() => {
     const container = map.getContainer();
     const moved = (): void => {
@@ -54,7 +61,7 @@ function MapResizer({
   const fitted = useRef({ key, maxZoom });
   const fit = useCallback(
     (animate: boolean): void => {
-      if (userMoved.current) return;
+      if (userMoved.current && !recenterRef.current) return;
       const points = JSON.parse(fitted.current.key) as LatLng[];
       const valid = points.filter(([lat, lng]) => !Number.isNaN(lat) && !Number.isNaN(lng));
       if (valid.length === 0) return;
@@ -164,7 +171,11 @@ export function SharedMap(props: {
         style={{ height: "100%", width: "100%", borderRadius: "12px", zIndex: 0 }}
       >
         <MaxZoom zoom={base.max_zoom + OVERZOOM} />
-        <MapResizer bounds={props.bounds} maxZoom={props.fitMaxZoom ?? 13} />
+        <MapResizer
+          bounds={props.bounds}
+          maxZoom={props.fitMaxZoom ?? 13}
+          recenter={props.style === undefined && chosen.recenter}
+        />
         {/* Keyed by layer: react-leaflet does not swap a TileLayer's URL or attribution. */}
         <TileLayer
           key={base.id}
@@ -190,6 +201,7 @@ export function SharedMap(props: {
           layers={chosen.layers}
           base={base}
           overlay={overlay}
+          recenter={chosen.recenter}
           onChoose={chosen.choose}
         />
       ) : null}

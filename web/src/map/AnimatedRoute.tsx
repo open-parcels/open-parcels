@@ -38,6 +38,8 @@ export function AnimatedRoute(props: {
       paused: solid,
       reverse: false,
       hardwareAccelerated: true,
+      // The line never takes clicks: drawn over the dots, it hid half of each one.
+      interactive: false,
     });
     path.addTo(map);
     return () => {

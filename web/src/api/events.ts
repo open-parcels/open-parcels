@@ -207,11 +207,9 @@ export function withLivePosition(parcel: ParcelDetail, message: LivePositionMess
     return moved;
   }
   const at = message.position_at ?? new Date().toISOString();
-  const home_km = message.home_km;
-  return {
-    ...moved,
-    courier_track: [...parcel.courier_track, { at, latitude, longitude, home_km }],
-  };
+  const { home_km, speed_kmh } = message;
+  const point = { at, latitude, longitude, home_km, speed_kmh };
+  return { ...moved, courier_track: [...parcel.courier_track, point] };
 }
 
 function subjectIdOf(data: string): string | undefined {

@@ -10,6 +10,8 @@ export interface Stop {
   readonly approximate: boolean;
   /** How far from home, as the server worked it out; null without a home. */
   readonly homeKm: number | null;
+  /** km/h from the place before, as the server worked it out; null when unknown. */
+  readonly speedKmh: number | null;
 }
 
 const FAILED: ReadonlySet<ParcelDetail["status"]> = new Set([
@@ -39,6 +41,7 @@ export function journeyOf(parcel: ParcelDetail): Stop[] {
     label: null,
     approximate: false,
     homeKm: position.home_km,
+    speedKmh: position.speed_kmh,
   }));
   const tour = parcel.courier_track[0]?.at;
   for (const entry of parcel.history) {
@@ -53,6 +56,7 @@ export function journeyOf(parcel: ParcelDetail): Stop[] {
       label: entry.location ?? entry.raw_status,
       approximate: entry.approximate,
       homeKm: entry.home_km ?? null,
+      speedKmh: entry.speed_kmh ?? null,
     });
   }
   all.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));

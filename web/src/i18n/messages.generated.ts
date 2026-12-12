@@ -1121,6 +1121,7 @@ export interface Messages {
     readonly home: string;
     readonly stopsAway: (values: { stops: number }) => string;
     readonly approximateTown: string;
+    readonly recenter: string;
     readonly zoom: string;
     readonly zoomIn: string;
     readonly zoomOut: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courierSpeedKmh, legsKm, tripOf } from "../../src/geo/speed.js";
+import { courierSpeedKmh, legSpeeds, legsKm, tripOf } from "../../src/geo/speed.js";
 
 /** Due north from 50°N 8°E: one degree of latitude is about 111.2 km. */
 const at = (seconds: number, km: number): { at: string; latitude: number; longitude: number } => ({
@@ -48,5 +48,17 @@ describe("the trip so far", () => {
 describe("the distance between scans", () => {
   it("is left out for the first scan and for one in the same town", () => {
     expect(legsKm([at(0, 0), at(3600, 0.3), at(7200, 100)])).toEqual([null, null, 99.7]);
+  });
+});
+
+describe("each place's speed from the one before", () => {
+  it("is the straight line over the time between, unknown first, too soon or too fast", () => {
+    // 0.8 km in 30 s (96 km/h), then the same place 5 s later, then a jump of 5 km in 30 s.
+    expect(legSpeeds([at(0, 0), at(30, 0.8), at(35, 0.8), at(65, 5.8)], 200)).toEqual([
+      null,
+      96,
+      null,
+      null,
+    ]);
   });
 });

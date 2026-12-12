@@ -84,3 +84,22 @@ export function legsKm(points: readonly TimedPoint[]): (number | null)[] {
     return km < LEG_MIN_KM ? null : Math.round(km * 10) / 10;
   });
 }
+
+/** Shorter than this between two places, a speed is noise (two fixes of the same stop). */
+const LEG_MIN_MS = 10_000;
+
+/**
+ * Each place's speed in km/h from the place before it (straight line over the time between),
+ * rounded; null for the first, a gap under ten seconds, or faster than [maxKmh] (a GPS jump; a
+ * plane between two scans is allowed for with a higher limit).
+ */
+export function legSpeeds(points: readonly TimedPoint[], maxKmh: number): (number | null)[] {
+  return points.map((point, index) => {
+    const previous = index === 0 ? undefined : points[index - 1];
+    if (previous === undefined) return null;
+    const ms = time(point) - time(previous);
+    if (ms < LEG_MIN_MS) return null;
+    const kmh = distanceKm(previous, point) / (ms / 3_600_000);
+    return kmh > maxKmh ? null : Math.round(kmh);
+  });
+}

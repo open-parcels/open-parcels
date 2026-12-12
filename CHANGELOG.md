@@ -19,6 +19,24 @@ included). The API carries them as `live.speed_kmh` (also in `parcel.live_positi
 `distance_km` on timeline lines and `trip` on `GET /api/v1/parcels/{id}`. Stored events never
 carry the speed.
 
+### Added: speed at every point of the map
+
+On a parcel's map every courier position and every scan with coordinates says how fast it was
+reached from the one before ("5 minutes ago · 32 km/h · 1.4 km away"): `speed_kmh` on each
+point of `courier_track` and each `history` entry of `GET /api/v1/parcels/{id}`, worked out by
+the server (straight line over the time between; scans include time in depots).
+
+### Added: "Recenter on every update"
+
+The map's style menu has a switch, kept per browser (and per device in the Android app): off,
+a map follows new places, such as a moving courier, until you pan or zoom it; on, every update
+fits it to all places again.
+
+### Fixed: map dots are easy to hit
+
+The animated route line lay over the courier's dots and took the clicks on half of each; it no
+longer takes clicks, and each dot answers in a ring around it too.
+
 ### Fixed: map lines march at one speed
 
 The animated route lines moved by a share of the map's size per cycle, so a larger map (and

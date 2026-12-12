@@ -2289,6 +2289,12 @@ export type GetApiV1Parcels200ItemHistoryItem = {
    * @nullable
    */
   home_km?: number | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  speed_kmh?: number | null;
 };
 
 export type GetApiV1Parcels200ItemDirection = "receiving" | "sending";
@@ -2655,6 +2661,12 @@ export type PostApiV1Parcels201HistoryItem = {
    * @nullable
    */
   home_km?: number | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  speed_kmh?: number | null;
 };
 
 export type PostApiV1Parcels201Direction = "receiving" | "sending";
@@ -3185,6 +3197,12 @@ export type GetApiV1ParcelsId200HistoryItem = {
    * @nullable
    */
   home_km?: number | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  speed_kmh?: number | null;
 };
 
 export type GetApiV1ParcelsId200Direction = "receiving" | "sending";
@@ -3475,6 +3493,12 @@ export type GetApiV1ParcelsId200CourierTrackItem = {
    * @nullable
    */
   home_km: number | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  speed_kmh: number | null;
 };
 
 export type GetApiV1ParcelsId200PredictionStepKind = "tracking" | "live";
@@ -3776,6 +3800,12 @@ export type PatchApiV1ParcelsId200HistoryItem = {
    * @nullable
    */
   home_km?: number | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  speed_kmh?: number | null;
 };
 
 export type PatchApiV1ParcelsId200Direction = "receiving" | "sending";
@@ -11525,6 +11555,12 @@ export type GetApiV1Sync200EventsItem = {
    * @nullable
    */
   home_km?: number | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  speed_kmh?: number | null;
   id: string;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   parcel_id: string;

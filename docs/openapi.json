@@ -4572,6 +4572,12 @@
                               "nullable": true,
                               "type": "number",
                               "minimum": 0
+                            },
+                            "speed_kmh": {
+                              "nullable": true,
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -5283,6 +5289,12 @@
                             "nullable": true,
                             "type": "number",
                             "minimum": 0
+                          },
+                          "speed_kmh": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -6253,6 +6265,12 @@
                             "nullable": true,
                             "type": "number",
                             "minimum": 0
+                          },
+                          "speed_kmh": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -6844,13 +6862,20 @@
                             "nullable": true,
                             "type": "number",
                             "minimum": 0
+                          },
+                          "speed_kmh": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
                           "at",
                           "latitude",
                           "longitude",
-                          "home_km"
+                          "home_km",
+                          "speed_kmh"
                         ],
                         "additionalProperties": false
                       }
@@ -7324,6 +7349,12 @@
                             "nullable": true,
                             "type": "number",
                             "minimum": 0
+                          },
+                          "speed_kmh": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -21987,6 +22018,12 @@
                             "nullable": true,
                             "type": "number",
                             "minimum": 0
+                          },
+                          "speed_kmh": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           },
                           "id": {
                             "type": "string"

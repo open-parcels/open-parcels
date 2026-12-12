@@ -1089,6 +1089,7 @@
     "home": "Dom",
     "stopsAway": ", {stops, plural, one {jeszcze # przystanek} few {jeszcze # przystanki} many {jeszcze # przystanków} other {jeszcze # przystanku}}",
     "approximateTown": "Przybliżone: zdarzenie podało tylko miejscowość",
+    "recenter": "Wyśrodkuj przy każdej aktualizacji",
     "zoom": "Powiększenie",
     "zoomIn": "Powiększ",
     "zoomOut": "Pomniejsz",

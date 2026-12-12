@@ -1089,6 +1089,7 @@
     "home": "Domicile",
     "stopsAway": ", à {stops, plural, one {# arrêt} other {# arrêts}}",
     "approximateTown": "Approximatif : l’événement ne mentionnait que la ville",
+    "recenter": "Recentrer à chaque mise à jour",
     "zoom": "Zoom",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
