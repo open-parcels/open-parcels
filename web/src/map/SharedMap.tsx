@@ -37,22 +37,13 @@ function MapResizer({
     const moved = (): void => {
       userMoved.current = true;
     };
-    // The zoom steps and slider count as the user's own zoom ("show everything" refits after).
-    const zoomed = (event: Event): void => {
-      if (event.target instanceof Element && event.target.closest(".map-zoom-control") !== null)
-        moved();
-    };
     map.on("dragstart", moved);
     container.addEventListener("wheel", moved, { passive: true });
     container.addEventListener("dblclick", moved);
-    container.addEventListener("click", zoomed);
-    container.addEventListener("input", zoomed);
     return () => {
       map.off("dragstart", moved);
       container.removeEventListener("wheel", moved);
       container.removeEventListener("dblclick", moved);
-      container.removeEventListener("click", zoomed);
-      container.removeEventListener("input", zoomed);
     };
   }, [map]);
   // Callers often build a new array on every render; only a change in the points refits.
@@ -104,6 +95,9 @@ function MapResizer({
   }, [map, fit]);
   return (
     <ZoomControl
+      onZoomed={() => {
+        userMoved.current = true;
+      }}
       onShowAll={() => {
         userMoved.current = false;
         fit(true);

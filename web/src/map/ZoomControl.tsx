@@ -1,5 +1,6 @@
 import { Home, Minus, Plus, ZoomIn } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import L from "leaflet";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useMap } from "react-leaflet";
 import { t } from "../i18n";
 
@@ -10,11 +11,27 @@ const ZOOM_STEP = 0.5;
  * The map's zoom, like the app's: a magnifier that opens a slider with + and − in half steps,
  * and a button that shows everything again. Replaces Leaflet's whole-level buttons.
  */
-export function ZoomControl({ onShowAll }: { readonly onShowAll: () => void }): ReactNode {
+export function ZoomControl({
+  onZoomed,
+  onShowAll,
+}: {
+  /** The user zoomed with the control: fitting to new points stops, as after a pan. */
+  readonly onZoomed: () => void;
+  readonly onShowAll: () => void;
+}): ReactNode {
   const map = useMap();
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(() => map.getZoom());
   const sliderId = useId();
+  const root = useRef<HTMLDivElement>(null);
+  // Inside the map, Leaflet hears a press before React does: stop it at the element itself, or
+  // dragging the slider would also pan the map.
+  useEffect(() => {
+    const element = root.current;
+    if (element === null) return;
+    L.DomEvent.disableClickPropagation(element);
+    L.DomEvent.disableScrollPropagation(element);
+  }, []);
   useEffect(() => {
     const update = (): void => {
       setZoom(map.getZoom());
@@ -27,22 +44,11 @@ export function ZoomControl({ onShowAll }: { readonly onShowAll: () => void }): 
   const min = map.getMinZoom();
   const max = map.getMaxZoom();
   const zoomBy = (delta: number): void => {
+    onZoomed();
     map.setZoom(Math.min(max, Math.max(min, map.getZoom() + delta)));
   };
   return (
-    // Leaflet must not turn clicks and drags on the controls into map pans and zooms.
-    <div
-      className="map-zoom-control"
-      onPointerDown={(event) => {
-        event.stopPropagation();
-      }}
-      onDoubleClick={(event) => {
-        event.stopPropagation();
-      }}
-      onWheel={(event) => {
-        event.stopPropagation();
-      }}
-    >
+    <div ref={root} className="map-zoom-control">
       <button
         type="button"
         className="map-layer-button"
@@ -78,6 +84,7 @@ export function ZoomControl({ onShowAll }: { readonly onShowAll: () => void }): 
           step={0.05}
           value={zoom}
           onChange={(event) => {
+            onZoomed();
             map.setZoom(Number(event.target.value), { animate: false });
           }}
         />
