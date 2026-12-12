@@ -11,6 +11,7 @@ const scan = (timestamp: string, latitude: number, longitude: number) => ({
   latitude,
   longitude,
   approximate: false,
+  home_km: latitude,
 });
 
 it("colours the home by how the delivery went", () => {
@@ -35,9 +36,9 @@ describe("a parcel's journey", () => {
         { ...scan("2026-11-18T14:00:00Z", 12, 22), approximate: true },
       ],
       courier_track: [
-        { at: "2026-11-18T13:00:00.000Z", latitude: 11.5, longitude: 21.5 },
-        { at: "2026-11-18T13:00:30.000Z", latitude: 11.5, longitude: 21.5 },
-        { at: "2026-11-18T13:01:00.000Z", latitude: 11.6, longitude: 21.5 },
+        { at: "2026-11-18T13:00:00.000Z", latitude: 11.5, longitude: 21.5, home_km: 3 },
+        { at: "2026-11-18T13:00:30.000Z", latitude: 11.5, longitude: 21.5, home_km: 3 },
+        { at: "2026-11-18T13:01:00.000Z", latitude: 11.6, longitude: 21.5, home_km: 2 },
       ],
     }),
   );
@@ -49,6 +50,10 @@ describe("a parcel's journey", () => {
       [11.5, 21.5],
       [11.6, 21.5],
     ]);
+  });
+
+  it("keeps the server's distance from home for each place", () => {
+    expect(stops.map((stop) => stop.homeKm)).toEqual([10, 11, 3, 2]);
   });
 
   it("runs straight along the courier's positions", () => {

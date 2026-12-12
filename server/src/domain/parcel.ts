@@ -55,6 +55,11 @@ export const historyEntrySchema = z.object({
    * coming from the carrier; false otherwise, also when there are none.
    */
   approximate: z.boolean(),
+  /**
+   * Straight-line kilometres from the home location, set by this server on the parcels it returns
+   * (null without coordinates or a home); providers leave it out.
+   */
+  home_km: z.number().nonnegative().nullable().optional(),
 });
 export type HistoryEntry = z.infer<typeof historyEntrySchema>;
 
@@ -287,13 +292,18 @@ const courierPositionSchema = z.object({
 });
 export type CourierPosition = z.infer<typeof courierPositionSchema>;
 
+/** A courier position on a parcel's page, with how far it was from home (null without a home). */
+const courierTrackPointSchema = courierPositionSchema.extend({
+  home_km: z.number().nonnegative().nullable(),
+});
+
 /**
  * One parcel as its page shows it: the parcel, its whole timeline, every place its courier was at
  * (oldest first) and the learned arrival.
  */
 export const parcelDetailSchema = parcelSchema.extend({
   timeline: z.array(timelineEntrySchema),
-  courier_track: z.array(courierPositionSchema),
+  courier_track: z.array(courierTrackPointSchema),
   prediction: predictionSchema.nullable(),
   /**
    * The way so far along the scans with coordinates and the courier's positions: straight-line

@@ -466,6 +466,13 @@ export class ParcelRepository {
           latitude: event.latitude,
           longitude: event.longitude,
           approximate: event.geocoded === 1 && event.latitude !== null,
+          home_km:
+            event.latitude === null || event.longitude === null
+              ? null
+              : homeKm(this.presentation.home(), {
+                  latitude: event.latitude,
+                  longitude: event.longitude,
+                }),
         })),
       );
     }

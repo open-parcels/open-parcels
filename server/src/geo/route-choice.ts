@@ -33,7 +33,7 @@ const PROMINENCE_GAP = 0.1;
 const WEAK_IMPORTANCE = 0.25;
 const CONFIRM_KM = 1_000;
 
-/** The mean Earth radius (IUGG); the web UI uses the same, so both measure alike. */
+/** The mean Earth radius (IUGG). Every distance clients show is measured here (`home_km`). */
 const EARTH_RADIUS_KM = 6_371.0088;
 
 /** Great-circle distance (haversine). */

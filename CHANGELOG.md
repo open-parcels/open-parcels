@@ -19,11 +19,19 @@ included). The API carries them as `live.speed_kmh` (also in `parcel.live_positi
 `distance_km` on timeline lines and `trip` on `GET /api/v1/parcels/{id}`. Stored events never
 carry the speed.
 
+### Fixed: map lines march at one speed
+
+The animated route lines moved by a share of the map's size per cycle, so a larger map (and
+fullscreen above all) made them several times faster. They now move about 80 px a second at any
+size and zoom, and stand still for "reduce motion".
+
 ### Changed: the server works out distances from home
 
-Every `location` (and `last_scan`) carries `home_km`, the straight-line kilometres from the home
-location, and `parcel.live_position` messages carry it too, so the web UI and the apps show "680 m
-away" without working it out themselves. Map popups of the courier show its speed.
+Every `location` (and `last_scan`), every scan in `history` and every point of `courier_track`
+carries `home_km`, the straight-line kilometres from the home location, and
+`parcel.live_position` messages carry it too, so the web UI and the apps show "680 m away"
+without working it out themselves; the web UI no longer measures distances at all. Map popups of
+the courier show its speed.
 
 ### Changed: finer map zoom, fullscreen, no blank tiles
 

@@ -207,3 +207,30 @@
   background: var(--bg, #000);
   padding: 0;
 }
+
+/*
+ * The marching ants at one speed everywhere. leaflet-ant-path moves its dashes by 100% of the
+ * SVG's diagonal per cycle (and times the cycle by the zoom), so a larger map, fullscreen above
+ * all, marched several times faster. Two dash periods of the 10/20 pattern per cycle keep the loop
+ * seamless; [style] skips a paused path, which has its style removed.
+ */
+@keyframes map-ants {
+  from {
+    stroke-dashoffset: 60px;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.map-frame path.leaflet-ant-path[style] {
+  animation-name: map-ants !important;
+  animation-duration: 0.75s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-frame path.leaflet-ant-path[style] {
+    animation: none !important;
+  }
+}

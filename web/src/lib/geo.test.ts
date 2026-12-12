@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boundsAround, distanceKm, formatDistance, formatLatLng, parseLatLng } from "./geo";
+import { boundsAround, formatDistance, formatLatLng, parseLatLng } from "./geo";
 
 describe("parseLatLng", () => {
   it.each([
@@ -41,12 +41,6 @@ describe("boundsAround", () => {
 });
 
 describe("distances", () => {
-  it("measures great-circle distance", () => {
-    // Two made-up points one degree of latitude apart: about 111 km.
-    expect(distanceKm([50, 8], [51, 8])).toBeCloseTo(111.2, 0);
-    expect(distanceKm([50, 8], [50, 8])).toBe(0);
-  });
-
   it("formats metres below a kilometre and fewer decimals further out", () => {
     expect(formatDistance(0.347, "en")).toBe("350 m");
     expect(formatDistance(4.24, "en")).toBe("4.2 km");

@@ -40,7 +40,17 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
     const courier: LatLng | null =
       location?.source === "courier" ? [location.latitude, location.longitude] : null;
     const now: Stop[] =
-      courier === null ? [] : [{ point: courier, at: "", label: null, approximate: false }];
+      courier === null
+        ? []
+        : [
+            {
+              point: courier,
+              at: "",
+              label: null,
+              approximate: false,
+              homeKm: location?.home_km ?? null,
+            },
+          ];
     const travelled = [...journey, ...now];
     const current = travelled.at(-1)?.point ?? null;
     const homePoint: LatLng | null = home === null ? null : [home.point[0], home.point[1]];
@@ -108,7 +118,7 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
             <Popup>
               <div className="popup-content">
                 <strong>{t.map.courier}</strong>
-                <PopupMeta at={stop.at} point={stop.point} />
+                <PopupMeta at={stop.at} point={stop.point} homeKm={stop.homeKm} />
               </div>
             </Popup>
           </CircleMarker>
@@ -133,7 +143,7 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
               <Popup>
                 <div className="popup-content">
                   <strong>{stop.label}</strong>
-                  <PopupMeta at={stop.at} point={stop.point} />
+                  <PopupMeta at={stop.at} point={stop.point} homeKm={stop.homeKm} />
                   {stop.approximate ? (
                     <span className="muted">{t.map.approximatePlace}</span>
                   ) : null}

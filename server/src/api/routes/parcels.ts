@@ -16,6 +16,8 @@ import {
 import { DuplicateParcelError } from "../../parcels/service.js";
 import { DeliveryPredictor } from "../../parcels/prediction.js";
 import { courierTrack, parcelTrip } from "../../parcels/courier-track.js";
+import { homeKm } from "../../parcels/repository.js";
+import type { Point } from "../../geo/route-choice.js";
 import { buildTimeline } from "../../parcels/timeline.js";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
@@ -43,11 +45,14 @@ async function parcelDetail(
   db: Services["db"],
   predictor: DeliveryPredictor,
   parcel: Parcel,
+  home: Point | null,
 ): Promise<z.infer<typeof parcelDetailSchema>> {
   const timeline = await buildTimeline(db, parcel);
   const prediction = await predictor.predict(parcel, timeline);
   const track = await courierTrack(db, parcel.id);
-  return { ...parcel, timeline, courier_track: track, prediction, trip: parcelTrip(parcel, track) };
+  // Each place says how far from home, so a client's map popups need not work it out.
+  const courier_track = track.map((point) => ({ ...point, home_km: homeKm(home, point) }));
+  return { ...parcel, timeline, courier_track, prediction, trip: parcelTrip(parcel, track) };
 }
 
 export function registerParcelRoutes(app: TypedApp, services: Services): void {
@@ -138,7 +143,7 @@ export function registerParcelRoutes(app: TypedApp, services: Services): void {
       if (parcel === undefined) {
         throw notFound("parcel");
       }
-      return parcelDetail(services.db, predictor, parcel);
+      return parcelDetail(services.db, predictor, parcel, services.settings.home);
     },
   );
 

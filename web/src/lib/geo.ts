@@ -21,19 +21,6 @@ export function parseLatLng(text: string): LatLngTuple | null {
   return [latitude, longitude];
 }
 
-const EARTH_RADIUS_KM = 6371.0088;
-const rad = (degrees: number): number => (degrees * Math.PI) / 180;
-
-/** Great-circle distance in kilometres. */
-export function distanceKm(from: LatLngTuple, to: LatLngTuple): number {
-  const dLat = rad(to[0] - from[0]);
-  const dLng = rad(to[1] - from[1]);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(from[0])) * Math.cos(rad(to[0])) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
-}
-
 /** "350 m", "4.2 km", "106 km", "1,234 km" in the browser's number format. */
 export function formatDistance(km: number, locale: string = UI_LOCALE): string {
   if (km < 1) {
