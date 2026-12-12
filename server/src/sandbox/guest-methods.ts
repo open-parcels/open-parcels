@@ -13,6 +13,7 @@ import {
   type ConnectionCall,
   type EmailCall,
   type JobAnswer,
+  type CheckNumberCall,
   type LiveCall,
   type LogRequest,
   type SignInFlowsCall,
@@ -146,6 +147,10 @@ export function guestMethods(find: ProviderLookup, ids: () => readonly string[])
         call.rawSecret,
         call.trackingNumbers,
       ),
+    ),
+
+    checkTrackingNumber: guarded(async (call: CheckNumberCall) =>
+      (await providerOf(call.provider)).checkTrackingNumber(call.trackingNumber),
     ),
 
     readLive: guarded(async (call: LiveCall, broker) =>

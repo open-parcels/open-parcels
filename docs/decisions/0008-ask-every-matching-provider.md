@@ -1,0 +1,70 @@
+# 0008: Ask every provider that accepts a number, merge their answers
+
+Status: accepted by the owner, 2026-12-12; being built (step 1: matching, `engine/accepts.ts`).
+
+## Context
+
+Today a parcel is tracked by one carrier, picked from its tracking number by the shared rules (or by
+the user in the add dialog). Fallback services (universal lookup, Universal Parcel Scraper, Parcels,
+17TRACK, private uploads) are linked one after another, only once the carrier has not found the
+parcel for 24 hours. The owner does not want to pick "a lookup provider" when adding a parcel, and
+wants every source that knows a parcel to feed it.
+
+## Decision
+
+1. **Every provider says which numbers it accepts, in its manifest.** The provider manifest gets
+   `tracking.accepts`: **one** regular expression over the normalised number (upper case, no
+   spaces), its alternatives holding the carrier's formats, `".*"` meaning any number; required for
+   every provider that tracks (owner: as much as possible in parsable manifests, not in code or
+   shared rules where it does not belong). Carrier providers write their own (moved out of the
+   shared rules' tracking-number data, as the rules split already plans); aggregators and lookup
+   services write `".*"`; a provider without a known format writes `"^$"` (asked only when an
+   email or the user names it). Optional `tracking.check_digits`: a list of
+   `{ pattern, algorithm, … }` for carriers with a published check digit (named groups
+   `SerialNumber`, `CheckDigit`; the rules' algorithms such as `s10`, `mod10`, `mod7`). A number
+   that fits `accepts` but fails a check is still asked, but it does not lead the merge, and the
+   shared rules keep only the algorithms. For checks a pattern and those algorithms cannot express
+   (hashing, lookup tables), a provider sets `tracking.checks_in_code: true` and implements
+   `checkTrackingNumber(number) → true | false | null` (owner, 2026-12-12): pure and quick, no
+   network or secrets, called only for numbers its `accepts` matched and remembered per number.
+   Its answer counts like a check digit's; any failure fails.
+2. **Every accepting provider is asked.** When a parcel is added (by hand, from an email, from a
+   shop) the core links it to every installed provider with a tracking connection whose `accepts`
+   matches, and queues a lookup for each, at once. The carrier field of the add dialog becomes an
+   optional hint ("Detect automatically" stays the default).
+3. **"Not found" is not an answer, and neither is an empty one.** A provider reports not found as
+   today. It may also mark an answer as empty (known, but nothing to say, such as pkge's "Pending:
+   your package may not have been sent yet"): the link stays, the answer does not count as found
+   and never overrides real data. Providers name such answers themselves; the kit gets a helper.
+4. **Merging: the carrier leads.** Answers are merged into one parcel with the existing `merge.ts`:
+   the parcel's carrier (the provider whose `accepts` matched and whose check digit passed, else
+   any whose `accepts` matched other than a `".*"` one, or the one the user chose)
+   is the authority for status and dates; the others are secondary and only add scans it lacks.
+   Duplicate scans (same moment, same text after normalising) are kept once; each scan shows which
+   source reported it.
+5. **Per parcel, per source.** The parcel page lists its sources (as its connections today) with a
+   checkbox each: unticked, that source no longer looks the parcel up (stored on the link; an
+   ignored link is not asked again and its earlier scans stay). Every linked source that is ticked
+   is asked again whenever the parcel is due.
+6. **Misses back off, they do not unlink.** A source answering "not found" again and again is asked
+   less often (doubling up to a day), never dropped: numbers often become known later. An
+   ignored or deleted link is the only end.
+7. **A queue with the providers' limits.** Lookups go through a queue per provider instead of being
+   sent at once. A provider declares its limits in the manifest (`limits`: requests per interval,
+   concurrency, a daily or monthly quota and what counts against it) on top of today's per-host
+   pacing and 429/Retry-After pauses; errors back off exponentially per provider. What does not fit
+   waits its turn, in order of due time, with hand-added and out-for-delivery parcels first.
+
+This replaces "a fallback only after 24 hours, one after another" (`engine/fallback.ts`).
+
+## Consequences
+
+- Each number is sent to every matching source, the user's quota services included; the per-parcel
+  checkbox is how the user stops that for one parcel. Private uploads take part like any other.
+- Carrier detection reads the installed providers' `accepts` instead of the shared rules' format
+  data; the rules' `tracking-numbers` data moves into the providers' manifests (with their test
+  vectors), one provider at a time, as part of the rules split.
+- Migration: existing parcels keep their links; on the next due run the core adds the other
+  accepting sources.
+- The web UI and the apps show sources per parcel with the checkbox (parity rule), and the timeline
+  marks each scan's source.

@@ -151,6 +151,8 @@ export interface RegisteredProvider {
   signInFlows(kind: ProviderConnectionKind, rawConfig: unknown): Promise<SignInFlowInfo[]>;
   /** Runs one call of an interactive flow. A finished sign-in's secret is already validated. */
   signInTurn(call: SignInCall): Promise<SignInTurn<unknown>>;
+  /** The provider's own check of an accepted number; null without one (decision record 0008). */
+  checkTrackingNumber(trackingNumber: string): Promise<boolean | null>;
   readLive(
     base: BaseContext,
     rawConfig: unknown,
@@ -324,6 +326,12 @@ function disagreements<Config, Secret>(
   if (kinds.includes("tracking") !== (provider.track !== undefined)) {
     problems.push("tracking connections and track must come together");
   }
+  if (
+    (manifest.tracking?.checks_in_code ?? false) !==
+    (provider.checkTrackingNumber !== undefined)
+  ) {
+    problems.push("tracking.checks_in_code and checkTrackingNumber must come together");
+  }
   if (manifest.provides.live !== (provider.readLive !== undefined)) {
     problems.push("provides.live and readLive must come together");
   }
@@ -436,6 +444,9 @@ export function register<Config, Secret>(
       }
     },
     signInTurn: (call) => runSignIn(provider, flows, call),
+    checkTrackingNumber(trackingNumber) {
+      return Promise.resolve(provider.checkTrackingNumber?.(trackingNumber) ?? null);
+    },
     async readLive(base, rawConfig, rawSecret, target) {
       if (provider.readLive === undefined) {
         return null;

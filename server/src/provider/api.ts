@@ -196,6 +196,13 @@ export interface CarrierProvider<Config = unknown, Secret = unknown> {
     trackingNumbers: readonly string[],
   ): Promise<FetchResult>;
   /**
+   * Checks a number its manifest's `tracking.accepts` matched, beyond what a pattern and the shared
+   * check-digit algorithms can (decision record 0008): true (it is one of ours), false (it only
+   * looks like one), null (cannot say). Pure and quick: no network, no secrets. Exactly the
+   * providers whose manifest sets `tracking.checks_in_code` implement it.
+   */
+  checkTrackingNumber?(trackingNumber: string): boolean | null;
+  /**
    * Reads the courier map for one parcel. Returns null when there is no session. Must not sign
    * in again on a network error; renewing a token the carrier explicitly refused, once, is fine.
    */

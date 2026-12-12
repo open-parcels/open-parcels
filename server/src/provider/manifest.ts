@@ -1,3 +1,4 @@
+import { trackingFormatSchema } from "open-parcels-rules";
 import { z } from "zod";
 import { CONNECTION_KINDS } from "./api.js";
 
@@ -105,6 +106,74 @@ const senderDomain = z
 /** Compared without case, as plain text: a manifest brings no patterns of its own. */
 const filterText = z.string().trim().min(2).max(200);
 
+/** The longest normalised tracking number a manifest's patterns are ever run against. */
+export const MAX_TRACKING_NUMBER_LENGTH = 40;
+
+/**
+ * A repeated group that itself repeats, such as `(a+)+` or `(\d*)*`: on a number that almost
+ * fits, the engine tries every split and can hang the server. Manifests come from anyone, so
+ * such patterns are refused.
+ */
+const NESTED_REPEAT = /\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)[+*{]/u;
+
+/** A regular expression a manifest brings: compiles, bounded, without nested repetition. */
+const manifestPattern = z
+  .string()
+  .min(1)
+  .max(4000)
+  .refine((pattern) => !NESTED_REPEAT.test(pattern), {
+    message: "a repeated group must not repeat again (catastrophic backtracking)",
+  })
+  .refine(
+    (pattern) => {
+      try {
+        new RegExp(pattern, "u");
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "not a valid regular expression" },
+  );
+
+/**
+ * The numbers a tracking provider accepts (decision record 0008): one regular expression over the
+ * normalised number (upper case, no spaces), its alternatives the carrier's formats; `.*` for a
+ * lookup service that takes any number, `^$` for a provider asked only when an email or the user
+ * names it. `check_digits` names the formats with a published check digit (named groups
+ * `SerialNumber` and `CheckDigit`, the shared rules' algorithms): a number that fails its check
+ * is still asked but does not lead.
+ */
+const trackingSchema = z.strictObject({
+  accepts: manifestPattern,
+  check_digits: z
+    .array(
+      z
+        .strictObject({
+          name: z.string().trim().min(1).max(80),
+          pattern: manifestPattern,
+          checksum: z.record(z.string(), z.unknown()),
+        })
+        .refine(
+          (check) =>
+            trackingFormatSchema.safeParse({
+              name: check.name,
+              regex: check.pattern,
+              validation: { checksum: check.checksum },
+              test_numbers: { valid: [], invalid: [] },
+            }).success,
+          { message: "not a check digit the shared rules know" },
+        ),
+    )
+    .min(1)
+    .optional(),
+  /**
+   * The provider's code checks numbers its `accepts` matched (`checkTrackingNumber`): for checks
+   * a pattern and the shared check-digit algorithms cannot express (hashing, lookup tables).
+   */
+  checks_in_code: z.boolean().default(false),
+});
+
 const providerManifestSchema = z.strictObject({
   schema: z.literal(1),
   id: z.string().regex(/^[a-z0-9_]{2,40}$/),
@@ -173,6 +242,8 @@ const providerManifestSchema = z.strictObject({
       message: "a theme is listed twice",
     })
     .optional(),
+  /** The tracking numbers it accepts (decision record 0008); required once every provider has one. */
+  tracking: trackingSchema.optional(),
   /** Buttons on its connection cards: links, and tasks that run as jobs. */
   actions: z
     .array(actionSchema)

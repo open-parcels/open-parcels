@@ -50,6 +50,12 @@ export interface TrackCall extends ConnectionCall {
   readonly trackingNumbers: readonly string[];
 }
 
+/** A provider's own check of a tracking number: no connection, no network. */
+export interface CheckNumberCall {
+  readonly provider: string;
+  readonly trackingNumber: string;
+}
+
 export interface LiveCall extends ConnectionCall {
   readonly target: LiveTarget;
 }

@@ -24,6 +24,7 @@ import {
   type ConnectionCall,
   type EmailCall,
   type JobAnswer,
+  type CheckNumberCall,
   type LiveCall,
   type LogRequest,
   type SignInFlowsCall,
@@ -36,6 +37,8 @@ import {
 const RUN_TIMEOUT_MS = 10 * 60_000;
 /** A live read or one sign-in turn is a handful of requests. */
 const TURN_TIMEOUT_MS = 2 * 60_000;
+/** A number check is pure computation. */
+const CHECK_TIMEOUT_MS = 5_000;
 /** A job's leg ends at its 12 h ceiling (the job service aborts it); a minute more to return. */
 /** Reading one email is parsing, nothing more. */
 const EMAIL_TIMEOUT_MS = 30_000;
@@ -172,7 +175,14 @@ function connectionCall(
 /** What a provider is, without what it does: the part the core answers without a call. */
 export type ProviderFacts = Omit<
   RegisteredProvider,
-  "fetchAccount" | "track" | "readLive" | "parseEmail" | "runAction" | "signInTurn" | "signInFlows"
+  | "fetchAccount"
+  | "track"
+  | "checkTrackingNumber"
+  | "readLive"
+  | "parseEmail"
+  | "runAction"
+  | "signInTurn"
+  | "signInFlows"
 >;
 
 /**
@@ -206,6 +216,12 @@ export function isolated(
       };
       const options = connectionCapabilities(provider, base, RUN_TIMEOUT_MS);
       return (await sandbox.call("track", call, options)) as FetchResult;
+    },
+    async checkTrackingNumber(trackingNumber) {
+      if (provider.manifest.tracking?.checks_in_code !== true) return null;
+      const call: CheckNumberCall = { provider: provider.info.id, trackingNumber };
+      const options = { capabilities: {}, timeoutMs: CHECK_TIMEOUT_MS };
+      return (await sandbox.call("checkTrackingNumber", call, options)) as boolean | null;
     },
     async readLive(base, rawConfig, rawSecret, target) {
       const call: LiveCall = { ...connectionCall(provider, base, rawConfig, rawSecret), target };
