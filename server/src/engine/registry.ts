@@ -134,6 +134,8 @@ export interface RegisteredProvider {
   readonly canFetchAccount: boolean;
   readonly canTrack: boolean;
   readonly canReadLive: boolean;
+  /** Has its own check of accepted numbers (`checkTrackingNumber`). */
+  readonly canCheckNumber: boolean;
   /** Reads email with code (`parseEmail`). */
   readonly canParseEmail: boolean;
   /**
@@ -326,11 +328,8 @@ function disagreements<Config, Secret>(
   if (kinds.includes("tracking") !== (provider.track !== undefined)) {
     problems.push("tracking connections and track must come together");
   }
-  if (
-    (manifest.tracking?.checks_in_code ?? false) !==
-    (provider.checkTrackingNumber !== undefined)
-  ) {
-    problems.push("tracking.checks_in_code and checkTrackingNumber must come together");
+  if (provider.checkTrackingNumber !== undefined && manifest.tracking === undefined) {
+    problems.push("checkTrackingNumber needs tracking.accepts");
   }
   if (manifest.provides.live !== (provider.readLive !== undefined)) {
     problems.push("provides.live and readLive must come together");
@@ -426,6 +425,7 @@ export function register<Config, Secret>(
     canFetchAccount: provider.fetchAccount !== undefined,
     canTrack: provider.track !== undefined,
     canReadLive: provider.readLive !== undefined,
+    canCheckNumber: provider.checkTrackingNumber !== undefined,
     canParseEmail: provider.parseEmail !== undefined,
     emailRules: provider.emailRules ?? null,
     async parseEmail(emailContext, email) {

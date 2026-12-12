@@ -19,15 +19,15 @@ wants every source that knows a parcel to feed it.
    shared rules where it does not belong). Carrier providers write their own (moved out of the
    shared rules' tracking-number data, as the rules split already plans); aggregators and lookup
    services write `".*"`; a provider without a known format writes `"^$"` (asked only when an
-   email or the user names it). Optional `tracking.check_digits`: a list of
-   `{ pattern, algorithm, … }` for carriers with a published check digit (named groups
-   `SerialNumber`, `CheckDigit`; the rules' algorithms such as `s10`, `mod10`, `mod7`). A number
-   that fits `accepts` but fails a check is still asked, but it does not lead the merge, and the
-   shared rules keep only the algorithms. For checks a pattern and those algorithms cannot express
-   (hashing, lookup tables), a provider sets `tracking.checks_in_code: true` and implements
-   `checkTrackingNumber(number) → true | false | null` (owner, 2026-12-12): pure and quick, no
-   network or secrets, called only for numbers its `accepts` matched and remembered per number.
-   Its answer counts like a check digit's; any failure fails.
+   email or the user names it). The pattern is the cheap filter the core runs itself. Anything a
+   pattern cannot say (check digits, hashing, lookup tables) is the provider's optional
+   `checkTrackingNumber(number) → true | false | null` (owner, 2026-12-12): called only for
+   numbers its `accepts` matched, pure and quick (no network, no secrets), remembered per number;
+   the kit's `checkDigit` runs the shared rules' algorithms (`s10`, `mod10`, …). A provider has
+   one when its code defines it, as with `track`. A number that fails a provider's check is still
+   asked, but that provider does not lead the merge. Declarative providers (no code) match on
+   `accepts` alone. Like Grayjay's `isContentDetailsUrl`, the provider decides in code, but
+   behind a declared pattern, since every call crosses the sandbox.
 2. **Every accepting provider is asked.** When a parcel is added (by hand, from an email, from a
    shop) the core links it to every installed provider with a tracking connection whose `accepts`
    matches, and queues a lookup for each, at once. The carrier field of the add dialog becomes an

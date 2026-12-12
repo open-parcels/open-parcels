@@ -42,6 +42,7 @@ export const descriptionSchema = z.strictObject({
   canFetchAccount: z.boolean(),
   canTrack: z.boolean(),
   canReadLive: z.boolean(),
+  canCheckNumber: z.boolean(),
   canParseEmail: z.boolean(),
   /** Only official providers' (decision record 0006); the core checks them when it compiles them. */
   emailRules: z.array(z.record(z.string(), z.unknown())).max(50).nullable(),
@@ -83,6 +84,7 @@ export function describeProvider(
     canFetchAccount: provider.canFetchAccount,
     canTrack: provider.canTrack,
     canReadLive: provider.canReadLive,
+    canCheckNumber: provider.canCheckNumber,
     canParseEmail: provider.canParseEmail,
     emailRules:
       provider.emailRules === null ? null : provider.emailRules.map((rule) => ({ ...rule })),

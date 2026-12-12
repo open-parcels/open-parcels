@@ -218,7 +218,7 @@ export function isolated(
       return (await sandbox.call("track", call, options)) as FetchResult;
     },
     async checkTrackingNumber(trackingNumber) {
-      if (provider.manifest.tracking?.checks_in_code !== true) return null;
+      if (!provider.canCheckNumber) return null;
       const call: CheckNumberCall = { provider: provider.info.id, trackingNumber };
       const options = { capabilities: {}, timeoutMs: CHECK_TIMEOUT_MS };
       return (await sandbox.call("checkTrackingNumber", call, options)) as boolean | null;

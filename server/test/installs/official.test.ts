@@ -70,6 +70,7 @@ function facts(provider: RegisteredProvider, schema: (s: z.ZodType) => unknown) 
     canFetchAccount: provider.canFetchAccount,
     canTrack: provider.canTrack,
     canReadLive: provider.canReadLive,
+    canCheckNumber: provider.canCheckNumber,
     canParseEmail: provider.canParseEmail,
     emailRules: provider.emailRules,
   };

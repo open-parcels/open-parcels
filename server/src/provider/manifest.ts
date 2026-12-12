@@ -1,4 +1,3 @@
-import { trackingFormatSchema } from "open-parcels-rules";
 import { z } from "zod";
 import { CONNECTION_KINDS } from "./api.js";
 
@@ -140,39 +139,10 @@ const manifestPattern = z
  * The numbers a tracking provider accepts (decision record 0008): one regular expression over the
  * normalised number (upper case, no spaces), its alternatives the carrier's formats; `.*` for a
  * lookup service that takes any number, `^$` for a provider asked only when an email or the user
- * names it. `check_digits` names the formats with a published check digit (named groups
- * `SerialNumber` and `CheckDigit`, the shared rules' algorithms): a number that fails its check
- * is still asked but does not lead.
+ * names it. Anything a pattern cannot say (check digits, hashing) is the provider's
+ * `checkTrackingNumber`.
  */
-const trackingSchema = z.strictObject({
-  accepts: manifestPattern,
-  check_digits: z
-    .array(
-      z
-        .strictObject({
-          name: z.string().trim().min(1).max(80),
-          pattern: manifestPattern,
-          checksum: z.record(z.string(), z.unknown()),
-        })
-        .refine(
-          (check) =>
-            trackingFormatSchema.safeParse({
-              name: check.name,
-              regex: check.pattern,
-              validation: { checksum: check.checksum },
-              test_numbers: { valid: [], invalid: [] },
-            }).success,
-          { message: "not a check digit the shared rules know" },
-        ),
-    )
-    .min(1)
-    .optional(),
-  /**
-   * The provider's code checks numbers its `accepts` matched (`checkTrackingNumber`): for checks
-   * a pattern and the shared check-digit algorithms cannot express (hashing, lookup tables).
-   */
-  checks_in_code: z.boolean().default(false),
-});
+const trackingSchema = z.strictObject({ accepts: manifestPattern });
 
 const providerManifestSchema = z.strictObject({
   schema: z.literal(1),

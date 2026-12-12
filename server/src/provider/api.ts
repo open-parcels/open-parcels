@@ -9,6 +9,7 @@ import type { OrderSnapshot, ParcelSnapshot, ReturnSnapshot } from "./snapshot.j
 
 export * from "./actions.js";
 export * from "./errors.js";
+export * from "./kit/check-digit.js";
 export * from "./kit/html.js";
 export * from "./kit/json.js";
 export * from "./kit/merge.js";
@@ -196,10 +197,10 @@ export interface CarrierProvider<Config = unknown, Secret = unknown> {
     trackingNumbers: readonly string[],
   ): Promise<FetchResult>;
   /**
-   * Checks a number its manifest's `tracking.accepts` matched, beyond what a pattern and the shared
-   * check-digit algorithms can (decision record 0008): true (it is one of ours), false (it only
-   * looks like one), null (cannot say). Pure and quick: no network, no secrets. Exactly the
-   * providers whose manifest sets `tracking.checks_in_code` implement it.
+   * Checks a number its manifest's `tracking.accepts` matched, beyond what a pattern can, such as a
+   * check digit (`checkDigit` runs the shared algorithms; decision record 0008): true (it is one
+   * of ours), false (it only looks like one), null (cannot say). Pure and quick: no network, no
+   * secrets.
    */
   checkTrackingNumber?(trackingNumber: string): boolean | null;
   /**

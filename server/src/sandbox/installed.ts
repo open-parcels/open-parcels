@@ -85,6 +85,7 @@ function factsOf(manifest: ProviderManifest, description: ProviderDescription): 
     canFetchAccount: description.canFetchAccount,
     canTrack: description.canTrack,
     canReadLive: description.canReadLive,
+    canCheckNumber: description.canCheckNumber,
     canParseEmail: description.canParseEmail,
     // Only the official guest sends them; the core compiles them against the rule schema.
     emailRules: description.emailRules as EmailRuleDefinition[] | null,
