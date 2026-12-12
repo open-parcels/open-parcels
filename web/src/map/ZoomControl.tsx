@@ -1,0 +1,108 @@
+import { Home, Minus, Plus, ZoomIn } from "lucide-react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { useMap } from "react-leaflet";
+import { t } from "../i18n";
+
+/** One step of the zoom buttons: half a level, finer than the tile levels. */
+const ZOOM_STEP = 0.5;
+
+/**
+ * The map's zoom, like the app's: a magnifier that opens a slider with + and − in half steps,
+ * and a button that shows everything again. Replaces Leaflet's whole-level buttons.
+ */
+export function ZoomControl({ onShowAll }: { readonly onShowAll: () => void }): ReactNode {
+  const map = useMap();
+  const [open, setOpen] = useState(false);
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  const sliderId = useId();
+  useEffect(() => {
+    const update = (): void => {
+      setZoom(map.getZoom());
+    };
+    map.on("zoom", update);
+    return () => {
+      map.off("zoom", update);
+    };
+  }, [map]);
+  const min = map.getMinZoom();
+  const max = map.getMaxZoom();
+  const zoomBy = (delta: number): void => {
+    map.setZoom(Math.min(max, Math.max(min, map.getZoom() + delta)));
+  };
+  return (
+    // Leaflet must not turn clicks and drags on the controls into map pans and zooms.
+    <div
+      className="map-zoom-control"
+      onPointerDown={(event) => {
+        event.stopPropagation();
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+      }}
+      onWheel={(event) => {
+        event.stopPropagation();
+      }}
+    >
+      <button
+        type="button"
+        className="map-layer-button"
+        aria-label={t.map.zoom}
+        title={t.map.zoom}
+        aria-expanded={open}
+        aria-controls={sliderId}
+        onClick={() => {
+          setOpen((value) => !value);
+        }}
+      >
+        <ZoomIn size={18} aria-hidden="true" />
+      </button>
+      <div id={sliderId} className={open ? "map-zoom-panel open" : "map-zoom-panel"} hidden={!open}>
+        <button
+          type="button"
+          className="map-zoom-step"
+          aria-label={t.map.zoomIn}
+          title={t.map.zoomIn}
+          disabled={zoom >= max}
+          onClick={() => {
+            zoomBy(ZOOM_STEP);
+          }}
+        >
+          <Plus size={16} aria-hidden="true" />
+        </button>
+        <input
+          type="range"
+          className="map-zoom-slider"
+          aria-label={t.map.zoom}
+          min={min}
+          max={max}
+          step={0.05}
+          value={zoom}
+          onChange={(event) => {
+            map.setZoom(Number(event.target.value), { animate: false });
+          }}
+        />
+        <button
+          type="button"
+          className="map-zoom-step"
+          aria-label={t.map.zoomOut}
+          title={t.map.zoomOut}
+          disabled={zoom <= min}
+          onClick={() => {
+            zoomBy(-ZOOM_STEP);
+          }}
+        >
+          <Minus size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <button
+        type="button"
+        className="map-layer-button"
+        aria-label={t.map.showAll}
+        title={t.map.showAll}
+        onClick={onShowAll}
+      >
+        <Home size={18} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}

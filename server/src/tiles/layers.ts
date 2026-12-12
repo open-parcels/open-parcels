@@ -165,7 +165,8 @@ const CARTO_LAYERS: readonly TileLayerDef[] = (
   kind: "base" as const,
   url: `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}.png?key={key}`,
   format: "png" as const,
-  maxZoom: 20,
+  // CARTO's free key stops at 18 (HTTP 403 beyond); the clients draw level 18 larger past it.
+  maxZoom: 18,
   attribution: CARTO,
   satellite: false,
   dark: style === "dark_all",

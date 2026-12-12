@@ -19,6 +19,14 @@ included). The API carries them as `live.speed_kmh` (also in `parcel.live_positi
 `distance_km` on timeline lines and `trip` on `GET /api/v1/parcels/{id}`. Stored events never
 carry the speed.
 
+### Changed: finer map zoom, fullscreen, no blank tiles
+
+Maps zoom in quarter steps (pinch, wheel) and have a magnifier that opens a zoom slider with
+half steps and "show everything"; Leaflet's whole-level buttons are gone. A fullscreen button
+shows the map on the whole screen. The CARTO styles now say they end at level 18, where CARTO's
+free key stops (it refused 19 and 20, which left the map blank), and every map zooms two levels
+past a style's deepest tiles by drawing them larger.
+
 ### Changed: archived parcels and orders leave the calendar
 
 Archived parcels no longer show in the calendar or its feed, not even on their delivery day. An

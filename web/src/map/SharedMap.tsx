@@ -3,6 +3,8 @@ import "leaflet/dist/leaflet.css";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import { LayerControl } from "./LayerControl";
+import { FullscreenButton } from "./FullscreenButton";
+import { ZoomControl } from "./ZoomControl";
 import { tileUrl, useMapStyle, type MapLayer } from "./layers";
 import type { LatLng } from "./mapIcons";
 import { useResolvedMode } from "../lib/theme";
@@ -13,6 +15,9 @@ import { useResolvedMode } from "../lib/theme";
  * their usage policies ask. Dark mode is a CSS filter on the tile pane (see `.map-dark`), left
  * off for satellite imagery, where inverted colours make no sense.
  */
+/** How far past a style's deepest tiles the map still zooms in, drawing those tiles larger. */
+const OVERZOOM = 2;
+
 /**
  * Keeps the map sized to its container and fitted to the given points, until the user pans or
  * zooms: after that, new points (a courier moving) no longer pull the view back. The first fit is
@@ -24,7 +29,7 @@ function MapResizer({
 }: {
   readonly bounds: readonly LatLng[] | undefined;
   readonly maxZoom: number;
-}): null {
+}): ReactNode {
   const map = useMap();
   const userMoved = useRef(false);
   useEffect(() => {
@@ -32,16 +37,22 @@ function MapResizer({
     const moved = (): void => {
       userMoved.current = true;
     };
+    // The zoom steps and slider count as the user's own zoom ("show everything" refits after).
+    const zoomed = (event: Event): void => {
+      if (event.target instanceof Element && event.target.closest(".map-zoom-control") !== null)
+        moved();
+    };
     map.on("dragstart", moved);
     container.addEventListener("wheel", moved, { passive: true });
     container.addEventListener("dblclick", moved);
-    const zoomButtons = container.querySelector(".leaflet-control-zoom");
-    zoomButtons?.addEventListener("click", moved);
+    container.addEventListener("click", zoomed);
+    container.addEventListener("input", zoomed);
     return () => {
       map.off("dragstart", moved);
       container.removeEventListener("wheel", moved);
       container.removeEventListener("dblclick", moved);
-      zoomButtons?.removeEventListener("click", moved);
+      container.removeEventListener("click", zoomed);
+      container.removeEventListener("input", zoomed);
     };
   }, [map]);
   // Callers often build a new array on every render; only a change in the points refits.
@@ -91,6 +102,22 @@ function MapResizer({
       observer.disconnect();
     };
   }, [map, fit]);
+  return (
+    <ZoomControl
+      onShowAll={() => {
+        userMoved.current = false;
+        fit(true);
+      }}
+    />
+  );
+}
+
+/** MapContainer reads its options once: a style with other tiles changes how far it zooms. */
+function MaxZoom({ zoom }: { readonly zoom: number }): null {
+  const map = useMap();
+  useEffect(() => {
+    map.setMaxZoom(zoom);
+  }, [map, zoom]);
   return null;
 }
 
@@ -112,8 +139,10 @@ export function SharedMap(props: {
   const overlay = props.style === undefined ? chosen.overlay : props.style.overlay;
   // Satellite imagery and styles that are dark already keep their own colours.
   const dark = mode === "dark" && !base.satellite && !base.dark;
+  const frame = useRef<HTMLDivElement>(null);
   return (
     <div
+      ref={frame}
       className={dark ? "map-frame map-dark" : "map-frame"}
       role="region"
       aria-label={props.label}
@@ -128,9 +157,16 @@ export function SharedMap(props: {
           [85, 540],
         ]}
         maxBoundsViscosity={1}
+        maxZoom={base.max_zoom + OVERZOOM}
         scrollWheelZoom
+        // Finer than whole levels, like the app; our own control replaces Leaflet's buttons.
+        zoomControl={false}
+        zoomSnap={0.25}
+        zoomDelta={0.5}
+        wheelPxPerZoomLevel={120}
         style={{ height: "100%", width: "100%", borderRadius: "12px", zIndex: 0 }}
       >
+        <MaxZoom zoom={base.max_zoom + OVERZOOM} />
         <MapResizer bounds={props.bounds} maxZoom={props.fitMaxZoom ?? 13} />
         {/* Keyed by layer: react-leaflet does not swap a TileLayer's URL or attribution. */}
         <TileLayer
@@ -138,7 +174,7 @@ export function SharedMap(props: {
           attribution={base.attribution}
           url={tileUrl(base.id)}
           maxNativeZoom={base.max_zoom}
-          maxZoom={19}
+          maxZoom={base.max_zoom + OVERZOOM}
         />
         {overlay === null ? null : (
           <TileLayer
@@ -146,7 +182,7 @@ export function SharedMap(props: {
             attribution={overlay.attribution}
             url={tileUrl(overlay.id)}
             maxNativeZoom={overlay.max_zoom}
-            maxZoom={19}
+            maxZoom={base.max_zoom + OVERZOOM}
             zIndex={2}
           />
         )}
@@ -160,6 +196,7 @@ export function SharedMap(props: {
           onChoose={chosen.choose}
         />
       ) : null}
+      <FullscreenButton frame={frame} />
     </div>
   );
 }
