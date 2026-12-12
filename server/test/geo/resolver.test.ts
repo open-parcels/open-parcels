@@ -111,6 +111,7 @@ beforeEach(async () => {
       labelMode: () => "items",
       timeZone: "UTC",
       providerName: (id) => id,
+      home: () => null,
     },
   });
 });
@@ -204,6 +205,7 @@ describe("PlaceResolver", () => {
         labelMode: () => "items",
         timeZone: "UTC",
         providerName: (id) => id,
+        home: () => null,
       },
       enabled: () => context.services.config.geocoding,
     });

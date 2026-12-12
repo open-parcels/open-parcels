@@ -412,6 +412,27 @@ function tailscaleService(deps: ServiceDeps, settings: SettingsStore): Tailscale
   });
 }
 
+/** How stored data is shown to clients, from the services that know (`Presentation`). */
+function presentationOf(
+  position: Presentation["position"],
+  sources: {
+    readonly images: ImageProxy;
+    readonly settings: SettingsStore;
+    readonly registry: ProviderRegistry;
+    readonly timeZone: string;
+  },
+): Presentation {
+  const { images, settings, registry, timeZone } = sources;
+  return {
+    position,
+    imagePath: (remote) => images.pathFor(remote),
+    labelMode: () => settings.labelMode,
+    timeZone,
+    providerName: (id) => registry.get(id)?.info.name ?? id,
+    home: () => settings.home,
+  };
+}
+
 export async function createServices(deps: ServiceDeps): Promise<Services> {
   const { db, clock, logger } = deps;
   // First: values saved in the UI change `deps.config` in place before anything reads it.
@@ -455,13 +476,12 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     ...(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl }),
   });
   // Filled in once the live tracker exists; reads before that see no positions.
-  const presentation: Presentation = {
-    position: (parcelId) => live.position(parcelId),
-    imagePath: (remote) => images.pathFor(remote),
-    labelMode: () => settings.labelMode,
+  const presentation = presentationOf((parcelId) => live.position(parcelId), {
+    images,
+    settings,
+    registry,
     timeZone: deps.config.timeZone,
-    providerName: (id) => registry.get(id)?.info.name ?? id,
-  };
+  });
   const { timeZone } = presentation;
   const reconciler = new Reconciler(db, bus, clock, logger, { presentation, timeZone, keepPhoto });
   const runner = new ConnectionRunner({

@@ -364,6 +364,17 @@ describe("parcel timeline", () => {
             { ...empty, at: "2026-11-18T10:00:00.000Z", kind: "live", stops_away: 2 },
           ],
           trip: { distance_km: 300, hours: 26.5, speed_kmh: 11 },
+          // The server says how far from home; no home setting is needed in the browser.
+          location: {
+            latitude: 50,
+            longitude: 8,
+            source: "event",
+            precision: "exact",
+            name: "Testtown",
+            address: null,
+            at: "2026-11-18T08:00:00.000Z",
+            home_km: 0.68,
+          },
           prediction: {
             at: "2026-11-18T12:00:00.000Z",
             from: "2026-11-18T11:00:00.000Z",
@@ -400,6 +411,7 @@ describe("parcel timeline", () => {
       "Straight line from the scan before",
     );
     expect(screen.getByText(/300 km in 1 day 2 hr.*on average 11 km\/h/)).toBeInTheDocument();
+    expect(screen.getByText(/680 m away/)).toBeInTheDocument();
     // Rows without a value are left out.
     expect(screen.queryByText("Sender")).toBeNull();
     expect(screen.queryByText("Pickup point")).toBeNull();

@@ -170,6 +170,7 @@ describe("useLiveUpdates (OP-163)", () => {
         position_at: "2026-11-18T10:00:00.000Z",
         stops_away: 2,
         speed_kmh: 40,
+        home_km: 2,
       });
       stream().emit("parcel.live_position", { parcel_id: ID, latitude: "bad" });
     });

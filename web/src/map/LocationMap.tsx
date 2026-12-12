@@ -147,7 +147,12 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
             <Popup>
               <div className="popup-content">
                 <strong>{t.map.courier}</strong>
-                <PopupMeta at={live?.position_at ?? driven.at(-1)?.at} point={van} />
+                <PopupMeta
+                  at={live?.position_at ?? driven.at(-1)?.at}
+                  point={van}
+                  homeKm={parcel.location?.source === "courier" ? parcel.location.home_km : null}
+                  speedKmh={live?.speed_kmh ?? null}
+                />
               </div>
             </Popup>
           </CourierMarker>

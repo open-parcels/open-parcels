@@ -38,7 +38,7 @@ function PinMarker({ pin }: { readonly pin: Pin }): ReactNode {
             ? t.map.speed({ speed: formatSpeed(pin.parcel.live.speed_kmh) })
             : null}
         </span>
-        <PopupMeta at={pin.at} point={pin.point} />
+        <PopupMeta at={pin.at} point={pin.point} homeKm={pin.parcel.location?.home_km ?? null} />
         {pin.approximate ? <span className="muted">{t.map.approximateTown}</span> : null}
       </div>
     </Popup>

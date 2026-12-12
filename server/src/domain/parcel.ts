@@ -105,6 +105,11 @@ export const locationSchema = z.object({
   name: z.string().nullable(),
   address: z.string().nullable(),
   at: isoDateTime.nullable(),
+  /**
+   * Straight-line kilometres from the home location, so clients need not work it out; null
+   * without a home location.
+   */
+  home_km: z.number().nonnegative().nullable(),
 });
 
 /** Every connection kind: the providers' and the inbox. */

@@ -138,6 +138,8 @@ export interface LivePositionMessage {
   readonly stops_away: number | null;
   /** km/h over the last positions; null when not known. */
   readonly speed_kmh: number | null;
+  /** Kilometres from home, worked out by the server; null without a home. */
+  readonly home_km: number | null;
 }
 
 const isNumberOrNull = (value: unknown): value is number | null =>
@@ -151,11 +153,23 @@ export function parseLivePosition(data: string): LivePositionMessage | null {
     const { parcel_id, latitude, longitude, accuracy, position_at, stops_away } = payload;
     // Servers before 0.x send no speed: unknown, not an error.
     const speed_kmh = payload.speed_kmh ?? null;
+    const home_km = payload.home_km ?? null;
     if (typeof parcel_id !== "string" || typeof latitude !== "number") return null;
     if (typeof longitude !== "number" || !isNumberOrNull(accuracy)) return null;
-    if (!isNumberOrNull(stops_away) || !isNumberOrNull(speed_kmh)) return null;
+    if (!isNumberOrNull(stops_away) || !isNumberOrNull(speed_kmh) || !isNumberOrNull(home_km)) {
+      return null;
+    }
     if (position_at !== null && typeof position_at !== "string") return null;
-    return { parcel_id, latitude, longitude, accuracy, position_at, stops_away, speed_kmh };
+    return {
+      parcel_id,
+      latitude,
+      longitude,
+      accuracy,
+      position_at,
+      stops_away,
+      speed_kmh,
+      home_km,
+    };
   } catch {
     return null;
   }
@@ -167,7 +181,7 @@ export function parseLivePosition(data: string): LivePositionMessage | null {
  */
 function moveCourier<T extends Parcel>(parcel: T, message: LivePositionMessage): T {
   if (parcel.live === null) return parcel;
-  const { latitude, longitude, accuracy, position_at, stops_away, speed_kmh } = message;
+  const { latitude, longitude, accuracy, position_at, stops_away, speed_kmh, home_km } = message;
   return {
     ...parcel,
     live: { ...parcel.live, latitude, longitude, accuracy, position_at, stops_away, speed_kmh },
@@ -179,6 +193,7 @@ function moveCourier<T extends Parcel>(parcel: T, message: LivePositionMessage):
       name: null,
       address: null,
       at: position_at,
+      home_km,
     },
   };
 }

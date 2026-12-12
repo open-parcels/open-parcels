@@ -15,6 +15,7 @@ import {
   type Parcel,
 } from "../domain/parcel.js";
 import { expectedDays } from "./expected-days.js";
+import { distanceKm, type Point } from "../geo/route-choice.js";
 import { rulesTrackingUrl } from "../provider/rules.js";
 
 export function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<string, T[]> {
@@ -92,6 +93,8 @@ export interface Presentation {
   readonly timeZone: string;
   /** A provider's display name from its manifest ("Amazon"), or the id when none is installed. */
   providerName(id: string): string;
+  /** The home location, for how far places are from it; null without one. */
+  home(): Point | null;
 }
 
 export const RAW_PRESENTATION: Presentation = {
@@ -100,7 +103,13 @@ export const RAW_PRESENTATION: Presentation = {
   labelMode: () => "tracking_number",
   timeZone: "UTC",
   providerName: (id) => id,
+  home: () => null,
 };
+
+/** Kilometres from home, rounded to metres; null without a home. */
+export function homeKm(home: Point | null, point: Point): number | null {
+  return home === null ? null : Math.round(distanceKm(home, point) * 1000) / 1000;
+}
 
 /** Item names joined, for the "Item names" label mode: at most this many characters. */
 const ITEM_LABEL_MAX = 100;
@@ -141,7 +150,11 @@ const ON_THE_ROAD = new Set(["en_route", "next_stop"]);
  * The one answer to "where is the parcel now", for every client: the courier while a live
  * session shows one, else the newest scan with coordinates, else unknown.
  */
-function currentLocation(live: Live | null, lastScan: Parcel["location"]): Parcel["location"] {
+function currentLocation(
+  live: Live | null,
+  lastScan: Parcel["location"],
+  home: Point | null,
+): Parcel["location"] {
   if (
     live !== null &&
     ON_THE_ROAD.has(live.state) &&
@@ -156,6 +169,7 @@ function currentLocation(live: Live | null, lastScan: Parcel["location"]): Parce
       name: null,
       address: null,
       at: live.position_at,
+      home_km: homeKm(home, { latitude: live.latitude, longitude: live.longitude }),
     };
   }
   return lastScan;
@@ -458,16 +472,18 @@ export class ParcelRepository {
     const places = new Map<string, Parcel["location"]>();
     for (const event of placed) {
       // Ordered by time, so the last one written per parcel is its latest.
-      if (event.latitude !== null && event.longitude !== null) {
+      const { latitude, longitude } = event;
+      if (latitude !== null && longitude !== null) {
         places.set(event.parcel_id, {
-          latitude: event.latitude,
-          longitude: event.longitude,
+          latitude,
+          longitude,
           source: "event",
           // A position looked up from the place name is only the town's centre.
           precision: event.geocoded === 1 ? "area" : "exact",
           name: event.location_text,
           address: null,
           at: event.at,
+          home_km: homeKm(this.presentation.home(), { latitude, longitude }),
         });
       }
     }
@@ -588,6 +604,7 @@ export class ParcelRepository {
       location: currentLocation(
         related.live.get(row.id) ?? null,
         related.places.get(row.id) ?? null,
+        this.presentation.home(),
       ),
       last_scan: related.places.get(row.id) ?? null,
       orders: orders.map((order) => ({

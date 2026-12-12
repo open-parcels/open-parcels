@@ -57,7 +57,7 @@ export function registerEventRoutes(app: TypedApp, services: Services): void {
           "current sequence as `id`) tells the client to reload everything over REST. " +
           "`parcel.live_position` messages carry the courier's position while on the road until " +
           "the delivery ends: `parcel_id`, `latitude`, `longitude`, `accuracy`, `position_at`, " +
-          "`stops_away` and `speed_kmh` (km/h, null when not known); they have no `id` and are never replayed. A `ping` comes every 25 seconds: " +
+          "`stops_away`, `speed_kmh` (km/h, null when not known) and `home_km` (km from home, null without a home); they have no `id` and are never replayed. A `ping` comes every 25 seconds: " +
           "a client that hears nothing for a minute should reconnect.",
         querystring: z.object({
           last_event_id: z.coerce.number().int().nonnegative().optional(),

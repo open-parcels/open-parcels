@@ -336,6 +336,7 @@ describe("live courier tracking", () => {
         labelMode: () => services.settings.labelMode,
         timeZone: services.config.timeZone,
         providerName: (id) => id,
+        home: () => null,
       },
     });
     // The courier is shown where it was last until its map is read again.

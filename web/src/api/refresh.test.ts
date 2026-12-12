@@ -88,6 +88,7 @@ describe("a courier position from the live stream (OP-061)", () => {
     position_at: "2026-11-24T10:00:00.000Z",
     stops_away: 3,
     speed_kmh: 42,
+    home_km: 1.5,
   };
 
   it("is read only when every field has its type", () => {
@@ -96,9 +97,13 @@ describe("a courier position from the live stream (OP-061)", () => {
     expect(parseLivePosition("not json")).toBeNull();
     // A server without speeds leaves it out: unknown.
     const older = Object.fromEntries(
-      Object.entries(message).filter(([key]) => key !== "speed_kmh"),
+      Object.entries(message).filter(([key]) => key !== "speed_kmh" && key !== "home_km"),
     );
-    expect(parseLivePosition(JSON.stringify(older))).toEqual({ ...message, speed_kmh: null });
+    expect(parseLivePosition(JSON.stringify(older))).toEqual({
+      ...message,
+      speed_kmh: null,
+      home_km: null,
+    });
   });
 
   it("moves the courier of a parcel on the road and leaves others alone", () => {

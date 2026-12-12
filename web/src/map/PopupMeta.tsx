@@ -1,7 +1,7 @@
 import { Time } from "../components/Time";
 import type { ReactNode } from "react";
 import { t } from "../i18n";
-import { distanceKm, formatDistance } from "../lib/geo";
+import { distanceKm, formatDistance, formatSpeed } from "../lib/geo";
 import { useHome } from "../settings/home";
 import type { LatLng } from "./mapIcons";
 
@@ -18,17 +18,22 @@ function mapLink(point: LatLng): string {
 export function PopupMeta(props: {
   readonly at: string | null | undefined;
   readonly point: LatLng;
+  /** From the server when it sent one (`home_km`); else worked out here. */
+  readonly homeKm?: number | null;
+  /** The courier's speed, km/h, when known. */
+  readonly speedKmh?: number | null;
 }): ReactNode {
   const { home } = useHome();
-  const label =
-    home === null
-      ? t.map.openMap
-      : t.map.away({
-          distance: formatDistance(distanceKm([home.point[0], home.point[1]], props.point)),
-        });
+  const km =
+    props.homeKm ??
+    (home === null ? null : distanceKm([home.point[0], home.point[1]], props.point));
+  const label = km === null ? t.map.openMap : t.map.away({ distance: formatDistance(km) });
   return (
     <span className="muted">
       <Time at={props.at} /> ·{" "}
+      {props.speedKmh === undefined || props.speedKmh === null ? null : (
+        <>{formatSpeed(props.speedKmh)} · </>
+      )}
       <a href={mapLink(props.point)} target="_blank" rel="noreferrer noopener">
         {label}
       </a>

@@ -8,7 +8,12 @@ import { announceParcelUpdate } from "../events/changes.js";
 import { parcelEventPayload } from "../events/payload.js";
 import { courierSpeedKmh } from "../geo/speed.js";
 import { recentCourierTrack, recordCourierPosition } from "../parcels/courier-track.js";
-import { ParcelRepository, type LivePosition, type Presentation } from "../parcels/repository.js";
+import {
+  homeKm,
+  ParcelRepository,
+  type LivePosition,
+  type Presentation,
+} from "../parcels/repository.js";
 import { RateLimitedError, type LiveReading, type LiveTarget } from "../provider/api.js";
 import type { ConnectionRunner } from "./runner.js";
 import { recordTimeline } from "./timeline.js";
@@ -393,6 +398,10 @@ export class LiveTracker {
           accuracy: position.accuracy,
           position_at: position.positionAt,
           speed_kmh: position.speedKmh,
+          home_km: homeKm(this.deps.presentation.home(), {
+            latitude: reading.latitude,
+            longitude: reading.longitude,
+          }),
           stops_away: reading.stopsAway,
         },
       });

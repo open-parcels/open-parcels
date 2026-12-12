@@ -4796,6 +4796,11 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "home_km": {
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0
                           }
                         },
                         "required": [
@@ -4805,7 +4810,8 @@
                           "precision",
                           "name",
                           "address",
-                          "at"
+                          "at",
+                          "home_km"
                         ],
                         "additionalProperties": false
                       },
@@ -4851,6 +4857,11 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "home_km": {
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0
                           }
                         },
                         "required": [
@@ -4860,7 +4871,8 @@
                           "precision",
                           "name",
                           "address",
-                          "at"
+                          "at",
+                          "home_km"
                         ],
                         "additionalProperties": false
                       },
@@ -5490,6 +5502,11 @@
                           "type": "string",
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "home_km": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0
                         }
                       },
                       "required": [
@@ -5499,7 +5516,8 @@
                         "precision",
                         "name",
                         "address",
-                        "at"
+                        "at",
+                        "home_km"
                       ],
                       "additionalProperties": false
                     },
@@ -5545,6 +5563,11 @@
                           "type": "string",
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "home_km": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0
                         }
                       },
                       "required": [
@@ -5554,7 +5577,8 @@
                         "precision",
                         "name",
                         "address",
-                        "at"
+                        "at",
+                        "home_km"
                       ],
                       "additionalProperties": false
                     },
@@ -6443,6 +6467,11 @@
                           "type": "string",
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "home_km": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0
                         }
                       },
                       "required": [
@@ -6452,7 +6481,8 @@
                         "precision",
                         "name",
                         "address",
-                        "at"
+                        "at",
+                        "home_km"
                       ],
                       "additionalProperties": false
                     },
@@ -6498,6 +6528,11 @@
                           "type": "string",
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "home_km": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0
                         }
                       },
                       "required": [
@@ -6507,7 +6542,8 @@
                         "precision",
                         "name",
                         "address",
-                        "at"
+                        "at",
+                        "home_km"
                       ],
                       "additionalProperties": false
                     },
@@ -7491,6 +7527,11 @@
                           "type": "string",
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "home_km": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0
                         }
                       },
                       "required": [
@@ -7500,7 +7541,8 @@
                         "precision",
                         "name",
                         "address",
-                        "at"
+                        "at",
+                        "home_km"
                       ],
                       "additionalProperties": false
                     },
@@ -7546,6 +7588,11 @@
                           "type": "string",
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "home_km": {
+                          "nullable": true,
+                          "type": "number",
+                          "minimum": 0
                         }
                       },
                       "required": [
@@ -7555,7 +7602,8 @@
                         "precision",
                         "name",
                         "address",
-                        "at"
+                        "at",
+                        "home_km"
                       ],
                       "additionalProperties": false
                     },
@@ -8706,6 +8754,11 @@
                                   "type": "string",
                                   "format": "date-time",
                                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "home_km": {
+                                  "nullable": true,
+                                  "type": "number",
+                                  "minimum": 0
                                 }
                               },
                               "required": [
@@ -8715,7 +8768,8 @@
                                 "precision",
                                 "name",
                                 "address",
-                                "at"
+                                "at",
+                                "home_km"
                               ],
                               "additionalProperties": false
                             },
@@ -9286,6 +9340,11 @@
                                 "type": "string",
                                 "format": "date-time",
                                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              "home_km": {
+                                "nullable": true,
+                                "type": "number",
+                                "minimum": 0
                               }
                             },
                             "required": [
@@ -9295,7 +9354,8 @@
                               "precision",
                               "name",
                               "address",
-                              "at"
+                              "at",
+                              "home_km"
                             ],
                             "additionalProperties": false
                           },
@@ -9976,6 +10036,11 @@
                                 "type": "string",
                                 "format": "date-time",
                                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              "home_km": {
+                                "nullable": true,
+                                "type": "number",
+                                "minimum": 0
                               }
                             },
                             "required": [
@@ -9985,7 +10050,8 @@
                               "precision",
                               "name",
                               "address",
-                              "at"
+                              "at",
+                              "home_km"
                             ],
                             "additionalProperties": false
                           },
@@ -21116,7 +21182,7 @@
         "tags": [
           "events"
         ],
-        "description": "Each message carries `id` (the outbox sequence), `event` (the live event type) and JSON `data`. Reconnect with `Last-Event-ID` (or `?last_event_id=`) to replay up to 24 hours of missed live events. A stream without one starts with `ready` (its `id` is the current sequence). When the given id is newer than any event or older than what is kept, `resync` (also carrying the current sequence as `id`) tells the client to reload everything over REST. `parcel.live_position` messages carry the courier's position while on the road until the delivery ends: `parcel_id`, `latitude`, `longitude`, `accuracy`, `position_at`, `stops_away` and `speed_kmh` (km/h, null when not known); they have no `id` and are never replayed. A `ping` comes every 25 seconds: a client that hears nothing for a minute should reconnect.",
+        "description": "Each message carries `id` (the outbox sequence), `event` (the live event type) and JSON `data`. Reconnect with `Last-Event-ID` (or `?last_event_id=`) to replay up to 24 hours of missed live events. A stream without one starts with `ready` (its `id` is the current sequence). When the given id is newer than any event or older than what is kept, `resync` (also carrying the current sequence as `id`) tells the client to reload everything over REST. `parcel.live_position` messages carry the courier's position while on the road until the delivery ends: `parcel_id`, `latitude`, `longitude`, `accuracy`, `position_at`, `stops_away`, `speed_kmh` (km/h, null when not known) and `home_km` (km from home, null without a home); they have no `id` and are never replayed. A `ping` comes every 25 seconds: a client that hears nothing for a minute should reconnect.",
         "parameters": [
           {
             "schema": {
@@ -21555,6 +21621,11 @@
                                 "type": "string",
                                 "format": "date-time",
                                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              "home_km": {
+                                "nullable": true,
+                                "type": "number",
+                                "minimum": 0
                               }
                             },
                             "required": [
@@ -21564,7 +21635,8 @@
                               "precision",
                               "name",
                               "address",
-                              "at"
+                              "at",
+                              "home_km"
                             ],
                             "additionalProperties": false
                           },
@@ -21610,6 +21682,11 @@
                                 "type": "string",
                                 "format": "date-time",
                                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              "home_km": {
+                                "nullable": true,
+                                "type": "number",
+                                "minimum": 0
                               }
                             },
                             "required": [
@@ -21619,7 +21696,8 @@
                               "precision",
                               "name",
                               "address",
-                              "at"
+                              "at",
+                              "home_km"
                             ],
                             "additionalProperties": false
                           },
@@ -22387,6 +22465,11 @@
                                       "type": "string",
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                    },
+                                    "home_km": {
+                                      "nullable": true,
+                                      "type": "number",
+                                      "minimum": 0
                                     }
                                   },
                                   "required": [
@@ -22396,7 +22479,8 @@
                                     "precision",
                                     "name",
                                     "address",
-                                    "at"
+                                    "at",
+                                    "home_km"
                                   ],
                                   "additionalProperties": false
                                 },

@@ -73,6 +73,7 @@ function order(overrides: Partial<Order> = {}): Order {
           name: "Sorting centre",
           address: null,
           at: null,
+          home_km: null,
         },
         url: null,
       },

@@ -2400,6 +2400,11 @@ export type GetApiV1Parcels200ItemLocation = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type GetApiV1Parcels200ItemLastScanSource = "courier" | "event";
@@ -2429,6 +2434,11 @@ export type GetApiV1Parcels200ItemLastScan = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type GetApiV1Parcels200ItemOrdersItemItemsItem = {
@@ -2751,6 +2761,11 @@ export type PostApiV1Parcels201Location = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type PostApiV1Parcels201LastScanSource = "courier" | "event";
@@ -2780,6 +2795,11 @@ export type PostApiV1Parcels201LastScan = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type PostApiV1Parcels201OrdersItemItemsItem = {
@@ -3266,6 +3286,11 @@ export type GetApiV1ParcelsId200Location = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type GetApiV1ParcelsId200LastScanSource = "courier" | "event";
@@ -3295,6 +3320,11 @@ export type GetApiV1ParcelsId200LastScan = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type GetApiV1ParcelsId200OrdersItemItemsItem = {
@@ -3837,6 +3867,11 @@ export type PatchApiV1ParcelsId200Location = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type PatchApiV1ParcelsId200LastScanSource = "courier" | "event";
@@ -3866,6 +3901,11 @@ export type PatchApiV1ParcelsId200LastScan = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type PatchApiV1ParcelsId200OrdersItemItemsItem = {
@@ -4427,6 +4467,11 @@ export type GetApiV1Orders200ItemParcelsItemLocation = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type GetApiV1Orders200ItemParcelsItem = {
@@ -4696,6 +4741,11 @@ export type GetApiV1OrdersId200ParcelsItemLocation = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type GetApiV1OrdersId200ParcelsItem = {
@@ -5043,6 +5093,11 @@ export type PatchApiV1OrdersId200ParcelsItemLocation = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type PatchApiV1OrdersId200ParcelsItem = {
@@ -11234,6 +11289,11 @@ export type GetApiV1Sync200ParcelsItemLocation = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type GetApiV1Sync200ParcelsItemLastScanSource = "courier" | "event";
@@ -11263,6 +11323,11 @@ export type GetApiV1Sync200ParcelsItemLastScan = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type GetApiV1Sync200ParcelsItemOrdersItemItemsItem = {
@@ -11622,6 +11687,11 @@ export type GetApiV1Sync200OrdersItemParcelsItemLocation = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   at: string | null;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  home_km: number | null;
 } | null;
 
 export type GetApiV1Sync200OrdersItemParcelsItem = {
@@ -16618,7 +16688,7 @@ export const getGetApiV1EventsUrl = (params?: GetApiV1EventsParams) => {
 };
 
 /**
- * Each message carries `id` (the outbox sequence), `event` (the live event type) and JSON `data`. Reconnect with `Last-Event-ID` (or `?last_event_id=`) to replay up to 24 hours of missed live events. A stream without one starts with `ready` (its `id` is the current sequence). When the given id is newer than any event or older than what is kept, `resync` (also carrying the current sequence as `id`) tells the client to reload everything over REST. `parcel.live_position` messages carry the courier's position while on the road until the delivery ends: `parcel_id`, `latitude`, `longitude`, `accuracy`, `position_at`, `stops_away` and `speed_kmh` (km/h, null when not known); they have no `id` and are never replayed. A `ping` comes every 25 seconds: a client that hears nothing for a minute should reconnect.
+ * Each message carries `id` (the outbox sequence), `event` (the live event type) and JSON `data`. Reconnect with `Last-Event-ID` (or `?last_event_id=`) to replay up to 24 hours of missed live events. A stream without one starts with `ready` (its `id` is the current sequence). When the given id is newer than any event or older than what is kept, `resync` (also carrying the current sequence as `id`) tells the client to reload everything over REST. `parcel.live_position` messages carry the courier's position while on the road until the delivery ends: `parcel_id`, `latitude`, `longitude`, `accuracy`, `position_at`, `stops_away`, `speed_kmh` (km/h, null when not known) and `home_km` (km from home, null without a home); they have no `id` and are never replayed. A `ping` comes every 25 seconds: a client that hears nothing for a minute should reconnect.
  * @summary Server-Sent Events stream of live events about parcels, orders and connections.
  */
 export const getApiV1Events = async (

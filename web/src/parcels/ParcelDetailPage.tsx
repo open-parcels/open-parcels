@@ -31,7 +31,6 @@ import { ArchivedBadge, LookupBadge } from "./badges";
 import { formatDistance, formatSpeed } from "../lib/geo";
 import { safeHref } from "../lib/links";
 import { apiUrl } from "../api/fetcher";
-import { useHome } from "../settings/home";
 import { kmToHome } from "./distance";
 import { useIsAdmin } from "../auth/session";
 import { EditableStatus, EditableTitle, ParcelActions } from "./InlineEdit";
@@ -118,9 +117,8 @@ function Facts({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
 }
 
 function EtaCard({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
-  const { home } = useHome();
   const done = parcel.delivered;
-  const km = kmToHome(parcel, home?.point ?? null);
+  const km = kmToHome(parcel);
   const away = km === null ? null : t.parcels.away({ distance: formatDistance(km) });
   const planned = parcel.expected_from !== null || parcel.expected_to !== null;
   const details = [formatUntilExpected(parcel), away].filter((part) => part !== null);

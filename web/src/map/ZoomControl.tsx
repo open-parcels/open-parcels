@@ -62,45 +62,48 @@ export function ZoomControl({
       >
         <ZoomIn size={18} aria-hidden="true" />
       </button>
-      <div id={sliderId} className={open ? "map-zoom-panel open" : "map-zoom-panel"} hidden={!open}>
-        <button
-          type="button"
-          className="map-zoom-step"
-          aria-label={t.map.zoomIn}
-          title={t.map.zoomIn}
-          disabled={zoom >= max}
-          onClick={() => {
-            zoomBy(ZOOM_STEP);
-          }}
-        >
-          <Plus size={16} aria-hidden="true" />
-        </button>
-        <input
-          type="range"
-          className="map-zoom-slider"
-          aria-label={t.map.zoom}
-          min={min}
-          max={max}
-          step={0.05}
-          value={zoom}
-          onChange={(event) => {
-            onZoomed();
-            map.setZoom(Number(event.target.value), { animate: false });
-          }}
-        />
-        <button
-          type="button"
-          className="map-zoom-step"
-          aria-label={t.map.zoomOut}
-          title={t.map.zoomOut}
-          disabled={zoom <= min}
-          onClick={() => {
-            zoomBy(-ZOOM_STEP);
-          }}
-        >
-          <Minus size={16} aria-hidden="true" />
-        </button>
-      </div>
+      {/* Rendered only while open: the panel's display rule would override `hidden`. */}
+      {open ? (
+        <div id={sliderId} className="map-zoom-panel">
+          <button
+            type="button"
+            className="map-zoom-step"
+            aria-label={t.map.zoomIn}
+            title={t.map.zoomIn}
+            disabled={zoom >= max}
+            onClick={() => {
+              zoomBy(ZOOM_STEP);
+            }}
+          >
+            <Plus size={16} aria-hidden="true" />
+          </button>
+          <input
+            type="range"
+            className="map-zoom-slider"
+            aria-label={t.map.zoom}
+            min={min}
+            max={max}
+            step={0.05}
+            value={zoom}
+            onChange={(event) => {
+              onZoomed();
+              map.setZoom(Number(event.target.value), { animate: false });
+            }}
+          />
+          <button
+            type="button"
+            className="map-zoom-step"
+            aria-label={t.map.zoomOut}
+            title={t.map.zoomOut}
+            disabled={zoom <= min}
+            onClick={() => {
+              zoomBy(-ZOOM_STEP);
+            }}
+          >
+            <Minus size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
       <button
         type="button"
         className="map-layer-button"

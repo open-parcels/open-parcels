@@ -151,7 +151,7 @@
   color: var(--text);
 }
 
-.map-zoom-panel.open {
+.map-zoom-panel {
   animation: map-zoom-open 0.18s ease-out;
 }
 
@@ -163,7 +163,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-zoom-panel.open {
+  .map-zoom-panel {
     animation: none;
   }
 }
