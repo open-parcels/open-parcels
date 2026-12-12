@@ -27,6 +27,12 @@ org profile).
       (USPS, UPS, Canada Post, FedEx and DHL checked 2026-11-29: none does); keep checking the
       others
 
+- [ ] Uploaded provider with `"user_agent": true` crashes the sandbox at install ("The sandbox
+      ended before it was ready") instead of a clear refusal (seen 2026-12-12 with the private
+      parcelsapp_app/pkge uploads); find out why and say what is wrong
+- [ ] Fallback order for providers it does not name (uploaded ones such as the owner's private
+      parcelsapp_app and pkge) is last, after 17TRACK: let the user order fallback services
+
 ## 2. Needs the owner
 
 - [ ] Confirm the decisions Fable made while the owner slept (2026-12-08): published everything

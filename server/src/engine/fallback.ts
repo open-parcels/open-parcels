@@ -8,9 +8,9 @@ const FALLBACK_AFTER_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Fallback providers in the order they are asked: the user's own services first (a universal
- * lookup, a Universal Parcel Scraper), then 17TRACK.
+ * lookup, a Universal Parcel Scraper), then the keyed services with quotas (Parcels, 17TRACK).
  */
-const ORDER = ["universal_lookup", "parcel_scraper", "17track"];
+const ORDER = ["universal_lookup", "parcel_scraper", "parcelsapp", "17track"];
 
 function rank(provider: string): number {
   const index = ORDER.indexOf(provider);

@@ -19,6 +19,12 @@ included). The API carries them as `live.speed_kmh` (also in `parcel.live_positi
 `distance_km` on timeline lines and `trip` on `GET /api/v1/parcels/{id}`. Stored events never
 carry the speed.
 
+### Added: Parcels (parcelsapp.com) as a fallback tracking service
+
+Providers 1.0.35 add `parcelsapp`: the Parcels API v5 with your own API key, asked after your own
+services and before 17TRACK. The Universal Parcel Scraper no longer fails a run when no source
+answers for a number (HTTP 502), and asks again with Home's postcode when a carrier needs one.
+
 ### Changed: a long timeline folds
 
 A parcel's timeline shows its newest 8 entries and a "Show more (N)" button for the rest, so a
