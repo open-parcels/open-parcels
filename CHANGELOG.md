@@ -19,6 +19,18 @@ included). The API carries them as `live.speed_kmh` (also in `parcel.live_positi
 `distance_km` on timeline lines and `trip` on `GET /api/v1/parcels/{id}`. Stored events never
 carry the speed.
 
+### Changed: a long timeline folds
+
+A parcel's timeline shows its newest 8 entries and a "Show more (N)" button for the rest, so a
+courier's hundred updates no longer bury the page; the Android app does the same in its one-column
+layout and puts the timeline last.
+
+### Fixed: no map holes past zoom 14 with Borders & labels
+
+EOX's border and label overlays end at zoom 14 (from 15 they answer 404, which the tile proxy
+passed on as 502 and the maps showed as holes); the layers now say so, and the overlay hides one
+level past it instead of growing into blurred giant labels.
+
 ### Added: Universal Parcel Scraper as a fallback tracking service
 
 Providers 1.0.34 add `parcel_scraper`: a Universal Parcel Scraper server you run yourself (the

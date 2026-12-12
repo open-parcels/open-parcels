@@ -190,7 +190,8 @@ export function SharedMap(props: {
             attribution={overlay.attribution}
             url={tileUrl(overlay.id)}
             maxNativeZoom={overlay.max_zoom}
-            maxZoom={base.max_zoom + OVERZOOM}
+            // Past one level beyond its own tiles the overlay hides, rather than blowing labels up.
+            maxZoom={overlay.max_zoom + OVERZOOM}
             zIndex={2}
           />
         )}

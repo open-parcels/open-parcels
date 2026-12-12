@@ -119,7 +119,8 @@ export const BUILTIN_LAYERS: readonly TileLayerDef[] = [
     kind: "base",
     url: `${EOX_WMTS}/overlay_bright_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.png`,
     format: "png",
-    maxZoom: 18,
+    // EOX's overlays end at 14 (HTTP 404 from 15, checked 2026-12-12); clients draw 14 larger.
+    maxZoom: 14,
     attribution: EOX_OVERLAY,
     satellite: false,
     cacheKey: "eox-overlay-bright",
@@ -130,7 +131,8 @@ export const BUILTIN_LAYERS: readonly TileLayerDef[] = [
     kind: "overlay",
     url: `${EOX_WMTS}/overlay_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.png`,
     format: "png",
-    maxZoom: 18,
+    // EOX's overlays end at 14 (HTTP 404 from 15, checked 2026-12-12); clients draw 14 larger.
+    maxZoom: 14,
     attribution: EOX_OVERLAY,
     satellite: false,
     cacheKey: "eox-overlay",

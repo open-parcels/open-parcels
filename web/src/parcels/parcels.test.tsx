@@ -327,6 +327,37 @@ describe("parcel detail", () => {
 });
 
 describe("parcel timeline", () => {
+  it("folds a long history to the newest entries until asked for the rest", async () => {
+    const id = "00000000-0000-4000-8000-0000000000b2";
+    const timeline = Array.from({ length: 10 }, (_, n) => ({
+      value: null,
+      status: null,
+      text: `Scan ${String(n + 1)}`,
+      location: null,
+      stops_away: null,
+      latitude: null,
+      longitude: null,
+      distance_km: null,
+      at: `2026-11-18T${String(n + 10)}:00:00.000Z`,
+      kind: "tracking" as const,
+    }));
+    mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/carriers": () => ({ body: [] }),
+      "GET /api/v1/settings": () => ({ body: { home: null } }),
+      [`GET /api/v1/parcels/${id}`]: () => ({ body: parcelDetail({ id, timeline }) }),
+    });
+    const user = userEvent.setup();
+    renderApp(`/parcels/${id}`);
+    const heading = await screen.findByRole("heading", { name: "Timeline" });
+    const section = heading.closest("section") ?? document.body;
+    expect(within(section).getAllByRole("listitem")).toHaveLength(8);
+    expect(within(section).getByText("Scan 10")).toBeInTheDocument();
+    await user.click(within(section).getByRole("button", { name: "Show more (2)" }));
+    expect(within(section).getAllByRole("listitem")).toHaveLength(10);
+    expect(within(section).queryByRole("button", { name: /Show more/ })).toBeNull();
+  });
+
   it("tells the order, scans and courier map newest on top, and when it usually arrives", async () => {
     const id = "00000000-0000-4000-8000-0000000000b1";
     const empty = {

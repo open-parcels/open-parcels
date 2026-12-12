@@ -10,7 +10,7 @@ import {
   MapPin,
   PackageOpen,
 } from "lucide-react";
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useParcel, useUpdateParcel } from "../api/queries";
 import type { ParcelDetail } from "../api/types";
 import { ProviderName, useProviderName } from "../components/CarrierLogo";
@@ -252,8 +252,13 @@ function entryText(entry: TimelineEntry): string {
  * the bottom. The server sends
  * it oldest first.
  */
+/** Entries shown before "Show more", so a long history does not bury the rest of the page. */
+const TIMELINE_PREVIEW = 8;
+
 function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
-  const entries = [...parcel.timeline].reverse();
+  const [all, setAll] = useState(false);
+  const newestFirst = [...parcel.timeline].reverse();
+  const entries = all ? newestFirst : newestFirst.slice(0, TIMELINE_PREVIEW);
   return (
     <section className="detail-section" aria-labelledby="history-title">
       <h2 id="history-title">{t.parcels.history}</h2>
@@ -297,6 +302,17 @@ function Timeline({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
           ))}
         </ol>
       )}
+      {entries.length < newestFirst.length ? (
+        <button
+          type="button"
+          className="button show-more"
+          onClick={() => {
+            setAll(true);
+          }}
+        >
+          {t.common.loadMore} ({newestFirst.length - entries.length})
+        </button>
+      ) : null}
     </section>
   );
 }
