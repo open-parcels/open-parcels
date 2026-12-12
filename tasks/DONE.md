@@ -2,6 +2,35 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2026-12-12
+
+- Maps (web `638b399`…`14d4093`, Android `d57be18`…`1626cf9`): finer zoom with a magnifier
+  slider and half steps, fullscreen on the web too; the slider opens on demand and no longer pans
+  the map; CARTO styles end at 18 (their free key refuses 19/20, which left the map blank) and
+  every map zooms one level past a style's deepest tiles; the app decodes tiles at 256 px and
+  stops above levels a tile server refuses; route lines march at one speed at every size and stop
+  for "reduce motion"; dots are easy to hit (the line took their clicks); "Recenter on every
+  update" in the layer menu (per browser) and on the app's Live map (per device); the app's map
+  keeps its view when the courier moves
+- Speeds and distances, worked out by the server (`16f78c0`, `5eab4fa`, `99c8cc6`, `14d4093`):
+  the courier's speed (`live.speed_kmh`, also in `parcel.live_position`), the distance between
+  scans, the trip so far with its average, `home_km` on every location, scan and track point and
+  `speed_kmh` on every scan and track point; every map popup shows when, how fast and how far
+  from home; the web UI no longer measures distances
+- Android app: live event stream while on screen (`07c2688`); themes colour the whole app from
+  their tokens, with corners and bundled fonts (`9c3399d`); distance from home and tappable map
+  points (`af572c8`, `1626cf9`)
+- Task files sorted: `TODO.md` holds open items only, most important first; finished items moved
+  out of it (their shipping is recorded in the entries below)
+
+## 2026-12-10 and 2026-12-11
+
+- Parcel page shows the pictures of the order's other items (`3549e40`); shared rules
+  2.0.0-dev.22 (placeholder tracking numbers ignored); renames and unarchives announce a parcel
+  update, so push pings follow (`a6d94bd`); providers 1.0.33
+- Android app: sign in with an API token (`2442c13`); map and timeline side by side on wide
+  screens, fullscreen maps, README with tablet and phone screenshots (`94cdb05`)
+
 ## 2026-12-10
 
 - Footer below the page, Live Map too (`86f6621`, `5f85fba`); declarative providers: 19 shops as
