@@ -15,6 +15,7 @@ import {
   type Parcel,
 } from "../domain/parcel.js";
 import { expectedDays } from "./expected-days.js";
+import { transportOf } from "./transport.js";
 import { distanceKm, type Point } from "../geo/route-choice.js";
 import { rulesTrackingUrl } from "../provider/rules.js";
 
@@ -614,6 +615,7 @@ export class ParcelRepository {
         this.presentation.home(),
       ),
       last_scan: related.places.get(row.id) ?? null,
+      transport: transportOf(related.history.get(row.id) ?? []),
       orders: orders.map((order) => ({
         shop: order.shop,
         order_number: order.order_number,

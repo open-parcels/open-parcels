@@ -9,7 +9,6 @@ import { useHome } from "../settings/home";
 import { AnimatedRoute } from "./AnimatedRoute";
 import { CourierMarker } from "./CourierMarker";
 import {
-  determineTransportMethod,
   generateCurvedPath,
   getTransportMarkerIcon,
   iconApproximate,
@@ -99,8 +98,7 @@ export default function LocationMap({ parcel }: { readonly parcel: ParcelDetail 
     );
   }
 
-  const transport =
-    courier === null ? getTransportMarkerIcon(determineTransportMethod(parcel.history)) : iconVan;
+  const transport = courier === null ? getTransportMarkerIcon(parcel.transport) : iconVan;
 
   return (
     <div className="route-map">

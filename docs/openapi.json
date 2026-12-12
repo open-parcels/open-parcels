@@ -4887,6 +4887,19 @@
                         ],
                         "additionalProperties": false
                       },
+                      "transport": {
+                        "type": "string",
+                        "enum": [
+                          "plane",
+                          "ship",
+                          "heli",
+                          "train",
+                          "bike",
+                          "van",
+                          "truck",
+                          "unknown"
+                        ]
+                      },
                       "orders": {
                         "type": "array",
                         "items": {
@@ -5089,6 +5102,7 @@
                       "live",
                       "location",
                       "last_scan",
+                      "transport",
                       "orders",
                       "connections",
                       "lookup",
@@ -5604,6 +5618,19 @@
                       ],
                       "additionalProperties": false
                     },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "plane",
+                        "ship",
+                        "heli",
+                        "train",
+                        "bike",
+                        "van",
+                        "truck",
+                        "unknown"
+                      ]
+                    },
                     "orders": {
                       "type": "array",
                       "items": {
@@ -5806,6 +5833,7 @@
                     "live",
                     "location",
                     "last_scan",
+                    "transport",
                     "orders",
                     "connections",
                     "lookup",
@@ -6580,6 +6608,19 @@
                       ],
                       "additionalProperties": false
                     },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "plane",
+                        "ship",
+                        "heli",
+                        "train",
+                        "bike",
+                        "van",
+                        "truck",
+                        "unknown"
+                      ]
+                    },
                     "orders": {
                       "type": "array",
                       "items": {
@@ -7047,6 +7088,7 @@
                     "live",
                     "location",
                     "last_scan",
+                    "transport",
                     "orders",
                     "connections",
                     "lookup",
@@ -7664,6 +7706,19 @@
                       ],
                       "additionalProperties": false
                     },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "plane",
+                        "ship",
+                        "heli",
+                        "train",
+                        "bike",
+                        "van",
+                        "truck",
+                        "unknown"
+                      ]
+                    },
                     "orders": {
                       "type": "array",
                       "items": {
@@ -7866,6 +7921,7 @@
                     "live",
                     "location",
                     "last_scan",
+                    "transport",
                     "orders",
                     "connections",
                     "lookup",
@@ -21758,6 +21814,19 @@
                             ],
                             "additionalProperties": false
                           },
+                          "transport": {
+                            "type": "string",
+                            "enum": [
+                              "plane",
+                              "ship",
+                              "heli",
+                              "train",
+                              "bike",
+                              "van",
+                              "truck",
+                              "unknown"
+                            ]
+                          },
                           "orders": {
                             "type": "array",
                             "items": {
@@ -21959,6 +22028,7 @@
                           "live",
                           "location",
                           "last_scan",
+                          "transport",
                           "orders",
                           "connections",
                           "lookup",

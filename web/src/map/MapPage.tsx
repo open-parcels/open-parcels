@@ -13,7 +13,7 @@ import { boundsAround, formatSpeed } from "../lib/geo";
 import { STATUS_LABELS } from "../lib/format";
 import { useHome } from "../settings/home";
 import { ParcelCard } from "../parcels/ParcelCard";
-import { determineTransportMethod, getTransportMarkerIcon } from "./mapIcons";
+import { getTransportMarkerIcon } from "./mapIcons";
 import { CourierMarker } from "./CourierMarker";
 import { pinFor, type Pin } from "./pins";
 import { PopupMeta } from "./PopupMeta";
@@ -53,7 +53,7 @@ function PinMarker({ pin }: { readonly pin: Pin }): ReactNode {
   return (
     <Marker
       position={pin.point}
-      icon={getTransportMarkerIcon(determineTransportMethod(pin.parcel.history))}
+      icon={getTransportMarkerIcon(pin.parcel.transport)}
       title={pin.parcel.display_name}
       zIndexOffset={1000}
     >

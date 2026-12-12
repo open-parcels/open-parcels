@@ -2452,6 +2452,8 @@ export type GetApiV1Parcels200ItemLastScan = {
   home_km: number | null;
 } | null;
 
+export type GetApiV1Parcels200ItemTransport =
+  "plane" | "ship" | "heli" | "train" | "bike" | "van" | "truck" | "unknown";
 export type GetApiV1Parcels200ItemOrdersItemItemsItem = {
   title: string;
   /** @nullable */
@@ -2573,6 +2575,7 @@ export type GetApiV1Parcels200Item = {
   location: GetApiV1Parcels200ItemLocation;
   /** @nullable */
   last_scan: GetApiV1Parcels200ItemLastScan;
+  transport: GetApiV1Parcels200ItemTransport;
   /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
   orders: GetApiV1Parcels200ItemOrdersItem[];
   connections: GetApiV1Parcels200ItemConnectionsItem[];
@@ -2824,6 +2827,8 @@ export type PostApiV1Parcels201LastScan = {
   home_km: number | null;
 } | null;
 
+export type PostApiV1Parcels201Transport =
+  "plane" | "ship" | "heli" | "train" | "bike" | "van" | "truck" | "unknown";
 export type PostApiV1Parcels201OrdersItemItemsItem = {
   title: string;
   /** @nullable */
@@ -2945,6 +2950,7 @@ export type PostApiV1Parcels201 = {
   location: PostApiV1Parcels201Location;
   /** @nullable */
   last_scan: PostApiV1Parcels201LastScan;
+  transport: PostApiV1Parcels201Transport;
   /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
   orders: PostApiV1Parcels201OrdersItem[];
   connections: PostApiV1Parcels201ConnectionsItem[];
@@ -3360,6 +3366,8 @@ export type GetApiV1ParcelsId200LastScan = {
   home_km: number | null;
 } | null;
 
+export type GetApiV1ParcelsId200Transport =
+  "plane" | "ship" | "heli" | "train" | "bike" | "van" | "truck" | "unknown";
 export type GetApiV1ParcelsId200OrdersItemItemsItem = {
   title: string;
   /** @nullable */
@@ -3634,6 +3642,7 @@ export type GetApiV1ParcelsId200 = {
   location: GetApiV1ParcelsId200Location;
   /** @nullable */
   last_scan: GetApiV1ParcelsId200LastScan;
+  transport: GetApiV1ParcelsId200Transport;
   /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
   orders: GetApiV1ParcelsId200OrdersItem[];
   connections: GetApiV1ParcelsId200ConnectionsItem[];
@@ -3963,6 +3972,8 @@ export type PatchApiV1ParcelsId200LastScan = {
   home_km: number | null;
 } | null;
 
+export type PatchApiV1ParcelsId200Transport =
+  "plane" | "ship" | "heli" | "train" | "bike" | "van" | "truck" | "unknown";
 export type PatchApiV1ParcelsId200OrdersItemItemsItem = {
   title: string;
   /** @nullable */
@@ -4084,6 +4095,7 @@ export type PatchApiV1ParcelsId200 = {
   location: PatchApiV1ParcelsId200Location;
   /** @nullable */
   last_scan: PatchApiV1ParcelsId200LastScan;
+  transport: PatchApiV1ParcelsId200Transport;
   /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
   orders: PatchApiV1ParcelsId200OrdersItem[];
   connections: PatchApiV1ParcelsId200ConnectionsItem[];
@@ -11385,6 +11397,8 @@ export type GetApiV1Sync200ParcelsItemLastScan = {
   home_km: number | null;
 } | null;
 
+export type GetApiV1Sync200ParcelsItemTransport =
+  "plane" | "ship" | "heli" | "train" | "bike" | "van" | "truck" | "unknown";
 export type GetApiV1Sync200ParcelsItemOrdersItemItemsItem = {
   title: string;
   /** @nullable */
@@ -11506,6 +11520,7 @@ export type GetApiV1Sync200ParcelsItem = {
   location: GetApiV1Sync200ParcelsItemLocation;
   /** @nullable */
   last_scan: GetApiV1Sync200ParcelsItemLastScan;
+  transport: GetApiV1Sync200ParcelsItemTransport;
   /** The orders whose items the parcel carries, oldest first: none, one, or several that a shop shipped together. `id` addresses one under /api/v1/orders. */
   orders: GetApiV1Sync200ParcelsItemOrdersItem[];
   connections: GetApiV1Sync200ParcelsItemConnectionsItem[];

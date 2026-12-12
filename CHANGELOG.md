@@ -19,6 +19,12 @@ included). The API carries them as `live.speed_kmh` (also in `parcel.live_positi
 `distance_km` on timeline lines and `trip` on `GET /api/v1/parcels/{id}`. Stored events never
 carry the speed.
 
+### Changed: the server says how a parcel travels
+
+Every parcel carries `transport` (plane, ship, heli, train, bike, van, truck or unknown), guessed
+by the server from its newest scan that says; the web UI's map icons and the Android app use it
+instead of reading the history themselves.
+
 ### Added: speed at every point of the map
 
 On a parcel's map every courier position and every scan with coordinates says how fast it was

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRANSPORTS } from "../parcels/transport.js";
 
 /**
  * The canonical status list shared with the Home Assistant parcel suite. Every carrier maps its
@@ -197,6 +198,11 @@ export const parcelSchema = z.object({
   location: locationSchema.nullable(),
   /** The newest scan that came with coordinates, also while a courier is shown. */
   last_scan: locationSchema.nullable(),
+  /**
+   * How the parcel travels, guessed from its newest scan that says (plane, ship, heli, train,
+   * bike, van, truck), for the map's icon; `unknown` when none does.
+   */
+  transport: z.enum(TRANSPORTS),
   orders: z
     .array(
       z.object({
