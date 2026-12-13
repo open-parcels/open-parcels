@@ -106,8 +106,15 @@ describe("a run the provider skips on purpose", () => {
       lastOkAt: null,
     });
     expect(connection?.lastRunAt).not.toBeNull();
-    // Nothing was asked, so the parcel is not judged unknown to the carrier.
-    expect(await context.services.parcels.repository.get(parcel.id)).toEqual(before);
+    // Nothing was asked, so the parcel is not judged unknown to the carrier. Only when its source
+    // asks next moved on, with the connection's next run.
+    const unscheduled = (shown: typeof before) => ({
+      ...shown,
+      connections: shown?.connections.map((link) => ({ ...link, next_ask_at: null })),
+    });
+    expect(unscheduled(await context.services.parcels.repository.get(parcel.id))).toEqual(
+      unscheduled(before),
+    );
     const [finished] = await outbox("connection.run_finished");
     expect(finished).toMatchObject({
       ok: true,
