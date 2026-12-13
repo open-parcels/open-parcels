@@ -45,7 +45,11 @@ async function insertParcel(carrier: string, trackingNumber: string): Promise<st
 /** Links parcels no connection follows to their carrier's connection, as the old app's import does. */
 function linkUntracked(home: HomePostcode | null = null) {
   const { db, registry, clock } = context.services;
-  return linkUntrackedParcels(db, clock, trackingConnectionIn(db, registry, clock, () => home));
+  return linkUntrackedParcels(
+    db,
+    clock,
+    trackingConnectionIn(db, registry, clock, () => home),
+  );
 }
 
 describe("linking untracked parcels", () => {
