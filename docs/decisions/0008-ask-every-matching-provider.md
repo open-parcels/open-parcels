@@ -28,7 +28,8 @@ wants every source that knows a parcel to feed it.
    numbers its `accepts` matched, pure and quick (no network, no secrets), remembered per number;
    the kit's `checkDigit` runs the shared rules' algorithms (`s10`, `mod10`, …). A provider has
    one when its code defines it, as with `track`. A number that fails a provider's check is still
-   asked, but that provider does not lead the merge. Declarative providers (no code) match on
+   asked, but that provider leads the merge only when no passed check and no specific format found
+   it (it still comes before any-number services, see 4). Declarative providers (no code) match on
    `accepts` alone. Like Grayjay's `isContentDetailsUrl`, the provider decides in code, but
    behind a declared pattern, since every call crosses the sandbox.
 2. **Every accepting provider is asked.** When a parcel is added (by hand, from an email, from a
@@ -41,15 +42,24 @@ wants every source that knows a parcel to feed it.
    your package may not have been sent yet"): the link stays, the answer does not count as found
    and never overrides real data. Providers name such answers themselves; the kit gets a helper.
 4. **Merging: the carrier leads.** Answers are merged into one parcel with the existing `merge.ts`:
-   the parcel's carrier (the provider whose `accepts` matched and whose check digit passed, else
-   any whose `accepts` matched other than a `".*"` one, or the one the user chose)
-   is the authority for status and dates; the others are secondary and only add scans it lacks.
-   Duplicate scans (same moment, same text after normalising) are kept once; each scan shows which
-   source reported it.
+   of the ticked sources that found the parcel, the best ranked leads (a passed check digit, then a
+   specific format, then a failed check, then any-number services; a link without a rank last) and
+   is the authority for status and dates, under the carrier's usual rules; the others are
+   followers and only add scans it lacks. Duplicate scans (same moment, same text after
+   normalising) are kept once; each scan shows which source reported it. The lead is shown on the
+   parcel's link (`connections[].lead`); the parcel stays filed under its own carrier, so an email,
+   a shop or a second add naming any of its sources finds it (numbers compared normalised).
+   **A status never goes backwards on its own** (owner, 2026-12-12): no email, shop, follower or
+   source that takes over the lead moves a parcel to an earlier stage or clears Delivered; only
+   the owner can. Open: the lead going on with its own story still may (a missed delivery back in
+   transit, OP-022, which also ends live tracking; the demo starting over); whether it should too
+   is the owner's to decide. A follower's Delivered is not applied yet either (it only adds its
+   scan); the owner decides the final rule after seeing it live.
 5. **Per parcel, per source.** The parcel page lists its sources (as its connections today) with a
    checkbox each: unticked, that source no longer looks the parcel up (stored on the link; an
-   ignored link is not asked again and its earlier scans stay). Every linked source that is ticked
-   is asked again whenever the parcel is due.
+   ignored link is not asked again and its earlier scans stay; an answer already on its way when it
+   was unticked only adds scans). Every linked source that is ticked is asked again whenever the
+   parcel is due, and by "Check now" at once, held back or not (6).
 6. **Misses back off, they do not unlink.** A source answering "not found" again and again is asked
    less often (doubling up to a day), never dropped: numbers often become known later. An
    ignored or deleted link is the only end.
@@ -68,7 +78,9 @@ This replaces "a fallback only after 24 hours, one after another" (`engine/fallb
 - Carrier detection reads the installed providers' `accepts` instead of the shared rules' format
   data; the rules' `tracking-numbers` data moves into the providers' manifests (with their test
   vectors), one provider at a time, as part of the rules split.
-- Migration: existing parcels keep their links; on the next due run the core adds the other
-  accepting sources.
+- Migration: existing parcels keep their links; the tracking links of a parcel that was found
+  count as having found it, the server ranks every unranked link at startup, and the relink passes
+  after runs add the other accepting sources. A parcel found before stays found while one of its
+  ticked sources has not answered yet.
 - The web UI and the apps show sources per parcel with the checkbox (parity rule), and the timeline
   marks each scan's source.

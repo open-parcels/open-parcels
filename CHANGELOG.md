@@ -13,9 +13,12 @@ gain their other sources on the next runs (50 per pass), and again whenever prov
 tracking connections change. Numbers are matched without spaces, dashes, dots or slashes.
 
 The source that leads a parcel is the best-ranked one that found it (a passed check digit, a
-specific format, a failed check, then any-number services): it sets status and dates, and
-`carrier` follows it; the others only add scans it lacks, and the same scan from two sources is
-shown once. A source that does not find a parcel is asked less often (from half an hour, doubling
+specific format, a failed check, then any-number services): it sets status and dates and is
+marked `lead` on its link; `carrier` stays the parcel's own, and an email, a shop or a second add
+naming any of a parcel's sources finds that parcel. The others only add scans it lacks, and the
+same scan from two sources is shown once. No email, shop, other source or source that takes over
+the lead ever moves a status back or clears Delivered: only you can. "Check now" asks every ticked
+source at once. A source that does not find a parcel is asked less often (from half an hour, doubling
 up to a day), never dropped. A provider may answer "known, nothing to say yet"
 (`ParcelSnapshot.empty`, the kit's `emptyAnswer`): it never counts as found.
 
