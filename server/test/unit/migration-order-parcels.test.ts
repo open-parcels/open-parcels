@@ -39,6 +39,7 @@ it("links each parcel to its order and to every order with a line in it (0039)",
       "0051-config-postal-code",
       "0052-push-endpoints",
       "0053-parcel-sources",
+      "0054-ask-now",
     ]);
 
     const links = await db.selectFrom("order_parcels").selectAll().orderBy("order_id").execute();

@@ -74,7 +74,8 @@ export type NotFoundResource =
   | "pictures"
   | "delivery_photo"
   | "job"
-  | "consumer";
+  | "consumer"
+  | "provider";
 
 export type ErrorParams = Readonly<Record<string, string | number>>;
 
@@ -123,6 +124,7 @@ const NOT_FOUND_TEXT: Readonly<Record<NotFoundResource, string>> = {
   delivery_photo: "The delivery photo",
   job: "The job",
   consumer: "The consumer",
+  provider: "The provider",
 };
 export const notFound = (resource: NotFoundResource): ApiError =>
   new ApiError(404, "not_found", `${NOT_FOUND_TEXT[resource]} was not found.`, { resource });

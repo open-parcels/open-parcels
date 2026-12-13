@@ -253,6 +253,10 @@
       "pending": "ancora nessuna risposta"
     },
     "sourceNotAsked": "non interrogata",
+    "sourceNextAsk": ", prossima richiesta {relative}",
+    "askNow": "Chiedi ora",
+    "askNowTitle": "Chiedi ora a {name} di questo pacco, senza attese",
+    "askNowWaiting": "{name} deve attendere il corriere fino a {relative}.",
     "reportedBy": "Segnalato da {name}",
     "readBy": "trovato in un’email da",
     "seen": ", visto {relative}",
@@ -1188,7 +1192,8 @@
         "pictures": "Non ci sono immagini degli articoli.",
         "delivery_photo": "Non c’è nessuna foto della consegna.",
         "job": "Il job non è stato trovato.",
-        "consumer": "Il consumer non è stato trovato."
+        "consumer": "Il consumer non è stato trovato.",
+        "provider": "Il provider non è installato o non traccia spedizioni."
       },
       "invalid_connection": {
         "inbox_kind": "Le caselle di posta si aggiungono con il modulo apposito.",

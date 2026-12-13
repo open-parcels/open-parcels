@@ -48,6 +48,8 @@ export interface ConnectionCall extends CallBase {
 
 export interface TrackCall extends ConnectionCall {
   readonly trackingNumbers: readonly string[];
+  /** The numbers to ask whatever the provider's own recheck interval says (`context.forced`). */
+  readonly forced?: readonly string[];
 }
 
 /** A provider's own check of a tracking number: no connection, no network. */

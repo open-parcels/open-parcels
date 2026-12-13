@@ -106,3 +106,26 @@ export async function acceptingProviders(
     (a, b) => acceptanceRank(a) - acceptanceRank(b) || a.providerId.localeCompare(b.providerId),
   );
 }
+
+/**
+ * The provider that owns a number it cannot look up by number: one without tracking connections
+ * (a shop following its own delivery network through the owner's account, as `amazon` does Amazon
+ * Logistics' `DE` + 10 digits) whose specific `tracking.accepts` takes the number. Such a parcel
+ * is filed under it, and other carriers' formats that merely look alike are not asked; any-number
+ * lookup services still are. Undefined: no such owner.
+ */
+export function numberOwner(
+  registry: { list(): readonly Candidate[] },
+  raw: string,
+): string | undefined {
+  return registry
+    .list()
+    .filter(
+      (provider) =>
+        !provider.canTrack &&
+        !ANY_NUMBER.has(provider.manifest.tracking?.accepts ?? "") &&
+        accepts(provider.manifest, raw),
+    )
+    .map((provider) => provider.manifest.id)
+    .sort()[0];
+}

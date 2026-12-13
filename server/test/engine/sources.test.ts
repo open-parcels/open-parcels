@@ -3,7 +3,7 @@ import type { App } from "../../src/api/app.js";
 import { MAX_SOURCES, relinkSources } from "../../src/engine/sources.js";
 import { missBackoffMs, pickLead } from "../../src/engine/source-answers.js";
 import type { RegisteredProvider } from "../../src/engine/registry.js";
-import { FakeWorld, fakeSource, scan, snapshot } from "../fakes/carriers.js";
+import { FakeWorld, fakeShop, fakeSource, scan, snapshot } from "../fakes/carriers.js";
 import { createTestContext, signIn, type TestContext } from "../helpers.js";
 
 /* Decision record 0008: every provider that accepts a number is asked. Every code is made up. */
@@ -358,6 +358,175 @@ describe("per parcel, per source", () => {
     shown = await context.services.parcels.repository.get(parcel.id);
     expect(shown).toMatchObject({ status: "in_transit", lookup: { state: "found" } });
     expect(shown?.connections.find((link) => link.provider === "lookup")?.answer).toBe("empty");
+  });
+});
+
+describe("forcing a lookup", () => {
+  beforeEach(async () => {
+    await setUp(standard);
+  });
+
+  const forcedOf = (name: string) => world(name).forcedCalls.at(-1) ?? [];
+
+  it("forces a newly linked number once, then asks on the usual terms", async () => {
+    await add("AL123456");
+    await context.services.scheduler.runDue();
+    expect(forcedOf("beta")).toEqual(["AL123456"]);
+    context.clock.advance(HOUR);
+    await runAll();
+    expect(world("beta").trackCalls).toHaveLength(2);
+    expect(forcedOf("beta")).toEqual([]);
+  });
+
+  it("makes Check now force every ticked source, held back or not, ran a moment ago or not", async () => {
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    await runAll();
+    const before = world("beta").trackCalls.length;
+    // beta missed: it is held back for half an hour, and it ran a moment ago.
+    const check = await app.inject({
+      method: "POST",
+      url: `/api/v1/parcels/${parcel.id}/check`,
+      headers,
+    });
+    expect(check.json<{ checking: string[] }>().checking.length).toBeGreaterThan(0);
+    await context.services.scheduler.runDue();
+    expect(world("beta").trackCalls.length).toBe(before + 1);
+    expect(forcedOf("beta")).toEqual(["AL123456"]);
+    // Done: the next run (once due) is not forced, and beta is held back again.
+    const link = (await links(parcel.id)).find((row) => row.provider === "beta");
+    expect(link?.next_ask_at).not.toBeNull();
+  });
+
+  it("asks one source now, refusing unticked and unknown ones; a carrier's pause still holds", async () => {
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    await runAll();
+    const beta = (await links(parcel.id)).find((link) => link.provider === "beta");
+    const ask = (connectionId: string) =>
+      app.inject({
+        method: "POST",
+        url: `/api/v1/parcels/${parcel.id}/sources/${connectionId}/ask`,
+        headers,
+      });
+    const before = world("beta").trackCalls.length;
+    const alphaCalls = world("alpha").trackCalls.length;
+    const response = await ask(beta?.id ?? "");
+    expect(response.statusCode).toBe(202);
+    expect(response.json()).toEqual({ deferred_until: null });
+    await context.services.scheduler.runDue();
+    expect(world("beta").trackCalls.length).toBe(before + 1);
+    expect(forcedOf("beta")).toEqual(["AL123456"]);
+    expect(world("alpha").trackCalls.length).toBe(alphaCalls);
+
+    expect((await ask("no-such-connection")).statusCode).toBe(404);
+    const until = new Date(context.clock.now().getTime() + HOUR).toISOString();
+    await context.services.db
+      .updateTable("connections")
+      .set({ backoff_until: until })
+      .where("id", "=", beta?.id ?? "")
+      .execute();
+    expect((await ask(beta?.id ?? "")).json()).toEqual({ deferred_until: until });
+    await app.inject({
+      method: "PATCH",
+      url: `/api/v1/parcels/${parcel.id}/sources/${beta?.id ?? ""}`,
+      headers,
+      payload: { ignored: true },
+    });
+    expect((await ask(beta?.id ?? "")).statusCode).toBe(400);
+  });
+
+  it("runs a source again soon when it asks for that (a service that answers later)", async () => {
+    await add("AL123456");
+    world("beta").askAgainInMs = 5 * 60_000;
+    await runAll();
+    const connection = (await context.services.connections.list()).find(
+      (row) => row.provider === "beta",
+    );
+    const row = await context.services.db
+      .selectFrom("connections")
+      .select("next_run_at")
+      .where("id", "=", connection?.id ?? "")
+      .executeTakeFirstOrThrow();
+    expect(Date.parse(row.next_run_at ?? "")).toBe(context.clock.now().getTime() + 5 * 60_000);
+  });
+
+  it("says when each ticked source asks next", async () => {
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    await runAll();
+    const detail = await app.inject({ url: `/api/v1/parcels/${parcel.id}`, headers });
+    const sources = detail.json<{
+      connections: { provider: string; next_ask_at: string | null; answer: string | null }[];
+    }>().connections;
+    const beta = sources.find((link) => link.provider === "beta");
+    const row = (await links(parcel.id)).find((link) => link.provider === "beta");
+    // Missed, so held back: it asks at its connection's first run once that time has come.
+    expect(beta?.answer).toBe("not_found");
+    expect(Date.parse(beta?.next_ask_at ?? "")).toBeGreaterThanOrEqual(
+      Date.parse(row?.next_ask_at ?? "x"),
+    );
+    expect(sources.every((link) => link.next_ask_at !== null)).toBe(true);
+  });
+});
+
+describe("a number a shop owns (Amazon Logistics)", () => {
+  beforeEach(async () => {
+    await setUp(() => [
+      fakeShop(world("shop"), { accepts: "DE[0-9]{10}" }),
+      fakeSource("broad", world("broad"), { accepts: "[A-Z]{2}[0-9]{10}" }),
+      fakeSource("lookup", world("lookup"), { accepts: ".*", lookup: true }),
+    ]);
+  });
+
+  it("is filed under the shop and asked only by lookup services, not by look-alike carriers", async () => {
+    await addLookupConnection();
+    const response = await add("DE6183336371");
+    expect(response.statusCode).toBe(201);
+    const parcel = response.json<{ id: string; carrier: string }>();
+    expect(parcel.carrier).toBe("fakeshop");
+    expect((await links(parcel.id)).map((link) => link.provider)).toEqual(["lookup"]);
+    // Other numbers of the broad format still go to that carrier.
+    const other = (await add("FR6183336371")).json<{ carrier: string }>();
+    expect(other.carrier).toBe("broad");
+  });
+});
+
+describe("placeholder answers", () => {
+  beforeEach(async () => {
+    await setUp(() => [
+      fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" }),
+      fakeSource("lookup", world("lookup"), {
+        accepts: ".*",
+        lookup: true,
+        placeholders: ["^your package may not have been sent yet$", "^Enter the recipient's"],
+      }),
+    ]);
+  });
+
+  it("counts an answer of only placeholder scans as empty, and drops them from real ones", async () => {
+    await addLookupConnection();
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    world("lookup").listing.push(
+      found("lookup", "AL123456", "in_transit", [
+        scan("2026-11-10T08:00:00Z", "Your package may not have been sent yet", "registered"),
+        scan("2026-11-10T09:00:00Z", "Enter the recipient's postal code to track with GLS", null),
+      ]),
+    );
+    await runAll();
+    let shown = await context.services.parcels.repository.get(parcel.id);
+    expect(shown?.connections.find((link) => link.provider === "lookup")?.answer).toBe("empty");
+    expect(shown?.lookup.state).toBe("not_found");
+    expect(shown?.history).toEqual([]);
+
+    world("lookup").listing = [
+      found("lookup", "AL123456", "in_transit", [
+        scan("2026-11-11T08:00:00Z", "Sorted", "in_transit"),
+        scan("2026-11-10T08:00:00Z", "Your package may not have been sent yet", "registered"),
+      ]),
+    ];
+    context.clock.advance(DAY);
+    await runAll();
+    shown = await context.services.parcels.repository.get(parcel.id);
+    expect(shown?.connections.find((link) => link.provider === "lookup")?.answer).toBe("found");
+    expect(shown?.history.map((event) => event.raw_status)).toEqual(["Sorted"]);
   });
 });
 

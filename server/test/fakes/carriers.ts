@@ -14,6 +14,7 @@ import {
   type ParcelSnapshot,
   type SnapshotEvent,
 } from "../../src/provider/api.js";
+import type { ProviderManifest } from "../../src/provider/manifest.js";
 import { testManifest } from "../manifests.js";
 
 /**
@@ -34,6 +35,10 @@ export class FakeWorld {
   failWith: Error | undefined;
   readonly accountCalls: number[] = [];
   readonly trackCalls: string[][] = [];
+  /** When set, a `fakeSource` asks to be run again this soon (`FetchResult.askAgainInMs`). */
+  askAgainInMs: number | undefined;
+  /** `context.forced` of each tracking call of a `fakeSource`. */
+  readonly forcedCalls: string[][] = [];
   readonly sessions: unknown[] = [];
   unknownToReport: string[] = [];
   /** Live readings returned one per call; `Error` entries are thrown. */
@@ -98,7 +103,10 @@ export function fakePost(world: FakeWorld): RegisteredProvider {
 }
 
 /** A shop whose parcels are either delivered by itself or handed to fakepost. */
-export function fakeShop(world: FakeWorld): RegisteredProvider {
+export function fakeShop(
+  world: FakeWorld,
+  tracking?: ProviderManifest["tracking"],
+): RegisteredProvider {
   return register(
     defineCarrier({
       id: "fakeshop",
@@ -136,6 +144,7 @@ export function fakeShop(world: FakeWorld): RegisteredProvider {
       name: "Fake Shop",
       provides: { connections: ["shop"], live: true },
       permissions: { secrets: ["token"] },
+      ...(tracking === undefined ? {} : { tracking }),
     }),
   );
 }
@@ -324,6 +333,8 @@ export interface SourceOptions {
    * yet its connection is made on its own only while Home has a postcode.
    */
   readonly needsPostcode?: boolean;
+  /** Its manifest's `tracking.placeholders`. */
+  readonly placeholders?: readonly string[];
 }
 
 /**
@@ -346,8 +357,9 @@ export function fakeSource(
       signIn: { type: "none" },
       http: { limits: { "*": { intervalMs: 1000, burst: 2 } } },
       ...(options.check === undefined ? {} : { checkTrackingNumber: options.check }),
-      track(_context, trackingNumbers) {
+      track(context, trackingNumbers) {
         world.trackCalls.push([...trackingNumbers]);
+        world.forcedCalls.push([...(context.forced ?? [])]);
         if (world.failWith !== undefined) return Promise.reject(world.failWith);
         const listed = world.listing.filter((s) => trackingNumbers.includes(s.trackingNumber));
         const empty = (options.empty ?? []).filter((code) => trackingNumbers.includes(code));
@@ -357,6 +369,7 @@ export function fakeSource(
             ...empty.map((code) => emptyAnswer(id, code)),
           ],
           complete: false,
+          ...(world.askAgainInMs === undefined ? {} : { askAgainInMs: world.askAgainInMs }),
         });
       },
     }),
@@ -366,6 +379,7 @@ export function fakeSource(
       tracking: {
         accepts: options.accepts,
         ...(options.needsPostcode === true ? { needs_postcode: true } : {}),
+        ...(options.placeholders === undefined ? {} : { placeholders: [...options.placeholders] }),
       },
       ...(options.needsPostcode === true ? { permissions: { home_postcode: true } } : {}),
     }),

@@ -150,6 +150,15 @@ const trackingSchema = z.strictObject({
    * while Home has a postcode for it; otherwise the user adds it with one.
    */
   needs_postcode: z.boolean().optional(),
+  /**
+   * Scan texts that only say the service has nothing yet ("Your package may not have been sent
+   * yet", "Enter the recipient's postal code to track with GLS"): regular expressions, without
+   * case, searched in each scan's raw status. The core drops such scans, and an answer left with
+   * none counts as empty (`ParcelSnapshot.empty`), never as found. For services that do not mark
+   * such answers themselves; a provider that can tell from the answer's own markers returns
+   * `emptyAnswer` instead.
+   */
+  placeholders: z.array(manifestPattern).max(50).optional(),
 });
 
 const providerManifestSchema = z.strictObject({

@@ -250,6 +250,25 @@ token under **Admin → API tokens** and paste it as the bearer token: it stays 
 goes only to this server, as `Authorization: Bearer …`. Under Home Assistant (ingress or the
 integration's sidebar item) the reference sends its requests through the same prefix.
 
+### Forcing a lookup
+
+Sources keep their own waiting times: a connection runs on its schedule, a source that keeps
+missing a parcel is asked less often, and lookup services ask each number at most every few hours.
+To ask now anyway:
+
+- **Check now** on a parcel (`POST /api/v1/parcels/{id}/check`) has every ticked source ask
+  about it on a run started at once, skipping all of those waiting times.
+- **Ask now** on one source of a parcel (`POST /api/v1/parcels/{id}/sources/{connection_id}/ask`)
+  does the same for that source alone. The sources list says when each source asks next.
+- **`POST /api/v1/lookups`** (admin) asks one installed provider (`{"tracking_number": "…",
+  "provider": "dhl"}`) or every provider that accepts the number (without `provider`) and
+  returns their raw snapshots, without adding a parcel or storing anything. For testing providers.
+
+A number just linked to a source is asked at once in the same way, even when the service asked it
+recently for another parcel. What protects the carriers stays: requests are paced per host, and
+after a 429 (or a captcha) a source waits as long as the carrier asked (`waiting`,
+`deferred_until`).
+
 ## Development
 
 ```sh

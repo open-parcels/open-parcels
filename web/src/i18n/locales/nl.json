@@ -253,6 +253,10 @@
       "pending": "nog geen antwoord"
     },
     "sourceNotAsked": "wordt niet gevraagd",
+    "sourceNextAsk": ", vraagt opnieuw {relative}",
+    "askNow": "Nu vragen",
+    "askNowTitle": "{name} nu naar dit pakket vragen, zonder wachttijden",
+    "askNowWaiting": "{name} moet tot {relative} op de vervoerder wachten.",
     "reportedBy": "Gemeld door {name}",
     "readBy": "gevonden in een e-mail door",
     "seen": ", gezien {relative}",
@@ -1188,7 +1192,8 @@
         "pictures": "Er zijn geen artikelafbeeldingen.",
         "delivery_photo": "Er is geen bezorgfoto.",
         "job": "De taak is niet gevonden.",
-        "consumer": "De consumer is niet gevonden."
+        "consumer": "De consumer is niet gevonden.",
+        "provider": "De provider is niet geïnstalleerd of volgt geen zendingen."
       },
       "invalid_connection": {
         "inbox_kind": "Postvakken worden met het postvakformulier toegevoegd.",

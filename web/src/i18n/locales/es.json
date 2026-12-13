@@ -253,6 +253,10 @@
       "pending": "aún sin respuesta"
     },
     "sourceNotAsked": "no se consulta",
+    "sourceNextAsk": ", próxima consulta {relative}",
+    "askNow": "Consultar ahora",
+    "askNowTitle": "Consultar ahora a {name} por este paquete, sin esperas",
+    "askNowWaiting": "{name} debe esperar al transportista hasta {relative}.",
     "reportedBy": "Informado por {name}",
     "readBy": "encontrado en un correo por",
     "seen": ", visto {relative}",
@@ -1188,7 +1192,8 @@
         "pictures": "No hay imágenes de artículos.",
         "delivery_photo": "No hay foto de la entrega.",
         "job": "No se encontró el trabajo.",
-        "consumer": "No se encontró el Consumer."
+        "consumer": "No se encontró el Consumer.",
+        "provider": "El proveedor no está instalado o no rastrea envíos."
       },
       "invalid_connection": {
         "inbox_kind": "Los buzones se añaden con el formulario de buzón.",

@@ -32,7 +32,8 @@ import { registerImageRoutes } from "./routes/images.js";
 import { registerTileRoutes } from "./routes/tiles.js";
 import { registerOrderRoutes } from "./routes/orders.js";
 import { registerReturnRoutes } from "./routes/returns.js";
-import { registerParcelCheckRoute } from "./routes/parcel-check.js";
+import { registerLookupRoutes } from "./routes/lookups.js";
+import { registerParcelCheckRoute, registerSourceAskRoute } from "./routes/parcel-check.js";
 import { registerParcelRoutes } from "./routes/parcels.js";
 import { registerPushRoutes } from "./routes/push.js";
 import { registerSessionRoutes } from "./routes/session.js";
@@ -212,6 +213,8 @@ export async function buildApp(services: Services, options: BuildAppOptions = {}
   registerSettingsRoutes(typed, services);
   registerParcelRoutes(typed, services);
   registerParcelCheckRoute(typed, services);
+  registerSourceAskRoute(typed, services);
+  registerLookupRoutes(typed, services);
   registerOrderRoutes(typed, services);
   registerReturnRoutes(typed, services);
   registerConnectionRoutes(typed, services);

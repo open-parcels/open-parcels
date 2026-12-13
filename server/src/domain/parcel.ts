@@ -160,6 +160,13 @@ const parcelConnectionRefSchema = z.object({
         "answered, and for other connections.",
     ),
   answered_at: isoDateTime.nullable(),
+  next_ask_at: isoDateTime
+    .nullable()
+    .describe(
+      "A ticked tracking source: when it asks about the parcel next (its connection's next run, " +
+        "or later while it is held back after misses). Null for other connections, unticked " +
+        "sources and paused connections.",
+    ),
   lead: z
     .boolean()
     .describe(

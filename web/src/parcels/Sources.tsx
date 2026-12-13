@@ -1,5 +1,6 @@
+import { RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
-import { useSetSourceIgnored } from "../api/queries";
+import { useAskSource, useSetSourceIgnored } from "../api/queries";
 import type { ParcelDetail } from "../api/types";
 import { useIsAdmin } from "../auth/session";
 import { CarrierLogo, ProviderName, useProviderName } from "../components/CarrierLogo";
@@ -17,6 +18,12 @@ function answerText(source: Source): string {
   return t.parcels.sourceAnswers[source.answer ?? "pending"];
 }
 
+/** When a ticked tracking source asks next, as a phrase to follow its answer; null if unknown. */
+function nextAskText(source: Source): string | null {
+  if (source.ignored || source.next_ask_at === null) return null;
+  return t.parcels.sourceNextAsk({ relative: timeMark(source.next_ask_at) });
+}
+
 /**
  * One source: a tracking source with its tick, any other connection as it reports. Named by its
  * connection's own label, which tells two accounts or keys of one provider apart; the provider's
@@ -27,6 +34,7 @@ function SourceRow(props: {
   readonly canEdit: boolean;
   readonly busy: boolean;
   readonly onTick: (ignored: boolean) => void;
+  readonly onAsk: () => void;
 }): ReactNode {
   const { source } = props;
   const providerName = useProviderName(source.provider);
@@ -41,7 +49,10 @@ function SourceRow(props: {
   );
   const facts =
     source.kind === "tracking" ? (
-      answerText(source)
+      <>
+        {answerText(source)}
+        {nextAskText(source) === null ? null : <Timed text={nextAskText(source) ?? ""} />}
+      </>
     ) : (
       <>
         {CONNECTION_KIND_LABELS[source.kind]}
@@ -79,6 +90,17 @@ function SourceRow(props: {
         {facts}
         <Timed text={t.parcels.seen({ relative: timeMark(source.last_seen_at) })} />
       </span>
+      {source.kind === "tracking" && !source.ignored && props.canEdit ? (
+        <button
+          type="button"
+          className="button small"
+          disabled={props.busy}
+          title={t.parcels.askNowTitle({ name: shownName })}
+          onClick={props.onAsk}
+        >
+          <RefreshCw size={14} aria-hidden="true" /> {t.parcels.askNow}
+        </button>
+      ) : null}
     </li>
   );
 }
@@ -91,6 +113,11 @@ function SourceRow(props: {
 export function Sources({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const canEdit = useIsAdmin();
   const tick = useSetSourceIgnored(parcel.id);
+  const ask = useAskSource(parcel.id);
+  const deferred = ask.data?.deferred_until ?? null;
+  const askedName =
+    parcel.connections.find((source) => source.connection_id === ask.variables?.connectionId)
+      ?.label ?? "";
   const tracking = parcel.connections.some((source) => source.kind === "tracking");
   return (
     <section className="detail-section" aria-labelledby="sources-title">
@@ -106,16 +133,27 @@ export function Sources({ parcel }: { readonly parcel: ParcelDetail }): ReactNod
                 key={`${source.connection_id}-${source.role}`}
                 source={source}
                 canEdit={canEdit}
-                busy={tick.isPending}
+                busy={tick.isPending || ask.isPending}
                 onTick={(ignored) => {
                   tick.mutate({ connectionId: source.connection_id, ignored });
+                }}
+                onAsk={() => {
+                  ask.mutate({ connectionId: source.connection_id });
                 }}
               />
             ))}
           </ul>
         </>
       )}
+      {deferred === null ? null : (
+        <p className="notice" role="status">
+          <Timed
+            text={t.parcels.askNowWaiting({ name: askedName, relative: timeMark(deferred) })}
+          />
+        </p>
+      )}
       <ErrorNotice error={tick.error} />
+      <ErrorNotice error={ask.error} />
     </section>
   );
 }

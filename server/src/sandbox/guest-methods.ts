@@ -142,7 +142,7 @@ export function guestMethods(find: ProviderLookup, ids: () => readonly string[])
 
     track: guarded(async (call: TrackCall, broker) =>
       (await providerOf(call.provider)).track(
-        baseFor(call, broker),
+        { ...baseFor(call, broker), forced: call.forced ?? [] },
         call.rawConfig,
         call.rawSecret,
         call.trackingNumbers,

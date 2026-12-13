@@ -18,6 +18,20 @@ import { cause, NO_CAUSE } from "./state-reason.js";
 const MAX_SLEEP_MS = 5 * 60_000;
 const DEFAULT_CONCURRENCY = 3;
 /** An idle connection keeps running: the reason it had nothing to do may go away (a setting changed). */
+const ASK_AGAIN_MIN_MS = 60_000;
+const ASK_AGAIN_MAX_MS = 60 * 60_000;
+
+/**
+ * The next run after a success: the usual one, or sooner when the provider asked to be run again
+ * soon (`FetchResult.askAgainInMs`, held to between a minute and an hour).
+ */
+export function soonerAgain(usual: Date | null, now: Date, askAgainInMs?: number): Date | null {
+  if (askAgainInMs === undefined || !Number.isFinite(askAgainInMs)) return usual;
+  const wait = Math.min(Math.max(askAgainInMs, ASK_AGAIN_MIN_MS), ASK_AGAIN_MAX_MS);
+  const again = new Date(now.getTime() + wait);
+  return usual === null || again < usual ? again : usual;
+}
+
 export const RUNNABLE_STATES: readonly ConnectionRow["state"][] = ["ok", "idle", "error"];
 /** A scheduler whose last cycle is older than this has stopped looking at its connections. */
 export const SCHEDULER_STALL_MS = 3 * MAX_SLEEP_MS;
@@ -186,7 +200,7 @@ export class Scheduler {
     const now = this.deps.clock.now();
     if (outcome.ok) {
       this.deps.onRunSucceeded?.(connection.id, outcome.liveTargets);
-      const next = nextRunAfterSuccess({
+      const usual = nextRunAfterSuccess({
         now,
         timeZone: this.deps.timeZone,
         quietWindow: this.deps.quietWindow ?? true,
@@ -195,6 +209,7 @@ export class Scheduler {
         active: await this.#activeParcels(connection.id),
         fixedIntervalMs: this.deps.pollIntervalOf?.(connection.provider) ?? null,
       });
+      const next = soonerAgain(usual, now, outcome.askAgainInMs);
       await this.deps.db
         .updateTable("connections")
         .set({

@@ -33,7 +33,8 @@ function changesBetween(before: Parcel, after: Parcel): Changes {
 /**
  * Ticks or unticks one tracking source of a parcel (decision record 0008). Unticked, it is never
  * asked about the parcel again and stops counting for its lookup state and lead; its scans stay.
- * Ticked again, it starts over: no misses held against it, asked on its next run. A change is
+ * Ticked again, it starts over: no misses held against it, asked on its next run whatever its
+ * provider's recheck interval says. A change is
  * announced as `parcel.updated`, like any other change of a parcel.
  */
 export async function setSourceIgnored(
@@ -57,7 +58,7 @@ export async function setSourceIgnored(
     const before = await parcels.get(link.parcelId);
     await trx
       .updateTable("parcel_connections")
-      .set(ignored ? { ignored: 1 } : { ignored: 0, misses: 0, next_ask_at: null })
+      .set(ignored ? { ignored: 1 } : { ignored: 0, misses: 0, next_ask_at: null, ask_now: 1 })
       .where("parcel_id", "=", link.parcelId)
       .where("connection_id", "=", link.connectionId)
       .execute();

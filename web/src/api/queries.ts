@@ -49,6 +49,7 @@ import {
   patchApiV1OrdersId,
   patchApiV1ParcelsId,
   patchApiV1ParcelsIdSourcesConnectionId,
+  postApiV1ParcelsIdSourcesConnectionIdAsk,
   patchApiV1ConnectionsId,
   postApiV1DataClear,
   postApiV1Parcels,
@@ -312,6 +313,16 @@ export function useSetSourceIgnored(parcelId: string) {
       patchApiV1ParcelsIdSourcesConnectionId(parcelId, args.connectionId, {
         ignored: args.ignored,
       }),
+    onSuccess: () => invalidateParcelViews(client),
+  });
+}
+
+/** A source's "ask now": it asks about the parcel at once, skipping its waiting times. */
+export function useAskSource(parcelId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (args: { connectionId: string }) =>
+      postApiV1ParcelsIdSourcesConnectionIdAsk(parcelId, args.connectionId),
     onSuccess: () => invalidateParcelViews(client),
   });
 }

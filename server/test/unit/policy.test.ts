@@ -8,6 +8,7 @@ import {
   staggerMinutes,
   type PollContext,
 } from "../../src/engine/policy.js";
+import { soonerAgain } from "../../src/engine/scheduler.js";
 import { localParts, nextLocalMidnight, zonedTime } from "../../src/engine/tz.js";
 
 const TZ = "Europe/Berlin";
@@ -180,5 +181,19 @@ describe("failure backoff", () => {
   it("pauses six hours on a captcha and stops on rejected sign-ins", () => {
     expect(delayAfterFailure("captcha", 1)).toBe(6 * 3_600_000);
     expect(delayAfterFailure("sign_in_rejected", 1)).toBeNull();
+  });
+});
+
+describe("soonerAgain", () => {
+  const now = new Date("2026-12-13T10:00:00Z");
+  const usual = new Date("2026-12-13T11:00:00Z");
+  it("runs sooner when the provider asks, held to between a minute and an hour", () => {
+    expect(soonerAgain(usual, now, 5 * 60_000)?.toISOString()).toBe("2026-12-13T10:05:00.000Z");
+    expect(soonerAgain(usual, now, 1)?.toISOString()).toBe("2026-12-13T10:01:00.000Z");
+    expect(soonerAgain(null, now, 10 * 3_600_000)?.toISOString()).toBe("2026-12-13T11:00:00.000Z");
+  });
+  it("keeps the usual run when it is sooner, or nothing was asked", () => {
+    expect(soonerAgain(usual, now, 2 * 3_600_000)).toBe(usual);
+    expect(soonerAgain(usual, now)).toBe(usual);
   });
 });

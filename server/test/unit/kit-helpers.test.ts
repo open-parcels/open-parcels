@@ -10,6 +10,7 @@ import { readTables } from "../../src/provider/kit/html.js";
 import { mergeSnapshots } from "../../src/provider/kit/merge.js";
 import { BoundSession, bindingOf, oauthToken } from "../../src/provider/kit/oauth.js";
 import { localDateTime, readClock, readDate } from "../../src/provider/kit/time.js";
+import { RecheckLog } from "../../src/provider/kit/recheck.js";
 import { trackBatches } from "../../src/provider/kit/track.js";
 import { weightKg } from "../../src/provider/kit/units.js";
 import { postcodeSchema } from "../../src/provider/postcode.js";
@@ -333,5 +334,16 @@ describe("postcodeSchema (OP-114)", () => {
     expect(postcodeSchema().safeParse("1").success).toBe(false);
     expect(postcodeSchema({ clean: "none" }).safeParse("750#1").success).toBe(false);
     expect(z.toJSONSchema(postcodeSchema())).toMatchObject({ pattern: "^[A-Z0-9 -]{3,10}$" });
+  });
+});
+
+describe("RecheckLog", () => {
+  it("asks forced codes first, whenever they were last asked; others only once due", () => {
+    const log = RecheckLog.from({ A1: 1000, B2: 1000, C3: 0 });
+    // Made-up codes; B2 and A1 were asked 500 ms ago, C3 long ago, D4 never.
+    expect(log.due(["A1", "B2", "C3", "D4"], 1500, 1000)).toEqual(["C3", "D4"]);
+    expect(log.due(["A1", "B2", "C3", "D4"], 1500, 1000, ["B2"])).toEqual(["B2", "C3", "D4"]);
+    // A forced code that is not tracked is not asked.
+    expect(log.due(["A1"], 1500, 1000, ["Z9"])).toEqual([]);
   });
 });

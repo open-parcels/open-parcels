@@ -2521,6 +2521,12 @@ export type GetApiV1Parcels200ItemConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
+  /**
+   * A ticked tracking source: when it asks about the parcel next (its connection's next run, or later while it is held back after misses). Null for other connections, unticked sources and paused connections.
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  next_ask_at: string | null;
   /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
@@ -2919,6 +2925,12 @@ export type PostApiV1Parcels201ConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
+  /**
+   * A ticked tracking source: when it asks about the parcel next (its connection's next run, or later while it is held back after misses). Null for other connections, unticked sources and paused connections.
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  next_ask_at: string | null;
   /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
@@ -3481,6 +3493,12 @@ export type GetApiV1ParcelsId200ConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
+  /**
+   * A ticked tracking source: when it asks about the parcel next (its connection's next run, or later while it is held back after misses). Null for other connections, unticked sources and paused connections.
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  next_ask_at: string | null;
   /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
@@ -4112,6 +4130,12 @@ export type PatchApiV1ParcelsId200ConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
+  /**
+   * A ticked tracking source: when it asks about the parcel next (its connection's next run, or later while it is held back after misses). Null for other connections, unticked sources and paused connections.
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  next_ask_at: string | null;
   /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
@@ -4636,6 +4660,12 @@ export type PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
+  /**
+   * A ticked tracking source: when it asks about the parcel next (its connection's next run, or later while it is held back after misses). Null for other connections, unticked sources and paused connections.
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  next_ask_at: string | null;
   /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
@@ -4864,7 +4894,7 @@ export type PatchApiV1ParcelsIdSourcesConnectionId404 = {
 export type PostApiV1ParcelsIdCheck202 = {
   /** Asked now. */
   checking: string[];
-  /** Asked less than a minute ago, so not again. */
+  /** Always empty: a check always asks. Kept for older clients. */
   recent: string[];
   /** The carrier asked us to wait; asked as soon as it allows. */
   waiting: string[];
@@ -4936,6 +4966,264 @@ export type PostApiV1ParcelsIdCheck404 = {
   message: string;
   /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
   params: PostApiV1ParcelsIdCheck404Params;
+};
+
+export type PostApiV1ParcelsIdSourcesConnectionIdAsk202 = {
+  /**
+   * Null: asked now. Otherwise the carrier's pause ends then.
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  deferred_until: string | null;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1ParcelsIdSourcesConnectionIdAsk400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1ParcelsIdSourcesConnectionIdAsk400Params = { [key: string]: string | number };
+
+export type PostApiV1ParcelsIdSourcesConnectionIdAsk400 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1ParcelsIdSourcesConnectionIdAsk400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1ParcelsIdSourcesConnectionIdAsk400Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1ParcelsIdSourcesConnectionIdAsk404Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1ParcelsIdSourcesConnectionIdAsk404Params = { [key: string]: string | number };
+
+export type PostApiV1ParcelsIdSourcesConnectionIdAsk404 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1ParcelsIdSourcesConnectionIdAsk404Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1ParcelsIdSourcesConnectionIdAsk404Params;
+};
+
+export type PostApiV1LookupsBody = {
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  tracking_number: string;
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  provider?: string;
+};
+
+/**
+ * `found`: at least one real answer; `empty`: only placeholder answers (`empty: true`); `not_found`; `not_asked`: the provider left the number out (`asked`) or did nothing (`idle`); `no_connection`: the provider has no tracking connection to ask with; `waiting`: its connection is in a carrier's pause until `until`, so it was not asked; `failed`: the provider threw (`error`).
+ */
+export type PostApiV1Lookups200AnswersItemOutcome =
+  "found" | "empty" | "not_found" | "not_asked" | "no_connection" | "waiting" | "failed";
+export type PostApiV1Lookups200AnswersItemError = {
+  kind: string;
+  message: string;
+};
+
+export type PostApiV1Lookups200AnswersItem = {
+  provider: string;
+  /**
+   * The tracking connection that asked; null: none.
+   * @nullable
+   */
+  connection_id: string | null;
+  /** `found`: at least one real answer; `empty`: only placeholder answers (`empty: true`); `not_found`; `not_asked`: the provider left the number out (`asked`) or did nothing (`idle`); `no_connection`: the provider has no tracking connection to ask with; `waiting`: its connection is in a carrier's pause until `until`, so it was not asked; `failed`: the provider threw (`error`). */
+  outcome: PostApiV1Lookups200AnswersItemOutcome;
+  /** The provider's snapshots for the number, exactly as returned (camelCase). */
+  snapshots?: unknown[];
+  idle?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  until?: string;
+  error?: PostApiV1Lookups200AnswersItemError;
+};
+
+export type PostApiV1Lookups200 = {
+  tracking_number: string;
+  answers: PostApiV1Lookups200AnswersItem[];
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1Lookups404Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1Lookups404Params = { [key: string]: string | number };
+
+export type PostApiV1Lookups404 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1Lookups404Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1Lookups404Params;
 };
 
 export type GetApiV1OrdersParams = {
@@ -12083,6 +12371,12 @@ export type GetApiV1Sync200ParcelsItemConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
+  /**
+   * A ticked tracking source: when it asks about the parcel next (its connection's next run, or later while it is held back after misses). Null for other connections, unticked sources and paused connections.
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+   */
+  next_ask_at: string | null;
   /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
@@ -16404,7 +16698,7 @@ export const getPostApiV1ParcelsIdCheckUrl = (id: string) => {
 };
 
 /**
- * Runs every connection that reports the parcel or one of its orders, then reads the courier map again. Answers at once, with the connections' names; news arrives as live events.
+ * Runs every connection that reports the parcel or one of its orders, then reads the courier map again. Every ticked tracking source really asks: a source that ran a moment ago, one held back after misses and one whose provider asked the number recently all ask again (their cooldowns are skipped). Only a carrier's own pause (HTTP 429, Retry-After) still makes a source wait (`waiting`). Answers at once, with the connections' names; news arrives as live events.
  * @summary Ask everything that knows about a parcel again, now.
  */
 export const postApiV1ParcelsIdCheck = async (
@@ -16414,6 +16708,51 @@ export const postApiV1ParcelsIdCheck = async (
   return apiFetch<PostApiV1ParcelsIdCheck202>(getPostApiV1ParcelsIdCheckUrl(id), {
     ...options,
     method: "POST",
+  });
+};
+
+export const getPostApiV1ParcelsIdSourcesConnectionIdAskUrl = (
+  id: string,
+  connectionId: string,
+) => {
+  return `/api/v1/parcels/${id}/sources/${connectionId}/ask`;
+};
+
+/**
+ * Runs the source (one of the parcel's ticked tracking `connections`) now and has it ask about this parcel whatever its cooldowns say: the run's own schedule, the held-back `next_ask_at` after misses, and the provider's per-number recheck interval. A carrier's own pause (HTTP 429) still holds: then `deferred_until` says when it asks. Unticked source or not a tracking one: `invalid_request`.
+ * @summary Ask one tracking source about a parcel, now.
+ */
+export const postApiV1ParcelsIdSourcesConnectionIdAsk = async (
+  id: string,
+  connectionId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostApiV1ParcelsIdSourcesConnectionIdAsk202> => {
+  return apiFetch<PostApiV1ParcelsIdSourcesConnectionIdAsk202>(
+    getPostApiV1ParcelsIdSourcesConnectionIdAskUrl(id, connectionId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+export const getPostApiV1LookupsUrl = () => {
+  return `/api/v1/lookups`;
+};
+
+/**
+ * For admins and agents testing providers. Asks `provider` (an installed provider id), or, without it, every installed provider whose `tracking.accepts` takes the number, each through its tracking connection, forced past its cooldowns (the connection's schedule and the provider's per-number recheck interval). Returns each provider's raw snapshots. Read-only: no parcel, link or scan is stored, and the connection's session is left as it was. The upstream's limits still hold: requests are paced per host, a connection in a carrier's pause is not asked (`waiting`), and a 429 or a captcha here pauses the connection as after a run.
+ * @summary Ask installed providers about a tracking number now, without adding a parcel.
+ */
+export const postApiV1Lookups = async (
+  postApiV1LookupsBody: PostApiV1LookupsBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostApiV1Lookups200> => {
+  return apiFetch<PostApiV1Lookups200>(getPostApiV1LookupsUrl(), {
+    ...options,
+    method: "POST",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(postApiV1LookupsBody),
   });
 };
 

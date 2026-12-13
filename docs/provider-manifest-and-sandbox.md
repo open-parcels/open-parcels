@@ -104,6 +104,16 @@ parsed into the same schema then. The schema moves to the engine package with th
     only while Home has a postcode it gets (`home_postcode`); otherwise the user adds the
     connection with a postcode. Without it, a provider whose settings validate empty counts as
     needing no settings.
+  - (in `tracking`) `placeholders` (optional): regular expressions, without case, searched in
+    each scan's raw status, for texts that only say the service has nothing yet ("Your package may
+    not have been sent yet", "Enter the recipient's postal code to track with GLS"). The core drops
+    such scans; an answer left with none is empty (`ParcelSnapshot.empty`), never found. For
+    services that do not mark such answers themselves; a provider that can tell from the answer
+    (parcelsapp's `require_fields`, pkge's `status: 0`) returns `emptyAnswer` in code instead.
+  - (in `tracking`) `accepts` on a provider **without** tracking connections (a shop): the
+    numbers are its own though it cannot look them up by number (Amazon Logistics' `DE` + 10
+    digits, followed through the owner's Amazon account). Such a parcel is filed under it, and
+    other carriers whose formats merely look alike are not asked; any-number lookup services are.
 - **Checked at registration** (start-up fails, and a test registers every built-in): the
   manifest parses; its `id` equals the code's; `provides.connections` covers exactly the kinds the
   code implements (`account`/`shop` need `fetchAccount`, `tracking` needs `track`); `live` iff

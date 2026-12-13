@@ -257,10 +257,31 @@ function itemsOf(parcelId: string, own: readonly OwnItem[], orders: readonly Ord
 }
 
 /** A parcel's links as clients see them, its sources with their answers and which one leads. */
+/**
+ * When a ticked tracking source asks about the parcel next: its connection's next run, or later
+ * while the link is held back after misses (unless it was asked to ask now). Null otherwise.
+ */
+function nextAskAt(link: {
+  readonly kind: string;
+  readonly ignored: number;
+  readonly ask_now: number;
+  readonly next_ask_at: string | null;
+  readonly next_run_at: string | null;
+}): string | null {
+  if (link.kind !== "tracking" || link.ignored === 1 || link.next_run_at === null) return null;
+  if (link.ask_now === 1 || link.next_ask_at === null) return link.next_run_at;
+  return Date.parse(link.next_ask_at) > Date.parse(link.next_run_at)
+    ? link.next_ask_at
+    : link.next_run_at;
+}
+
 function connectionRefs(
   list: readonly (LeadCandidate &
-    Omit<Parcel["connections"][number], "ignored" | "answer" | "lead"> & {
+    Omit<Parcel["connections"][number], "ignored" | "answer" | "lead" | "next_ask_at"> & {
       readonly ignored: number;
+      readonly ask_now: number;
+      readonly next_ask_at: string | null;
+      readonly next_run_at: string | null;
     })[],
 ): Parcel["connections"] {
   const lead = pickLead(list);
@@ -275,6 +296,7 @@ function connectionRefs(
     ignored: connection.ignored === 1,
     answer: connection.kind === "tracking" ? connection.answer : null,
     answered_at: connection.kind === "tracking" ? connection.answered_at : null,
+    next_ask_at: nextAskAt(connection),
     lead: connection === lead,
   }));
 }
@@ -447,6 +469,9 @@ export class ParcelRepository {
             "parcel_connections.answer",
             "parcel_connections.answered_at",
             "parcel_connections.rank",
+            "parcel_connections.next_ask_at",
+            "parcel_connections.ask_now",
+            "connections.next_run_at",
             "connections.provider",
             "connections.label",
             "connections.kind",

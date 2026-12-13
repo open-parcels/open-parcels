@@ -101,6 +101,19 @@ the official providers do (audit items OP-110 … OP-114).
 | `readDate(value, "DMY" \| "MDY" \| "YMD")`, `readClock(value)`, `localDateTime(date, time, zone, order)` | A date and a time of day sent as two fields (12-hour clocks too) as wall-clock time in a zone |
 | `weightKg(value, "g" \| "kg" \| "lb" \| "oz", { digits?, positive? })` | A weight as `weightKg` carries it; zero or less is null unless `positive: false` |
 | `postcodeSchema({ pattern?, clean? })`, `recipientPostcode` | The connection's `postalCode` setting, and the fallback to Home's postcode through the same check |
+| `RecheckLog.from(session).due(codes, now, intervalMs, context.forced)` | A lookup service's own per-number cooldown: codes asked within `intervalMs` wait, except the ones the core forces |
+| `emptyAnswer(carrier, code)` | The service knows the number but has nothing to say yet (a placeholder page): never counts as found |
+
+**Forced lookups.** `context.forced` lists the numbers the core wants asked on this run whatever
+the provider's own cooldowns say: "Check now" on a parcel, a source's "ask now", a number just
+linked to the source, and the admin endpoint `POST /api/v1/lookups`. Pass it to
+`RecheckLog.due` (forced codes come first, so a per-run cap keeps them). Only cooldowns yield:
+keep pacing requests, and keep stopping on a 429.
+
+**Asking again soon.** A service that answers only a while after it is first told about a number
+(17TRACK registers it on one run) returns `askAgainInMs` (one minute to an hour) and leaves those
+numbers out of `asked`; the connection then runs again that soon instead of on its usual
+schedule.
 
 **Server versions.** A built provider imports the kit from the server it runs on. The helpers
 `trackBatches`, `oauthToken`, `BoundSession`, `bindingOf`, `mergeSnapshots`, `readDate`,

@@ -253,6 +253,10 @@
       "pending": "jeszcze bez odpowiedzi"
     },
     "sourceNotAsked": "nie jest pytane",
+    "sourceNextAsk": ", następne pytanie {relative}",
+    "askNow": "Zapytaj teraz",
+    "askNowTitle": "Zapytaj teraz {name} o tę przesyłkę, bez czasu oczekiwania",
+    "askNowWaiting": "{name} musi czekać na przewoźnika do {relative}.",
     "reportedBy": "Zgłoszone przez: {name}",
     "readBy": "znaleziona w e-mailu przez",
     "seen": ", widziana {relative}",
@@ -1188,7 +1192,8 @@
         "pictures": "Brak obrazów artykułów.",
         "delivery_photo": "Brak zdjęcia doręczenia.",
         "job": "Nie znaleziono zadania.",
-        "consumer": "Nie znaleziono Consumera."
+        "consumer": "Nie znaleziono Consumera.",
+        "provider": "Dostawca nie jest zainstalowany albo nie śledzi przesyłek."
       },
       "invalid_connection": {
         "inbox_kind": "Skrzynki pocztowe dodaje się formularzem skrzynki.",

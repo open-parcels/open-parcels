@@ -68,6 +68,7 @@ it("moves everything of dhl and deutsche_post to dhl_deutsche_post (0049)", asyn
       "0051-config-postal-code",
       "0052-push-endpoints",
       "0053-parcel-sources",
+      "0054-ask-now",
     ]);
 
     const connections = await sql<{
@@ -184,6 +185,7 @@ it("merges parcels of the old ids that share a tracking number into the first on
       "0051-config-postal-code",
       "0052-push-endpoints",
       "0053-parcel-sources",
+      "0054-ask-now",
     ]);
 
     const parcels = await sql`select id, carrier, label from parcels`.execute(db);

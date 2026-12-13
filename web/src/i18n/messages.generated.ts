@@ -259,6 +259,10 @@ export interface Messages {
       readonly pending: string;
     };
     readonly sourceNotAsked: string;
+    readonly sourceNextAsk: (values: { relative: string }) => string;
+    readonly askNow: string;
+    readonly askNowTitle: (values: { name: string }) => string;
+    readonly askNowWaiting: (values: { name: string; relative: string }) => string;
     readonly reportedBy: (values: { name: string }) => string;
     readonly readBy: string;
     readonly seen: (values: { relative: string }) => string;
@@ -1221,6 +1225,7 @@ export interface Messages {
         readonly delivery_photo: string;
         readonly job: string;
         readonly consumer: string;
+        readonly provider: string;
       };
       readonly invalid_connection: {
         readonly inbox_kind: string;

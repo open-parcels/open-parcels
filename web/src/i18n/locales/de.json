@@ -253,6 +253,10 @@
       "pending": "noch keine Antwort"
     },
     "sourceNotAsked": "wird nicht gefragt",
+    "sourceNextAsk": ", fragt als Nächstes {relative}",
+    "askNow": "Jetzt fragen",
+    "askNowTitle": "{name} jetzt nach dieser Sendung fragen, ohne Wartezeiten",
+    "askNowWaiting": "{name} muss bis {relative} warten: eine Pause des Dienstes.",
     "reportedBy": "Gemeldet von {name}",
     "readBy": "gefunden in einer E-Mail von",
     "seen": ", gesehen {relative}",
@@ -1188,7 +1192,8 @@
         "pictures": "Es gibt keine Artikelbilder.",
         "delivery_photo": "Es gibt kein Zustellfoto.",
         "job": "Der Auftrag wurde nicht gefunden.",
-        "consumer": "Der Consumer wurde nicht gefunden."
+        "consumer": "Der Consumer wurde nicht gefunden.",
+        "provider": "Der Provider ist nicht installiert oder verfolgt keine Sendungen."
       },
       "invalid_connection": {
         "inbox_kind": "Postfächer werden mit dem Postfach-Formular hinzugefügt.",

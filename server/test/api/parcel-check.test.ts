@@ -13,7 +13,7 @@ afterEach(async () => {
   await context.close();
 });
 
-it("asks a parcel's connections again, at most once a minute and never while they back off", async () => {
+it("asks a parcel's connections again every time, but never while the carrier makes them wait", async () => {
   const { services, clock } = context;
   const app = await context.app();
   const session = await signIn(context, app);
@@ -41,13 +41,12 @@ it("asks a parcel's connections again, at most once a minute and never while the
     return app.inject({ method: "POST", url, headers });
   };
 
-  expect((await check()).json()).toEqual({ checking: [], recent: ["Shop"], waiting: [] });
-  clock.advance(61_000);
+  // Asked a moment ago: a check still asks.
   const response = await check();
   expect(response.statusCode).toBe(202);
   expect(response.json()).toEqual({ checking: ["Shop"], recent: [], waiting: [] });
+  expect((await check()).json()).toEqual({ checking: ["Shop"], recent: [], waiting: [] });
 
-  clock.advance(61_000);
   const until = new Date(clock.now().getTime() + 600_000).toISOString();
   await services.db.updateTable("connections").set({ backoff_until: until }).execute();
   expect((await check()).json()).toEqual({ checking: [], recent: [], waiting: ["Shop"] });

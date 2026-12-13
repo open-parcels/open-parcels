@@ -298,6 +298,7 @@ describe("parcel detail", () => {
               ignored: false,
               answer: null,
               answered_at: null,
+              next_ask_at: null,
               lead: false,
             },
             {
@@ -311,6 +312,7 @@ describe("parcel detail", () => {
               ignored: false,
               answer: "found",
               answered_at: "2026-11-18T09:00:00.000Z",
+              next_ask_at: null,
               lead: true,
             },
           ],
@@ -355,6 +357,7 @@ describe("parcel sources", () => {
       ignored: false,
       answer: "empty" as const,
       answered_at: "2026-11-18T09:00:00.000Z",
+      next_ask_at: "2026-11-18T12:00:00.000Z",
       lead: false,
     };
     const calls = mockApi({
@@ -379,6 +382,45 @@ describe("parcel sources", () => {
     const patch = calls.find((call) => call.method === "PATCH");
     expect(patch?.path).toBe(`/api/v1/parcels/${id}/sources/c-lookup`);
     expect(patch?.body).toEqual({ ignored: true });
+  });
+
+  it("says when a source asks next, and asks it now on request", async () => {
+    const id = "00000000-0000-4000-8000-0000000000c2";
+    const source = {
+      connection_id: "c-lookup",
+      provider: "lookup",
+      label: "Lookup tracking",
+      kind: "tracking" as const,
+      role: "primary" as const,
+      read_by: null,
+      last_seen_at: "2026-11-18T09:00:00.000Z",
+      ignored: false,
+      answer: null,
+      answered_at: null,
+      next_ask_at: "2026-11-18T12:00:00.000Z",
+      lead: false,
+    };
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/carriers": () => ({ body: [] }),
+      "GET /api/v1/settings": () => ({ body: { home: null } }),
+      [`GET /api/v1/parcels/${id}`]: () => ({
+        body: parcelDetail({ id, connections: [source] }),
+      }),
+      [`POST /api/v1/parcels/${id}/sources/c-lookup/ask`]: () => ({
+        status: 202,
+        body: { deferred_until: null },
+      }),
+      "GET /api/v1/parcels": () => ({ body: [] }),
+    });
+    const user = userEvent.setup();
+    renderApp(`/parcels/${id}`);
+    const sources = await screen.findByRole("region", { name: "Sources" });
+    expect(within(sources).getByText(/not answered yet/)).toBeInTheDocument();
+    expect(within(sources).getByText(/asks next/)).toBeInTheDocument();
+    await user.click(within(sources).getByRole("button", { name: /Ask now/ }));
+    const post = calls.find((call) => call.method === "POST");
+    expect(post?.path).toBe(`/api/v1/parcels/${id}/sources/c-lookup/ask`);
   });
 });
 

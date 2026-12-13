@@ -213,6 +213,7 @@ export function isolated(
       const call: TrackCall = {
         ...connectionCall(provider, base, rawConfig, rawSecret),
         trackingNumbers,
+        forced: base.forced ?? [],
       };
       const options = connectionCapabilities(provider, base, RUN_TIMEOUT_MS);
       return (await sandbox.call("track", call, options)) as FetchResult;

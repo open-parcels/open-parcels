@@ -2,7 +2,13 @@ import { createHash } from "node:crypto";
 import type { Kysely } from "kysely";
 import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
-import { acceptanceRank, acceptingProviders, ANY_NUMBER_RANK, type Candidate } from "./accepts.js";
+import {
+  acceptanceRank,
+  acceptingProviders,
+  ANY_NUMBER_RANK,
+  numberOwner,
+  type Candidate,
+} from "./accepts.js";
 import { detectCarrier } from "./detect.js";
 import { NO_HOME, trackingConnectionIn, type HomeOf } from "./linking.js";
 import type { ProviderRegistry } from "./registry.js";
@@ -93,10 +99,11 @@ export async function plannedSources(
   },
   home: HomeOf = NO_HOME,
 ): Promise<PlannedSource[]> {
-  const ranked = (await acceptingProviders(registry, parcel.trackingNumber)).map((item) => ({
-    providerId: item.providerId,
-    rank: acceptanceRank(item),
-  }));
+  const owner = numberOwner(registry, parcel.trackingNumber);
+  const ranked = (await acceptingProviders(registry, parcel.trackingNumber))
+    // A number a shop owns (Amazon Logistics) is no other carrier's, whatever its format says.
+    .filter((item) => owner === undefined || item.any || item.providerId === parcel.carrier)
+    .map((item) => ({ providerId: item.providerId, rank: acceptanceRank(item) }));
   const keep = new Set<string>();
   const detected = detectCarrier(registry, parcel.trackingNumber, null);
   if (detected !== undefined) keep.add(detected);
@@ -140,6 +147,8 @@ export async function carrierByNumber(
   trackingNumber: string,
   home: HomeOf = NO_HOME,
 ): Promise<string | undefined> {
+  const owner = numberOwner(registry, trackingNumber);
+  if (owner !== undefined) return owner;
   const connectionFor = trackingConnectionIn(db, registry, clock, home);
   const accepting = await acceptingProviders(registry, trackingNumber);
   for (const item of accepting) {

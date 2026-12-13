@@ -68,6 +68,13 @@ export interface ProviderContext<Config, Secret> {
    */
   readonly home?: HomePostcode | null;
   /**
+   * Tracking runs: the numbers the core wants asked now, whatever the provider's own recheck
+   * interval says ("Check now", a source's "ask now", a number just linked to this source). Pass it
+   * to `RecheckLog.due`. Only cooldowns yield to it: rate limits and 429 pauses still hold. Absent
+   * or empty: nothing is forced.
+   */
+  readonly forced?: readonly string[];
+  /**
    * Reports a status code, text or response key the provider could not map. The core warns once
    * per new value and records it for the "please report this" list. Pass keys or codes, never
    * values that may carry personal data.
@@ -107,6 +114,13 @@ export interface FetchResult {
    * it read before.
    */
   readonly blocked?: "captcha";
+  /**
+   * Tracking connections: run again this soon instead of on the usual schedule, for a service that
+   * answers only a while after it was first told about a number (17TRACK registers it on one run
+   * and knows it a few minutes later). Held to between one minute and an hour; a sooner usual run
+   * still wins. Leave such numbers out of `asked`, so they keep their lookup state meanwhile.
+   */
+  readonly askAgainInMs?: number;
 }
 
 /**

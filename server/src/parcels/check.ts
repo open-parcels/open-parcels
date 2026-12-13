@@ -2,33 +2,31 @@ import type { Parcel } from "../domain/parcel.js";
 import { RUNNABLE_STATES } from "../engine/scheduler.js";
 import type { Services } from "../services.js";
 
-/** A connection asked this recently has nothing newer to say; asking more often annoys carriers. */
-const RECENT_MS = 60_000;
-
 interface Checked {
   readonly checking: string[];
+  /** Always empty: a check asks every time (kept for older clients). */
   readonly recent: string[];
   readonly waiting: string[];
 }
 
+type CheckServices = Pick<Services, "db" | "clock" | "connections" | "scheduler" | "live">;
+
 /**
  * Runs every connection that reports the parcel or one of its orders, and has the courier map read
  * again. Inboxes are left out: they hear of new emails by themselves. Asked by hand, every source
- * the owner did not untick asks now, even one that missed the parcel and is held back for a while
- * (decision record 0008); an unticked one is not asked.
+ * the owner did not untick really asks now (`ask_now`, migration 0054): even one that missed the
+ * parcel and is held back for a while (decision record 0008), one that ran a moment ago, and one
+ * whose provider asked the number recently. Only a carrier's own pause (a 429) still makes it wait.
+ * An unticked one is not asked.
  */
-export async function checkParcel(
-  services: Pick<Services, "db" | "clock" | "connections" | "scheduler" | "live">,
-  parcel: Parcel,
-): Promise<Checked> {
+export async function checkParcel(services: CheckServices, parcel: Parcel): Promise<Checked> {
   const { db } = services;
   const orderIds = parcel.orders.map((order) => order.id);
   await db
     .updateTable("parcel_connections")
-    .set({ next_ask_at: null })
+    .set({ ask_now: 1 })
     .where("parcel_id", "=", parcel.id)
     .where("ignored", "=", 0)
-    .where("next_ask_at", "is not", null)
     .execute();
   const connections = await db
     .selectFrom("connections")
@@ -63,16 +61,48 @@ export async function checkParcel(
     .orderBy("label")
     .execute();
   const result: Checked = { checking: [], recent: [], waiting: [] };
-  const recently = services.clock.now().getTime() - RECENT_MS;
-  for (const { id, label, last_run_at: lastRun } of connections) {
-    if (lastRun !== null && Date.parse(lastRun) > recently) {
-      result.recent.push(label);
-      continue;
-    }
+  for (const { id, label } of connections) {
     const { deferredUntil } = await services.connections.requestRun(id);
     (deferredUntil === null ? result.checking : result.waiting).push(label);
   }
   services.live.recheck(parcel.id);
   services.scheduler.wake();
   return result;
+}
+
+/** What asking one source of a parcel did. */
+export type AskSource =
+  | { readonly kind: "asked"; readonly deferredUntil: string | null }
+  | { readonly kind: "no_such_source" | "not_tracking" | "ignored" };
+
+/**
+ * A source's "ask now": the one tracking source asks about the parcel on a run started now,
+ * whatever its own cooldowns say (`ask_now`); a carrier's pause (a 429) still makes it wait until
+ * `deferredUntil`. An unticked source is not asked.
+ */
+export async function askSource(
+  services: Pick<Services, "db" | "connections" | "scheduler">,
+  parcelId: string,
+  connectionId: string,
+): Promise<AskSource> {
+  const { db } = services;
+  const link = await db
+    .selectFrom("parcel_connections")
+    .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+    .select(["connections.kind", "parcel_connections.ignored"])
+    .where("parcel_connections.parcel_id", "=", parcelId)
+    .where("parcel_connections.connection_id", "=", connectionId)
+    .executeTakeFirst();
+  if (link === undefined) return { kind: "no_such_source" };
+  if (link.kind !== "tracking") return { kind: "not_tracking" };
+  if (link.ignored === 1) return { kind: "ignored" };
+  await db
+    .updateTable("parcel_connections")
+    .set({ ask_now: 1 })
+    .where("parcel_id", "=", parcelId)
+    .where("connection_id", "=", connectionId)
+    .execute();
+  const { deferredUntil } = await services.connections.requestRun(connectionId);
+  services.scheduler.wake();
+  return { kind: "asked", deferredUntil };
 }

@@ -22,6 +22,7 @@ import { redactText } from "../log/redact.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
 import { homeFor } from "./linking.js";
 import { KeyedMutex } from "./locks.js";
+import { withoutPlaceholders } from "./placeholders.js";
 import type { FailureKind } from "./policy.js";
 import type { LiveTargetOfParcel, Reconciler } from "./reconciler.js";
 import {
@@ -43,6 +44,8 @@ export type RunOutcome =
       readonly liveTargets: readonly LiveTargetOfParcel[];
       /** Why the provider did nothing, when it chose to; such a run is not a success. */
       readonly idle?: string;
+      /** The provider asked to be run again this soon (`FetchResult.askAgainInMs`). */
+      readonly askAgainInMs?: number;
     }
   | {
       readonly ok: false;
@@ -70,7 +73,7 @@ export interface RunnerDeps {
   readonly relink: () => Promise<unknown>;
 }
 
-function classify(error: unknown): {
+export function classify(error: unknown): {
   kind: FailureKind;
   why: StateCause;
   retryAfterSeconds?: number;
@@ -109,6 +112,8 @@ interface TrackedParcel {
   readonly id: string;
   readonly tracking_number: string;
   readonly carrier: string;
+  /** 1: asked whatever the provider's recheck interval says (migration 0054). */
+  readonly ask_now: number;
 }
 
 /**
@@ -173,6 +178,7 @@ export class ConnectionRunner {
       // Let this run's unknown-value reports land before its result is applied.
       await this.#reports;
       const summary = await this.deps.reconciler.ingest(row.id, result, asked, { empty });
+      await this.#asked(row.id, asked);
       await this.#relink(log);
       if (asked.length > 0) {
         // Counts only: the codes themselves never go to the log.
@@ -186,7 +192,11 @@ export class ConnectionRunner {
         log.warn({ failure: "captcha" }, "Connection run stored, then paused: a captcha.");
         return { ok: false, kind: "captcha", why: cause("captcha") };
       }
-      return { ok: true, ...summary };
+      return {
+        ok: true,
+        ...summary,
+        ...(result.askAgainInMs === undefined ? {} : { askAgainInMs: result.askAgainInMs }),
+      };
     } catch (error) {
       const classified = classify(error);
       // Nothing was ever stored, so nothing was rejected: the connection simply awaits its sign-in.
@@ -207,6 +217,18 @@ export class ConnectionRunner {
       }
       return { ok: false, ...outcome };
     }
+  }
+
+  /** The forced lookups of this run are done: those parcels are asked on the usual terms again. */
+  async #asked(connectionId: string, parcelIds: readonly string[]): Promise<void> {
+    if (parcelIds.length === 0) return;
+    await this.deps.db
+      .updateTable("parcel_connections")
+      .set({ ask_now: 0 })
+      .where("connection_id", "=", connectionId)
+      .where("parcel_id", "in", parcelIds)
+      .where("ask_now", "=", 1)
+      .execute();
   }
 
   /**
@@ -278,11 +300,17 @@ export class ConnectionRunner {
     if (tracked.length === 0) {
       return { result: { snapshots: [], complete: false }, asked: [], empty: [] };
     }
-    const answer = await provider.track(
-      base,
-      config,
-      secret,
-      tracked.map((parcel) => parcel.tracking_number),
+    const forced = tracked
+      .filter((parcel) => parcel.ask_now === 1)
+      .map((parcel) => parcel.tracking_number);
+    const answer = withoutPlaceholders(
+      provider.manifest,
+      await provider.track(
+        { ...base, forced },
+        config,
+        secret,
+        tracked.map((parcel) => parcel.tracking_number),
+      ),
     );
     const result = underParcelCarrier(answer, tracked);
     const really = result.asked === undefined ? undefined : new Set(result.asked);
@@ -337,13 +365,20 @@ export class ConnectionRunner {
       this.deps.db
         .selectFrom("parcel_connections")
         .innerJoin("parcels", "parcels.id", "parcel_connections.parcel_id")
-        .select(["parcels.id", "parcels.tracking_number", "parcels.carrier"])
+        .select([
+          "parcels.id",
+          "parcels.tracking_number",
+          "parcels.carrier",
+          "parcel_connections.ask_now",
+        ])
         .where("parcel_connections.connection_id", "=", connectionId)
         // Unticked by the owner: never asked about this parcel again (decision record 0008).
         .where("parcel_connections.ignored", "=", 0)
-        // A source that keeps missing the parcel is held back for a while, never dropped.
+        // A source that keeps missing the parcel is held back for a while, never dropped; asked
+        // by hand (or just linked) it asks at once.
         .where((eb) =>
           eb.or([
+            eb("parcel_connections.ask_now", "=", 1),
             eb("parcel_connections.next_ask_at", "is", null),
             eb("parcel_connections.next_ask_at", "<=", isoNow(this.deps.clock)),
           ]),

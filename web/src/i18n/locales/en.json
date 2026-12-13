@@ -253,6 +253,10 @@
       "pending": "not answered yet"
     },
     "sourceNotAsked": "not asked",
+    "sourceNextAsk": ", asks next {relative}",
+    "askNow": "Ask now",
+    "askNowTitle": "Ask {name} about this parcel now, skipping its waiting times",
+    "askNowWaiting": "{name} has to wait for the carrier until {relative}.",
     "reportedBy": "Reported by {name}",
     "readBy": "found in an email by",
     "seen": ", seen {relative}",
@@ -1188,7 +1192,8 @@
         "pictures": "There are no item pictures.",
         "delivery_photo": "There is no delivery photo.",
         "job": "The job was not found.",
-        "consumer": "The consumer was not found."
+        "consumer": "The consumer was not found.",
+        "provider": "The provider is not installed or does not track."
       },
       "invalid_connection": {
         "inbox_kind": "Inboxes are added with the inbox form.",

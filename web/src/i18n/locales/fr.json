@@ -253,6 +253,10 @@
       "pending": "pas encore de réponse"
     },
     "sourceNotAsked": "non interrogée",
+    "sourceNextAsk": ", prochaine demande {relative}",
+    "askNow": "Demander maintenant",
+    "askNowTitle": "Demander maintenant à {name} pour ce colis, sans délai d’attente",
+    "askNowWaiting": "{name} doit attendre le transporteur jusqu’à {relative}.",
     "reportedBy": "Signalé par {name}",
     "readBy": "trouvé dans un e-mail par",
     "seen": ", vu {relative}",
@@ -1188,7 +1192,8 @@
         "pictures": "Il n’y a pas d’images d’articles.",
         "delivery_photo": "Il n’y a pas de photo de livraison.",
         "job": "La tâche est introuvable.",
-        "consumer": "Le Consumer est introuvable."
+        "consumer": "Le Consumer est introuvable.",
+        "provider": "Le fournisseur n’est pas installé ou ne suit pas de colis."
       },
       "invalid_connection": {
         "inbox_kind": "Les boîtes mail s’ajoutent avec le formulaire de boîte mail.",

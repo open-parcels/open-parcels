@@ -211,6 +211,11 @@ interface ParcelConnectionTable {
   next_ask_at: ColumnType<Timestamp | null, Timestamp | null | undefined>;
   /** How well the provider accepts the number (`acceptanceRank`); lower leads. Null: not ranked. */
   rank: ColumnType<number | null, number | null | undefined>;
+  /**
+   * 1: ask on the next run whatever the provider's recheck interval or `next_ask_at` says ("Check
+   * now", "ask now", a new link). Cleared once asked. See 0054.
+   */
+  ask_now: ColumnType<number, number | undefined, number>;
 }
 
 /**
