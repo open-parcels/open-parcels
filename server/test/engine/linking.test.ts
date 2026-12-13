@@ -5,6 +5,7 @@ import {
   linkUntrackedParcels,
   trackingConnectionIn,
 } from "../../src/engine/linking.js";
+import type { HomePostcode } from "../../src/provider/api.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
 /* Linking parcels to their carrier's tracking connection. Every code is made up. */
@@ -42,9 +43,9 @@ async function insertParcel(carrier: string, trackingNumber: string): Promise<st
 }
 
 /** Links parcels no connection follows to their carrier's connection, as the old app's import does. */
-function linkUntracked() {
+function linkUntracked(home: HomePostcode | null = null) {
   const { db, registry, clock } = context.services;
-  return linkUntrackedParcels(db, clock, trackingConnectionIn(db, registry, clock));
+  return linkUntrackedParcels(db, clock, trackingConnectionIn(db, registry, clock, () => home));
 }
 
 describe("linking untracked parcels", () => {
@@ -77,15 +78,8 @@ describe("linking untracked parcels", () => {
   });
 
   it("links a postcode carrier's parcel at once: Home's postcode stands in for its settings", async () => {
-    await context.services.settings.setHome({
-      latitude: 50,
-      longitude: 8.27,
-      label: null,
-      postcode: "55120",
-      country: "DE",
-    });
     const parcelId = await insertParcel("gls", "TESTGLS000001");
-    expect((await linkUntracked()).parcels).toBe(1);
+    expect((await linkUntracked({ postcode: "55120", country: "DE" })).parcels).toBe(1);
     const link = await context.services.db
       .selectFrom("parcel_connections")
       .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
