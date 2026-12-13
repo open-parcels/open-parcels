@@ -328,7 +328,9 @@ describe("parcel detail", () => {
     expect(screen.getByText("Archived")).toBeInTheDocument();
     // The sources are their own region, not part of "Items" (OP-157).
     const sources = screen.getByRole("region", { name: "Sources" });
-    expect(within(sources).getAllByText("dhl")).toHaveLength(2);
+    // Each named by its connection's own label, not only the provider's name.
+    expect(within(sources).getByText("DHL account")).toBeInTheDocument();
+    expect(within(sources).getByText("DHL tracking")).toBeInTheDocument();
     expect(within(sources).getByText(/found it/)).toBeInTheDocument();
     expect(within(sources).getByText("leads")).toBeInTheDocument();
     // Only a tracking source has a tick; an account reports what it lists.
@@ -372,7 +374,7 @@ describe("parcel sources", () => {
     const sources = await screen.findByRole("region", { name: "Sources" });
     expect(within(sources).getByText(/knows it, nothing to say yet/)).toBeInTheDocument();
     await user.click(
-      within(sources).getByRole("checkbox", { name: "Ask lookup about this parcel" }),
+      within(sources).getByRole("checkbox", { name: "Ask Lookup tracking about this parcel" }),
     );
     const patch = calls.find((call) => call.method === "PATCH");
     expect(patch?.path).toBe(`/api/v1/parcels/${id}/sources/c-lookup`);

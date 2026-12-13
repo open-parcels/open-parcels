@@ -17,7 +17,11 @@ function answerText(source: Source): string {
   return t.parcels.sourceAnswers[source.answer ?? "pending"];
 }
 
-/** One source: a tracking source with its tick, any other connection as it reports. */
+/**
+ * One source: a tracking source with its tick, any other connection as it reports. Named by its
+ * connection's own label, which tells two accounts or keys of one provider apart; the provider's
+ * name is its tooltip when the label differs.
+ */
 function SourceRow(props: {
   readonly source: Source;
   readonly canEdit: boolean;
@@ -26,10 +30,13 @@ function SourceRow(props: {
 }): ReactNode {
   const { source } = props;
   const providerName = useProviderName(source.provider);
+  const shownName = source.label;
   const name = (
     <>
       <CarrierLogo carrier={source.provider} size={20} />
-      <span className="source-name">{providerName}</span>
+      <span className="source-name" title={shownName === providerName ? undefined : providerName}>
+        {shownName}
+      </span>
     </>
   );
   const facts =
@@ -53,7 +60,7 @@ function SourceRow(props: {
             type="checkbox"
             checked={!source.ignored}
             disabled={!props.canEdit || props.busy}
-            aria-label={t.parcels.askSource({ name: providerName })}
+            aria-label={t.parcels.askSource({ name: shownName })}
             onChange={(event) => {
               props.onTick(!event.target.checked);
             }}
