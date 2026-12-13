@@ -86,6 +86,14 @@ describe("linking untracked parcels", () => {
   });
 
   it("links a code added by hand for a postcode carrier to its tracking connection too", async () => {
+    // GLS says `needs_postcode`: its connection is made only while Home has a postcode.
+    await context.services.settings.setHome({
+      latitude: 50,
+      longitude: 8.27,
+      label: null,
+      postcode: "55120",
+      country: "DE",
+    });
     const parcel = await context.services.parcels.create({
       carrier: "gls",
       trackingNumber: "TESTGLS000002",
