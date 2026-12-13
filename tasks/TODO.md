@@ -13,6 +13,11 @@ org profile).
 - [ ] Tracking rewrite, decision record 0008 (in progress on `feat/accepts-0008`): ask every
       provider whose `accepts` matches, merge with the carrier leading, per-parcel source
       checkbox, per-provider queue and backoff, no carrier picker (web and app)
+- [ ] Lookup sources skip a number they asked about for another parcel within their recheck window
+      (`log.due` in universal_lookup, 17TRACK, private pkge/parcelsapp_app): a newly linked
+      parcel then shows "not answered yet" for hours. Ask a freshly linked number right away (or
+      pass the earlier answer), and show "asked again at …" from `next_ask_at`/the connection's
+      next run instead of only "not answered yet" (web and app)
 - [ ] Number normalisation also drops dashes, dots and slashes (patterns are written without
       them; SPS, scraper ports)
 - [ ] Thousands of installed providers (the noncommercial port of universal-parcel-scraper's
