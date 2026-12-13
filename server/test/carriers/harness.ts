@@ -321,10 +321,13 @@ export class World<Config = unknown, Secret = unknown> {
     codes: readonly string[],
     config: unknown = {},
     secret: unknown = null,
+    options: { readonly forced?: readonly string[] } = {},
   ): Promise<FetchResult> {
     const before = this.warnings.length;
     this.#context.useConfig(config);
-    const result = await this.provider.track(this.base(), config, secret, codes);
+    const base =
+      options.forced === undefined ? this.base() : { ...this.base(), forced: options.forced };
+    const result = await this.provider.track(base, config, secret, codes);
     if (this.warnings.slice(before).includes(NOT_FILED_AS_TRACKED)) {
       throw new Error(
         `${this.carrier.id}: track() filed an answer under something other than a tracked code (${codes.join(", ")}).`,
