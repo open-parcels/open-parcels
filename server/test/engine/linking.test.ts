@@ -5,6 +5,7 @@ import {
   linkUntrackedParcels,
   trackingConnectionIn,
 } from "../../src/engine/linking.js";
+import type { HomePostcode } from "../../src/provider/api.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
 /* Linking parcels to their carrier's tracking connection. Every code is made up. */
@@ -42,9 +43,13 @@ async function insertParcel(carrier: string, trackingNumber: string): Promise<st
 }
 
 /** Links parcels no connection follows to their carrier's connection, as the old app's import does. */
-function linkUntracked() {
+function linkUntracked(home: HomePostcode | null = null) {
   const { db, registry, clock } = context.services;
-  return linkUntrackedParcels(db, clock, trackingConnectionIn(db, registry, clock));
+  return linkUntrackedParcels(
+    db,
+    clock,
+    trackingConnectionIn(db, registry, clock, () => home),
+  );
 }
 
 describe("linking untracked parcels", () => {
@@ -63,19 +68,22 @@ describe("linking untracked parcels", () => {
         .where("kind", "=", "tracking")
         .executeTakeFirst();
       // A fallback service is the user's own choice: never made on its own.
+      // A postcode carrier (`needs_postcode`) waits for Home's postcode, which this test has none of.
       const creatable =
-        provider.canTrack && !provider.info.fallback && acceptsEmptyConfig(provider);
+        provider.canTrack &&
+        !provider.info.fallback &&
+        provider.manifest.tracking?.needs_postcode !== true &&
+        acceptsEmptyConfig(provider);
       expect(connection !== undefined, provider.info.id).toBe(creatable);
       expect(result.unlinkedCarriers.has(provider.info.id), provider.info.id).toBe(!creatable);
     }
-    // Postcode carriers need no settings any more: Home's postcode stands in (owner 2026-12-02).
-    expect(result.unlinkedCarriers.has("gls")).toBe(false);
-    expect(result.unlinkedCarriers.has("evri")).toBe(false);
+    // Without Home's postcode, the postcode carriers wait for one.
+    expect(result.unlinkedCarriers.has("gls")).toBe(true);
   });
 
   it("links a postcode carrier's parcel at once: Home's postcode stands in for its settings", async () => {
     const parcelId = await insertParcel("gls", "TESTGLS000001");
-    expect((await linkUntracked()).parcels).toBe(1);
+    expect((await linkUntracked({ postcode: "55120", country: "DE" })).parcels).toBe(1);
     const link = await context.services.db
       .selectFrom("parcel_connections")
       .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
@@ -86,6 +94,14 @@ describe("linking untracked parcels", () => {
   });
 
   it("links a code added by hand for a postcode carrier to its tracking connection too", async () => {
+    // GLS says `needs_postcode`: its connection is made only while Home has a postcode.
+    await context.services.settings.setHome({
+      latitude: 50,
+      longitude: 8.27,
+      label: null,
+      postcode: "55120",
+      country: "DE",
+    });
     const parcel = await context.services.parcels.create({
       carrier: "gls",
       trackingNumber: "TESTGLS000002",
