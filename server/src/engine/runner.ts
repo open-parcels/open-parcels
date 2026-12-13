@@ -20,6 +20,7 @@ import { CONFIG_REASONS } from "../provider/errors.js";
 import { coreHttp, type HostLimiter, type ProviderHttp } from "../provider/http.js";
 import { redactText } from "../log/redact.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
+import { homeFor } from "./linking.js";
 import { KeyedMutex } from "./locks.js";
 import type { FailureKind } from "./policy.js";
 import type { LiveTargetOfParcel, Reconciler } from "./reconciler.js";
@@ -67,18 +68,6 @@ export interface RunnerDeps {
    * (`singleFlight`); run after every connection run.
    */
   readonly relink: () => Promise<unknown>;
-}
-
-/**
- * Home's postcode for a provider that declares `home_postcode` and serves Home's country (a
- * national carrier looks a German postcode up in vain); null otherwise.
- */
-function homeFor(provider: RegisteredProvider, home: HomePostcode | null): HomePostcode | null {
-  if (home === null || provider.manifest.permissions.home_postcode !== true) return null;
-  const countries = provider.manifest.countries;
-  return home.country === null || countries.includes("*") || countries.includes(home.country)
-    ? home
-    : null;
 }
 
 function classify(error: unknown): {

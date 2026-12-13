@@ -99,6 +99,11 @@ parsed into the same schema then. The schema moves to the engine package with th
     (Settings → Home) as `context.home`, for carriers that look parcels up by the recipient's
     postcode. Only when Home's country is one of its `countries`; a postcode in the connection's
     own settings wins (`recipientPostcode` in `server/src/provider/postcode.ts`).
+  - (in `tracking`) `needs_postcode` (optional): it answers only for a number plus the
+    recipient's postcode. Its tracking connection is then made on its own (decision record 0008)
+    only while Home has a postcode it gets (`home_postcode`); otherwise the user adds the
+    connection with a postcode. Without it, a provider whose settings validate empty counts as
+    needing no settings.
 - **Checked at registration** (start-up fails, and a test registers every built-in): the
   manifest parses; its `id` equals the code's; `provides.connections` covers exactly the kinds the
   code implements (`account`/`shop` need `fetchAccount`, `tracking` needs `track`); `live` iff

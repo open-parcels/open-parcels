@@ -2,6 +2,7 @@ import type { Kysely } from "kysely";
 import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import { appendEvent } from "../events/bus.js";
+import type { HomePostcode } from "../provider/api.js";
 import {
   InvalidConnectionConfigError,
   type ProviderRegistry,
@@ -11,8 +12,39 @@ import {
 /** The tracking connection of a carrier, created if missing; undefined when no provider can track it. */
 export type TrackingConnectionFor = (carrier: string) => Promise<string | undefined>;
 
-/** True when the provider can run with an empty configuration, so a connection can be made for it. */
-export function acceptsEmptyConfig(provider: RegisteredProvider): boolean {
+/** The owner's Home postcode (Settings → Home) as it is now, or null when Home has none. */
+export type HomeOf = () => HomePostcode | null;
+
+/** No Home postcode: for callers that have none to give (imports, tools). */
+export const NO_HOME: HomeOf = () => null;
+
+/**
+ * Home's postcode for a provider that declares `home_postcode` and serves Home's country (a
+ * national carrier looks a German postcode up in vain); null otherwise.
+ */
+export function homeFor(
+  provider: RegisteredProvider,
+  home: HomePostcode | null,
+): HomePostcode | null {
+  if (home === null || provider.manifest.permissions.home_postcode !== true) return null;
+  const countries = provider.manifest.countries;
+  return home.country === null || countries.includes("*") || countries.includes(home.country)
+    ? home
+    : null;
+}
+
+/**
+ * True when the provider can run with an empty configuration, so a connection can be made for it:
+ * its settings validate empty and, when its manifest says it `needs_postcode`, Home has a postcode
+ * it gets.
+ */
+export function acceptsEmptyConfig(
+  provider: RegisteredProvider,
+  home: HomePostcode | null = null,
+): boolean {
+  if (provider.manifest.tracking?.needs_postcode === true && homeFor(provider, home) === null) {
+    return false;
+  }
   try {
     provider.validateConfig({});
     return true;
@@ -35,13 +67,14 @@ export function trackingConnectionIn(
   db: Kysely<Database>,
   registry: ProviderRegistry,
   clock: Clock,
+  home: HomeOf = NO_HOME,
 ): TrackingConnectionFor {
   return async (carrier) => {
     const provider = registry.get(carrier);
     if (provider?.canTrack !== true) {
       return undefined;
     }
-    const find = (trx: Kysely<Database>) => connectionOf(trx, clock, provider, carrier);
+    const find = (trx: Kysely<Database>) => connectionOf(trx, clock, provider, carrier, home());
     return db.isTransaction ? find(db) : db.transaction().execute(find);
   };
 }
@@ -52,6 +85,7 @@ async function connectionOf(
   clock: Clock,
   provider: RegisteredProvider,
   carrier: string,
+  home: HomePostcode | null,
 ): Promise<string | undefined> {
   const existing = await db
     .selectFrom("connections")
@@ -64,7 +98,7 @@ async function connectionOf(
   if (existing !== undefined) {
     return existing.id;
   }
-  if (provider.info.fallback || !acceptsEmptyConfig(provider)) {
+  if (provider.info.fallback || !acceptsEmptyConfig(provider, home)) {
     // GLS, Evri and others need a postcode or a country, and a lookup service is the user's
     // own choice (a service address, an API key): the user has to add the connection.
     return undefined;

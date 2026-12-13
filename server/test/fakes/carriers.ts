@@ -319,6 +319,11 @@ export interface SourceOptions {
   readonly empty?: readonly string[];
   /** Needs a setting (a postcode), so its connection is never made on its own. */
   readonly needsSettings?: boolean;
+  /**
+   * Its manifest's `tracking.needs_postcode` (with `home_postcode`): its settings validate empty,
+   * yet its connection is made on its own only while Home has a postcode.
+   */
+  readonly needsPostcode?: boolean;
 }
 
 /**
@@ -358,7 +363,11 @@ export function fakeSource(
     testManifest(id, {
       name: `Source ${id}`,
       provides: { fallback: options.lookup === true },
-      tracking: { accepts: options.accepts },
+      tracking: {
+        accepts: options.accepts,
+        ...(options.needsPostcode === true ? { needs_postcode: true } : {}),
+      },
+      ...(options.needsPostcode === true ? { permissions: { home_postcode: true } } : {}),
     }),
   );
 }

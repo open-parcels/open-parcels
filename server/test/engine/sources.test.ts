@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { App } from "../../src/api/app.js";
 import { MAX_SOURCES, relinkSources } from "../../src/engine/sources.js";
 import { missBackoffMs, pickLead } from "../../src/engine/source-answers.js";
@@ -170,6 +170,58 @@ describe("asking every provider that accepts a number", () => {
     expect(
       (await relinkSources(context.services.db, context.services.registry, context.clock)).size,
     ).toBe(0);
+  });
+});
+
+describe("a provider that needs the recipient's postcode", () => {
+  beforeEach(async () => {
+    await setUp(() => [
+      fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" }),
+      fakeSource("postal", world("postal"), { accepts: "AL[0-9]{6}", needsPostcode: true }),
+    ]);
+  });
+
+  it("gets no connection of its own while Home has no postcode", async () => {
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    expect((await links(parcel.id)).map((link) => link.provider)).toEqual(["alpha"]);
+    const providers = (await context.services.connections.list()).map((c) => c.provider);
+    expect(providers).not.toContain("postal");
+  });
+
+  it("is linked once Home has a postcode, on the next pass", async () => {
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    await context.services.settings.setHome({
+      latitude: 48.85,
+      longitude: 2.35,
+      label: null,
+      postcode: "75001",
+      country: "FR",
+    });
+    await context.services.relink();
+    expect((await links(parcel.id)).map((link) => link.provider).sort()).toEqual([
+      "alpha",
+      "postal",
+    ]);
+  });
+});
+
+describe("a provider installed, updated or uninstalled", () => {
+  it("links parcels to it at once and makes its connection due", async () => {
+    await setUp(() => [fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" })]);
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    expect((await links(parcel.id)).map((link) => link.provider)).toEqual(["alpha"]);
+    // As an install or upload does: the registry gains the provider, nothing else is called.
+    context.services.registry.set(fakeSource("beta", world("beta"), { accepts: "AL[0-9]{6}" }));
+    await vi.waitFor(async () => {
+      expect((await links(parcel.id)).map((link) => link.provider).sort()).toEqual([
+        "alpha",
+        "beta",
+      ]);
+    });
+    // The pass that linked it has made beta's connection due by the time a queued one returns.
+    await context.services.relink();
+    await context.services.scheduler.runDue();
+    expect(world("beta").trackCalls).toEqual([["AL123456"]]);
   });
 });
 

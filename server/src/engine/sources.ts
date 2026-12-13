@@ -4,7 +4,7 @@ import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import { acceptanceRank, acceptingProviders, ANY_NUMBER_RANK, type Candidate } from "./accepts.js";
 import { detectCarrier } from "./detect.js";
-import { trackingConnectionIn } from "./linking.js";
+import { NO_HOME, trackingConnectionIn, type HomeOf } from "./linking.js";
 import type { ProviderRegistry } from "./registry.js";
 
 /**
@@ -33,15 +33,22 @@ export interface PlannedSource {
   readonly rank: number;
 }
 
+/** Home's postcode as the signature sees it; nothing without one, so older signatures still hold. */
+function homeSignature(home: ReturnType<HomeOf>): string[] {
+  return home === null ? [] : [`home\u0000${home.postcode}\u0000${home.country ?? ""}`];
+}
+
 /**
  * What a relink pass compares: the tracking providers installed, the numbers they accept, and the
- * tracking connections the user added (a lookup service, a carrier that needs settings). Any of
+ * tracking connections the user added (a lookup service, a carrier that needs settings), and Home's
+ * postcode (a provider that `needs_postcode` gets its connection made once Home has one). Any of
  * them changing makes every parcel's sources due again; connections the server makes on its own
  * do not count, as every parcel that needs one makes it while it is linked.
  */
 export async function sourcesSignature(
   db: Kysely<Database>,
   registry: { list(): readonly Candidate[] },
+  home: HomeOf = NO_HOME,
 ): Promise<string> {
   const providers = registry
     .list()
@@ -58,7 +65,7 @@ export async function sourcesSignature(
     .orderBy("id")
     .execute();
   return createHash("sha256")
-    .update([...providers, ...added.map((row) => row.id)].join("\u0001"))
+    .update([...providers, ...added.map((row) => row.id), ...homeSignature(home())].join("\u0001"))
     .digest("hex")
     .slice(0, 32);
 }
@@ -84,6 +91,7 @@ export async function plannedSources(
     readonly ownCarrier?: boolean;
     readonly linked?: ReadonlySet<string>;
   },
+  home: HomeOf = NO_HOME,
 ): Promise<PlannedSource[]> {
   const ranked = (await acceptingProviders(registry, parcel.trackingNumber)).map((item) => ({
     providerId: item.providerId,
@@ -100,7 +108,7 @@ export async function plannedSources(
     }
   }
   const linked = parcel.linked ?? new Set<string>();
-  const connectionFor = trackingConnectionIn(db, registry, clock);
+  const connectionFor = trackingConnectionIn(db, registry, clock, home);
   const planned: PlannedSource[] = [];
   const add = async ({ providerId, rank }: { providerId: string; rank: number }) => {
     const connectionId = await connectionFor(providerId);
@@ -130,8 +138,9 @@ export async function carrierByNumber(
   registry: ProviderRegistry,
   clock: Clock,
   trackingNumber: string,
+  home: HomeOf = NO_HOME,
 ): Promise<string | undefined> {
-  const connectionFor = trackingConnectionIn(db, registry, clock);
+  const connectionFor = trackingConnectionIn(db, registry, clock, home);
   const accepting = await acceptingProviders(registry, trackingNumber);
   for (const item of accepting) {
     if ((await connectionFor(item.providerId)) === undefined) continue;
@@ -258,8 +267,9 @@ export async function relinkSources(
   db: Kysely<Database>,
   registry: ProviderRegistry,
   clock: Clock,
+  home: HomeOf = NO_HOME,
 ): Promise<Set<string>> {
-  const signature = await sourcesSignature(db, registry);
+  const signature = await sourcesSignature(db, registry, home);
   const due = await db
     .selectFrom("parcels")
     .leftJoin("source_checks", "source_checks.parcel_id", "parcels.id")
@@ -321,12 +331,18 @@ export async function relinkSources(
       .where("parcel_connections.parcel_id", "=", parcel.id)
       .where("connections.kind", "=", "tracking")
       .execute();
-    const planned = await plannedSources(db, registry, clock, {
-      carrier: parcel.carrier,
-      trackingNumber: parcel.tracking_number,
-      ownCarrier: Number(parcel.followed) === 0,
-      linked: new Set(linked.map((row) => row.provider)),
-    });
+    const planned = await plannedSources(
+      db,
+      registry,
+      clock,
+      {
+        carrier: parcel.carrier,
+        trackingNumber: parcel.tracking_number,
+        ownCarrier: Number(parcel.followed) === 0,
+        linked: new Set(linked.map((row) => row.provider)),
+      },
+      home,
+    );
     await db.transaction().execute(async (trx) => {
       for (const id of await linkPlanned(trx, clock, parcel.id, planned)) touched.add(id);
       await markChecked(trx, parcel.id, parcel.tracking_number, signature);

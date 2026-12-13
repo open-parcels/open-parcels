@@ -519,6 +519,7 @@ export function register<Config, Secret>(
 
 export class ProviderRegistry {
   readonly #providers = new Map<string, RegisteredProvider>();
+  readonly #listeners = new Set<() => void>();
 
   constructor(providers: readonly RegisteredProvider[]) {
     for (const provider of providers) {
@@ -532,11 +533,27 @@ export class ProviderRegistry {
   /** Adds or replaces an installed provider. */
   set(provider: RegisteredProvider): void {
     this.#providers.set(provider.info.id, provider);
+    this.#changed();
   }
 
   /** Forgets an uninstalled provider; its connections then say so. */
   remove(id: string): void {
-    this.#providers.delete(id);
+    if (this.#providers.delete(id)) this.#changed();
+  }
+
+  /**
+   * Calls `listener` after every install, update or uninstall (`set`, `remove`); returns the
+   * function that stops it. Listeners must not throw.
+   */
+  onChange(listener: () => void): () => void {
+    this.#listeners.add(listener);
+    return () => {
+      this.#listeners.delete(listener);
+    };
+  }
+
+  #changed(): void {
+    for (const listener of this.#listeners) listener();
   }
 
   get(id: string): RegisteredProvider | undefined {

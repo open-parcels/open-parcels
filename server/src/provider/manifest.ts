@@ -142,7 +142,15 @@ const manifestPattern = z
  * names it. Anything a pattern cannot say (check digits, hashing) is the provider's
  * `checkTrackingNumber`.
  */
-const trackingSchema = z.strictObject({ accepts: manifestPattern });
+const trackingSchema = z.strictObject({
+  accepts: manifestPattern,
+  /**
+   * Answers only for a number plus the recipient's postcode: the connection's `postalCode`, else
+   * Home's (`permissions.home_postcode`). Its tracking connection is then made on its own only
+   * while Home has a postcode for it; otherwise the user adds it with one.
+   */
+  needs_postcode: z.boolean().optional(),
+});
 
 const providerManifestSchema = z.strictObject({
   schema: z.literal(1),

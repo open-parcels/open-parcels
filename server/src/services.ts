@@ -24,6 +24,7 @@ import {
   sourcesSignature,
 } from "./engine/sources.js";
 import { singleFlight } from "./engine/locks.js";
+import type { HomeOf } from "./engine/linking.js";
 import { Reconciler } from "./engine/reconciler.js";
 import { ProviderRegistry, type RegisteredProvider } from "./engine/registry.js";
 import { ConnectionRunner } from "./engine/runner.js";
@@ -123,6 +124,8 @@ export interface Services {
    * a time, and makes the connections that gained parcels due; returns those.
    */
   readonly relink: () => Promise<Set<string>>;
+  /** Home's postcode as providers get it (Settings → Home), read on every call. */
+  readonly home: HomeOf;
   readonly scheduler: Scheduler;
   /** Connection actions and their jobs; started by main. */
   readonly jobs: JobService;
@@ -246,6 +249,18 @@ export async function repairOnStart(services: Services): Promise<void> {
   if ((await relink()).size > 0) {
     logger.info("Linked parcels to the sources that accept their numbers.");
   }
+  // From now on an install, upload, update or uninstall links parcels to the changed providers at
+  // once (not only at the next start or mail check); passes share one run (`singleFlight`).
+  registry.onChange(() => {
+    relink().then(
+      (touched) => {
+        if (touched.size > 0) services.scheduler.wake();
+      },
+      (error: unknown) => {
+        logger.warn({ err: error }, "Linking parcels after a provider change failed.");
+      },
+    );
+  });
 }
 
 /**
@@ -403,11 +418,12 @@ function sourceLinker(
   registry: ProviderRegistry,
   clock: Clock,
   scheduler: Pick<Scheduler, "wake">,
+  home: HomeOf,
 ): SourceLinker {
   return {
     plan: async (parcel) => ({
-      sources: await plannedSources(db, registry, clock, parcel),
-      registry: await sourcesSignature(db, registry),
+      sources: await plannedSources(db, registry, clock, parcel, home),
+      registry: await sourcesSignature(db, registry, home),
     }),
     due: async (connectionIds) => {
       await makeDue(db, clock, connectionIds);
@@ -490,7 +506,8 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
   const reconciler = new Reconciler(db, bus, clock, logger, { presentation, timeZone, keepPhoto });
   // Links active parcels to every source that accepts their number (found in mail, imported, left
   // over from an older version, or after providers changed) and makes those connections due.
-  const relink = singleFlight(() => relinkSources(db, registry, clock));
+  const home: HomeOf = () => homePostcode(settings.home);
+  const relink = singleFlight(() => relinkSources(db, registry, clock, home));
   const runner = new ConnectionRunner({
     db,
     registry,
@@ -501,7 +518,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     clock,
     logger,
     ...(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl }),
-    home: () => homePostcode(settings.home),
+    home,
     relink,
   });
   // The scheduler hands live targets to the tracker after each poll, and the tracker asks the
@@ -540,7 +557,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     db,
     bus,
     clock,
-    sourceLinker(db, registry, clock, scheduler),
+    sourceLinker(db, registry, clock, scheduler, home),
     presentation,
   );
   const places = new PlaceResolver({
@@ -567,7 +584,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
         scheduler.wake();
       }
     },
-    carrierByNumber: (trackingNumber) => carrierByNumber(db, registry, clock, trackingNumber),
+    carrierByNumber: (trackingNumber) => carrierByNumber(db, registry, clock, trackingNumber, home),
   });
   const access = await AccessControl.create(auth, logins, deps.config, configSettings, logger);
   const consumerParts = await consumerServices(deps, bus, (id) => presentation.providerName(id));
@@ -596,6 +613,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     reconciler,
     runner,
     relink,
+    home,
     scheduler,
     jobs: jobService(deps, { registry, runner, reconciler, bus, mail }),
     live,
