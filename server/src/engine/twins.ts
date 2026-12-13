@@ -5,6 +5,7 @@ import type { Database, ConnectionRow, ParcelRow } from "../db/schema.js";
 import type { Presentation } from "../parcels/repository.js";
 import { snapshot, type ParcelSnapshot } from "../provider/snapshot.js";
 import { foldParcel } from "./fold.js";
+import { findParcelByNumber } from "./identity.js";
 
 /**
  * Twins: one tracking number stored under a shop's name and under the carrier that delivers it.
@@ -69,19 +70,6 @@ function notUnderAShop(eb: ExpressionBuilder<Database, "parcels">) {
         .whereRef("connections.provider", "=", "parcels.carrier"),
     ),
   );
-}
-
-export async function findParcel(
-  trx: Trx,
-  carrier: string,
-  trackingNumber: string,
-): Promise<ParcelRow | undefined> {
-  return trx
-    .selectFrom("parcels")
-    .selectAll()
-    .where("carrier", "=", carrier)
-    .where("tracking_number", "=", trackingNumber)
-    .executeTakeFirst();
 }
 
 /**
@@ -159,7 +147,7 @@ export async function adoptShopTwin(
   if (twins.length !== 1 || twin === undefined) {
     return;
   }
-  const target = await findParcel(trx, snapshot.carrier, snapshot.trackingNumber);
+  const target = await findParcelByNumber(trx, snapshot.carrier, snapshot.trackingNumber);
   await foldShopDuplicate(
     trx,
     env,
@@ -244,7 +232,7 @@ export async function foldShopDuplicate(
   if (handoff === null) {
     return target;
   }
-  const duplicate = await findParcel(trx, snapshot.carrier, snapshot.trackingNumber);
+  const duplicate = await findParcelByNumber(trx, snapshot.carrier, snapshot.trackingNumber);
   if (duplicate === undefined || duplicate.id === target?.id) {
     return target;
   }

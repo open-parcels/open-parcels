@@ -19,6 +19,7 @@ import {
 } from "./clear-connection.js";
 import { DataCleaner } from "./data-cleaner.js";
 import { ParcelRepository, RAW_PRESENTATION, type Presentation } from "./repository.js";
+import { setSourceIgnored, type SourceChange } from "./sources.js";
 
 export class DuplicateParcelError extends Error {
   override readonly name = "DuplicateParcelError";
@@ -203,6 +204,21 @@ export class ParcelService {
     });
     await this.bus.notify();
     return this.#mustGet(id);
+  }
+
+  /** Ticks or unticks one tracking source of a parcel (`setSourceIgnored`) and delivers its event. */
+  async setSourceIgnored(
+    link: { readonly parcelId: string; readonly connectionId: string },
+    ignored: boolean,
+  ): Promise<SourceChange> {
+    const change = await setSourceIgnored(
+      this.db,
+      { clock: this.clock, presentation: this.presentation },
+      link,
+      ignored,
+    );
+    if (change === "changed") await this.bus.notify();
+    return change;
   }
 
   /** Applies the retention policy (see `applyRetention`) and delivers its events. */

@@ -5050,7 +5050,7 @@
                             },
                             "lead": {
                               "type": "boolean",
-                              "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
+                              "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it."
                             }
                           },
                           "required": [
@@ -5160,7 +5160,7 @@
         "tags": [
           "parcels"
         ],
-        "description": "Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them, and later the source that leads it. There is no carrier to choose: `carrier` is still accepted from older clients and ignored.",
+        "description": "Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them and stays so; the source that leads it is marked `lead` on its link. There is no carrier to choose: `carrier` is still accepted from older clients and ignored.",
         "requestBody": {
           "required": true,
           "content": {
@@ -5820,7 +5820,7 @@
                           },
                           "lead": {
                             "type": "boolean",
-                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
+                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it."
                           }
                         },
                         "required": [
@@ -6848,7 +6848,7 @@
                           },
                           "lead": {
                             "type": "boolean",
-                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
+                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it."
                           }
                         },
                         "required": [
@@ -7989,7 +7989,7 @@
                           },
                           "lead": {
                             "type": "boolean",
-                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
+                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it."
                           }
                         },
                         "required": [
@@ -8979,7 +8979,7 @@
                           },
                           "lead": {
                             "type": "boolean",
-                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
+                            "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it."
                           }
                         },
                         "required": [
@@ -23081,7 +23081,7 @@
                                 },
                                 "lead": {
                                   "type": "boolean",
-                                  "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider."
+                                  "description": "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it."
                                 }
                               },
                               "required": [

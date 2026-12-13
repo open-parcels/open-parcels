@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import { inTransaction } from "../atomic.js";
 import { createSyncTriggers } from "../sync-triggers.js";
 
@@ -14,8 +14,12 @@ import { createSyncTriggers } from "../sync-triggers.js";
  *
  * `source_checks` remembers for which number, and which set of installed providers, a parcel's
  * sources were last linked, so existing parcels gain their other sources on a later pass, and
- * again after a provider is installed or updated. Links stored before start without an answer:
- * the first source that finds the parcel again leads it.
+ * again after a provider is installed or updated.
+ *
+ * Links stored before: the tracking links of a parcel that was found count as having found it, as
+ * of its last lookup, so it stays found and led by them until they answer otherwise; the others
+ * start without an answer. Ranking needs the installed providers, so the server ranks them at
+ * startup (`rankUnrankedLinks`).
  */
 export async function up(db: Kysely<unknown>): Promise<void> {
   await inTransaction(db, async () => {
@@ -32,6 +36,12 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     await add("misses", "integer", 0);
     await add("next_ask_at", "text");
     await add("rank", "integer");
+    await sql`update parcel_connections
+      set answer = 'found',
+        answered_at = (select lookup_checked_at from parcels
+          where parcels.id = parcel_connections.parcel_id)
+      where connection_id in (select id from connections where kind = 'tracking')
+        and parcel_id in (select id from parcels where lookup_state = 'found')`.execute(db);
     await db.schema
       .createTable("source_checks")
       .addColumn("parcel_id", "text", (c) =>

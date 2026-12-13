@@ -45,3 +45,29 @@ export class KeyedMutex {
     return this.#tails.has(key);
   }
 }
+
+/**
+ * One run of `work` at a time. A call while it runs does not start a second run beside it: it
+ * waits for one more run after the current one, which every caller meanwhile shares, so what
+ * changed during the current run is still seen.
+ */
+export function singleFlight<T>(work: () => Promise<T>): () => Promise<T> {
+  let running: Promise<T> | undefined;
+  let queued: Promise<T> | undefined;
+  const start = (): Promise<T> => {
+    const run = work().finally(() => {
+      if (running === run) running = undefined;
+    });
+    running = run;
+    return run;
+  };
+  const settled = (): void => undefined;
+  return () => {
+    if (running === undefined) return start();
+    queued ??= running.then(settled, settled).then(() => {
+      queued = undefined;
+      return start();
+    });
+    return queued;
+  };
+}

@@ -1,9 +1,6 @@
-import type { Kysely, Transaction } from "kysely";
+import type { Kysely } from "kysely";
 import { isoNow, type Clock } from "../clock.js";
 import type { Database, SourceAnswer } from "../db/schema.js";
-import type { UpdateLog } from "../events/changes.js";
-import { UNRANKED } from "./sources.js";
-import { findParcel } from "./twins.js";
 
 /** A source that missed a parcel once is asked about it again after this; it doubles per miss. */
 const MISS_BACKOFF_MS = 30 * 60 * 1000;
@@ -28,8 +25,8 @@ export interface LeadCandidate {
 /**
  * The source that leads a parcel's merge (decision record 0008): of its tracking sources the owner
  * did not untick and that found it, the best ranked (a passed check digit, a specific format, a
- * failed check, any-number services), then by provider id. `answering` counts as found: the source
- * whose answer is being applied. Undefined while none found it.
+ * failed check, any-number services; a link without a rank last), then by provider id. `answering`
+ * counts as found: the source whose answer is being applied. Undefined while none found it.
  */
 export function pickLead<T extends LeadCandidate>(
   links: readonly T[],
@@ -44,7 +41,7 @@ export function pickLead<T extends LeadCandidate>(
     )
     .sort(
       (a, b) =>
-        (a.rank ?? UNRANKED) - (b.rank ?? UNRANKED) ||
+        (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER) ||
         a.provider.localeCompare(b.provider) ||
         a.connection_id.localeCompare(b.connection_id),
     )[0];
@@ -126,30 +123,45 @@ export async function recordAnswers(
 
 /**
  * The parcel's lookup state from all its sources: found while any ticked source found it, else
- * not found once one answered. Parcels none of whose ticked sources answered keep theirs.
+ * not found once one answered. Parcels none of whose ticked sources answered keep theirs, and so
+ * does a parcel found before while one of its ticked sources has not answered yet (a source linked
+ * since, or a link from before decision record 0008): it may well find it.
  */
 export function lookupStates(
   links: readonly (LeadCandidate & { readonly parcel_id: string })[],
-  parcelIds: readonly string[],
+  parcels: readonly { readonly id: string; readonly lookup_state: string }[],
 ): { found: string[]; notFound: string[] } {
   const found: string[] = [];
   const notFound: string[] = [];
-  for (const id of parcelIds) {
+  for (const parcel of parcels) {
     const answers = links
-      .filter((link) => link.parcel_id === id && link.kind === "tracking" && link.ignored === 0)
+      .filter(
+        (link) => link.parcel_id === parcel.id && link.kind === "tracking" && link.ignored === 0,
+      )
       .map((link) => link.answer);
-    if (answers.includes("found")) found.push(id);
-    else if (answers.some((answer) => answer !== null)) notFound.push(id);
+    if (answers.includes("found")) found.push(parcel.id);
+    else if (parcel.lookup_state === "found" && answers.includes(null)) continue;
+    else if (answers.some((answer) => answer !== null)) notFound.push(parcel.id);
   }
   return { found, notFound };
 }
 
-/** Stores the lookup states `lookupStates` gave; `since` moves only when a parcel's state changes. */
-export async function storeLookupStates(
+/**
+ * Stores each parcel's lookup state from its sources' answers (`lookupStates`); `since` moves only
+ * when a parcel's state changes.
+ */
+export async function refreshLookupStates(
   db: Kysely<Database>,
   clock: Clock,
-  states: { readonly found: readonly string[]; readonly notFound: readonly string[] },
+  parcelIds: readonly string[],
 ): Promise<void> {
+  if (parcelIds.length === 0) return;
+  const parcels = await db
+    .selectFrom("parcels")
+    .select(["id", "lookup_state"])
+    .where("id", "in", parcelIds)
+    .execute();
+  const states = lookupStates(await leadCandidates(db, parcelIds), parcels);
   const now = isoNow(clock);
   for (const [ids, state] of [
     [states.found, "found"],
@@ -171,35 +183,6 @@ export async function storeLookupStates(
         lookup_checked_at: now,
       }))
       .where("id", "in", ids)
-      .execute();
-  }
-}
-
-/**
- * Files each parcel under the provider of the source that leads it (`parcels.carrier` reflects the
- * lead), unless another parcel of that carrier has the same number: the two stay apart, as before.
- */
-export async function followLeads(
-  db: Transaction<Database>,
-  env: { readonly clock: Clock; readonly updates?: UpdateLog },
-  parcelIds: readonly string[],
-  links: Awaited<ReturnType<typeof leadCandidates>>,
-): Promise<void> {
-  if (parcelIds.length === 0) return;
-  const parcels = await db
-    .selectFrom("parcels")
-    .select(["id", "carrier", "tracking_number"])
-    .where("id", "in", parcelIds)
-    .execute();
-  for (const parcel of parcels) {
-    const lead = pickLead(links.filter((link) => link.parcel_id === parcel.id));
-    if (lead === undefined || lead.provider === parcel.carrier) continue;
-    if ((await findParcel(db, lead.provider, parcel.tracking_number)) !== undefined) continue;
-    await env.updates?.parcel(parcel.id);
-    await db
-      .updateTable("parcels")
-      .set({ carrier: lead.provider, updated_at: isoNow(env.clock) })
-      .where("id", "=", parcel.id)
       .execute();
   }
 }

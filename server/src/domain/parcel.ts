@@ -164,8 +164,8 @@ const parcelConnectionRefSchema = z.object({
     .boolean()
     .describe(
       "The source that leads the parcel (decision record 0008): the best-ranked ticked tracking " +
-        "source that found it. Its status and dates count; the others only add scans it lacks. " +
-        "`carrier` is its provider.",
+        "source that found it. Its status and dates count (never moving the status back); the " +
+        "others only add scans it lacks. The parcel's `carrier` does not follow it.",
     ),
 });
 

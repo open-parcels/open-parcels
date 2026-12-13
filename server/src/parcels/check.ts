@@ -13,7 +13,9 @@ interface Checked {
 
 /**
  * Runs every connection that reports the parcel or one of its orders, and has the courier map read
- * again. Inboxes are left out: they hear of new emails by themselves.
+ * again. Inboxes are left out: they hear of new emails by themselves. Asked by hand, every source
+ * the owner did not untick asks now, even one that missed the parcel and is held back for a while
+ * (decision record 0008); an unticked one is not asked.
  */
 export async function checkParcel(
   services: Pick<Services, "db" | "clock" | "connections" | "scheduler" | "live">,
@@ -21,6 +23,13 @@ export async function checkParcel(
 ): Promise<Checked> {
   const { db } = services;
   const orderIds = parcel.orders.map((order) => order.id);
+  await db
+    .updateTable("parcel_connections")
+    .set({ next_ask_at: null })
+    .where("parcel_id", "=", parcel.id)
+    .where("ignored", "=", 0)
+    .where("next_ask_at", "is not", null)
+    .execute();
   const connections = await db
     .selectFrom("connections")
     .select(["id", "label", "last_run_at"])
@@ -34,7 +43,8 @@ export async function checkParcel(
           eb
             .selectFrom("parcel_connections")
             .select("connection_id")
-            .where("parcel_id", "=", parcel.id),
+            .where("parcel_id", "=", parcel.id)
+            .where("ignored", "=", 0),
         ),
         ...(orderIds.length === 0
           ? []

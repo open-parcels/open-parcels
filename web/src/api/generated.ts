@@ -2521,7 +2521,7 @@ export type GetApiV1Parcels200ItemConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
-  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
 
@@ -2919,7 +2919,7 @@ export type PostApiV1Parcels201ConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
-  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
 
@@ -3481,7 +3481,7 @@ export type GetApiV1ParcelsId200ConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
-  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
 
@@ -4112,7 +4112,7 @@ export type PatchApiV1ParcelsId200ConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
-  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
 
@@ -4636,7 +4636,7 @@ export type PatchApiV1ParcelsIdSourcesConnectionId200ConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
-  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
 
@@ -12083,7 +12083,7 @@ export type GetApiV1Sync200ParcelsItemConnectionsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
    */
   answered_at: string | null;
-  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count; the others only add scans it lacks. `carrier` is its provider. */
+  /** The source that leads the parcel (decision record 0008): the best-ranked ticked tracking source that found it. Its status and dates count (never moving the status back); the others only add scans it lacks. The parcel's `carrier` does not follow it. */
   lead: boolean;
 };
 
@@ -16287,7 +16287,7 @@ export const getPostApiV1ParcelsUrl = () => {
 };
 
 /**
- * Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them, and later the source that leads it. There is no carrier to choose: `carrier` is still accepted from older clients and ignored.
+ * Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them and stays so; the source that leads it is marked `lead` on its link. There is no carrier to choose: `carrier` is still accepted from older clients and ignored.
  * @summary Start tracking a tracking number.
  */
 export const postApiV1Parcels = async (

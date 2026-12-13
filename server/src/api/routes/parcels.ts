@@ -7,7 +7,6 @@ import {
   type Parcel,
 } from "../../domain/parcel.js";
 import { carrierByNumber } from "../../engine/sources.js";
-import { setSourceIgnored } from "../../parcels/sources.js";
 import {
   PARCEL_PAGE_DEFAULT,
   PARCEL_SORT_KEYS,
@@ -240,9 +239,9 @@ function registerCreateRoute(app: TypedApp, services: Services): void {
         summary: "Start tracking a tracking number.",
         description:
           "Every installed provider whose `tracking.accepts` takes the number is asked about it " +
-          "(decision record 0008); the parcel's `carrier` is the best of them, and later the " +
-          "source that leads it. There is no carrier to choose: `carrier` is still accepted from " +
-          "older clients and ignored.",
+          "(decision record 0008); the parcel's `carrier` is the best of them and stays so; the " +
+          "source that leads it is marked `lead` on its link. There is no carrier to choose: " +
+          "`carrier` is still accepted from older clients and ignored.",
         body: z.object({
           carrier: z
             .string()
@@ -320,9 +319,7 @@ function registerSourceRoute(app: TypedApp, services: Services): void {
         throw notFound("parcel");
       }
       const { ignored } = request.body;
-      const change = await setSourceIgnored(
-        services.db,
-        services.clock,
+      const change = await services.parcels.setSourceIgnored(
         { parcelId: id, connectionId },
         ignored,
       );
@@ -336,7 +333,6 @@ function registerSourceRoute(app: TypedApp, services: Services): void {
       }
       if (change === "changed") {
         if (!ignored) await services.connections.requestRun(connectionId);
-        await services.bus.notify();
         services.scheduler.wake();
       }
       const parcel = await services.parcels.repository.getVisible(id);

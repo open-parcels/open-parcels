@@ -2,40 +2,28 @@ import type { Kysely, Transaction } from "kysely";
 import type { Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import { appendConnectionRemoved } from "./connections.js";
+import { copiedLinks, keepUnticked, LINK_COLUMNS } from "./fold.js";
 
 type Trx = Transaction<Database>;
 
 /** Prefix of the settings rows the Home Assistant importer keeps per imported entry. */
 const HA_MARKER_PREFIX = "ha_import:";
 
-/** Moves everything that points at `from` over to `into`, skipping what `into` already has. */
+/**
+ * Moves everything that points at `from` over to `into`, skipping what `into` already has; a
+ * source the owner unticked on a parcel through either stays unticked.
+ */
 async function moveLinks(trx: Trx, from: string, into: string): Promise<void> {
   await trx
     .insertInto("parcel_connections")
-    .columns([
-      "parcel_id",
-      "connection_id",
-      "external_ref",
-      "role",
-      "last_seen_at",
-      "missing_since",
-      "read_by",
-    ])
+    .columns(LINK_COLUMNS)
     .expression((eb) =>
       eb
         .selectFrom("parcel_connections")
-        .select([
-          "parcel_id",
-          eb.val(into).as("connection_id"),
-          "external_ref",
-          "role",
-          "last_seen_at",
-          "missing_since",
-          "read_by",
-        ])
+        .select((inner) => copiedLinks(inner, { connection_id: into }))
         .where("connection_id", "=", from),
     )
-    .onConflict((oc) => oc.doNothing())
+    .onConflict(keepUnticked)
     .execute();
   await trx
     .updateTable("parcel_events")

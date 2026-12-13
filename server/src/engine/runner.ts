@@ -31,7 +31,6 @@ import {
 } from "./registry.js";
 import { secretAad, sessionAad } from "./connections.js";
 import { cause, type StateCause } from "./state-reason.js";
-import { relinkSources } from "./sources.js";
 import { recordUnknown } from "./vocab.js";
 
 export type RunOutcome =
@@ -63,6 +62,11 @@ export interface RunnerDeps {
   readonly fetchImpl?: FetchLike;
   /** The owner's home postcode (Settings → Home), handed to providers that declare it. */
   readonly home?: () => HomePostcode | null;
+  /**
+   * Links parcels to every source that accepts their number (`relinkSources`), one pass at a time
+   * (`singleFlight`); run after every connection run.
+   */
+  readonly relink: () => Promise<unknown>;
 }
 
 /**
@@ -180,8 +184,7 @@ export class ConnectionRunner {
       // Let this run's unknown-value reports land before its result is applied.
       await this.#reports;
       const summary = await this.deps.reconciler.ingest(row.id, result, asked, { empty });
-      // Parcels this run brought (or that wait from before) gain every source that accepts them.
-      await relinkSources(this.deps.db, this.deps.registry, this.deps.clock);
+      await this.#relink(log);
       if (asked.length > 0) {
         // Counts only: the codes themselves never go to the log.
         log.info(
@@ -214,6 +217,18 @@ export class ConnectionRunner {
         );
       }
       return { ok: false, ...outcome };
+    }
+  }
+
+  /**
+   * Parcels a run brought (or that wait from before) gain every source that accepts them. The run
+   * itself is stored by then: a failing pass is logged, never the run's failure.
+   */
+  async #relink(log: Logger): Promise<void> {
+    try {
+      await this.deps.relink();
+    } catch (error) {
+      log.error({ err: error }, "Linking parcels to their sources failed.");
     }
   }
 

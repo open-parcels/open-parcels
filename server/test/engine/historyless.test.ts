@@ -63,13 +63,11 @@ describe("several tracking sources (decision record 0008)", () => {
     expect(merged).toEqual(SCANNED);
   });
 
-  it("lets a source that takes over the lead replace the status the one before set", () => {
+  it("never lets a source that takes over the lead take the status back, however new its scans", () => {
     const older = timed("in_transit", "2026-11-17T09:00:00.000Z");
     expect(mergeParcel(SCANNED, older, "carrier").status).toBe("out_for_delivery");
-    expect(mergeParcel(SCANNED, older, "takeover")).toMatchObject({
-      status: "in_transit",
-      statusAt: "2026-11-17T09:00:00.000Z",
-    });
+    const newer = timed("in_transit", "2026-11-19T09:00:00.000Z");
+    expect(mergeParcel(SCANNED, newer, "new_lead").status).toBe("out_for_delivery");
   });
 });
 

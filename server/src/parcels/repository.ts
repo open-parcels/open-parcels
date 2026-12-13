@@ -18,6 +18,7 @@ import { expectedDays } from "./expected-days.js";
 import { transportOf } from "./transport.js";
 import { distanceKm, type Point } from "../geo/route-choice.js";
 import { rulesTrackingUrl } from "../provider/rules.js";
+import { findParcelByNumber } from "../engine/identity.js";
 import { pickLead, type LeadCandidate } from "../engine/source-answers.js";
 
 export function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<string, T[]> {
@@ -354,17 +355,12 @@ export class ParcelRepository {
     return rows.map((row) => ({ orderId: row.order_id, parcel: this.#toParcel(row, related) }));
   }
 
+  /** The parcel stored for a carrier's number, by any of its sources (`findParcelByNumber`). */
   async findIdByTrackingNumber(
     carrier: string,
     trackingNumber: string,
   ): Promise<string | undefined> {
-    const row = await this.db
-      .selectFrom("parcels")
-      .select("id")
-      .where("carrier", "=", carrier)
-      .where("tracking_number", "=", trackingNumber)
-      .executeTakeFirst();
-    return row?.id;
+    return (await findParcelByNumber(this.db, carrier, trackingNumber))?.id;
   }
 
   /** The parcels' orders, oldest first; deleted ones are left out. */

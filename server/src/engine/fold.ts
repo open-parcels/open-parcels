@@ -1,4 +1,13 @@
-import type { Transaction } from "kysely";
+import {
+  sql,
+  type AliasedExpression,
+  type ExpressionBuilder,
+  type OnConflictBuilder,
+  type OnConflictDatabase,
+  type OnConflictTables,
+  type OnConflictUpdateBuilder,
+  type Transaction,
+} from "kysely";
 import type { Clock } from "../clock.js";
 import type { Database, ParcelRow } from "../db/schema.js";
 import { appendEvent } from "../events/bus.js";
@@ -6,6 +15,46 @@ import { parcelEventPayload } from "../events/payload.js";
 import { ParcelRepository, type Presentation } from "../parcels/repository.js";
 
 type Trx = Transaction<Database>;
+
+/** Every column of a parcel's link, for copying links onto another parcel or connection. */
+export const LINK_COLUMNS = [
+  "parcel_id",
+  "connection_id",
+  "external_ref",
+  "role",
+  "last_seen_at",
+  "missing_since",
+  "read_by",
+  "ignored",
+  "answer",
+  "answered_at",
+  "misses",
+  "next_ask_at",
+  "rank",
+] as const;
+
+/** The links' columns in {@link LINK_COLUMNS} order, `values` in place of the stored ones. */
+export function copiedLinks(
+  eb: ExpressionBuilder<Database, "parcel_connections">,
+  values: Partial<Record<(typeof LINK_COLUMNS)[number], string>>,
+): AliasedExpression<unknown, (typeof LINK_COLUMNS)[number]>[] {
+  return LINK_COLUMNS.map((column) => {
+    const value = values[column];
+    return value === undefined ? eb.ref(column).as(column) : eb.val(value).as(column);
+  });
+}
+
+/** A link copied onto one that is already there: a source unticked on either stays unticked. */
+export function keepUnticked(
+  oc: OnConflictBuilder<Database, "parcel_connections">,
+): OnConflictUpdateBuilder<
+  OnConflictDatabase<Database, "parcel_connections">,
+  OnConflictTables<"parcel_connections">
+> {
+  return oc.columns(["parcel_id", "connection_id"]).doUpdateSet((eb) => ({
+    ignored: sql<number>`max(${eb.ref("parcel_connections.ignored")}, ${eb.ref("excluded.ignored")})`,
+  }));
+}
 
 export interface FoldOptions {
   /** The role the duplicate's links take on the target; kept as they were when absent. */
@@ -60,30 +109,19 @@ export async function foldParcel(
     .execute();
   await trx
     .insertInto("parcel_connections")
-    .columns([
-      "parcel_id",
-      "connection_id",
-      "external_ref",
-      "role",
-      "last_seen_at",
-      "missing_since",
-      "read_by",
-    ])
+    .columns(LINK_COLUMNS)
     .expression((eb) =>
       eb
         .selectFrom("parcel_connections")
-        .select([
-          eb.val(target.id).as("parcel_id"),
-          "connection_id",
-          "external_ref",
-          options.linkRole === undefined ? "role" : eb.val(options.linkRole).as("role"),
-          "last_seen_at",
-          "missing_since",
-          "read_by",
-        ])
+        .select((inner) =>
+          copiedLinks(inner, {
+            parcel_id: target.id,
+            ...(options.linkRole === undefined ? {} : { role: options.linkRole }),
+          }),
+        )
         .where("parcel_id", "=", duplicate.id),
     )
-    .onConflict((oc) => oc.doNothing())
+    .onConflict(keepUnticked)
     .execute();
   await trx
     .insertInto("parcel_raw")

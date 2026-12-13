@@ -25,7 +25,6 @@ import { normaliseTrackingNumber } from "./tracking-number.js";
 import {
   adoptShopTwin,
   findListedParcel,
-  findParcel,
   foldShippedLines,
   foldShopDuplicate,
   foldStoredTwins,
@@ -42,14 +41,13 @@ import { closeImport, deliveredLongAgo, lastSeq } from "./imported.js";
 import { OrderService } from "../orders/service.js";
 import { ReturnService } from "../returns/service.js";
 import { maskIdentifiers, recordUnknown, type UnknownValue } from "./vocab.js";
+import { findParcelByNumber } from "./identity.js";
 import { scansOfOtherSources } from "./scan-dedup.js";
 import {
-  followLeads,
   leadCandidates,
-  lookupStates,
   pickLead,
   recordAnswers,
-  storeLookupStates,
+  refreshLookupStates,
   type RunAnswers,
 } from "./source-answers.js";
 
@@ -403,7 +401,7 @@ export class Reconciler {
           await foldShippedLines(trx, this.#twinEnv(), connectionId, seen);
         }
       }
-      summary.found = await this.#recordLookup(trx, connection, updates, {
+      summary.found = await this.#recordLookup(trx, connection, {
         asked,
         seen,
         empty: options.empty ?? [],
@@ -531,11 +529,13 @@ export class Reconciler {
       connection.kind === "tracking" && snapshot.handoff === null
         ? await askedParcel(trx, connection.id, key.trackingNumber)
         : undefined;
+    existing ??= await findParcelByNumber(trx, key.carrier, key.trackingNumber);
     if (existing !== undefined) {
-      // A source answers for the parcel it was asked about, whatever carrier the parcel is under.
+      // A source answers for the parcel it was asked about, and an email or a shop naming any of
+      // a parcel's sources reports on that parcel: it keeps its carrier and its number.
       key.carrier = existing.carrier;
+      key.trackingNumber = existing.tracking_number;
     }
-    existing ??= await findParcel(trx, key.carrier, key.trackingNumber);
     if (existing === undefined && snapshot.handoff === null) {
       existing = await findListedParcel(trx, connection, key.carrier, snapshot.externalRef);
     }
@@ -851,8 +851,9 @@ export class Reconciler {
   /**
    * How much this snapshot may change the parcel: a carrier's account or shop as before; a mail or
    * a shop's hand-off as someone else's view; of the tracking sources the one that leads it
-   * (`pickLead`, counting this answer as found; `takeover` when another one led until now), every
-   * other one only adds scans.
+   * (`pickLead`, counting this answer as found) under the carrier's rules (`new_lead` when another
+   * one led until now: it never takes the status back), every other one only adds scans. So does
+   * a source the owner unticked while its answer was on its way.
    */
   async #authority(
     trx: Trx,
@@ -863,22 +864,23 @@ export class Reconciler {
     if (snapshot.handoff !== null || connection.kind === "mail") return "secondary";
     if (connection.kind !== "tracking" || existing === undefined) return "carrier";
     const links = await leadCandidates(trx, [existing.id]);
+    if (links.some((link) => link.connection_id === connection.id && link.ignored === 1)) {
+      return "follower";
+    }
     const lead = pickLead(links, connection.id);
     if (lead !== undefined && lead.connection_id !== connection.id) return "follower";
     const before = pickLead(links);
-    // Another source led until now: this one's word replaces what that one set.
-    return before === undefined || before.connection_id === connection.id ? "carrier" : "takeover";
+    return before === undefined || before.connection_id === connection.id ? "carrier" : "new_lead";
   }
 
   /**
    * Records a tracking run's answer per asked parcel on its link (found, empty, not found; misses
    * back off), then each parcel's lookup state from all its sources (`since` moves only when the
-   * state changes) and its carrier: the provider of the source that leads it.
+   * state changes).
    */
   async #recordLookup(
     trx: Trx,
     connection: ConnectionRow,
-    updates: UpdateLog,
     run: {
       readonly asked: readonly string[];
       readonly seen: ReadonlySet<string>;
@@ -896,9 +898,7 @@ export class Reconciler {
       notFound: asked.filter((id) => !seen.has(id) && !empty.has(id)),
     };
     await recordAnswers(trx, this.clock, connection.id, answers);
-    const links = await leadCandidates(trx, asked);
-    await storeLookupStates(trx, this.clock, lookupStates(links, asked));
-    await followLeads(trx, { clock: this.clock, updates }, asked, links);
+    await refreshLookupStates(trx, this.clock, asked);
     return answers.found.length;
   }
 

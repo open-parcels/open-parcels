@@ -314,7 +314,7 @@ describe("merging: the carrier leads", () => {
     await setUp(standard);
   });
 
-  it("lets the best source that found the parcel set status and carrier; others only add scans", async () => {
+  it("lets the best source that found the parcel lead; others only add scans; nothing goes back", async () => {
     const parcel = (await add("AL123457")).json<{ id: string; carrier: string }>();
     // The check fails: a failed check never leads ahead of a specific format.
     expect(parcel.carrier).toBe("beta");
@@ -325,9 +325,10 @@ describe("merging: the carrier leads", () => {
       ]),
     );
     await runAll();
-    // Only the any-number service found it: it leads, and the parcel is filed under it.
+    // Only the any-number service found it: it leads. The parcel stays filed under its carrier.
     let shown = await context.services.parcels.repository.get(parcel.id);
-    expect(shown).toMatchObject({ carrier: "anyfree", status: "out_for_delivery" });
+    expect(shown).toMatchObject({ carrier: "beta", status: "out_for_delivery" });
+    expect(shown?.connections.find((link) => link.lead)?.provider).toBe("anyfree");
 
     world("alpha").listing.push(
       found("alpha", "AL123457", "in_transit", [
@@ -339,8 +340,8 @@ describe("merging: the carrier leads", () => {
     await runAll();
     shown = await context.services.parcels.repository.get(parcel.id);
     // The carrier found it too: it leads now, even though its check failed (it is still more
-    // specific than an any-number service), and its word replaces the service's newer one.
-    expect(shown).toMatchObject({ carrier: "alpha", status: "in_transit" });
+    // specific than an any-number service). Its older word never takes the status back.
+    expect(shown).toMatchObject({ carrier: "beta", status: "out_for_delivery" });
     expect(shown?.connections.find((link) => link.lead)?.provider).toBe("alpha");
     expect(shown?.connections.filter((link) => link.lead)).toHaveLength(1);
     // One "sorted" scan (the same moment and text, spelled differently), each scan with its source.

@@ -19,14 +19,17 @@ export const MAX_SOURCES = 12;
 /** Parcels whose sources one relink pass checks, newest change first; the rest wait for the next. */
 const RELINK_BATCH = 50;
 
-/** The rank of a linked source that is not ranked (yet): a carrier the parcel was filed under. */
-export const UNRANKED = 1;
+/**
+ * The rank of the parcel's own carrier when its pattern does not take the number (the shared
+ * rules detected it, or it accepts nothing yet): as a specific format.
+ */
+const OWN_CARRIER_RANK = 1;
 
 /** One source a parcel is linked to. */
 export interface PlannedSource {
   readonly providerId: string;
   readonly connectionId: string;
-  /** `acceptanceRank`, or {@link UNRANKED} for the parcel's own carrier when it accepts nothing. */
+  /** `acceptanceRank`, or {@link OWN_CARRIER_RANK} for the parcel's own carrier. */
   readonly rank: number;
 }
 
@@ -50,6 +53,8 @@ export async function sourcesSignature(
     .select("id")
     .where("kind", "=", "tracking")
     .where("auto_created", "=", 0)
+    // A disabled one is not linked; enabling it makes every parcel's sources due again.
+    .where("state", "!=", "disabled")
     .orderBy("id")
     .execute();
   return createHash("sha256")
@@ -64,8 +69,10 @@ export async function sourcesSignature(
  * (as for a hand-added code); a lookup service or a carrier that needs settings only when the user
  * added its connection. `carrier`, the provider the parcel is filed under, is one of them even
  * when its pattern does not take the number (the shared rules detected it, or it accepts nothing
- * yet), unless `ownCarrier` is false: a parcel a shop handed over, or that another connection
- * already follows, gets only the providers that take its number.
+ * yet), unless `ownCarrier` is false: a parcel a shop handed over gets only the providers that take
+ * its number. The cap never drops the parcel's own carrier or the one the shared rules detect, and
+ * `linked`, the providers of the tracking sources the parcel has, count against it (and are
+ * planned again while they take the number, to rank them).
  */
 export async function plannedSources(
   db: Kysely<Database>,
@@ -75,24 +82,39 @@ export async function plannedSources(
     readonly carrier: string;
     readonly trackingNumber: string;
     readonly ownCarrier?: boolean;
+    readonly linked?: ReadonlySet<string>;
   },
 ): Promise<PlannedSource[]> {
   const ranked = (await acceptingProviders(registry, parcel.trackingNumber)).map((item) => ({
     providerId: item.providerId,
     rank: acceptanceRank(item),
   }));
-  if (parcel.ownCarrier !== false && !ranked.some((item) => item.providerId === parcel.carrier)) {
-    ranked.push({ providerId: parcel.carrier, rank: UNRANKED });
-    ranked.sort((a, b) => a.rank - b.rank);
+  const keep = new Set<string>();
+  const detected = detectCarrier(registry, parcel.trackingNumber, null);
+  if (detected !== undefined) keep.add(detected);
+  if (parcel.ownCarrier !== false) {
+    keep.add(parcel.carrier);
+    if (!ranked.some((item) => item.providerId === parcel.carrier)) {
+      ranked.push({ providerId: parcel.carrier, rank: OWN_CARRIER_RANK });
+      ranked.sort((a, b) => a.rank - b.rank);
+    }
   }
+  const linked = parcel.linked ?? new Set<string>();
   const connectionFor = trackingConnectionIn(db, registry, clock);
   const planned: PlannedSource[] = [];
-  for (const { providerId, rank } of ranked) {
-    if (planned.length >= MAX_SOURCES) break;
+  const add = async ({ providerId, rank }: { providerId: string; rank: number }) => {
     const connectionId = await connectionFor(providerId);
     if (connectionId !== undefined) planned.push({ providerId, connectionId, rank });
+  };
+  const counted = (item: { providerId: string }) =>
+    keep.has(item.providerId) || linked.has(item.providerId);
+  for (const item of ranked.filter(counted)) await add(item);
+  const used = () => new Set([...linked, ...planned.map((source) => source.providerId)]).size;
+  for (const item of ranked.filter((candidate) => !counted(candidate))) {
+    if (used() >= MAX_SOURCES) break;
+    await add(item);
   }
-  return planned;
+  return planned.sort((a, b) => a.rank - b.rank);
 }
 
 /**
@@ -124,8 +146,9 @@ export async function carrierByNumber(
 
 /**
  * Links a parcel to its planned sources in `db` (which may be a transaction). New links are made;
- * an existing one only takes its rank, so a source the owner unticked stays unticked. Returns the
- * connections that gained the parcel.
+ * an existing one only takes its rank, so a source the owner unticked stays unticked. A tracking
+ * source the plan no longer has (its pattern stopped taking the number) stays linked, unranked:
+ * it counts last for the lead. Returns the connections that gained the parcel.
  */
 export async function linkPlanned(
   db: Kysely<Database>,
@@ -133,6 +156,26 @@ export async function linkPlanned(
   parcelId: string,
   planned: readonly PlannedSource[],
 ): Promise<string[]> {
+  await db
+    .updateTable("parcel_connections")
+    .set({ rank: null })
+    .where("parcel_id", "=", parcelId)
+    .where("rank", "is not", null)
+    .where((eb) =>
+      eb(
+        "connection_id",
+        "in",
+        eb.selectFrom("connections").select("id").where("kind", "=", "tracking"),
+      ),
+    )
+    .$if(planned.length > 0, (qb) =>
+      qb.where(
+        "connection_id",
+        "not in",
+        planned.map((source) => source.connectionId),
+      ),
+    )
+    .execute();
   if (planned.length === 0) return [];
   const now = isoNow(clock);
   const existing = new Set(
@@ -221,15 +264,18 @@ export async function relinkSources(
     .selectFrom("parcels")
     .leftJoin("source_checks", "source_checks.parcel_id", "parcels.id")
     .select(["parcels.id", "parcels.carrier", "parcels.tracking_number"])
-    // As before decision record 0008: a parcel nothing follows yet is also its carrier's.
+    // As before decision record 0008: a parcel a shop hands over or an account lists is not also
+    // its carrier's; one only its tracking sources follow is.
     .select((eb) =>
       eb
         .exists(
           eb
             .selectFrom("parcel_connections as followed")
+            .innerJoin("connections as follower", "follower.id", "followed.connection_id")
             .select("followed.parcel_id")
             .whereRef("followed.parcel_id", "=", "parcels.id")
-            .where("followed.role", "in", ["primary", "handoff"]),
+            .where("followed.role", "in", ["primary", "handoff"])
+            .where("follower.kind", "!=", "tracking"),
         )
         .as("followed"),
     )
@@ -268,10 +314,18 @@ export async function relinkSources(
     .execute();
   const touched = new Set<string>();
   for (const parcel of due) {
+    const linked = await db
+      .selectFrom("parcel_connections")
+      .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+      .select("connections.provider")
+      .where("parcel_connections.parcel_id", "=", parcel.id)
+      .where("connections.kind", "=", "tracking")
+      .execute();
     const planned = await plannedSources(db, registry, clock, {
       carrier: parcel.carrier,
       trackingNumber: parcel.tracking_number,
       ownCarrier: Number(parcel.followed) === 0,
+      linked: new Set(linked.map((row) => row.provider)),
     });
     await db.transaction().execute(async (trx) => {
       for (const id of await linkPlanned(trx, clock, parcel.id, planned)) touched.add(id);
@@ -280,4 +334,58 @@ export async function relinkSources(
   }
   await makeDue(db, clock, touched);
   return touched;
+}
+
+/**
+ * Ranks every tracking link stored without a rank, all at once (run at startup: links from before
+ * decision record 0008 have none, and the relink passes after runs take only parcels that are due,
+ * {@link RELINK_BATCH} at a time). A provider that takes the parcel's number gets its
+ * `acceptanceRank`, the parcel's own carrier otherwise {@link OWN_CARRIER_RANK}; any other stays
+ * unranked, which counts last. Returns how many links were ranked.
+ */
+export async function rankUnrankedLinks(
+  db: Kysely<Database>,
+  registry: ProviderRegistry,
+): Promise<number> {
+  const rows = await db
+    .selectFrom("parcel_connections")
+    .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+    .innerJoin("parcels", "parcels.id", "parcel_connections.parcel_id")
+    .select([
+      "parcel_connections.parcel_id",
+      "parcel_connections.connection_id",
+      "connections.provider",
+      "parcels.carrier",
+      "parcels.tracking_number",
+    ])
+    .where("connections.kind", "=", "tracking")
+    .where("parcel_connections.rank", "is", null)
+    .execute();
+  const ranksByNumber = new Map<string, Map<string, number>>();
+  const ranked: { parcelId: string; connectionId: string; rank: number }[] = [];
+  for (const row of rows) {
+    let ranks = ranksByNumber.get(row.tracking_number);
+    if (ranks === undefined) {
+      const accepting = await acceptingProviders(registry, row.tracking_number);
+      ranks = new Map(accepting.map((item) => [item.providerId, acceptanceRank(item)]));
+      ranksByNumber.set(row.tracking_number, ranks);
+    }
+    const rank =
+      ranks.get(row.provider) ?? (row.provider === row.carrier ? OWN_CARRIER_RANK : undefined);
+    if (rank !== undefined) {
+      ranked.push({ parcelId: row.parcel_id, connectionId: row.connection_id, rank });
+    }
+  }
+  if (ranked.length === 0) return 0;
+  await db.transaction().execute(async (trx) => {
+    for (const { parcelId, connectionId, rank } of ranked) {
+      await trx
+        .updateTable("parcel_connections")
+        .set({ rank })
+        .where("parcel_id", "=", parcelId)
+        .where("connection_id", "=", connectionId)
+        .execute();
+    }
+  });
+  return ranked.length;
 }

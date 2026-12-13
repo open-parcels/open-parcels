@@ -19,9 +19,11 @@ import {
   carrierByNumber,
   makeDue,
   plannedSources,
+  rankUnrankedLinks,
   relinkSources,
   sourcesSignature,
 } from "./engine/sources.js";
+import { singleFlight } from "./engine/locks.js";
 import { Reconciler } from "./engine/reconciler.js";
 import { ProviderRegistry, type RegisteredProvider } from "./engine/registry.js";
 import { ConnectionRunner } from "./engine/runner.js";
@@ -48,7 +50,7 @@ import { EmailRouter } from "./mail/routing.js";
 import { MailWatcher } from "./mail/watcher.js";
 import { inboxActions } from "./mail/reread.js";
 import type { Presentation } from "./parcels/repository.js";
-import { ParcelService } from "./parcels/service.js";
+import { ParcelService, type SourceLinker } from "./parcels/service.js";
 import { OrderService } from "./orders/service.js";
 import { SyncService } from "./sync/service.js";
 import { HostLimiter } from "./provider/http.js";
@@ -116,6 +118,11 @@ export interface Services {
   readonly mail: MailWatcher;
   readonly reconciler: Reconciler;
   readonly runner: ConnectionRunner;
+  /**
+   * Links active parcels to every source that accepts their number (`relinkSources`), one pass at
+   * a time, and makes the connections that gained parcels due; returns those.
+   */
+  readonly relink: () => Promise<Set<string>>;
   readonly scheduler: Scheduler;
   /** Connection actions and their jobs; started by main. */
   readonly jobs: JobService;
@@ -166,19 +173,6 @@ export interface ServiceDeps {
 }
 
 /**
- * Links active parcels to every source that accepts their number (found in mail, imported, left
- * over from an older version, or after providers changed; see `relinkSources`) and makes those
- * connections due. Returns true when anything was linked.
- */
-async function followUntracked(
-  db: Kysely<Database>,
-  registry: ProviderRegistry,
-  clock: Clock,
-): Promise<boolean> {
-  return (await relinkSources(db, registry, clock)).size > 0;
-}
-
-/**
  * Hands emails to the providers of their sender domains; the switch is read on every email. The
  * providers' email rules are compiled here, so one that does not match the schema stops the start.
  */
@@ -212,7 +206,7 @@ function mailInterpreters(timeZone: string, interpret: MailInterpreter | undefin
  * imported or added before they could be linked are then followed by the surviving one.
  */
 export async function repairOnStart(services: Services): Promise<void> {
-  const { db, clock, logger, bus, registry } = services;
+  const { db, clock, logger, bus, registry, relink } = services;
   await services.installs.start();
   const mergedConnections = await mergeDuplicateTrackingConnections(db, clock);
   if (mergedConnections > 0) {
@@ -245,7 +239,11 @@ export async function repairOnStart(services: Services): Promise<void> {
     await bus.notify();
     logger.info({ revived }, "Revived parcels removed only because a lookup did not find them.");
   }
-  if (await followUntracked(db, registry, clock)) {
+  const ranked = await rankUnrankedLinks(db, registry);
+  if (ranked > 0) {
+    logger.info({ ranked }, "Ranked the tracking sources of parcels stored before.");
+  }
+  if ((await relink()).size > 0) {
     logger.info("Linked parcels to the sources that accept their numbers.");
   }
 }
@@ -399,6 +397,25 @@ function tailscaleService(deps: ServiceDeps, settings: SettingsStore): Tailscale
   });
 }
 
+/** How a code added by hand is linked to its sources (decision record 0008). */
+function sourceLinker(
+  db: Kysely<Database>,
+  registry: ProviderRegistry,
+  clock: Clock,
+  scheduler: Pick<Scheduler, "wake">,
+): SourceLinker {
+  return {
+    plan: async (parcel) => ({
+      sources: await plannedSources(db, registry, clock, parcel),
+      registry: await sourcesSignature(db, registry),
+    }),
+    due: async (connectionIds) => {
+      await makeDue(db, clock, connectionIds);
+      if (connectionIds.size > 0) scheduler.wake();
+    },
+  };
+}
+
 /** How stored data is shown to clients, from the services that know (`Presentation`). */
 function presentationOf(
   position: Presentation["position"],
@@ -471,6 +488,9 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
   });
   const { timeZone } = presentation;
   const reconciler = new Reconciler(db, bus, clock, logger, { presentation, timeZone, keepPhoto });
+  // Links active parcels to every source that accepts their number (found in mail, imported, left
+  // over from an older version, or after providers changed) and makes those connections due.
+  const relink = singleFlight(() => relinkSources(db, registry, clock));
   const runner = new ConnectionRunner({
     db,
     registry,
@@ -482,6 +502,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     logger,
     ...(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl }),
     home: () => homePostcode(settings.home),
+    relink,
   });
   // The scheduler hands live targets to the tracker after each poll, and the tracker asks the
   // scheduler for an immediate poll when a session ends; the closures break the cycle.
@@ -519,16 +540,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     db,
     bus,
     clock,
-    {
-      plan: async (parcel) => ({
-        sources: await plannedSources(db, registry, clock, parcel),
-        registry: await sourcesSignature(db, registry),
-      }),
-      due: async (connectionIds) => {
-        await makeDue(db, clock, connectionIds);
-        if (connectionIds.size > 0) scheduler.wake();
-      },
-    },
+    sourceLinker(db, registry, clock, scheduler),
     presentation,
   );
   const places = new PlaceResolver({
@@ -551,7 +563,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     router: emailRouter(registry, deps),
     ...mailInterpreters(deps.config.timeZone, deps.mailInterpreter),
     followUp: async () => {
-      if (await followUntracked(db, registry, clock)) {
+      if ((await relink()).size > 0) {
         scheduler.wake();
       }
     },
@@ -583,6 +595,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     mail,
     reconciler,
     runner,
+    relink,
     scheduler,
     jobs: jobService(deps, { registry, runner, reconciler, bus, mail }),
     live,

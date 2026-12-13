@@ -26,14 +26,44 @@ export interface ParcelState {
  * `secondary`: someone else's view of it, e.g. the shop after a hand-off, or a mail.
  * `follower`: a tracking source behind the one that leads: it only adds scans the lead lacks
  * (stored by the reconciler) and changes nothing of the parcel's state.
- * `takeover`: a tracking source that now leads instead of another one: as `carrier`, but its
- * status replaces the one the source before set, even when that one's scans were newer.
+ * `new_lead`: a tracking source that leads now instead of another one: as `carrier`, but it never
+ * moves the status back ({@link goesBack}), whatever its scans say: it did not set the status.
+ *
+ * Only the carrier going on with its own story (a missed delivery back in transit, OP-022) may move
+ * the status back; nobody else ever does, and nobody else clears Delivered: only the owner can.
  */
-export type Authority = "carrier" | "secondary" | "follower" | "takeover";
+export type Authority = "carrier" | "secondary" | "follower" | "new_lead";
 
 /** The company's own word: the carrier, or the source that leads a parcel. */
 function isCarrier(authority: Authority): boolean {
-  return authority === "carrier" || authority === "takeover";
+  return authority === "carrier" || authority === "new_lead";
+}
+
+/**
+ * How far along the way to the door each status is. A problem or a return is off the way: it may
+ * come at any stage, and the parcel may go on from it.
+ */
+const STAGES: Readonly<Record<ParcelStatus, number | null>> = {
+  unknown: 0,
+  registered: 1,
+  in_transit: 2,
+  out_for_delivery: 3,
+  at_pickup_point: 3,
+  delivered: 4,
+  returning: null,
+  problem: null,
+};
+
+/**
+ * Would this status take the parcel back (owner rule: a status never goes backwards on its own,
+ * only the owner can move it back)? Nothing leaves Delivered; otherwise an earlier stage is back.
+ * Not asked of the carrier going on with its own story (see {@link Authority}).
+ */
+function goesBack(current: ParcelState, signal: ParcelStatus): boolean {
+  if (current.delivered || current.status === "delivered") return signal !== "delivered";
+  const from = STAGES[current.status];
+  const to = STAGES[signal];
+  return from !== null && to !== null && to < from;
 }
 
 function newest(events: readonly SnapshotEvent[]): SnapshotEvent | undefined {
@@ -78,11 +108,10 @@ function maySetStatus(
   snapshotAt: string | null,
   signal: ParcelStatus,
 ): boolean {
-  if (current === null || current.status === "unknown" || authority === "takeover") {
+  if (current === null || current.status === "unknown") {
     return true;
   }
-  // A mail or a shop lags behind the carrier; it never takes a delivered parcel back.
-  if (current.delivered && authority === "secondary" && signal !== "delivered") {
+  if (authority !== "carrier" && goesBack(current, signal)) {
     return false;
   }
   if (snapshotAt !== null && current.statusAt !== null) {
