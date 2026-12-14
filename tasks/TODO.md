@@ -92,6 +92,11 @@ org profile).
   - the Backups card on Settings while signed in as admin
 - [ ] Banggood email rules: blocked until a real Banggood order arrives (2026-12-08: only
       newsletters, a sign-up and cart reminders in both mailboxes)
+- [ ] Backlog, only when the owner asks (2026-12-14: "I might want it later", fine with how it
+      works now): 0008 merge rule. Status, delivered and expected date follow the first source
+      that reports a change; status never goes backwards automatically (only by hand), so
+      Delivered stays Delivered; a source reporting a different expected day changes it. Also
+      goes into decision record 0008 then
 
 ## 3. After everything above: split and clients (decision record 0004)
 
