@@ -187,6 +187,7 @@ export class Sandbox {
     });
     this.#child = child;
     return new Promise((resolve, reject) => {
+      let failure: WireError | undefined;
       const timer = setTimeout(() => {
         reject(new SandboxTimeoutError("The sandbox did not start in time."));
         this.#kill();
@@ -197,17 +198,30 @@ export class Sandbox {
           resolve(child);
           return;
         }
+        if (message.type === "failed") {
+          failure = message.error;
+          return;
+        }
         this.#onMessage(child, message);
       });
       child.on("exit", () => {
         clearTimeout(timer);
-        reject(new SandboxCrashedError("The sandbox ended before it was ready."));
+        reject(
+          new SandboxCrashedError(
+            failure === undefined
+              ? "The sandbox ended before it was ready."
+              : `The code did not start: ${failure.message}`,
+          ),
+        );
         this.#onExit(child);
       });
     });
   }
 
-  #onMessage(child: ChildProcess, message: Exclude<ChildMessage, { type: "ready" }>): void {
+  #onMessage(
+    child: ChildProcess,
+    message: Exclude<ChildMessage, { type: "ready" } | { type: "failed" }>,
+  ): void {
     if (message.type === "result") {
       this.#settle(
         message.id,

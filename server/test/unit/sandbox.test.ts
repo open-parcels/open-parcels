@@ -23,10 +23,13 @@ import { fakeShop, FakeWorld } from "../fakes/carriers.js";
 
 const started: Sandbox[] = [];
 
-function sandbox(idleMs?: number): Sandbox {
+function sandbox(
+  idleMs?: number,
+  guest = new URL("../fakes/sandbox-guest.ts", import.meta.url),
+): Sandbox {
   const box = new Sandbox({
     child: new URL("../../src/sandbox/child.ts", import.meta.url),
-    guest: new URL("../fakes/sandbox-guest.ts", import.meta.url),
+    guest,
     memoryMb: 64,
     clock: new FakeClock(),
     rebuildError: (wire) => Object.assign(new Error(wire.message), wire),
@@ -113,6 +116,15 @@ describe("sandbox", () => {
       box.call("hang", null, { capabilities: {}, timeoutMs: 300 }),
     ).rejects.toBeInstanceOf(SandboxTimeoutError);
     await expect(box.call("echo", 1, none)).resolves.toBe(1);
+  });
+
+  it("says why when the guest throws while loading", async () => {
+    const box = sandbox(undefined, new URL("../fakes/sandbox-guest-throws.ts", import.meta.url));
+    const failed = box.call("echo", null, none);
+    await expect(failed).rejects.toBeInstanceOf(SandboxCrashedError);
+    await expect(failed).rejects.toThrow(
+      "The code did not start: permissions.user_agent and http.userAgent must come together",
+    );
   });
 
   it("switches itself off after three crashes, until enabled again", async () => {

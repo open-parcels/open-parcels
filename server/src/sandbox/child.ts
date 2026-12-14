@@ -49,9 +49,13 @@ export type HostMessage =
   | { readonly type: "call"; readonly id: number; readonly method: string; readonly args: unknown }
   | ({ readonly type: "reply"; readonly id: number } & Outcome);
 
-/** Child → host: ready to take calls; a call's outcome; or a capability request from a call. */
+/**
+ * Child → host: ready to take calls; the guest failed to start (it threw while loading); a call's
+ * outcome; or a capability request from a call.
+ */
 export type ChildMessage =
   | { readonly type: "ready" }
+  | { readonly type: "failed"; readonly error: WireError }
   | ({ readonly type: "result"; readonly id: number } & Outcome)
   | {
       readonly type: "request";
@@ -135,5 +139,10 @@ async function main(guestPath: string): Promise<void> {
 // Only as the process's entry point: the host imports this file for its types and `wireExtras`.
 const guestPath = process.argv[2];
 if (import.meta.main && guestPath !== undefined && process.send !== undefined) {
-  void main(guestPath);
+  // A guest that throws while loading says why before the process ends (its output goes nowhere).
+  main(guestPath).catch((error: unknown) => {
+    process.send?.({ type: "failed", error: toWire(error) } satisfies ChildMessage, () => {
+      process.exit(1);
+    });
+  });
 }
