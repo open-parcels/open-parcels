@@ -13,8 +13,6 @@ org profile).
 - [ ] Tracking rewrite, decision record 0008 (in progress on `feat/accepts-0008`): ask every
       provider whose `accepts` matches, merge with the carrier leading, per-parcel source
       checkbox, per-provider queue and backoff, no carrier picker (web and app)
-- [ ] Number normalisation also drops dashes, dots and slashes (patterns are written without
-      them; SPS, scraper ports)
 - [ ] Thousands of installed providers (the noncommercial port of universal-parcel-scraper's
       ~3200 carriers, local repo `/workspace/work/open-parcels-providers-nc`, its
       `docs/install.md`): one shared sandbox per installed repository instead of one process per
@@ -32,9 +30,11 @@ org profile).
       Amazon Logistics outside DE (`amazon` owns `DE` + 10 digits through the account; its public
       tracker does not serve them, so a DE number not in the owner's orders is only seen by lookup
       services)
-- [ ] Own `checkTrackingNumber` for ACS and Geniki (mod-7) and Vinted Go (Luhn), so shared
-      digit-only shapes stop reaching them; Slovak Parcel Service must strip dashes before
-      sending (its `accepts` takes the dashed form)
+- [ ] Own `checkTrackingNumber` for ACS, Geniki and Vinted Go, so shared digit-only shapes stop
+      reaching them: needs real numbers first. The mod-7 / Luhn named here before had no source
+      (2026-12-14: not in the shared rules, universal-parcel-scraper only checks ACS as ten
+      digits); a wrong check hides real parcels. ACS's "found" on a DHL number was its Greek
+      not-found answer (fixed in providers 1.0.41)
 
 - [ ] Amazon history paging: Amazon ignored `startIndex` 8 times in the 2026-12-10 import, so
       years stopped early there; find the mobile list's real paging (a page token?) before the
@@ -56,8 +56,6 @@ org profile).
 - [ ] Uploaded provider with `"user_agent": true` crashes the sandbox at install ("The sandbox
       ended before it was ready") instead of a clear refusal (seen 2026-12-12 with the private
       parcelsapp_app/pkge uploads); find out why and say what is wrong
-- [ ] Links made before `amazon` owned `DE` + 10 digits (Colis Privé, Aramex, Budbee, GoBolt on
-      such parcels) stay linked, unranked; drop unanswered look-alike links on relink
 - [ ] Fallback order for providers it does not name (uploaded ones such as the owner's private
       parcelsapp_app and pkge) is last, after 17TRACK: let the user order fallback services
 

@@ -9,6 +9,7 @@ import {
   numberOwner,
   type Candidate,
 } from "./accepts.js";
+import { removeOrphanedAutoConnections } from "./connections.js";
 import { detectCarrier } from "./detect.js";
 import { NO_HOME, trackingConnectionIn, type HomeOf } from "./linking.js";
 import type { ProviderRegistry } from "./registry.js";
@@ -85,7 +86,7 @@ export async function sourcesSignature(
  * yet), unless `ownCarrier` is false: a parcel a shop handed over gets only the providers that take
  * its number. The cap never drops the parcel's own carrier or the one the shared rules detect, and
  * `linked`, the providers of the tracking sources the parcel has, count against it (and are
- * planned again while they take the number, to rank them).
+ * planned again while they take the number, to rank them; links it no longer takes do not count).
  */
 export async function plannedSources(
   db: Kysely<Database>,
@@ -124,7 +125,10 @@ export async function plannedSources(
   const counted = (item: { providerId: string }) =>
     keep.has(item.providerId) || linked.has(item.providerId);
   for (const item of ranked.filter(counted)) await add(item);
-  const used = () => new Set([...linked, ...planned.map((source) => source.providerId)]).size;
+  // Links whose provider no longer takes the number do not count: they are dropped or unranked.
+  const taking = new Set(ranked.map((item) => item.providerId));
+  const stillLinked = [...linked].filter((providerId) => taking.has(providerId));
+  const used = () => new Set([...stillLinked, ...planned.map((source) => source.providerId)]).size;
   for (const item of ranked.filter((candidate) => !counted(candidate))) {
     if (used() >= MAX_SOURCES) break;
     await add(item);
@@ -165,8 +169,9 @@ export async function carrierByNumber(
 /**
  * Links a parcel to its planned sources in `db` (which may be a transaction). New links are made;
  * an existing one only takes its rank, so a source the owner unticked stays unticked. A tracking
- * source the plan no longer has (its pattern stopped taking the number) stays linked, unranked:
- * it counts last for the lead. Returns the connections that gained the parcel.
+ * source the plan no longer has (its pattern stopped taking the number, or a shop now owns it) is
+ * dropped when it never found the parcel (see {@link dropLookAlikes}); one that did stays linked,
+ * unranked: it counts last for the lead. Returns the connections that gained the parcel.
  */
 export async function linkPlanned(
   db: Kysely<Database>,
@@ -174,6 +179,7 @@ export async function linkPlanned(
   parcelId: string,
   planned: readonly PlannedSource[],
 ): Promise<string[]> {
+  await dropLookAlikes(db, clock, parcelId, planned);
   await db
     .updateTable("parcel_connections")
     .set({ rank: null })
@@ -232,6 +238,59 @@ export async function linkPlanned(
     added.push(source.connectionId);
   }
   return added;
+}
+
+/**
+ * Removes the parcel's tracking links that are not in `planned` and never found it: no `found`
+ * answer and no scan from them. They were linked only because the number looked like theirs (links
+ * made before a shop owned the number, or before a pattern was tightened) and would otherwise stay
+ * on the parcel forever. Server-made connections left without parcels go too.
+ */
+async function dropLookAlikes(
+  db: Kysely<Database>,
+  clock: Clock,
+  parcelId: string,
+  planned: readonly PlannedSource[],
+): Promise<void> {
+  const stale = await db
+    .selectFrom("parcel_connections")
+    .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+    .select("parcel_connections.connection_id")
+    .where("parcel_connections.parcel_id", "=", parcelId)
+    .where("connections.kind", "=", "tracking")
+    .where((eb) =>
+      eb.or([
+        eb("parcel_connections.answer", "is", null),
+        eb("parcel_connections.answer", "!=", "found"),
+      ]),
+    )
+    .where((eb) =>
+      eb.not(
+        eb.exists(
+          eb
+            .selectFrom("parcel_events")
+            .select("parcel_events.id")
+            .where("parcel_events.parcel_id", "=", parcelId)
+            .whereRef("parcel_events.connection_id", "=", "parcel_connections.connection_id"),
+        ),
+      ),
+    )
+    .$if(planned.length > 0, (qb) =>
+      qb.where(
+        "parcel_connections.connection_id",
+        "not in",
+        planned.map((source) => source.connectionId),
+      ),
+    )
+    .execute();
+  if (stale.length === 0) return;
+  const ids = stale.map((row) => row.connection_id);
+  await db
+    .deleteFrom("parcel_connections")
+    .where("parcel_id", "=", parcelId)
+    .where("connection_id", "in", ids)
+    .execute();
+  await removeOrphanedAutoConnections(db, clock, ids);
 }
 
 /** Remembers that a parcel's sources were linked for this number and these providers. */

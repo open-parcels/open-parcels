@@ -699,9 +699,9 @@ describe("sources, one by one", () => {
       .where("id", "=", parcel.id)
       .execute();
     await relinkSources(context.services.db, context.services.registry, context.clock);
-    // Beta no longer takes the number: its link stays, ranked last. Alpha stays the parcel's
-    // own carrier, ranked as one.
-    expect((await linkOf(parcel.id, "beta")).rank).toBeNull();
+    // Beta no longer takes the number and never found the parcel: its link goes. Alpha stays the
+    // parcel's own carrier, ranked as one.
+    expect((await links(parcel.id)).map((link) => link.provider)).not.toContain("beta");
     expect((await linkOf(parcel.id, "alpha")).rank).toBe(1);
     expect((await linkOf(parcel.id, "anyfree")).rank).toBe(3);
   });
@@ -742,7 +742,8 @@ describe("the cap on sources", () => {
       label: null,
     });
     const { db, registry } = context.services;
-    // As linked before: its own carrier and three sources that no longer take the number.
+    // As linked before: its own carrier and three sources that no longer take the number (and
+    // never found it: they go, and do not count against the cap).
     await db.deleteFrom("parcel_connections").where("parcel_id", "=", parcel.id).execute();
     await db.deleteFrom("source_checks").execute();
     const connectionFor = trackingConnectionIn(db, registry, context.clock);

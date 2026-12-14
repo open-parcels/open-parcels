@@ -17,6 +17,16 @@ describe("the stored spelling of a code", () => {
     expect(normaliseTrackingNumber("gls", " 0000 0000 001 ")).toBe("00000000001");
   });
 
+  it("drops dashes, dots and slashes when only that makes the carrier's own pattern accept it", () => {
+    expect(normaliseTrackingNumber("slovak_parcel_service", "703-123-12345678")).toBe(
+      "70312312345678",
+    );
+    expect(normaliseTrackingNumber("gls", "0000.0000/001")).toBe("00000000001");
+    // CDL's pattern wants its dash; a carrier without a pattern of its own keeps a shop's key.
+    expect(normaliseTrackingNumber("cdl", "123456789-0")).toBe("123456789-0");
+    expect(normaliseTrackingNumber("amazon", "305-1234567-1234567")).toBe("305-1234567-1234567");
+  });
+
   it("keeps opaque tokens and texts the pattern rejects as given, trimmed", () => {
     expect(normaliseTrackingNumber("budbee", " AbCdEf123 ")).toBe("AbCdEf123");
     expect(normaliseTrackingNumber("ups", "order #12")).toBe("order #12");

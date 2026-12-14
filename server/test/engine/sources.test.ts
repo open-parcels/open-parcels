@@ -225,6 +225,37 @@ describe("a provider installed, updated or uninstalled", () => {
   });
 });
 
+describe("a provider whose pattern stops taking a number", () => {
+  it("drops its link when it never found the parcel, keeps it unranked when it did", async () => {
+    await setUp(() => [
+      fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" }),
+      fakeSource("beta", world("beta"), { accepts: "AL[0-9]{6}" }),
+      fakeSource("gamma", world("gamma"), { accepts: "AL[0-9]{6}" }),
+    ]);
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    world("beta").listing.push(
+      found("beta", "AL123456", "in_transit", [
+        scan("2026-11-10T08:00:00Z", "Sorted", "in_transit"),
+      ]),
+    );
+    await runAll();
+    const gammaConnection = (await links(parcel.id)).find((link) => link.provider === "gamma")?.id;
+    // A provider update tightens both patterns; the parcel is relinked at once.
+    context.services.registry.set(fakeSource("beta", world("beta"), { accepts: "XB[0-9]{6}" }));
+    context.services.registry.set(fakeSource("gamma", world("gamma"), { accepts: "XG[0-9]{6}" }));
+    await vi.waitFor(async () => {
+      expect((await links(parcel.id)).map((link) => link.provider).sort()).toEqual([
+        "alpha",
+        "beta",
+      ]);
+    });
+    expect((await links(parcel.id)).find((link) => link.provider === "beta")?.rank).toBeNull();
+    // The server made gamma's connection for this parcel alone; it goes with the link.
+    const left = await context.services.connections.list();
+    expect(left.some((connection) => connection.id === gammaConnection)).toBe(false);
+  });
+});
+
 describe("a number nothing accepts", () => {
   it("is refused", async () => {
     await setUp(() => [fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" })]);

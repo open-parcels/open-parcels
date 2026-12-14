@@ -394,3 +394,7 @@ Owner requests of 2026-12-02 (`4d5b4cc`):
 - Parcels and orders of disabled sources are hidden everywhere (`61d0e93`)
 - Strict content security policy and security headers (`5e7f73f`)
 - Built-in Tailscale, no sidecar (`5b98e88`); default branch renamed to `main`
+- Look-alike tracking links that never found their parcel are dropped on relink, and do not count
+  against the source cap; numbers lose dashes, dots and slashes when the carrier's own pattern
+  then accepts them (providers 1.0.41: ACS's not-found in any language, accepts without
+  separators for SPS, CDL and Planzer) (this commit)
