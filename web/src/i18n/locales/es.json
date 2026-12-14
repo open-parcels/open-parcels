@@ -627,6 +627,14 @@
       "trackingNumber": "Número de seguimiento (por defecto)",
       "items": "Nombres de artículos (máx. 100 caracteres)"
     },
+    "lookups": {
+      "title": "Servicios de búsqueda",
+      "intro": "Servicios que buscan cualquier número de seguimiento. Si varios encuentran un paquete, la respuesta del primero cuenta más; la respuesta del propio transportista siempre va primero.",
+      "none": "No hay ningún servicio de búsqueda instalado.",
+      "up": "Subir {name}",
+      "down": "Bajar {name}",
+      "adminOnly": "Inicia sesión como admin para cambiar esto."
+    },
     "server": {
       "valueLabel": "Valor de {key}",
       "unset": "sin definir",

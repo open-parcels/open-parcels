@@ -73,15 +73,45 @@ async function ownCheck(provider: Candidate, number: string): Promise<boolean | 
   return answer;
 }
 
+/** Whether the provider is a lookup service: it tracks, and its `tracking.accepts` takes any number. */
+function takesAnyNumber(provider: Candidate): boolean {
+  return provider.canTrack && ANY_NUMBER.has(provider.manifest.tracking?.accepts ?? "");
+}
+
+/**
+ * The installed lookup services in the owner's `order`, then the others by id: what Settings
+ * shows to reorder.
+ */
+export function orderedLookupServices<T extends Candidate>(
+  providers: readonly T[],
+  order: LookupOrder,
+): T[] {
+  const position = (provider: T): number => {
+    const index = order.indexOf(provider.manifest.id);
+    return index === -1 ? order.length : index;
+  };
+  return providers
+    .filter(takesAnyNumber)
+    .sort((a, b) => position(a) - position(b) || a.manifest.id.localeCompare(b.manifest.id));
+}
+
 /** The rank of a service that takes any number (`".*"`): asked, but never before a carrier. */
 export const ANY_NUMBER_RANK = 3;
 
+/** The owner's order of any-number services (provider ids, first counts most); see `lookup_order`. */
+export type LookupOrder = readonly string[];
+export const NO_ORDER: LookupOrder = [];
+
 /**
  * Best first: a passed check (0), a specific format (1), a failed check (2), then any-number
- * services (3). The lower, the more a source's answer counts when answers are merged.
+ * services: those the owner's `order` names in that order (just under 3), the others at 3. The lower, the more a source's answer counts when answers are merged.
  */
-export function acceptanceRank(item: Acceptance): number {
-  if (item.any) return ANY_NUMBER_RANK;
+export function acceptanceRank(item: Acceptance, order: LookupOrder = NO_ORDER): number {
+  if (item.any) {
+    // Named ones just before the others, in order; never as early as a failed check (2).
+    const position = order.indexOf(item.providerId);
+    return position === -1 ? ANY_NUMBER_RANK : ANY_NUMBER_RANK - (order.length - position) / 100;
+  }
   if (item.checked === true) return 0;
   return item.checked === false ? 2 : 1;
 }
@@ -90,6 +120,7 @@ export function acceptanceRank(item: Acceptance): number {
 export async function acceptingProviders(
   registry: { list(): readonly Candidate[] },
   raw: string,
+  order: LookupOrder = NO_ORDER,
 ): Promise<Acceptance[]> {
   const number = normalizedNumber(raw);
   const found = await Promise.all(
@@ -103,7 +134,9 @@ export async function acceptingProviders(
       })),
   );
   return found.sort(
-    (a, b) => acceptanceRank(a) - acceptanceRank(b) || a.providerId.localeCompare(b.providerId),
+    (a, b) =>
+      acceptanceRank(a, order) - acceptanceRank(b, order) ||
+      a.providerId.localeCompare(b.providerId),
   );
 }
 

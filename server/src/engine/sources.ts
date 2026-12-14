@@ -6,8 +6,10 @@ import {
   acceptanceRank,
   acceptingProviders,
   ANY_NUMBER_RANK,
+  NO_ORDER,
   numberOwner,
   type Candidate,
+  type LookupOrder,
 } from "./accepts.js";
 import { removeOrphanedAutoConnections } from "./connections.js";
 import { detectCarrier } from "./detect.js";
@@ -40,6 +42,17 @@ export interface PlannedSource {
   readonly rank: number;
 }
 
+/** The owner's order of any-number services, read when needed (the `lookup_order` setting). */
+export type LookupOrderOf = () => LookupOrder;
+const NO_LOOKUP_ORDER: LookupOrderOf = () => NO_ORDER;
+
+/** What linking reads from the owner's settings: Home's postcode and the lookup services' order. */
+export interface SourceSettings {
+  readonly home: HomeOf;
+  readonly order: LookupOrderOf;
+}
+const NO_SOURCE_SETTINGS: SourceSettings = { home: NO_HOME, order: NO_LOOKUP_ORDER };
+
 /** Home's postcode as the signature sees it; nothing without one, so older signatures still hold. */
 function homeSignature(home: ReturnType<HomeOf>): string[] {
   return home === null ? [] : [`home\u0000${home.postcode}\u0000${home.country ?? ""}`];
@@ -48,14 +61,15 @@ function homeSignature(home: ReturnType<HomeOf>): string[] {
 /**
  * What a relink pass compares: the tracking providers installed, the numbers they accept, and the
  * tracking connections the user added (a lookup service, a carrier that needs settings), and Home's
- * postcode (a provider that `needs_postcode` gets its connection made once Home has one). Any of
+ * postcode (a provider that `needs_postcode` gets its connection made once Home has one), and the
+ * owner's order of any-number services (it ranks them). Any of
  * them changing makes every parcel's sources due again; connections the server makes on its own
  * do not count, as every parcel that needs one makes it while it is linked.
  */
 export async function sourcesSignature(
   db: Kysely<Database>,
   registry: { list(): readonly Candidate[] },
-  home: HomeOf = NO_HOME,
+  { home, order }: SourceSettings = NO_SOURCE_SETTINGS,
 ): Promise<string> {
   const providers = registry
     .list()
@@ -72,7 +86,15 @@ export async function sourcesSignature(
     .orderBy("id")
     .execute();
   return createHash("sha256")
-    .update([...providers, ...added.map((row) => row.id), ...homeSignature(home())].join("\u0001"))
+    .update(
+      [
+        ...providers,
+        ...added.map((row) => row.id),
+        ...homeSignature(home()),
+        // Nothing while unset, so signatures from before the setting still hold.
+        ...(order().length === 0 ? [] : [`order\u0000${order().join(",")}`]),
+      ].join("\u0001"),
+    )
     .digest("hex")
     .slice(0, 32);
 }
@@ -98,13 +120,13 @@ export async function plannedSources(
     readonly ownCarrier?: boolean;
     readonly linked?: ReadonlySet<string>;
   },
-  home: HomeOf = NO_HOME,
+  { home, order }: SourceSettings = NO_SOURCE_SETTINGS,
 ): Promise<PlannedSource[]> {
   const owner = numberOwner(registry, parcel.trackingNumber);
-  const ranked = (await acceptingProviders(registry, parcel.trackingNumber))
+  const ranked = (await acceptingProviders(registry, parcel.trackingNumber, order()))
     // A number a shop owns (Amazon Logistics) is no other carrier's, whatever its format says.
     .filter((item) => owner === undefined || item.any || item.providerId === parcel.carrier)
-    .map((item) => ({ providerId: item.providerId, rank: acceptanceRank(item) }));
+    .map((item) => ({ providerId: item.providerId, rank: acceptanceRank(item, order()) }));
   const keep = new Set<string>();
   const detected = detectCarrier(registry, parcel.trackingNumber, null);
   if (detected !== undefined) keep.add(detected);
@@ -149,12 +171,12 @@ export async function carrierByNumber(
   registry: ProviderRegistry,
   clock: Clock,
   trackingNumber: string,
-  home: HomeOf = NO_HOME,
+  { home, order }: SourceSettings = NO_SOURCE_SETTINGS,
 ): Promise<string | undefined> {
   const owner = numberOwner(registry, trackingNumber);
   if (owner !== undefined) return owner;
   const connectionFor = trackingConnectionIn(db, registry, clock, home);
-  const accepting = await acceptingProviders(registry, trackingNumber);
+  const accepting = await acceptingProviders(registry, trackingNumber, order());
   for (const item of accepting) {
     if ((await connectionFor(item.providerId)) === undefined) continue;
     if (acceptanceRank(item) < ANY_NUMBER_RANK) return item.providerId;
@@ -335,9 +357,9 @@ export async function relinkSources(
   db: Kysely<Database>,
   registry: ProviderRegistry,
   clock: Clock,
-  home: HomeOf = NO_HOME,
+  { home, order }: SourceSettings = NO_SOURCE_SETTINGS,
 ): Promise<Set<string>> {
-  const signature = await sourcesSignature(db, registry, home);
+  const signature = await sourcesSignature(db, registry, { home, order });
   const due = await db
     .selectFrom("parcels")
     .leftJoin("source_checks", "source_checks.parcel_id", "parcels.id")
@@ -409,7 +431,7 @@ export async function relinkSources(
         ownCarrier: Number(parcel.followed) === 0,
         linked: new Set(linked.map((row) => row.provider)),
       },
-      home,
+      { home, order },
     );
     await db.transaction().execute(async (trx) => {
       for (const id of await linkPlanned(trx, clock, parcel.id, planned)) touched.add(id);
@@ -430,6 +452,7 @@ export async function relinkSources(
 export async function rankUnrankedLinks(
   db: Kysely<Database>,
   registry: ProviderRegistry,
+  order: LookupOrderOf = NO_LOOKUP_ORDER,
 ): Promise<number> {
   const rows = await db
     .selectFrom("parcel_connections")
@@ -450,8 +473,8 @@ export async function rankUnrankedLinks(
   for (const row of rows) {
     let ranks = ranksByNumber.get(row.tracking_number);
     if (ranks === undefined) {
-      const accepting = await acceptingProviders(registry, row.tracking_number);
-      ranks = new Map(accepting.map((item) => [item.providerId, acceptanceRank(item)]));
+      const accepting = await acceptingProviders(registry, row.tracking_number, order());
+      ranks = new Map(accepting.map((item) => [item.providerId, acceptanceRank(item, order())]));
       ranksByNumber.set(row.tracking_number, ranks);
     }
     const rank =

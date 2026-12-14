@@ -1467,6 +1467,11 @@ export type GetApiV1Settings200Home = {
  * How a parcel without a label is named: its tracking code, or its item names (max 100 characters).
  */
 export type GetApiV1Settings200ParcelLabel = "tracking_number" | "items";
+export type GetApiV1Settings200LookupServicesItem = {
+  id: string;
+  name: string;
+};
+
 export type GetApiV1Settings200 = {
   /**
    * Where parcels go: centres the maps and gives distances. Set by the user.
@@ -1475,6 +1480,14 @@ export type GetApiV1Settings200 = {
   home: GetApiV1Settings200Home;
   /** How a parcel without a label is named: its tracking code, or its item names (max 100 characters). */
   parcel_label: GetApiV1Settings200ParcelLabel;
+  /**
+   * The order of lookup services (any-number providers): the first one's answer counts most when several find a parcel. Services not named come after, by id.
+   * @maxItems 50
+   * @items.pattern ^[a-z0-9_]{1,64}$
+   */
+  lookup_order: string[];
+  /** The installed lookup services in the order they count (lookup_order first, the others by id). */
+  lookup_services: GetApiV1Settings200LookupServicesItem[];
 };
 
 /**
@@ -1583,6 +1596,11 @@ export type PutApiV1SettingsParcelLabel200Home = {
  * How a parcel without a label is named: its tracking code, or its item names (max 100 characters).
  */
 export type PutApiV1SettingsParcelLabel200ParcelLabel = "tracking_number" | "items";
+export type PutApiV1SettingsParcelLabel200LookupServicesItem = {
+  id: string;
+  name: string;
+};
+
 export type PutApiV1SettingsParcelLabel200 = {
   /**
    * Where parcels go: centres the maps and gives distances. Set by the user.
@@ -1591,6 +1609,83 @@ export type PutApiV1SettingsParcelLabel200 = {
   home: PutApiV1SettingsParcelLabel200Home;
   /** How a parcel without a label is named: its tracking code, or its item names (max 100 characters). */
   parcel_label: PutApiV1SettingsParcelLabel200ParcelLabel;
+  /**
+   * The order of lookup services (any-number providers): the first one's answer counts most when several find a parcel. Services not named come after, by id.
+   * @maxItems 50
+   * @items.pattern ^[a-z0-9_]{1,64}$
+   */
+  lookup_order: string[];
+  /** The installed lookup services in the order they count (lookup_order first, the others by id). */
+  lookup_services: PutApiV1SettingsParcelLabel200LookupServicesItem[];
+};
+
+export type PutApiV1SettingsLookupOrderBody = {
+  /**
+   * The order of lookup services (any-number providers): the first one's answer counts most when several find a parcel. Services not named come after, by id.
+   * @maxItems 50
+   * @items.pattern ^[a-z0-9_]{1,64}$
+   */
+  lookup_order: string[];
+};
+
+/**
+ * Where parcels go: centres the maps and gives distances. Set by the user.
+ * @nullable
+ */
+export type PutApiV1SettingsLookupOrder200Home = {
+  /**
+   * @minimum -90
+   * @maximum 90
+   */
+  latitude: number;
+  /**
+   * @minimum -180
+   * @maximum 180
+   */
+  longitude: number;
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  label: string | null;
+  /**
+   * @minLength 2
+   * @maxLength 12
+   * @nullable
+   */
+  postcode: string | null;
+  /**
+   * @nullable
+   * @pattern ^[A-Z]{2}$
+   */
+  country: string | null;
+} | null;
+
+/**
+ * How a parcel without a label is named: its tracking code, or its item names (max 100 characters).
+ */
+export type PutApiV1SettingsLookupOrder200ParcelLabel = "tracking_number" | "items";
+export type PutApiV1SettingsLookupOrder200LookupServicesItem = {
+  id: string;
+  name: string;
+};
+
+export type PutApiV1SettingsLookupOrder200 = {
+  /**
+   * Where parcels go: centres the maps and gives distances. Set by the user.
+   * @nullable
+   */
+  home: PutApiV1SettingsLookupOrder200Home;
+  /** How a parcel without a label is named: its tracking code, or its item names (max 100 characters). */
+  parcel_label: PutApiV1SettingsLookupOrder200ParcelLabel;
+  /**
+   * The order of lookup services (any-number providers): the first one's answer counts most when several find a parcel. Services not named come after, by id.
+   * @maxItems 50
+   * @items.pattern ^[a-z0-9_]{1,64}$
+   */
+  lookup_order: string[];
+  /** The installed lookup services in the order they count (lookup_order first, the others by id). */
+  lookup_services: PutApiV1SettingsLookupOrder200LookupServicesItem[];
 };
 
 export type GetApiV1SettingsConfig200ItemKey =
@@ -16466,6 +16561,26 @@ export const putApiV1SettingsParcelLabel = async (
     method: "PUT",
     headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(putApiV1SettingsParcelLabelBody),
+  });
+};
+
+export const getPutApiV1SettingsLookupOrderUrl = () => {
+  return `/api/v1/settings/lookup-order`;
+};
+
+/**
+ * Ids of installed or not yet installed any-number providers; an empty list goes back to ordering by id. Every active parcel's sources are ranked again.
+ * @summary Order the lookup services: the first one's answer counts most.
+ */
+export const putApiV1SettingsLookupOrder = async (
+  putApiV1SettingsLookupOrderBody: PutApiV1SettingsLookupOrderBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PutApiV1SettingsLookupOrder200> => {
+  return apiFetch<PutApiV1SettingsLookupOrder200>(getPutApiV1SettingsLookupOrderUrl(), {
+    ...options,
+    method: "PUT",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(putApiV1SettingsLookupOrderBody),
   });
 };
 

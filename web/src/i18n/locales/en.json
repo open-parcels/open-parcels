@@ -627,6 +627,14 @@
       "trackingNumber": "Tracking number (default)",
       "items": "Item names (max 100 characters)"
     },
+    "lookups": {
+      "title": "Lookup services",
+      "intro": "Services that look up any tracking number. When several find a parcel, the first one's answer counts most; a carrier's own answer always comes first.",
+      "none": "No lookup service is installed.",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "adminOnly": "Log in as admin to change this."
+    },
     "server": {
       "valueLabel": "{key} value",
       "unset": "unset",

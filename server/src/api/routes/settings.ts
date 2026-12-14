@@ -3,7 +3,8 @@ import { snakeCased } from "../snake-case.js";
 import { PARCEL_LABEL_MODES } from "../../domain/parcel.js";
 import { GeocodeError } from "../../geo/geocoder.js";
 import type { Services } from "../../services.js";
-import { homeSchema } from "../../settings/store.js";
+import { homeSchema, lookupOrderSchema } from "../../settings/store.js";
+import { orderedLookupServices } from "../../engine/accepts.js";
 import type { TypedApp } from "../app.js";
 import { requireScope } from "../auth-plugin.js";
 import { SETTING_GROUPS, SETTING_KEYS, type SettingError } from "../../config.js";
@@ -16,10 +17,24 @@ const settingsSchema = z.object({
     .describe(
       "How a parcel without a label is named: its tracking code, or its item names (max 100 characters).",
     ),
+  lookup_order: lookupOrderSchema,
+  lookup_services: z
+    .array(z.object({ id: z.string(), name: z.string() }))
+    .describe(
+      "The installed lookup services in the order they count (lookup_order first, the others by id).",
+    ),
 });
 
 function current(services: Services): z.infer<typeof settingsSchema> {
-  return { home: services.settings.home, parcel_label: services.settings.labelMode };
+  return {
+    home: services.settings.home,
+    parcel_label: services.settings.labelMode,
+    lookup_order: [...services.settings.lookupOrder],
+    lookup_services: orderedLookupServices(
+      services.registry.list(),
+      services.settings.lookupOrder,
+    ).map((provider) => ({ id: provider.manifest.id, name: provider.info.name })),
+  };
 }
 
 const settingValueSchema = z.union([z.string(), z.number(), z.boolean()]);
@@ -175,6 +190,27 @@ export function registerSettingsRoutes(app: TypedApp, services: Services): void 
     },
     async (request) => {
       await services.settings.setLabelMode(request.body.parcel_label);
+      return current(services);
+    },
+  );
+
+  app.put(
+    "/api/v1/settings/lookup-order",
+    {
+      preHandler: requireScope("admin"),
+      schema: {
+        tags: ["settings"],
+        summary: "Order the lookup services: the first one's answer counts most.",
+        description:
+          "Ids of installed or not yet installed any-number providers; an empty list goes back to " +
+          "ordering by id. Every active parcel's sources are ranked again.",
+        body: z.object({ lookup_order: lookupOrderSchema }),
+        response: { 200: settingsSchema },
+      },
+    },
+    async (request) => {
+      await services.settings.setLookupOrder(request.body.lookup_order);
+      await services.relink();
       return current(services);
     },
   );

@@ -22,9 +22,10 @@ async function setUp(
 describe("home location", () => {
   it("is unset, then set, read back and forgotten", async () => {
     const { app, headers } = await setUp();
-    expect((await app.inject({ url: "/api/v1/settings", headers })).json()).toEqual({
+    expect((await app.inject({ url: "/api/v1/settings", headers })).json()).toMatchObject({
       home: null,
       parcel_label: "tracking_number",
+      lookup_order: [],
     });
 
     const home = { latitude: 52.123456, longitude: 13.654321, label: "Example Street 1" };
@@ -48,9 +49,10 @@ describe("home location", () => {
 
     const removed = await app.inject({ method: "DELETE", url: "/api/v1/settings/home", headers });
     expect(removed.statusCode).toBe(204);
-    expect((await app.inject({ url: "/api/v1/settings", headers })).json()).toEqual({
+    expect((await app.inject({ url: "/api/v1/settings", headers })).json()).toMatchObject({
       home: null,
       parcel_label: "tracking_number",
+      lookup_order: [],
     });
   });
 

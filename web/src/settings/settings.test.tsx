@@ -90,6 +90,46 @@ describe("settings page", () => {
     ]);
   });
 
+  it("orders the lookup services with up and down", async () => {
+    // Made-up services; the order the server answers with is the one shown.
+    let services = [
+      { id: "look_a", name: "Lookup A" },
+      { id: "look_b", name: "Lookup B" },
+    ];
+    const settings = () => ({
+      home: null,
+      parcel_label: "tracking_number",
+      lookup_order: services.map((service) => service.id),
+      lookup_services: services,
+    });
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/carriers": () => ({ body: [] }),
+      "GET /api/v1/settings": () => ({ body: settings() }),
+      "GET /api/v1/settings/config": () => ({ body: [] }),
+      "PUT /api/v1/settings/lookup-order": (request) => {
+        const order = (request.body as { lookup_order: string[] }).lookup_order;
+        services = order.flatMap((id) => services.filter((service) => service.id === id));
+        return { body: settings() };
+      },
+    });
+    const user = userEvent.setup();
+    renderApp("/settings");
+
+    const card = await screen.findByRole("region", { name: "Lookup services" }, { timeout: 5000 });
+    expect(await within(card).findByRole("button", { name: "Move Lookup A up" })).toBeDisabled();
+    await user.click(within(card).getByRole("button", { name: "Move Lookup B up" }));
+    await waitFor(() => {
+      expect(
+        within(card)
+          .getAllByRole("listitem")
+          .map((item) => item.textContent),
+      ).toEqual(["Lookup B", "Lookup A"]);
+    });
+    const writes = calls.filter((call) => call.method === "PUT").map((call) => call.body);
+    expect(writes).toEqual([{ lookup_order: ["look_b", "look_a"] }]);
+  });
+
   it("flags a restart setting that waits for a restart", async () => {
     mockApi({
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),

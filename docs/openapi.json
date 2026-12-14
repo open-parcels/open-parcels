@@ -2994,11 +2994,42 @@
                         "items"
                       ],
                       "description": "How a parcel without a label is named: its tracking code, or its item names (max 100 characters)."
+                    },
+                    "lookup_order": {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_]{1,64}$"
+                      },
+                      "description": "The order of lookup services (any-number providers): the first one's answer counts most when several find a parcel. Services not named come after, by id."
+                    },
+                    "lookup_services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The installed lookup services in the order they count (lookup_order first, the others by id)."
                     }
                   },
                   "required": [
                     "home",
-                    "parcel_label"
+                    "parcel_label",
+                    "lookup_order",
+                    "lookup_services"
                   ],
                   "additionalProperties": false
                 }
@@ -3213,11 +3244,177 @@
                         "items"
                       ],
                       "description": "How a parcel without a label is named: its tracking code, or its item names (max 100 characters)."
+                    },
+                    "lookup_order": {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_]{1,64}$"
+                      },
+                      "description": "The order of lookup services (any-number providers): the first one's answer counts most when several find a parcel. Services not named come after, by id."
+                    },
+                    "lookup_services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The installed lookup services in the order they count (lookup_order first, the others by id)."
                     }
                   },
                   "required": [
                     "home",
-                    "parcel_label"
+                    "parcel_label",
+                    "lookup_order",
+                    "lookup_services"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/lookup-order": {
+      "put": {
+        "summary": "Order the lookup services: the first one's answer counts most.",
+        "tags": [
+          "settings"
+        ],
+        "description": "Ids of installed or not yet installed any-number providers; an empty list goes back to ordering by id. Every active parcel's sources are ranked again.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lookup_order": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_]{1,64}$"
+                    },
+                    "description": "The order of lookup services (any-number providers): the first one's answer counts most when several find a parcel. Services not named come after, by id."
+                  }
+                },
+                "required": [
+                  "lookup_order"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "home": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "latitude": {
+                          "type": "number",
+                          "minimum": -90,
+                          "maximum": 90
+                        },
+                        "longitude": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        },
+                        "label": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        "postcode": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 12
+                        },
+                        "country": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$"
+                        }
+                      },
+                      "required": [
+                        "latitude",
+                        "longitude",
+                        "label",
+                        "postcode",
+                        "country"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Where parcels go: centres the maps and gives distances. Set by the user."
+                    },
+                    "parcel_label": {
+                      "type": "string",
+                      "enum": [
+                        "tracking_number",
+                        "items"
+                      ],
+                      "description": "How a parcel without a label is named: its tracking code, or its item names (max 100 characters)."
+                    },
+                    "lookup_order": {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_]{1,64}$"
+                      },
+                      "description": "The order of lookup services (any-number providers): the first one's answer counts most when several find a parcel. Services not named come after, by id."
+                    },
+                    "lookup_services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "The installed lookup services in the order they count (lookup_order first, the others by id)."
+                    }
+                  },
+                  "required": [
+                    "home",
+                    "parcel_label",
+                    "lookup_order",
+                    "lookup_services"
                   ],
                   "additionalProperties": false
                 }

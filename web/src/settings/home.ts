@@ -5,6 +5,7 @@ import {
   getApiV1Geocode,
   getApiV1Settings,
   putApiV1SettingsHome,
+  putApiV1SettingsLookupOrder,
   putApiV1SettingsParcelLabel,
 } from "../api/generated";
 import { keys } from "../api/queries";
@@ -91,6 +92,29 @@ export function useSaveParcelLabel() {
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: settingsKey });
       // Every parcel's name may change.
+      await client.invalidateQueries({ queryKey: keys.parcels });
+    },
+  });
+}
+
+export interface LookupService {
+  readonly id: string;
+  readonly name: string;
+}
+
+/** The installed lookup services in the order their answers count; empty until loaded. */
+export function useLookupServices(): readonly LookupService[] {
+  return useQuery(settingsQuery).data?.lookup_services ?? [];
+}
+
+export function useSaveLookupOrder() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (order: readonly string[]) =>
+      putApiV1SettingsLookupOrder({ lookup_order: [...order] }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: settingsKey });
+      // Which source leads a parcel may change.
       await client.invalidateQueries({ queryKey: keys.parcels });
     },
   });

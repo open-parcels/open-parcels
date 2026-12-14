@@ -214,3 +214,22 @@
 .card details > summary {
   cursor: pointer;
 }
+
+/* Lookup services in the order their answers count, each with up/down. */
+.lookup-order {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.lookup-order li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.lookup-order-moves {
+  display: inline-flex;
+  gap: 0.25rem;
+}

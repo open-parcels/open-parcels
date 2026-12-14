@@ -627,6 +627,14 @@
       "trackingNumber": "Trackingnummer (standaard)",
       "items": "Artikelnamen (max. 100 tekens)"
     },
+    "lookups": {
+      "title": "Opzoekdiensten",
+      "intro": "Diensten die elk trackingnummer opzoeken. Vinden er meerdere een pakket, dan telt het antwoord van de eerste het zwaarst; het antwoord van de vervoerder zelf gaat altijd voor.",
+      "none": "Geen opzoekdienst geïnstalleerd.",
+      "up": "{name} omhoog",
+      "down": "{name} omlaag",
+      "adminOnly": "Log in als admin om dit te wijzigen."
+    },
     "server": {
       "valueLabel": "Waarde van {key}",
       "unset": "niet ingesteld",

@@ -627,6 +627,14 @@
       "trackingNumber": "Numéro de suivi (par défaut)",
       "items": "Noms des articles (100 caractères max.)"
     },
+    "lookups": {
+      "title": "Services de recherche",
+      "intro": "Services qui recherchent n’importe quel numéro de suivi. Quand plusieurs trouvent un colis, la réponse du premier compte le plus ; la réponse du transporteur lui-même passe toujours en premier.",
+      "none": "Aucun service de recherche installé.",
+      "up": "Monter {name}",
+      "down": "Descendre {name}",
+      "adminOnly": "Connectez-vous en admin pour modifier ceci."
+    },
     "server": {
       "valueLabel": "Valeur de {key}",
       "unset": "non défini",

@@ -1,5 +1,5 @@
 import type L from "leaflet";
-import { Search, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 import { useMemo, useState, type ReactNode, type SyntheticEvent } from "react";
 import { Marker, useMapEvents } from "react-leaflet";
 import { ErrorNotice, ReadOnlyHint, Spinner, errorMessage } from "../components/ui";
@@ -11,8 +11,10 @@ import {
   searchPlaces,
   useClearHome,
   useHome,
+  useLookupServices,
   useParcelLabel,
   useSaveHome,
+  useSaveLookupOrder,
   useSaveParcelLabel,
   type Home,
   type ParcelLabelMode,
@@ -320,6 +322,67 @@ function LabelSection(): ReactNode {
   );
 }
 
+/** The order of lookup services: the first one's answer counts most (`lookup_order`). */
+function LookupSection(): ReactNode {
+  const admin = useIsAdmin();
+  const services = useLookupServices();
+  const save = useSaveLookupOrder();
+  const shown = save.isPending
+    ? save.variables.flatMap((id) => services.filter((service) => service.id === id))
+    : services;
+  const move = (index: number, by: -1 | 1) => {
+    const ids = shown.map((service) => service.id);
+    const [moved] = ids.splice(index, 1);
+    if (moved === undefined) return;
+    ids.splice(index + by, 0, moved);
+    save.mutate(ids);
+  };
+  return (
+    <section className="card stack" aria-labelledby="lookups-title">
+      <h2 id="lookups-title">{t.settings.lookups.title}</h2>
+      <p className="muted">{t.settings.lookups.intro}</p>
+      {shown.length === 0 ? (
+        <p className="muted">{t.settings.lookups.none}</p>
+      ) : (
+        <ol className="lookup-order">
+          {shown.map((service, index) => (
+            <li key={service.id}>
+              <span>{service.name}</span>
+              <span className="lookup-order-moves">
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={t.settings.lookups.up({ name: service.name })}
+                  title={admin ? undefined : t.settings.lookups.adminOnly}
+                  disabled={!admin || save.isPending || index === 0}
+                  onClick={() => {
+                    move(index, -1);
+                  }}
+                >
+                  <ChevronUp aria-hidden size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={t.settings.lookups.down({ name: service.name })}
+                  title={admin ? undefined : t.settings.lookups.adminOnly}
+                  disabled={!admin || save.isPending || index === shown.length - 1}
+                  onClick={() => {
+                    move(index, 1);
+                  }}
+                >
+                  <ChevronDown aria-hidden size={16} />
+                </button>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <ErrorNotice error={save.error} />
+    </section>
+  );
+}
+
 export function SettingsPage(): ReactNode {
   const admin = useIsAdmin();
   return (
@@ -330,6 +393,7 @@ export function SettingsPage(): ReactNode {
       <div className="card-grid">
         <HomeSection />
         <LabelSection />
+        <LookupSection />
         {admin ? (
           <>
             <ServerSettingsCards />

@@ -627,6 +627,14 @@
       "trackingNumber": "Sendungsnummer (Standard)",
       "items": "Artikelnamen (max. 100 Zeichen)"
     },
+    "lookups": {
+      "title": "Nachschlagedienste",
+      "intro": "Dienste, die jede Sendungsnummer nachschlagen. Finden mehrere ein Paket, zählt die Antwort des ersten am meisten; die Antwort des Paketdienstes selbst kommt immer zuerst.",
+      "none": "Kein Nachschlagedienst installiert.",
+      "up": "{name} nach oben",
+      "down": "{name} nach unten",
+      "adminOnly": "Als Admin anmelden, um das zu ändern."
+    },
     "server": {
       "valueLabel": "Wert von {key}",
       "unset": "nicht gesetzt",

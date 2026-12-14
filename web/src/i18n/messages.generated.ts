@@ -638,6 +638,14 @@ export interface Messages {
       readonly trackingNumber: string;
       readonly items: string;
     };
+    readonly lookups: {
+      readonly title: string;
+      readonly intro: string;
+      readonly none: string;
+      readonly up: (values: { name: string }) => string;
+      readonly down: (values: { name: string }) => string;
+      readonly adminOnly: string;
+    };
     readonly server: {
       readonly valueLabel: (values: { key: string }) => string;
       readonly unset: string;

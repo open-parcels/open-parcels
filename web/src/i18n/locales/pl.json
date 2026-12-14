@@ -627,6 +627,14 @@
       "trackingNumber": "Numer przesyłki (domyślnie)",
       "items": "Nazwy artykułów (maks. 100 znaków)"
     },
+    "lookups": {
+      "title": "Usługi wyszukiwania",
+      "intro": "Usługi, które wyszukują dowolny numer przesyłki. Gdy kilka znajdzie paczkę, najbardziej liczy się odpowiedź pierwszej; odpowiedź samego przewoźnika zawsze jest pierwsza.",
+      "none": "Nie zainstalowano żadnej usługi wyszukiwania.",
+      "up": "Przesuń {name} w górę",
+      "down": "Przesuń {name} w dół",
+      "adminOnly": "Zaloguj się jako admin, aby to zmienić."
+    },
     "server": {
       "valueLabel": "Wartość {key}",
       "unset": "nieustawione",

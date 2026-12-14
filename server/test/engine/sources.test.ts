@@ -256,6 +256,45 @@ describe("a provider whose pattern stops taking a number", () => {
   });
 });
 
+describe("the owner's order of lookup services", () => {
+  it("ranks them in that order, re-ranks parcels when it changes, and shows them in it", async () => {
+    await setUp(() => [
+      fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" }),
+      fakeSource("look_a", world("look_a"), { accepts: ".*" }),
+      fakeSource("look_b", world("look_b"), { accepts: ".*" }),
+    ]);
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    const rank = async (provider: string) =>
+      (await links(parcel.id)).find((link) => link.provider === provider)?.rank;
+    // Unset: both rank as any-number services, the lead falls to the id.
+    expect(await rank("look_a")).toBe(await rank("look_b"));
+    const response = await app.inject({
+      method: "PUT",
+      url: "/api/v1/settings/lookup-order",
+      headers,
+      payload: { lookup_order: ["look_b"] },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(
+      response.json<{ lookup_services: { id: string }[] }>().lookup_services.map((s) => s.id),
+    ).toEqual(["look_b", "look_a"]);
+    expect(await rank("look_b")).toBeLessThan((await rank("look_a")) ?? 0);
+    // Never before a carrier.
+    expect(await rank("alpha")).toBeLessThan((await rank("look_b")) ?? 0);
+  });
+
+  it("refuses an order naming a service twice", async () => {
+    await setUp(standard);
+    const response = await app.inject({
+      method: "PUT",
+      url: "/api/v1/settings/lookup-order",
+      headers,
+      payload: { lookup_order: ["lookup", "lookup"] },
+    });
+    expect(response.statusCode).toBe(400);
+  });
+});
+
 describe("a number nothing accepts", () => {
   it("is refused", async () => {
     await setUp(() => [fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" })]);

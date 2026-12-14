@@ -398,3 +398,8 @@ Owner requests of 2026-12-02 (`4d5b4cc`):
   against the source cap; numbers lose dashes, dots and slashes when the carrier's own pattern
   then accepts them (providers 1.0.41: ACS's not-found in any language, accepts without
   separators for SPS, CDL and Planzer) (this commit)
+- Code that throws while loading in the sandbox says why ("The code did not start: …") instead of
+  "The sandbox ended before it was ready" (`398c290`)
+- The owner orders the lookup services (Settings → Lookup services, web and app): the first one's
+  answer counts most; every active parcel is ranked again when the order changes (this commit)
+

@@ -31,6 +31,17 @@ const READER_NOTICE = "reader_password_notice_dismissed";
 const FEED_HASH = "calendar_feed_token_hash";
 const INSTALL_ID = "install_id";
 const TAILSCALE = "tailscale";
+const LOOKUP_ORDER = "lookup_order";
+
+/** Provider ids of any-number lookup services, first counts most; at most 50. */
+export const lookupOrderSchema = z
+  .array(z.string().regex(/^[a-z0-9_]{1,64}$/))
+  .max(50)
+  .refine((ids) => new Set(ids).size === ids.length, "Each service at most once.")
+  .describe(
+    "The order of lookup services (any-number providers): the first one's answer counts most " +
+      "when several find a parcel. Services not named come after, by id.",
+  );
 const labelSchema = z.enum(PARCEL_LABEL_MODES);
 
 /**
@@ -43,6 +54,7 @@ export class SettingsStore {
   #feedHash: string | null = null;
   #installId: string | null = null;
   #tailscale: TailscaleSettings = {};
+  #lookupOrder: readonly string[] = [];
 
   constructor(
     private readonly db: Kysely<Database>,
@@ -65,6 +77,7 @@ export class SettingsStore {
     this.#feedHash = read(FEED_HASH, z.string()) ?? null;
     this.#installId = read(INSTALL_ID, z.string()) ?? null;
     this.#tailscale = read(TAILSCALE, tailscaleSettingsSchema) ?? {};
+    this.#lookupOrder = read(LOOKUP_ORDER, lookupOrderSchema) ?? [];
   }
 
   /** The Tailscale panel's choices; each missing field uses the container's TS_* default. */
@@ -129,6 +142,17 @@ export class SettingsStore {
     await this.#write(HOME, home);
     this.#home = home;
     await this.announce("home");
+  }
+
+  /** The owner's order of lookup services; empty: by id. */
+  get lookupOrder(): readonly string[] {
+    return this.#lookupOrder;
+  }
+
+  async setLookupOrder(order: readonly string[]): Promise<void> {
+    await this.#write(LOOKUP_ORDER, order.length === 0 ? null : order);
+    this.#lookupOrder = order;
+    await this.announce("lookup_order");
   }
 
   async setLabelMode(mode: ParcelLabelMode): Promise<void> {

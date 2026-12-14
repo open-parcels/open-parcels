@@ -21,6 +21,8 @@ import {
   plannedSources,
   rankUnrankedLinks,
   relinkSources,
+  type LookupOrderOf,
+  type SourceSettings,
   sourcesSignature,
 } from "./engine/sources.js";
 import { singleFlight } from "./engine/locks.js";
@@ -126,6 +128,8 @@ export interface Services {
   readonly relink: () => Promise<Set<string>>;
   /** Home's postcode as providers get it (Settings → Home), read on every call. */
   readonly home: HomeOf;
+  /** The owner's order of any-number lookup services (Settings), read on every call. */
+  readonly lookupOrder: LookupOrderOf;
   readonly scheduler: Scheduler;
   /** Connection actions and their jobs; started by main. */
   readonly jobs: JobService;
@@ -242,7 +246,7 @@ export async function repairOnStart(services: Services): Promise<void> {
     await bus.notify();
     logger.info({ revived }, "Revived parcels removed only because a lookup did not find them.");
   }
-  const ranked = await rankUnrankedLinks(db, registry);
+  const ranked = await rankUnrankedLinks(db, registry, services.lookupOrder);
   if (ranked > 0) {
     logger.info({ ranked }, "Ranked the tracking sources of parcels stored before.");
   }
@@ -418,12 +422,12 @@ function sourceLinker(
   registry: ProviderRegistry,
   clock: Clock,
   scheduler: Pick<Scheduler, "wake">,
-  home: HomeOf,
+  settings: SourceSettings,
 ): SourceLinker {
   return {
     plan: async (parcel) => ({
-      sources: await plannedSources(db, registry, clock, parcel, home),
-      registry: await sourcesSignature(db, registry, home),
+      sources: await plannedSources(db, registry, clock, parcel, settings),
+      registry: await sourcesSignature(db, registry, settings),
     }),
     due: async (connectionIds) => {
       await makeDue(db, clock, connectionIds);
@@ -507,7 +511,8 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
   // Links active parcels to every source that accepts their number (found in mail, imported, left
   // over from an older version, or after providers changed) and makes those connections due.
   const home: HomeOf = () => homePostcode(settings.home);
-  const relink = singleFlight(() => relinkSources(db, registry, clock, home));
+  const sourceSettings: SourceSettings = { home, order: () => settings.lookupOrder };
+  const relink = singleFlight(() => relinkSources(db, registry, clock, sourceSettings));
   const runner = new ConnectionRunner({
     db,
     registry,
@@ -557,7 +562,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     db,
     bus,
     clock,
-    sourceLinker(db, registry, clock, scheduler, home),
+    sourceLinker(db, registry, clock, scheduler, sourceSettings),
     presentation,
   );
   const places = new PlaceResolver({
@@ -584,7 +589,8 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
         scheduler.wake();
       }
     },
-    carrierByNumber: (trackingNumber) => carrierByNumber(db, registry, clock, trackingNumber, home),
+    carrierByNumber: (trackingNumber) =>
+      carrierByNumber(db, registry, clock, trackingNumber, sourceSettings),
   });
   const access = await AccessControl.create(auth, logins, deps.config, configSettings, logger);
   const consumerParts = await consumerServices(deps, bus, (id) => presentation.providerName(id));
@@ -614,6 +620,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     runner,
     relink,
     home,
+    lookupOrder: sourceSettings.order,
     scheduler,
     jobs: jobService(deps, { registry, runner, reconciler, bus, mail }),
     live,

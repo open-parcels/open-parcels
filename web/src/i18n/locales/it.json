@@ -627,6 +627,14 @@
       "trackingNumber": "Numero di tracciamento (predefinito)",
       "items": "Nomi degli articoli (max 100 caratteri)"
     },
+    "lookups": {
+      "title": "Servizi di ricerca",
+      "intro": "Servizi che cercano qualsiasi numero di tracciamento. Se più servizi trovano un pacco, conta di più la risposta del primo; la risposta del corriere stesso viene sempre prima.",
+      "none": "Nessun servizio di ricerca installato.",
+      "up": "Sposta su {name}",
+      "down": "Sposta giù {name}",
+      "adminOnly": "Accedi come admin per modificarlo."
+    },
     "server": {
       "valueLabel": "Valore di {key}",
       "unset": "non impostato",
