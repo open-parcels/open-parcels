@@ -14,7 +14,7 @@ afterEach(async () => {
   await context.close();
 });
 
-async function setUp(guessFound: boolean) {
+async function setUp(guessFound: boolean, named = NUMBER) {
   const guess = new FakeWorld();
   const shop = new FakeWorld();
   context = await createTestContext({
@@ -48,18 +48,28 @@ async function setUp(guessFound: boolean) {
     })
   ).id;
   shop.listing = [
-    snapshot({ carrier: "fakepost", trackingNumber: NUMBER, status: "in_transit", rawStatus: "Sent with Fake Post" }),
+    snapshot({ carrier: "fakepost", trackingNumber: named, status: "in_transit", rawStatus: "Sent with Fake Post" }),
   ];
   await context.services.runner.run(shopConnection);
-  return (await context.services.parcels.repository.get(parcel.id))?.carrier;
+  const after = await context.services.parcels.repository.get(parcel.id);
+  const all = await context.services.db.selectFrom("parcels").select("id").execute();
+  return { carrier: after?.carrier, number: after?.tracking_number, parcels: all.length };
 }
 
 describe("a carrier named by a shop or an email", () => {
+  it("finds the guessed parcel under DHL's 00 + SSCC spelling and takes that number", async () => {
+    expect(await setUp(false, `00${NUMBER}`)).toEqual({
+      carrier: "fakepost",
+      number: `00${NUMBER}`,
+      parcels: 1,
+    });
+  });
+
   it("corrects a carrier that no source of its own ever found", async () => {
-    expect(await setUp(false)).toBe("fakepost");
+    expect(await setUp(false)).toEqual({ carrier: "fakepost", number: NUMBER, parcels: 1 });
   });
 
   it("leaves a carrier whose own source found the parcel", async () => {
-    expect(await setUp(true)).toBe("guesscarrier");
+    expect((await setUp(true)).carrier).toBe("guesscarrier");
   });
 });

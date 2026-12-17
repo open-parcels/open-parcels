@@ -41,7 +41,7 @@ import { closeImport, deliveredLongAgo, lastSeq } from "./imported.js";
 import { OrderService } from "../orders/service.js";
 import { ReturnService } from "../returns/service.js";
 import { maskIdentifiers, recordUnknown, type UnknownValue } from "./vocab.js";
-import { findParcelByNumber } from "./identity.js";
+import { findParcelByAnySpelling, findParcelByNumber } from "./identity.js";
 import { scansOfOtherSources } from "./scan-dedup.js";
 import {
   leadCandidates,
@@ -559,6 +559,14 @@ export class Reconciler {
         : undefined;
     existing ??= await findParcelByNumber(trx, key.carrier, key.trackingNumber);
     let correctedCarrier: string | null = null;
+    // An email, shop or account naming a carrier the parcel is not filed under (and has no source
+    // of): the parcel filed under a guessed carrier with the same number is the one it means.
+    if (existing === undefined && connection.kind !== "tracking" && snapshot.handoff === null) {
+      const guessed = await findParcelByAnySpelling(trx, key.trackingNumber);
+      if (guessed !== undefined && (await this.#namedCarrierWins(trx, guessed, key.carrier))) {
+        existing = guessed;
+      }
+    }
     if (existing !== undefined) {
       // A source answers for the parcel it was asked about, and an email or a shop naming any of
       // a parcel's sources reports on that parcel: it keeps its number, and its carrier unless
@@ -572,7 +580,8 @@ export class Reconciler {
         correctedCarrier = named;
       }
       key.carrier = correctedCarrier ?? existing.carrier;
-      key.trackingNumber = existing.tracking_number;
+      // A corrected parcel takes the named carrier's spelling of its number (DHL: `00` + SSCC).
+      if (correctedCarrier === null) key.trackingNumber = existing.tracking_number;
     }
     if (existing === undefined && snapshot.handoff === null) {
       existing = await findListedParcel(trx, connection, key.carrier, snapshot.externalRef);

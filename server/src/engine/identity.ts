@@ -50,3 +50,37 @@ export async function findParcelByNumber(
       .executeTakeFirst()
   );
 }
+
+/**
+ * Spellings of one number that name the same parcel across carriers: as normalised, and for a
+ * GS1 SSCC its 18 digits with and without DHL's leading `00` (a shop's "Paketnummer" is the bare
+ * SSCC, DHL tracks it as `00` + SSCC).
+ */
+export function numberSpellings(trackingNumber: string): string[] {
+  const number = normalizedNumber(trackingNumber);
+  if (/^00\d{18}$/u.test(number)) return [number, number.slice(2)];
+  if (/^\d{18}$/u.test(number)) return [number, `00${number}`];
+  return number.length === 0 ? [] : [number];
+}
+
+/**
+ * The parcel stored under any carrier for one of the number's spellings (`numberSpellings`), oldest
+ * first: for an email or shop that names the carrier of a parcel filed under a guessed one.
+ */
+export async function findParcelByAnySpelling(
+  db: Kysely<Database>,
+  trackingNumber: string,
+): Promise<ParcelRow | undefined> {
+  const spellings = numberSpellings(trackingNumber);
+  if (spellings.length === 0) return undefined;
+  return db
+    .selectFrom("parcels")
+    .selectAll()
+    .where(
+      sql<string>`upper(replace(replace(replace(replace(${sql.ref("parcels.tracking_number")}, ' ', ''), '.', ''), '/', ''), '-', ''))`,
+      "in",
+      spellings,
+    )
+    .orderBy("parcels.first_seen_at")
+    .executeTakeFirst();
+}
