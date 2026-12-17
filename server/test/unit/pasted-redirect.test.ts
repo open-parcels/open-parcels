@@ -29,6 +29,7 @@ describe("extractAddress", () => {
 
 describe("pastedRedirect", () => {
   const flow = pastedRedirect<unknown, string>({
+    resumeOnBlankPage: true,
     start: () =>
       Promise.resolve({
         url: "https://login.example.invalid/authorize?redirect_uri=app.example%3A%2F%2Fsign-in%2Fdone&prompt=login&state=s1",
@@ -58,6 +59,19 @@ describe("pastedRedirect", () => {
       resumeUrl:
         "https://login.example.invalid/authorize?redirect_uri=app.example%3A%2F%2Fsign-in%2Fdone&state=s1",
     });
+  });
+
+  it("offers no resume address unless the provider opts in (AU-7-1)", async () => {
+    const plain = pastedRedirect<unknown, string>({
+      start: () =>
+        Promise.resolve({
+          url: "https://login.example.invalid/authorize?redirect_uri=app.example%3A%2F%2Fdone&prompt=login",
+          state: "s2",
+        }),
+      finish: (_context, state) => Promise.resolve(String(state)),
+    });
+    const turn = await plain.start(context);
+    expect("step" in turn && turn.step).not.toHaveProperty("resumeUrl");
   });
 
   it("hands the carrier only the address out of a messy paste", async () => {

@@ -143,6 +143,12 @@ export function pastedRedirect<Config, Secret>(options: {
   readonly message?: string;
   /** Start of the final address; defaults to the sign-in address's `redirect_uri`. */
   readonly redirectPrefix?: string;
+  /**
+   * The carrier ends a finished sign-in on a blank page (DHL): the companion extension may then
+   * open the sign-in address again without `prompt=login` to reach the final address. Off unless
+   * a provider opts in (AU-7-1): a resume must never leave a two-factor or consent page.
+   */
+  readonly resumeOnBlankPage?: boolean;
   start(context: SignInContext<Config>): Promise<{ url: string; state: unknown }>;
   finish(context: SignInContext<Config>, state: unknown, pasted: string): Promise<Secret>;
 }): InteractiveSignIn<Config, Secret> {
@@ -155,7 +161,7 @@ export function pastedRedirect<Config, Secret>(options: {
     async start(context) {
       const { url, state } = await options.start(context);
       const redirectPrefix = options.redirectPrefix ?? redirectOf(url);
-      const resumeUrl = withoutForcedLogin(url);
+      const resumeUrl = options.resumeOnBlankPage === true ? withoutForcedLogin(url) : null;
       const step: SignInStep = {
         kind: "open_url",
         url,

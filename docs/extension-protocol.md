@@ -85,9 +85,10 @@ were added in extension 0.2.0 without a protocol version change.
    asks for host access to the sign-in, resume and redirect hosts when the extension does not hold
    it yet; a refused host is remembered and not asked for again. **Deny** answers `denied`, and
    further captures from that origin are refused with `denied` without a prompt for 10 minutes.
-2. **Validation.** `url` and `resumeUrl` must be `https:`. `redirectPrefix` must be an absolute
-   prefix with a scheme (`javascript:`, `data:`, `blob:`, `file:` and `about:` are refused; http(s)
-   prefixes need a host), and `url` must not already start with it. Otherwise → `invalid`.
+2. **Validation.** `url` and `resumeUrl` must be `https:`, and `resumeUrl` must be on the same host
+   (port included) as `url`. `redirectPrefix` must be an absolute prefix with a scheme
+   (`javascript:`, `data:`, `blob:`, `file:` and `about:` are refused; http(s) prefixes need a
+   host), and `url` must not already start with it. Otherwise → `invalid`.
 3. **One at a time.** One request per page tab (a newer `capture` from the same tab replaces the
    older one silently), and one approval window per origin (another → `busy`). A request from a
    tab that is not active → `busy`.
@@ -95,10 +96,16 @@ were added in extension 0.2.0 without a protocol version change.
    tab, main frame only**. The first address in it that starts with `redirectPrefix` (from
    `webRequest.onBeforeRedirect` `redirectUrl`, `webRequest.onBeforeRequest`,
    `webNavigation.onBeforeNavigate`/`onErrorOccurred`, or `tabs.onUpdated`; scheme compared
-   case-insensitively) is the result: close the window, send `captured`, stop watching.
-5. **Resume.** Some sign-in pages end on a blank page after a successful sign-in (DHL). When
-   `resumeUrl` is set and a main-frame `POST` in the tab completes without a capture within
-   3 seconds, the tab is sent to `resumeUrl` (at most 3 times per request).
+   case-insensitively) is the result: close the window, send `captured`, stop watching. An http(s)
+   prefix matches only the prefix's exact origin, its path continuing at `/`, `?`, `#` or the end;
+   a custom scheme (`dhllogin://`) is compared as a plain prefix.
+5. **Resume.** Some sign-in pages end on a blank page after a successful sign-in (DHL). The server
+   sends `resumeUrl` only for a provider that opts in (`pastedRedirect`'s `resumeOnBlankPage`).
+   When it is set and a main-frame `POST` in the tab completes without a capture, the extension
+   looks at the page after 3 seconds (`scripting`, which needs host access to that page's host)
+   and sends the tab to `resumeUrl` only when the page is blank: no text, form controls, links,
+   frames or media (at most 3 times per request). Any later navigation in the tab, or closing it,
+   cancels the wait, so a two-factor, error or consent page is never left.
 6. **Results only to the requesting origin.** `captured` and `cancelled` go to the tab and
    document that asked (`frameId: 0`, its `documentId`), with `targetOrigin` set to the requesting
    origin, and only while that tab still shows that origin; otherwise the result is dropped.
