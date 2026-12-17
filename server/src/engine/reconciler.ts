@@ -236,11 +236,39 @@ export class Reconciler {
       readonly timeZone?: string;
       /** Downloads a delivery photo into its cache now; absent: photos are not kept. */
       readonly keepPhoto?: (url: string) => Promise<void>;
+      /** Whether a provider id is an installed carrier (not a lookup service). */
+      readonly isCarrier?: (provider: string) => boolean;
     } = {},
   ) {
     this.presentation = options.presentation ?? RAW_PRESENTATION;
     this.timeZone = options.timeZone ?? "UTC";
     this.#keepPhoto = options.keepPhoto;
+    this.#isCarrier = options.isCarrier ?? (() => false);
+  }
+
+  readonly #isCarrier: (provider: string) => boolean;
+
+  /**
+   * Whether an email, shop or account naming `named` as the carrier corrects the parcel's carrier:
+   * only when the parcel's carrier came from matching its number alone, that is, no source of that
+   * carrier ever found it. A lookup service's guess (a SSCC read as FedEx) then gives way to the
+   * shop that says "sent with DHL".
+   */
+  async #namedCarrierWins(
+    trx: Kysely<Database>,
+    existing: { readonly id: string; readonly carrier: string },
+    named: string,
+  ): Promise<boolean> {
+    if (named === existing.carrier || !this.#isCarrier(named)) return false;
+    const found = await trx
+      .selectFrom("parcel_connections")
+      .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+      .select("parcel_connections.parcel_id")
+      .where("parcel_connections.parcel_id", "=", existing.id)
+      .where("connections.provider", "=", existing.carrier)
+      .where("parcel_connections.answer", "=", "found")
+      .executeTakeFirst();
+    return found === undefined;
   }
 
   readonly #keepPhoto: ((url: string) => Promise<void>) | undefined;
@@ -530,10 +558,20 @@ export class Reconciler {
         ? await askedParcel(trx, connection.id, key.trackingNumber)
         : undefined;
     existing ??= await findParcelByNumber(trx, key.carrier, key.trackingNumber);
+    let correctedCarrier: string | null = null;
     if (existing !== undefined) {
       // A source answers for the parcel it was asked about, and an email or a shop naming any of
-      // a parcel's sources reports on that parcel: it keeps its carrier and its number.
-      key.carrier = existing.carrier;
+      // a parcel's sources reports on that parcel: it keeps its number, and its carrier unless
+      // the email or shop names the carrier and that carrier was only a guess (see below).
+      const named = key.carrier;
+      if (
+        connection.kind !== "tracking" &&
+        snapshot.handoff === null &&
+        (await this.#namedCarrierWins(trx, existing, named))
+      ) {
+        correctedCarrier = named;
+      }
+      key.carrier = correctedCarrier ?? existing.carrier;
       key.trackingNumber = existing.tracking_number;
     }
     if (existing === undefined && snapshot.handoff === null) {
@@ -599,6 +637,7 @@ export class Reconciler {
         before === null ||
         JSON.stringify(state) !== JSON.stringify(stateColumns(before)) ||
         existing.tracking_number !== key.trackingNumber ||
+        correctedCarrier !== null ||
         existing.removed_at !== null;
       await trx
         .updateTable("parcels")
@@ -606,6 +645,7 @@ export class Reconciler {
           ...state,
           // Found by its listing under a new number: the parcel takes the number it has now.
           tracking_number: key.trackingNumber,
+          ...(correctedCarrier === null ? {} : { carrier: correctedCarrier }),
           last_seen_at: now,
           updated_at: changed ? now : existing.updated_at,
           removed_at: null,

@@ -507,7 +507,15 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     timeZone: deps.config.timeZone,
   });
   const { timeZone } = presentation;
-  const reconciler = new Reconciler(db, bus, clock, logger, { presentation, timeZone, keepPhoto });
+  const reconciler = new Reconciler(db, bus, clock, logger, {
+    presentation,
+    timeZone,
+    keepPhoto,
+    isCarrier: (provider) => {
+      const registered = registry.get(provider);
+      return registered !== undefined && registered.canTrack && !registered.info.fallback;
+    },
+  });
   // Links active parcels to every source that accepts their number (found in mail, imported, left
   // over from an older version, or after providers changed) and makes those connections due.
   const home: HomeOf = () => homePostcode(settings.home);
