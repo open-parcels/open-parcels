@@ -180,7 +180,6 @@
       "button": "Jetzt prüfen",
       "hint": "Paketdienst, Shop und Zustellkarte nach Neuigkeiten fragen",
       "checking": "{names} wird gefragt. Neuigkeiten erscheinen hier von selbst.",
-      "recent": "{names}: vor weniger als einer Minute gefragt.",
       "waiting": "{names} bat um eine Pause und wird so bald wie möglich gefragt.",
       "nothing": "Keine Verbindung kann nach diesem Paket gefragt werden."
     },

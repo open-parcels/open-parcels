@@ -28,7 +28,6 @@ export function registerParcelCheckRoute(app: TypedApp, services: Services): voi
         response: {
           202: z.object({
             checking: labels.describe("Asked now."),
-            recent: labels.describe("Always empty: a check always asks. Kept for older clients."),
             waiting: labels.describe("The carrier asked us to wait; asked as soon as it allows."),
           }),
           404: errorBodySchema,

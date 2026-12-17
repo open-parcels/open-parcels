@@ -4,8 +4,6 @@ import type { Services } from "../services.js";
 
 interface Checked {
   readonly checking: string[];
-  /** Always empty: a check asks every time (kept for older clients). */
-  readonly recent: string[];
   readonly waiting: string[];
 }
 
@@ -60,7 +58,7 @@ export async function checkParcel(services: CheckServices, parcel: Parcel): Prom
     )
     .orderBy("label")
     .execute();
-  const result: Checked = { checking: [], recent: [], waiting: [] };
+  const result: Checked = { checking: [], waiting: [] };
   for (const { id, label } of connections) {
     const { deferredUntil } = await services.connections.requestRun(id);
     (deferredUntil === null ? result.checking : result.waiting).push(label);

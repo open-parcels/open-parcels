@@ -240,14 +240,8 @@ function registerCreateRoute(app: TypedApp, services: Services): void {
         description:
           "Every installed provider whose `tracking.accepts` takes the number is asked about it " +
           "(decision record 0008); the parcel's `carrier` is the best of them and stays so; the " +
-          "source that leads it is marked `lead` on its link. There is no carrier to choose: " +
-          "`carrier` is still accepted from older clients and ignored.",
+          "source that leads it is marked `lead` on its link. There is no carrier to choose.",
         body: z.object({
-          carrier: z
-            .string()
-            .max(64)
-            .optional()
-            .describe("Ignored: the server decides which providers to ask."),
           tracking_number: trackingNumberField,
           direction: z.enum(DIRECTIONS).default("receiving"),
           label: z.string().max(120).nullable().default(null),

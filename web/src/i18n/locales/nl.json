@@ -180,7 +180,6 @@
       "button": "Nu controleren",
       "hint": "Vraag de vervoerder, de winkel en de bezorgerkaart om nieuws",
       "checking": "{names} wordt bevraagd. Nieuws verschijnt hier vanzelf.",
-      "recent": "{names}: minder dan een minuut geleden bevraagd.",
       "waiting": "{names} vroeg ons te wachten en wordt zo snel mogelijk bevraagd.",
       "nothing": "Geen enkele verbinding kan over dit pakket worden bevraagd."
     },

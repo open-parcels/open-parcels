@@ -180,7 +180,6 @@
       "button": "Sprawdź teraz",
       "hint": "Zapytaj przewoźnika, sklep i mapę kuriera o nowości",
       "checking": "Pytam: {names}. Nowości pojawią się tutaj same.",
-      "recent": "{names}: zapytano mniej niż minutę temu.",
       "waiting": "{names}: trzeba chwilę poczekać, zapytamy ponownie, gdy tylko będzie to możliwe.",
       "nothing": "Żadnego połączenia nie można zapytać o tę paczkę."
     },

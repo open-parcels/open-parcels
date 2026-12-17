@@ -44,11 +44,11 @@ it("asks a parcel's connections again every time, but never while the carrier ma
   // Asked a moment ago: a check still asks.
   const response = await check();
   expect(response.statusCode).toBe(202);
-  expect(response.json()).toEqual({ checking: ["Shop"], recent: [], waiting: [] });
-  expect((await check()).json()).toEqual({ checking: ["Shop"], recent: [], waiting: [] });
+  expect(response.json()).toEqual({ checking: ["Shop"], waiting: [] });
+  expect((await check()).json()).toEqual({ checking: ["Shop"], waiting: [] });
 
   const until = new Date(clock.now().getTime() + 600_000).toISOString();
   await services.db.updateTable("connections").set({ backoff_until: until }).execute();
-  expect((await check()).json()).toEqual({ checking: [], recent: [], waiting: ["Shop"] });
+  expect((await check()).json()).toEqual({ checking: [], waiting: ["Shop"] });
   expect((await check("00000000-0000-4000-8000-000000000000")).statusCode).toBe(404);
 });

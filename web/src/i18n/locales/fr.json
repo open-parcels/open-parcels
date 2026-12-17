@@ -180,7 +180,6 @@
       "button": "Vérifier maintenant",
       "hint": "Demander des nouvelles au transporteur, à la boutique et à la carte du livreur",
       "checking": "Interrogation de {names} en cours. Les nouveautés apparaissent ici d’elles-mêmes.",
-      "recent": "{names} : interrogé il y a moins d’une minute.",
       "waiting": "{names} a demandé d’attendre et sera interrogé dès que possible.",
       "nothing": "Aucune connexion ne peut être interrogée au sujet de ce colis."
     },

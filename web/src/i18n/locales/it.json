@@ -180,7 +180,6 @@
       "button": "Controlla ora",
       "hint": "Chiedi novità al corriere, al negozio e alla mappa del fattorino",
       "checking": "Interrogo {names}. Le novità compaiono qui da sole.",
-      "recent": "{names}: interrogato meno di un minuto fa.",
       "waiting": "{names} ci ha chiesto di aspettare e verrà interrogato appena possibile.",
       "nothing": "Nessuna connessione può essere interrogata per questo pacco."
     },

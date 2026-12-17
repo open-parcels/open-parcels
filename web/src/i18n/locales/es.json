@@ -180,7 +180,6 @@
       "button": "Comprobar ahora",
       "hint": "Preguntar al transportista, a la tienda y al mapa del repartidor si hay novedades",
       "checking": "Consultando a {names}. Las novedades aparecerán aquí solas.",
-      "recent": "{names}: consultado hace menos de un minuto.",
       "waiting": "{names} ha pedido que esperemos y se consultará en cuanto sea posible.",
       "nothing": "Ninguna conexión puede consultar este paquete."
     },

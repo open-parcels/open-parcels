@@ -180,7 +180,6 @@
       "button": "Check now",
       "hint": "Ask the carrier, the shop and the courier map for news",
       "checking": "Asking {names}. News appears here by itself.",
-      "recent": "{names}: asked less than a minute ago.",
       "waiting": "{names} asked us to wait and is asked as soon as possible.",
       "nothing": "No connection can be asked about this parcel."
     },

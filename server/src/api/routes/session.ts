@@ -1,3 +1,4 @@
+import { VERSION } from "../../version.js";
 import type { FastifyReply } from "fastify";
 import { z } from "zod";
 import { LoginThrottle } from "../../auth/throttle.js";
@@ -16,6 +17,9 @@ const passwordSchema = z
   .max(256);
 
 const sessionStateSchema = z.object({
+  version: z
+    .string()
+    .describe("The server's version, so an app can tell before signing in whether it fits."),
   authenticated: z.boolean().describe("Logged in, or a token or Home Assistant ingress."),
   method: z.enum(["ingress", "token", "login", "session", "anonymous"]).nullable(),
   role: z
@@ -128,6 +132,7 @@ export function registerSessionRoutes(app: TypedApp, services: Services): void {
     (request) => {
       const auth = request.auth;
       return {
+        version: VERSION,
         authenticated: auth !== null && auth.kind !== "anonymous",
         method: auth?.kind ?? null,
         role: auth?.role ?? null,
