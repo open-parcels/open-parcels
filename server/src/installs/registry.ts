@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { z } from "zod";
 import { DAY_MS, type Clock } from "../clock.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
@@ -17,7 +18,16 @@ export const REGISTRY_KEYS = [
 ];
 /** Fetched again after this long; a failed fetch keeps the last good index. */
 const REFRESH_MS = 12 * 60 * 60 * 1000;
+/** A failed fetch is tried again after this long. */
+const RETRY_MS = 5 * 60 * 1000;
 const INDEX_CAP = 2_000_000;
+
+/** The saved copy: the signed bytes as fetched, checked again when loaded. */
+const savedSchema = z.object({
+  body: z.string(),
+  signature: z.string(),
+  checkedAt: z.string(),
+});
 
 export const INSTALL_KINDS = ["provider", "theme", "consumer"] as const;
 export type InstallKind = (typeof INSTALL_KINDS)[number];
@@ -111,12 +121,15 @@ export class RegistryClient {
   private readonly baseUrl: string;
   /** False: never fetched (OPENPARCELS_PROVIDERS_REMOTE off). */
   private readonly remote: boolean;
+  /** Where the last good signed index is kept, so a restart starts with it (AU-8-1). */
+  private readonly savedFile: string | null;
 
   constructor(
     fetch: FetchLike,
     clock: Clock,
     baseUrl: string,
     remote: boolean,
+    savedFile: string | null,
     keys: readonly string[] = REGISTRY_KEYS,
   ) {
     this.keys = keys.map(parsePublicKey);
@@ -124,6 +137,40 @@ export class RegistryClient {
     this.clock = clock;
     this.baseUrl = baseUrl;
     this.remote = remote;
+    this.savedFile = savedFile;
+    if (remote) this.loadSaved();
+  }
+
+  /** Whether a signed index was ever read; until then non-official installs are refused. */
+  get known(): boolean {
+    return this.state.index !== null;
+  }
+
+  /** The saved index, checked like a fetched one; a missing or bad copy is ignored. */
+  private loadSaved(): void {
+    if (this.savedFile === null || !existsSync(this.savedFile)) return;
+    try {
+      const saved = savedSchema.parse(JSON.parse(readFileSync(this.savedFile, "utf8")));
+      const body = Buffer.from(saved.body, "base64");
+      const index = this.verified(body, saved.signature);
+      this.state = { index, checkedAt: saved.checkedAt, error: null, staleDays: 0 };
+    } catch {
+      // Read again from the registry on first use.
+    }
+  }
+
+  private verified(body: Buffer, signature: string): RegistryIndex {
+    if (!verifySshSignature(body, signature, REGISTRY_NAMESPACE, this.keys)) {
+      throw new RemoteError("the registry index is not signed by a known key");
+    }
+    return indexSchema.parse(JSON.parse(body.toString("utf8")));
+  }
+
+  private save(body: Buffer, signature: string, checkedAt: string): void {
+    if (this.savedFile === null) return;
+    const temp = `${this.savedFile}.tmp`;
+    writeFileSync(temp, JSON.stringify({ body: body.toString("base64"), signature, checkedAt }));
+    renameSync(temp, this.savedFile);
   }
 
   /** The index, read again when older than 12 hours or when `force` is set. */
@@ -144,20 +191,29 @@ export class RegistryClient {
   }
 
   private async fetchIndex(): Promise<RegistryState> {
-    this.readAt = this.clock.now().getTime();
+    const now = this.clock.now().getTime();
+    this.readAt = now;
     try {
       const base = new URL(this.baseUrl);
       const body = await getBytes(this.fetch, new URL("index.json", base), INDEX_CAP);
-      const signature = await getBytes(this.fetch, new URL("index.json.sig", base), 10_000);
-      if (!verifySshSignature(body, signature.toString("utf8"), REGISTRY_NAMESPACE, this.keys)) {
-        throw new RemoteError("the registry index is not signed by a known key");
+      const signature = (
+        await getBytes(this.fetch, new URL("index.json.sig", base), 10_000)
+      ).toString("utf8");
+      const index = this.verified(body, signature);
+      // An older signed index (replayed, or a stale mirror) must not undo a newer blocklist.
+      const known = this.state.index;
+      if (known !== null && Date.parse(index.generated_at) < Date.parse(known.generated_at)) {
+        throw new RemoteError("the registry served an index older than the one already known");
       }
-      const index = indexSchema.parse(JSON.parse(body.toString("utf8")));
-      this.state = { index, checkedAt: this.clock.now().toISOString(), error: null, staleDays: 0 };
+      const checkedAt = this.clock.now().toISOString();
+      this.save(body, signature, checkedAt);
+      this.state = { index, checkedAt, error: null, staleDays: 0 };
     } catch (error) {
       const message =
         error instanceof z.ZodError ? "the registry index is not valid" : (error as Error).message;
       this.state = { ...this.state, error: message };
+      // Retried within minutes, not after the full refresh time (AU-8-1).
+      this.readAt = now - REFRESH_MS + RETRY_MS;
     }
     return this.withAge();
   }

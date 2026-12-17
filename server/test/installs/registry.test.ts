@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { editDistance } from "../../src/installs/community.js";
 import { isUpgrade, parseRepositoryUrl, rawFileUrl, resolveRef } from "../../src/installs/forge.js";
@@ -59,7 +61,7 @@ describe("the registry client", () => {
     const remote = new FakeRemote();
     const clock = new FakeClock();
     const signer = serve(remote, index("2026-11-20T00:00:00.000Z"));
-    const client = new RegistryClient(remote.fetch, clock, REGISTRY, true, [signer.publicKey]);
+    const client = new RegistryClient(remote.fetch, clock, REGISTRY, true, null, [signer.publicKey]);
     const first = await client.read();
     expect(first.error).toBeNull();
     expect(first.index?.entries[0]?.id).toBe("example_theme");
@@ -73,7 +75,7 @@ describe("the registry client", () => {
     const remote = new FakeRemote();
     const clock = new FakeClock();
     const signer = serve(remote, index("2027-01-01T00:00:00.000Z"));
-    const client = new RegistryClient(remote.fetch, clock, REGISTRY, true, [signer.publicKey]);
+    const client = new RegistryClient(remote.fetch, clock, REGISTRY, true, null, [signer.publicKey]);
     await client.read();
     serve(remote, { ...index("2027-01-01T00:00:00.000Z"), entries: [] });
     const state = await client.read(true);
@@ -81,10 +83,41 @@ describe("the registry client", () => {
     expect(state.index?.entries).toHaveLength(1);
   });
 
+  it("keeps the last good index across a restart, retries a failure soon and refuses an older one (AU-8-1, AU-1-38)", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "op-registry-"));
+    try {
+      const saved = path.join(dir, "registry-index.json");
+      const remote = new FakeRemote();
+      const clock = new FakeClock();
+      const signer = testSigner();
+      serve(remote, { ...index("2027-01-01T00:00:00.000Z"), generated_at: "2026-11-20T00:00:00.000Z" }, signer);
+      await new RegistryClient(remote.fetch, clock, REGISTRY, true, saved, [signer.publicKey]).read();
+
+      // Restarted while the registry is down: the saved copy holds the blocklist.
+      remote.files.clear();
+      const restarted = new RegistryClient(remote.fetch, clock, REGISTRY, true, saved, [signer.publicKey]);
+      expect(restarted.known).toBe(true);
+      const down = await restarted.read();
+      expect(down.error).not.toBeNull();
+      expect(down.index?.blocklist).toHaveLength(1);
+
+      // An older signed index is refused; the next try comes after minutes, not 12 hours.
+      serve(remote, { ...index("2027-01-01T00:00:00.000Z"), generated_at: "2026-11-01T00:00:00.000Z", blocklist: [] }, signer);
+      const before = remote.asked.length;
+      clock.advance(6 * 60 * 1000);
+      const older = await restarted.read();
+      expect(remote.asked.length).toBeGreaterThan(before);
+      expect(older.error).toMatch(/older than the one already known/);
+      expect(older.index?.blocklist).toHaveLength(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("fetches nothing with remote access off", async () => {
     const remote = new FakeRemote();
     serveRealIndex(remote);
-    const client = new RegistryClient(remote.fetch, new FakeClock(), REGISTRY, false);
+    const client = new RegistryClient(remote.fetch, new FakeClock(), REGISTRY, false, null);
     expect((await client.read()).index).toBeNull();
     expect(remote.asked).toEqual([]);
   });
@@ -92,7 +125,7 @@ describe("the registry client", () => {
   it("reads the real published index with the embedded key", async () => {
     const remote = new FakeRemote();
     serveRealIndex(remote);
-    const state = await new RegistryClient(remote.fetch, new FakeClock(), REGISTRY, true).read();
+    const state = await new RegistryClient(remote.fetch, new FakeClock(), REGISTRY, true, null).read();
     expect(state.error).toBeNull();
     expect(state.index?.entries).toEqual([]);
   });
