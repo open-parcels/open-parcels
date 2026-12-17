@@ -630,8 +630,7 @@ export class Reconciler {
       }
     }
     const revived =
-      existing !== undefined &&
-      existing.removed_at !== null &&
+      (existing?.removed_at ?? null) !== null &&
       !derived.some((event) => event.type.endsWith("registered"));
     if (revived) await announceRevival(trx, this.clock, this.presentation, parcelId);
     return {

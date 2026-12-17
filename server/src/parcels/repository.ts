@@ -604,19 +604,8 @@ export class ParcelRepository {
       this.presentation.imagePath(ref),
     );
 
-    const transports = new Map<string, Transport>();
-    if (withHistory) {
-      for (const [parcelId, list] of history) transports.set(parcelId, transportOf(list));
-    } else {
-      for (const [parcelId, list] of groupBy(texts, (text) => text.parcel_id)) {
-        transports.set(
-          parcelId,
-          transportOf(list.map((text) => ({ raw_status: text.raw_status, timestamp: text.at }))),
-        );
-      }
-    }
     return {
-      transports,
+      transports: transportsOf(withHistory ? history : null, texts),
       history,
       items: itemMap,
       live: liveMap,
@@ -705,4 +694,23 @@ export class ParcelRepository {
       updated_at: row.updated_at,
     };
   }
+}
+
+/** How each parcel travels: from its loaded history, else from its scans' texts alone. */
+function transportsOf(
+  history: ReadonlyMap<string, readonly HistoryEntry[]> | null,
+  texts: readonly { readonly parcel_id: string; readonly raw_status: string; readonly at: string }[],
+): Map<string, Transport> {
+  const transports = new Map<string, Transport>();
+  if (history !== null) {
+    for (const [parcelId, list] of history) transports.set(parcelId, transportOf(list));
+    return transports;
+  }
+  for (const [parcelId, list] of groupBy(texts, (text) => text.parcel_id)) {
+    transports.set(
+      parcelId,
+      transportOf(list.map((text) => ({ raw_status: text.raw_status, timestamp: text.at }))),
+    );
+  }
+  return transports;
 }

@@ -36,6 +36,9 @@ org profile).
       - ha-apps: hadolint, shellcheck, yamllint + config.yaml schema
       - android: detekt, ktlint/ktfmt, OWASP dependency-check, dependency analysis plugin
       - registry + website: schema check before signing (AU-8-4), html-validate, lychee
+- [ ] AU-6-9 (owner 2026-12-18): a cheap "current sync cursor" endpoint on the server; the Home
+      Assistant integration then loads once at start and follows `/api/v1/sync` changes only,
+      instead of a full reload every 30 minutes
 - [ ] Rest of the audit findings in `tasks/audit-2026-12-17.md` (batch 1 and the "fix first"
       list shipped; see `WIP.md` for what is being fixed now). Owner decisions so far: AU-3-1 /
       AU-9-1 skip a number's own odd answer, stop on sign-in, rate limit, captcha, network; AU-9-2

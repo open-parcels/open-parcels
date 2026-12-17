@@ -482,23 +482,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
   const registry = new ProviderRegistry(deps.providers ?? builtins);
   const connections = new ConnectionService(db, registry, deps.secrets, bus, clock);
   const { images, deliveryPhotos, keepPhoto } = imageProxies(deps, registry);
-  const tiles = new TileProxy({
-    cacheDir: path.join(deps.config.dataDir, "tiles"),
-    userAgent: () => serviceUserAgent(deps.config.contactEmail),
-    // Read per request: a custom provider or tile address saved in the UI applies at once.
-    layers: () =>
-      availableLayers(
-        deps.config.map.custom,
-        deps.config.map.cartoKey,
-        deps.config.map.builtinUrls,
-      ),
-    ...(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl }),
-  });
-  const geocoder = new Geocoder({
-    userAgent: () => serviceUserAgent(deps.config.contactEmail),
-    endpoint: () => deps.config.geocodingUrl,
-    ...(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl }),
-  });
+  const { tiles, geocoder } = mapServices(deps);
   // Filled in once the live tracker exists; reads before that see no positions.
   const presentation = presentationOf((parcelId) => live.position(parcelId), {
     images,
@@ -670,4 +654,26 @@ function trackingCarrierOf(registry: ProviderRegistry): (provider: string) => bo
     const registered = registry.get(provider);
     return registered !== undefined && registered.canTrack && !registered.info.fallback;
   };
+}
+
+/** The map tile proxy and the place search, both read their settings per request. */
+function mapServices(deps: ServiceDeps): { tiles: TileProxy; geocoder: Geocoder } {
+  const tiles = new TileProxy({
+    cacheDir: path.join(deps.config.dataDir, "tiles"),
+    userAgent: () => serviceUserAgent(deps.config.contactEmail),
+    // Read per request: a custom provider or tile address saved in the UI applies at once.
+    layers: () =>
+      availableLayers(
+        deps.config.map.custom,
+        deps.config.map.cartoKey,
+        deps.config.map.builtinUrls,
+      ),
+    ...(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl }),
+  });
+  const geocoder = new Geocoder({
+    userAgent: () => serviceUserAgent(deps.config.contactEmail),
+    endpoint: () => deps.config.geocodingUrl,
+    ...(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl }),
+  });
+  return { tiles, geocoder };
 }
