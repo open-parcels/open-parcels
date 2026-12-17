@@ -117,16 +117,21 @@ async function triggersFor(db: Kysely<unknown>): Promise<string[]> {
     );
   }
   // Disabling or enabling a connection hides or shows everything it reported, and its label is
-  // shown inside every parcel it reported: all of those are changes for clients.
+  // shown inside every parcel, order and return it reported: those are changes for clients. Other
+  // state flips (ok, idle, error) show nowhere in them, so they mark nothing (AU-1-7).
   const linked = (table: string, key: string): string =>
     `select ${key} as id from ${table} where connection_id = new.id`;
+  const reach = "(old.state = 'disabled') is not (new.state = 'disabled')";
   statements.push(
     `create trigger sync_connections_reach after update on connections
-      when old.state is not new.state or old.label is not new.label begin
+      when ${reach} or old.label is not new.label begin
         ${mark("parcel", linked("parcel_connections", "parcel_id"), 0)}
-        ${mark("event", "select cast(e.id as text) as id from parcel_events e join parcel_connections pc on pc.parcel_id = e.parcel_id where pc.connection_id = new.id", 0)}
         ${mark("order", linked("order_connections", "order_id"), 0)}
         ${mark("return", linked("return_connections", "return_id"), 0)}
+      end`,
+    `create trigger sync_connections_reach_events after update on connections
+      when ${reach} begin
+        ${mark("event", "select cast(e.id as text) as id from parcel_events e join parcel_connections pc on pc.parcel_id = e.parcel_id where pc.connection_id = new.id", 0)}
       end`,
     // An event's own time of change, for clients; not a change itself (see IGNORED).
     `create trigger sync_parcel_events_stamp_insert after insert on parcel_events begin

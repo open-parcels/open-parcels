@@ -1,3 +1,4 @@
+import { cause, NO_CAUSE } from "../../src/engine/state-reason.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { App } from "../../src/api/app.js";
 import { demoCarrier } from "../../src/carriers/demo/index.js";
@@ -191,6 +192,16 @@ describe("GET /api/v1/sync", () => {
     const stale = await app.inject({ url: `/api/v1/sync?since=${cursor}`, headers });
     expect(stale.statusCode).toBe(410);
     expect((await sync("0", 1000)).deleted.map((entry) => entry.id)).not.toContain(parcel.id);
+  });
+
+  it("does not resend a connection's data when only its state flips (AU-1-7)", async () => {
+    const { cursor } = await syncAll();
+    await context.services.connections.setState(shopConnection, "error", cause("provider_missing"));
+    await context.services.connections.setState(shopConnection, "ok", NO_CAUSE);
+    const after = await sync(cursor, 1000);
+    expect(after.parcels).toEqual([]);
+    expect(after.orders).toEqual([]);
+    expect(after.events).toEqual([]);
   });
 
   it("does not count a provider run that changed nothing", async () => {
