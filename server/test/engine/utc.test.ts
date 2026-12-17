@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mergeParcel, type ParcelState } from "../../src/engine/merge.js";
-import { fingerprint } from "../../src/engine/reconciler.js";
+import { fingerprint } from "../../src/engine/snapshot-fields.js";
 import { rewriteOffsetTimes } from "../../src/engine/utc-repair.js";
 import { toUtc } from "../../src/engine/utc.js";
 import { createServices, repairOnStart } from "../../src/services.js";

@@ -1,3 +1,4 @@
+import { authenticatedSender } from "./authentication.js";
 import { createHash } from "node:crypto";
 import {
   detectTrackingNumbers,
@@ -66,6 +67,9 @@ export function emailResults(rules: Rules, mail: MailInput, timeZone: string): E
     ...parseEmail(rules, {
       from: mail.from,
       subject: mail.subject,
+      // Mail its sender's domain did not sign (DKIM/DMARC) may give numbers, never links,
+      // markup results or returns (AU-4-4).
+      authenticated: authenticatedSender(mail.authentication, senderDomain(mail.from) ?? ""),
       ...(mail.text === null ? {} : { text: mail.text }),
       ...(mail.html === null ? {} : { html: mail.html }),
       ...(mail.date === null ? {} : { date: mail.date }),

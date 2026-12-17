@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { newParcelRow } from "../parcels/new-row.js";
 import type { ExpressionBuilder, Kysely, Transaction } from "kysely";
 import { linkOrderParcel } from "./order-parcels.js";
@@ -40,8 +39,10 @@ import { applyOrders } from "./orders.js";
 import { closeImport, deliveredLongAgo, lastSeq } from "./imported.js";
 import { OrderService } from "../orders/service.js";
 import { ReturnService } from "../returns/service.js";
-import { maskIdentifiers, recordUnknown, type UnknownValue } from "./vocab.js";
-import { findParcelByAnySpelling, findParcelByNumber } from "./identity.js";
+import { coordinates, fingerprint, unmappedMail } from "./snapshot-fields.js";
+import { recordUnknown, type UnknownValue } from "./vocab.js";
+import { announceRevival, namedCarrier } from "./carrier-correction.js";
+import { findParcelByNumber } from "./identity.js";
 import { scansOfOtherSources } from "./scan-dedup.js";
 import {
   leadCandidates,
@@ -117,43 +118,6 @@ function stateColumns(state: ParcelState) {
     receiver: state.receiver,
     weight_kg: state.weightKg,
   };
-}
-
-/** An entry's identity: the connection's own id when it has one, else time, text and place. */
-export function fingerprint(
-  event: Pick<SnapshotEvent, "at" | "rawStatus" | "location" | "id">,
-): string {
-  const basis =
-    event.id === undefined
-      ? `${event.at}\u0000${event.rawStatus}\u0000${event.location ?? ""}`
-      : `id\u0000${event.id}`;
-  return createHash("sha256").update(basis).digest("hex").slice(0, 32);
-}
-
-/** An event's position, only when both halves are real coordinates. */
-function coordinates(event: SnapshotEvent): { latitude: number | null; longitude: number | null } {
-  const { latitude, longitude } = event;
-  const valid =
-    latitude !== undefined &&
-    longitude !== undefined &&
-    Number.isFinite(latitude) &&
-    Number.isFinite(longitude) &&
-    Math.abs(latitude) <= 90 &&
-    Math.abs(longitude) <= 180;
-  return valid ? { latitude, longitude } : { latitude: null, longitude: null };
-}
-
-/**
- * A mail whose wording no rule maps, recorded so it can be added to the rules. Identifiers in the
- * subject are masked; the carrier goes in the provider column so the right table is obvious.
- */
-function unmappedMail(snapshot: ParcelSnapshot): UnknownValue | null {
-  const raw = snapshot.rawStatus;
-  if (snapshot.status !== null || snapshot.delivered || raw === null) {
-    return null;
-  }
-  const key = maskIdentifiers(raw);
-  return key === "" ? null : { provider: snapshot.carrier, kind: "mail_subject", key };
 }
 
 /** The snapshot's codes in their stored spelling, so an echoed `1Z999…` finds `1z 999…`. */
@@ -247,29 +211,6 @@ export class Reconciler {
   }
 
   readonly #isCarrier: (provider: string) => boolean;
-
-  /**
-   * Whether an email, shop or account naming `named` as the carrier corrects the parcel's carrier:
-   * only when the parcel's carrier came from matching its number alone, that is, no source of that
-   * carrier ever found it. A lookup service's guess (a SSCC read as FedEx) then gives way to the
-   * shop that says "sent with DHL".
-   */
-  async #namedCarrierWins(
-    trx: Kysely<Database>,
-    existing: { readonly id: string; readonly carrier: string },
-    named: string,
-  ): Promise<boolean> {
-    if (named === existing.carrier || !this.#isCarrier(named)) return false;
-    const found = await trx
-      .selectFrom("parcel_connections")
-      .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
-      .select("parcel_connections.parcel_id")
-      .where("parcel_connections.parcel_id", "=", existing.id)
-      .where("connections.provider", "=", existing.carrier)
-      .where("parcel_connections.answer", "=", "found")
-      .executeTakeFirst();
-    return found === undefined;
-  }
 
   readonly #keepPhoto: ((url: string) => Promise<void>) | undefined;
 
@@ -559,28 +500,20 @@ export class Reconciler {
         : undefined;
     existing ??= await findParcelByNumber(trx, key.carrier, key.trackingNumber);
     let correctedCarrier: string | null = null;
-    // An email, shop or account naming a carrier the parcel is not filed under (and has no source
-    // of): the parcel filed under a guessed carrier with the same number is the one it means.
-    if (existing === undefined && connection.kind !== "tracking" && snapshot.handoff === null) {
-      const guessed = await findParcelByAnySpelling(trx, key.trackingNumber);
-      if (guessed !== undefined && (await this.#namedCarrierWins(trx, guessed, key.carrier))) {
-        existing = guessed;
-      }
+    if (connection.kind !== "tracking" && snapshot.handoff === null) {
+      // An email, shop or account names the carrier: it may correct a guessed one.
+      ({ existing, corrected: correctedCarrier } = await namedCarrier(
+        trx,
+        this.#isCarrier,
+        key,
+        existing,
+      ));
     }
     if (existing !== undefined) {
       // A source answers for the parcel it was asked about, and an email or a shop naming any of
-      // a parcel's sources reports on that parcel: it keeps its number, and its carrier unless
-      // the email or shop names the carrier and that carrier was only a guess (see below).
-      const named = key.carrier;
-      if (
-        connection.kind !== "tracking" &&
-        snapshot.handoff === null &&
-        (await this.#namedCarrierWins(trx, existing, named))
-      ) {
-        correctedCarrier = named;
-      }
+      // a parcel's sources reports on that parcel: it keeps its number and carrier, unless the
+      // carrier was corrected: then it takes that carrier's spelling of the number.
       key.carrier = correctedCarrier ?? existing.carrier;
-      // A corrected parcel takes the named carrier's spelling of its number (DHL: `00` + SSCC).
       if (correctedCarrier === null) key.trackingNumber = existing.tracking_number;
     }
     if (existing === undefined && snapshot.handoff === null) {
@@ -696,22 +629,11 @@ export class Reconciler {
         }
       }
     }
-    // A parcel removed after its grace and listed again comes back: clients that dropped it on
-    // `parcel.removed` need an event to show it again, even when its status did not change (AU-1-14).
     const revived =
       existing !== undefined &&
       existing.removed_at !== null &&
       !derived.some((event) => event.type.endsWith("registered"));
-    if (revived) {
-      const parcel = await new ParcelRepository(trx, this.presentation).get(parcelId);
-      if (parcel !== undefined) {
-        await appendEvent(trx, this.clock, {
-          type: parcel.direction === "sending" ? "parcel.sending_registered" : "parcel.registered",
-          parcelId,
-          payload: parcelEventPayload(parcel),
-        });
-      }
-    }
+    if (revived) await announceRevival(trx, this.clock, this.presentation, parcelId);
     return {
       parcelId,
       created: existing === undefined,

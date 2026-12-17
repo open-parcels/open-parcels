@@ -1,6 +1,6 @@
 import type { Kysely } from "kysely";
 import type { Database } from "../db/schema.js";
-import { fingerprint } from "./reconciler.js";
+import { fingerprint } from "./snapshot-fields.js";
 import { toUtc } from "./utc.js";
 
 const PARCEL_TIMES = ["status_at", "delivered_at", "expected_from", "expected_to"] as const;

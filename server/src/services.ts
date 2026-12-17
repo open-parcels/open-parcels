@@ -507,14 +507,12 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     timeZone: deps.config.timeZone,
   });
   const { timeZone } = presentation;
+  const isCarrier = trackingCarrierOf(registry);
   const reconciler = new Reconciler(db, bus, clock, logger, {
     presentation,
     timeZone,
     keepPhoto,
-    isCarrier: (provider) => {
-      const registered = registry.get(provider);
-      return registered !== undefined && registered.canTrack && !registered.info.fallback;
-    },
+    isCarrier,
   });
   // Links active parcels to every source that accepts their number (found in mail, imported, left
   // over from an older version, or after providers changed) and makes those connections due.
@@ -663,5 +661,13 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
       bus,
       settings: () => deps.config.backup,
     }),
+  };
+}
+
+/** Whether a provider id is an installed carrier that tracks (not a shop, not a lookup service). */
+function trackingCarrierOf(registry: ProviderRegistry): (provider: string) => boolean {
+  return (provider) => {
+    const registered = registry.get(provider);
+    return registered !== undefined && registered.canTrack && !registered.info.fallback;
   };
 }
