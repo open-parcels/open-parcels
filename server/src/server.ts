@@ -220,17 +220,37 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
           failures.push(error);
         }
       };
-      await step("scheduler", () => services.scheduler.stop());
-      await step("jobs", () => services.jobs.stop());
-      await step("live", () => services.live.stop());
-      await step("places", () => services.places.stop());
-      await step("courier addresses", () => services.courierAddresses.stop());
-      await step("notifications", () => services.notifications.stop());
-      await step("push", () => services.pushPinger.stop());
-      await step("provider pool", () => services.providerPool?.stop());
-      await step("installs", () => services.installs.stop());
+      await step("scheduler", () => {
+        services.scheduler.stop();
+      });
+      await step("jobs", () => {
+        services.jobs.stop();
+      });
+      await step("live", () => {
+        services.live.stop();
+      });
+      await step("places", () => {
+        services.places.stop();
+      });
+      await step("courier addresses", () => {
+        services.courierAddresses.stop();
+      });
+      await step("notifications", () => {
+        services.notifications.stop();
+      });
+      await step("push", () => {
+        services.pushPinger.stop();
+      });
+      await step("provider pool", () => {
+        services.providerPool?.stop();
+      });
+      await step("installs", () => {
+        services.installs.stop();
+      });
       await step("tailscale", () => services.tailscale.stop());
-      await step("health", () => health.stop());
+      await step("health", () => {
+        health.stop();
+      });
       await step("mail", () => services.mail.stop());
       // Runs in flight finish (a rotated sign-in token gets saved) within a bound.
       await step("runs", () => services.scheduler.settled(RUNS_GRACE_MS));

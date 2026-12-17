@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { InstallError } from "./install-error.js";
 import type { Kysely } from "kysely";
 import type { Logger } from "pino";
 import type { Clock } from "../clock.js";
@@ -105,21 +106,10 @@ type NewRecord = Pick<
 /** The repository of an item that came as an uploaded file. */
 const UPLOADED = "upload";
 
-export class InstallError extends Error {
-  readonly reason: string;
-  constructor(reason: string, message: string) {
-    super(message);
-    this.name = "InstallError";
-    this.reason = reason;
-  }
-}
-
 const FILE_CAP = 1_000_000;
 /** Auto-update looks for new versions this often (with up to an hour of jitter). */
 const UPDATE_EVERY_MS = 12 * 60 * 60 * 1000;
 const JITTER_MS = 60 * 60 * 1000;
-/** The last good signed registry index, in the data folder. */
-const REGISTRY_FILE = "registry-index.json";
 
 export interface InstallDeps {
   readonly db: Kysely<Database>;
@@ -164,13 +154,9 @@ export class InstallService {
 
   constructor(deps: InstallDeps) {
     this.deps = deps;
-    this.registry = new RegistryClient(
-      deps.fetch,
-      deps.clock,
-      deps.registryUrl,
-      deps.remote,
-      path.join(deps.dataDir, REGISTRY_FILE),
-    );
+    this.registry = new RegistryClient(deps.fetch, deps.clock, deps.registryUrl, deps.remote, {
+      dataDir: deps.dataDir,
+    });
     this.communitySearch = new CommunitySearch(deps.fetch, deps.clock);
   }
 
@@ -311,19 +297,6 @@ export class InstallService {
     }
   }
 
-  /**
-   * With remote installs on, nothing outside the official set installs before a signed blocklist
-   * was read once: a blocked item would otherwise install while the registry is unreachable.
-   */
-  private requireBlocklist(): void {
-    if (this.deps.remote && !this.registry.known) {
-      throw new InstallError(
-        "registry_unavailable",
-        "The registry's blocklist could not be read yet; try again in a few minutes.",
-      );
-    }
-  }
-
   private repository(url: string): Repository {
     try {
       return parseRepositoryUrl(url);
@@ -336,8 +309,7 @@ export class InstallService {
   async check(url: string, ref: string | undefined): Promise<Offer> {
     this.requireRemote();
     const repo = this.repository(url);
-    const state = await this.registry.read();
-    this.requireBlocklist();
+    const state = await this.registry.readBlocklist();
     const block = blocked(state.index?.blocklist ?? [], { repository: repo.url });
     if (block !== null && block.severity !== "hidden") {
       throw new InstallError("blocked", block.reason);
@@ -476,8 +448,7 @@ export class InstallService {
     code: Buffer,
   ): Promise<string> {
     const digest = createHash("sha256").update(code).digest("hex");
-    const { index } = await this.registry.read();
-    this.requireBlocklist();
+    const { index } = await this.registry.readBlocklist();
     const block = blocked(index?.blocklist ?? [], { id, digest });
     if (block !== null && block.severity !== "hidden") {
       throw new InstallError("blocked", block.reason);

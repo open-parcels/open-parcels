@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { editDistance } from "../../installs/community.js";
-import { InstallError, type InstalledRecord, type WaitingUpdate } from "../../installs/service.js";
+import { InstallError } from "../../installs/install-error.js";
+import type { InstalledRecord, WaitingUpdate } from "../../installs/service.js";
 import { blocked, INSTALL_KINDS, type InstallKind } from "../../installs/registry.js";
 import { isDeclarative } from "../../provider/manifest.js";
 import type { Services } from "../../services.js";

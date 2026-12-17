@@ -1,7 +1,9 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 import { DAY_MS, type Clock } from "../clock.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
+import { InstallError } from "./install-error.js";
 import { getBytes, RemoteError } from "./remote.js";
 import { parsePublicKey, verifySshSignature } from "./sshsig.js";
 
@@ -129,21 +131,41 @@ export class RegistryClient {
     clock: Clock,
     baseUrl: string,
     remote: boolean,
-    savedFile: string | null,
-    keys: readonly string[] = REGISTRY_KEYS,
+    options: {
+      /** Where the last good index is kept (`registry-index.json`); none: memory only. */
+      readonly dataDir?: string;
+      readonly keys?: readonly string[];
+    } = {},
   ) {
-    this.keys = keys.map(parsePublicKey);
+    this.keys = (options.keys ?? REGISTRY_KEYS).map(parsePublicKey);
     this.fetch = fetch;
     this.clock = clock;
     this.baseUrl = baseUrl;
     this.remote = remote;
-    this.savedFile = savedFile;
+    this.savedFile =
+      options.dataDir === undefined ? null : path.join(options.dataDir, "registry-index.json");
     if (remote) this.loadSaved();
   }
 
-  /** Whether a signed index was ever read; until then non-official installs are refused. */
+  /** Whether a signed index was ever read. */
   get known(): boolean {
     return this.state.index !== null;
+  }
+
+  /**
+   * The index for an install: with remote installs on, nothing outside the official set installs
+   * before a signed blocklist was read once, or a blocked item would install while the registry is
+   * unreachable (AU-8-1).
+   */
+  async readBlocklist(): Promise<RegistryState> {
+    const state = await this.read();
+    if (this.remote && state.index === null) {
+      throw new InstallError(
+        "registry_unavailable",
+        "The registry's blocklist could not be read yet; try again in a few minutes.",
+      );
+    }
+    return state;
   }
 
   /** The saved index, checked like a fetched one; a missing or bad copy is ignored. */
