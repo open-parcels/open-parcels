@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mergeDuplicateTrackingConnections } from "../../src/engine/connection-dedup.js";
 import { SignInRejectedError, TransientError } from "../../src/provider/api.js";
 import { FakeWorld, fakePost, fakeShop, scan, snapshot } from "../fakes/carriers.js";
@@ -386,5 +386,18 @@ describe("connection states", () => {
       .execute();
     const after = await context.services.parcels.repository.get(parcel.id);
     expect(after?.lookup).toMatchObject({ state: "found", since: parcel.first_seen_at });
+  });
+});
+
+describe("the scheduler", () => {
+  it("runs a due connection once when a second cycle starts while the first runs (AU-1-3)", async () => {
+    const ids = await Promise.all([
+      addConnection("fakepost", "account"),
+      addConnection("fakeshop", "account"),
+    ]);
+    for (const id of ids) await context.services.connections.requestRun(id);
+    const run = vi.spyOn(context.services.runner, "run");
+    await Promise.all([context.services.scheduler.runDue(), context.services.scheduler.runDue()]);
+    expect(run.mock.calls.map(([id]) => id).sort()).toEqual([...ids].sort());
   });
 });

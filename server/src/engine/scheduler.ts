@@ -169,7 +169,10 @@ export class Scheduler {
       .where("next_run_at", "<=", isoNow(this.deps.clock))
       .orderBy("next_run_at")
       .execute();
+    // Claimed when queued, not when started: a cycle woken while this one runs must not queue the
+    // same connections again (AU-1-3).
     const queue = due.filter((connection) => !this.#running.has(connection.id));
+    for (const connection of queue) this.#running.add(connection.id);
     const count = queue.length;
     const workers = Array.from(
       { length: Math.min(this.deps.concurrency ?? DEFAULT_CONCURRENCY, queue.length) },
@@ -179,13 +182,33 @@ export class Scheduler {
         }
       },
     );
-    await Promise.all(workers);
+    try {
+      await Promise.all(workers);
+    } finally {
+      // A worker that threw leaves its queue behind: release those claims too.
+      for (const connection of queue) this.#running.delete(connection.id);
+    }
     return count;
   }
 
+  /** Whether a queued connection is still due: a run that ended meanwhile may have moved it. */
+  async #stillDue(id: string): Promise<boolean> {
+    const row = await this.deps.db
+      .selectFrom("connections")
+      .select(["state", "next_run_at"])
+      .where("id", "=", id)
+      .executeTakeFirst();
+    return (
+      row !== undefined &&
+      RUNNABLE_STATES.includes(row.state) &&
+      row.next_run_at !== null &&
+      row.next_run_at <= isoNow(this.deps.clock)
+    );
+  }
+
   async #runOne(connection: ConnectionRow): Promise<void> {
-    this.#running.add(connection.id);
     try {
+      if (!(await this.#stillDue(connection.id))) return;
       const outcome = await this.deps.runner.run(connection.id);
       await this.#record(connection, outcome);
       // After every run, so clients showing the connection (its last run, next run and counts)
