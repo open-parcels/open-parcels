@@ -71,6 +71,7 @@ describe("email rules of built-in providers", () => {
       "temu",
       "ups",
       "usps",
+      "vodafone",
       "zalando",
     ]);
   });
