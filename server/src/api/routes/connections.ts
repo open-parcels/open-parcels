@@ -337,9 +337,9 @@ export function registerConnectionRoutes(app: TypedApp, services: Services): voi
       if (updated === undefined) {
         throw notFound("connection");
       }
-      if (body.enabled === true) {
-        // Enabling makes the connection due at once; without a wake the run waited for the next
-        // timer, up to minutes, while the card claimed it was due "just now".
+      if (body.enabled === true || body.config !== undefined) {
+        // Enabling or new settings make the connection due at once; without a wake the run waited
+        // for the next timer, up to minutes, while the card claimed it was due "just now".
         services.scheduler.wake();
       }
       return toBody(updated);

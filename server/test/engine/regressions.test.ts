@@ -421,3 +421,21 @@ describe("how a parcel travels", () => {
     expect(page.parcels.map((parcel) => parcel.transport)).toEqual(["plane"]);
   });
 });
+
+describe("corrected settings", () => {
+  it("make a connection stopped for its settings due at once (AU-1-13)", async () => {
+    const id = await addConnection("fakepost", "account");
+    await context.services.db
+      .updateTable("connections")
+      .set({ state: "error", next_run_at: null })
+      .where("id", "=", id)
+      .execute();
+    await context.services.connections.updateSettings(id, { config: { region: "DE" } });
+    const row = await context.services.db
+      .selectFrom("connections")
+      .select("next_run_at")
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
+    expect(row.next_run_at).not.toBeNull();
+  });
+});

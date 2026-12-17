@@ -351,6 +351,10 @@ export class ConnectionService {
       await this.setState(id, "disabled", NO_CAUSE);
     } else if (changes.enabled === true && row.state === "disabled") {
       await this.#enable(row);
+    } else if (config !== undefined && config !== row.config && row.state !== "disabled") {
+      // Corrected settings get a run at once: a connection stopped for its settings
+      // (`invalid_config`, no next run) would otherwise stay in error until Sync (AU-1-13).
+      await this.requestRun(id);
     }
     return this.get(id);
   }
