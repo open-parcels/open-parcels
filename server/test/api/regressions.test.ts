@@ -299,9 +299,18 @@ describe("shop attribution", () => {
       .values({ order_id: misfiled, connection_id: connectionId })
       .execute();
 
+    await context.services.db
+      .insertInto("returns")
+      .values({ id: "made-up-return", order_id: misfiled, status: "requested", created_at: now, updated_at: now })
+      .execute();
+
     expect(await repairOrderShops(context.services.db, context.clock)).toBe(1);
 
     const db = context.services.db;
+    // The misfiled order's return goes with it to the twin (AU-1-17).
+    expect(await db.selectFrom("returns").select(["id", "order_id"]).execute()).toEqual([
+      { id: "made-up-return", order_id: twin },
+    ]);
     const items = await db
       .selectFrom("order_items")
       .select(["order_id", "position", "title"])

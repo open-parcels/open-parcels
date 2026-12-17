@@ -28,6 +28,12 @@ async function mergeOrderInto(
   if (into !== null) {
     for (const parcelId of parcelIds) await linkOrderParcel(trx, into, parcelId);
     await trx.updateTable("items").set({ order_id: into }).where("order_id", "=", id).execute();
+    // Returns too: they would go with the order (`on delete cascade`), refund state and all (AU-1-17).
+    await trx
+      .updateTable("returns")
+      .set({ order_id: into, updated_at: now })
+      .where("order_id", "=", id)
+      .execute();
     const last = await trx
       .selectFrom("order_items")
       .select((eb) => eb.fn.max("position").as("position"))
