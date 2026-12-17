@@ -415,6 +415,18 @@ export class ParcelRepository {
       .execute();
   }
 
+  /**
+   * Without the history, only the scans' texts: how the parcel travels shows in every list, sync
+   * page and event, not only on its own page (AU-1-23).
+   */
+  #scanTexts(ids: readonly string[]) {
+    return this.db
+      .selectFrom("parcel_events")
+      .select(["parcel_id", "raw_status", "at"])
+      .where("parcel_id", "in", ids)
+      .execute();
+  }
+
   async #loadRelated(rows: readonly ParcelRow[], withHistory: boolean): Promise<Related> {
     const ids = rows.map((row) => row.id);
     if (ids.length === 0) {
@@ -442,15 +454,7 @@ export class ParcelRepository {
               .orderBy("at")
               .execute()
           : Promise.resolve([]),
-        // Without the history, only the scans' texts: how the parcel travels shows in every list,
-        // sync page and event, not only on its own page (AU-1-23).
-        withHistory
-          ? Promise.resolve([])
-          : this.db
-              .selectFrom("parcel_events")
-              .select(["parcel_id", "raw_status", "at"])
-              .where("parcel_id", "in", ids)
-              .execute(),
+        withHistory ? Promise.resolve([]) : this.#scanTexts(ids),
         // Only the scans with a position: the parcel's place, also when the history is not loaded.
         this.db
           .selectFrom("parcel_events")
