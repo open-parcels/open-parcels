@@ -15,7 +15,7 @@ import {
   type Parcel,
 } from "../domain/parcel.js";
 import { expectedDays } from "./expected-days.js";
-import { transportOf } from "./transport.js";
+import { transportOf, type Transport } from "./transport.js";
 import { distanceKm, type Point } from "../geo/route-choice.js";
 import { rulesTrackingUrl } from "../provider/rules.js";
 import { findParcelByNumber } from "../engine/identity.js";
@@ -50,6 +50,8 @@ interface Related {
   orders: Map<string, OrderInfo[]>;
   listedBy: Map<string, Set<string>>;
   places: Map<string, Parcel["location"]>;
+  /** How each parcel travels, from its scans' texts. */
+  transports: Map<string, Transport>;
 }
 
 /** A courier position held in memory by the live tracker. */
@@ -424,12 +426,13 @@ export class ParcelRepository {
         orders: new Map(),
         listedBy: new Map(),
         places: new Map(),
+        transports: new Map(),
       };
     }
     const links = await this.#orderLinks(ids);
     const orderIds = [...new Set(links.map((link) => link.order_id))];
     const pictures = this.#orderPictures(orderIds);
-    const [events, placed, items, live, connections, orders, orderItems, orderSizes] =
+    const [events, texts, placed, items, live, connections, orders, orderItems, orderSizes] =
       await Promise.all([
         withHistory
           ? this.db
@@ -439,6 +442,15 @@ export class ParcelRepository {
               .orderBy("at")
               .execute()
           : Promise.resolve([]),
+        // Without the history, only the scans' texts: how the parcel travels shows in every list,
+        // sync page and event, not only on its own page (AU-1-23).
+        withHistory
+          ? Promise.resolve([])
+          : this.db
+              .selectFrom("parcel_events")
+              .select(["parcel_id", "raw_status", "at"])
+              .where("parcel_id", "in", ids)
+              .execute(),
         // Only the scans with a position: the parcel's place, also when the history is not loaded.
         this.db
           .selectFrom("parcel_events")
@@ -592,7 +604,19 @@ export class ParcelRepository {
       this.presentation.imagePath(ref),
     );
 
+    const transports = new Map<string, Transport>();
+    if (withHistory) {
+      for (const [parcelId, list] of history) transports.set(parcelId, transportOf(list));
+    } else {
+      for (const [parcelId, list] of groupBy(texts, (text) => text.parcel_id)) {
+        transports.set(
+          parcelId,
+          transportOf(list.map((text) => ({ raw_status: text.raw_status, timestamp: text.at }))),
+        );
+      }
+    }
     return {
+      transports,
       history,
       items: itemMap,
       live: liveMap,
@@ -657,7 +681,7 @@ export class ParcelRepository {
         this.presentation.home(),
       ),
       last_scan: related.places.get(row.id) ?? null,
-      transport: transportOf(related.history.get(row.id) ?? []),
+      transport: related.transports.get(row.id) ?? "unknown",
       orders: orders.map((order) => ({
         shop: order.shop,
         order_number: order.order_number,

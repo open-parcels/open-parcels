@@ -401,3 +401,23 @@ describe("the scheduler", () => {
     expect(run.mock.calls.map(([id]) => id).sort()).toEqual([...ids].sort());
   });
 });
+
+describe("how a parcel travels", () => {
+  it("shows in lists and sync pages, not only with the history (AU-1-23)", async () => {
+    shop.listing = [
+      snapshot({
+        carrier: "fakeshop",
+        trackingNumber: "FPX55500011",
+        status: "in_transit",
+        rawStatus: "Loaded onto the flight",
+        history: [scan("2026-11-17T10:00:00Z", "Loaded onto the flight", "in_transit")],
+      }),
+    ];
+    await runNow(await addConnection("fakeshop", "shop"));
+    const listed = await context.services.parcels.repository.list({}, false);
+    expect(listed.map((parcel) => parcel.transport)).toEqual(["plane"]);
+    const page = await context.services.sync.changes(0, 100);
+    if (page === "expired") throw new Error("A first sync never expires.");
+    expect(page.parcels.map((parcel) => parcel.transport)).toEqual(["plane"]);
+  });
+});
