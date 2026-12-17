@@ -91,6 +91,26 @@ describe("sandbox", () => {
     ).rejects.toThrow(/may not use echo/);
   });
 
+  it("refuses names from the object prototype and survives a capability that throws", async () => {
+    const box = sandbox();
+    const throws: Capability = () => {
+      throw new Error("thrown, not rejected");
+    };
+    for (const name of ["toString", "constructor", "__proto__", "hasOwnProperty"]) {
+      await expect(
+        box.call("ask", { capability: name, payload: null }, { capabilities: {}, timeoutMs: 5_000 }),
+      ).rejects.toThrow(new RegExp(`may not use ${name}`));
+    }
+    await expect(
+      box.call(
+        "ask",
+        { capability: "throws", payload: null },
+        { capabilities: { throws }, timeoutMs: 5_000 },
+      ),
+    ).rejects.toThrow(/thrown, not rejected/);
+    await expect(box.call("echo", 1, none)).resolves.toBe(1);
+  });
+
   it("carries a capability's error and the guest's errors with their name and wait", async () => {
     const box = sandbox();
     const limited: Capability = () =>

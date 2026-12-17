@@ -230,11 +230,17 @@ export class Sandbox {
       );
       return;
     }
-    const capability = this.#pending.get(message.call)?.capabilities[message.capability];
+    // Only the call's own capabilities: a name such as `toString` must not reach the prototype.
+    const capabilities = this.#pending.get(message.call)?.capabilities;
+    const capability =
+      capabilities !== undefined && Object.hasOwn(capabilities, message.capability)
+        ? capabilities[message.capability]
+        : undefined;
+    // A capability that throws instead of rejecting must not take the server down either.
     const answer =
       capability === undefined
         ? Promise.reject(new Error(`This call may not use ${message.capability}.`))
-        : capability(message.args);
+        : Promise.resolve().then(() => capability(message.args));
     void answer.then(
       (value) => {
         this.#reply(child, { type: "reply", id: message.id, ok: true, value });
