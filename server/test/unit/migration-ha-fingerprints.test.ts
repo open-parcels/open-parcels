@@ -65,6 +65,7 @@ describe("migration 0032-ha-marker-fingerprints", () => {
         "0052-push-endpoints",
         "0053-parcel-sources",
         "0054-ask-now",
+        "0055-connection-reach",
       ]);
 
       const stored = await db.selectFrom("settings").select(["key", "value"]).execute();

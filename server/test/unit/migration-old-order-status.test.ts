@@ -43,6 +43,7 @@ it("gives old status words their meaning and old Amazon orders their delivery (0
       "0052-push-endpoints",
       "0053-parcel-sources",
       "0054-ask-now",
+      "0055-connection-reach",
     ]);
     const rows = await db.selectFrom("orders").select(["id", "status"]).orderBy("id").execute();
     expect(Object.fromEntries(rows.map((row) => [row.id, row.status]))).toEqual({

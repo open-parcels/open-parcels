@@ -79,6 +79,8 @@ interface Connection {
   progress: MailProgress;
   syncing: Promise<void>;
   resync: ReturnType<typeof setInterval> | undefined;
+  /** Set when the server dropped the connection: its late syncs and failures are ignored. */
+  dropped: boolean;
 }
 
 function isAuthFailure(error: unknown): boolean {
@@ -231,6 +233,7 @@ export class MailWatcher {
       progress,
       syncing: Promise.resolve(),
       resync: undefined,
+      dropped: false,
     };
     try {
       await client.connect();
@@ -243,6 +246,7 @@ export class MailWatcher {
       if (this.#connections.get(connectionId) === connection) {
         this.#connections.delete(connectionId);
         // Its resync timer would otherwise sync the dead client and tear down the reconnection.
+        connection.dropped = true;
         if (connection.resync !== undefined) clearInterval(connection.resync);
         this.#failed(
           connectionId,
@@ -341,12 +345,13 @@ export class MailWatcher {
   }
 
   #queueSync(connectionId: string, connection: Connection, folders: readonly string[]): void {
-    // A connection that was replaced or closed meanwhile neither syncs nor reports a failure: that
-    // would mark, or reconnect over, the inbox's current connection (AU-1-2).
-    const current = (): boolean => this.#connections.get(connectionId) === connection;
+    // A connection the server dropped neither syncs nor reports a failure: that would mark, or
+    // reconnect over, the inbox's next connection (AU-1-2). A disconnect still lets queued syncs run.
     connection.syncing = connection.syncing
-      .then(() => (current() ? this.#sync(connectionId, connection, folders) : undefined))
-      .catch((error: unknown) => (current() ? this.#failed(connectionId, error) : undefined));
+      .then(() => (connection.dropped ? undefined : this.#sync(connectionId, connection, folders)))
+      .catch((error: unknown) =>
+        connection.dropped ? undefined : this.#failed(connectionId, error),
+      );
   }
 
   async #sync(

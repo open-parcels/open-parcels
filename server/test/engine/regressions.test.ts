@@ -393,7 +393,7 @@ describe("the scheduler", () => {
   it("runs a due connection once when a second cycle starts while the first runs (AU-1-3)", async () => {
     const ids = await Promise.all([
       addConnection("fakepost", "account"),
-      addConnection("fakeshop", "account"),
+      addConnection("fakeshop", "shop"),
     ]);
     for (const id of ids) await context.services.connections.requestRun(id);
     const run = vi.spyOn(context.services.runner, "run");

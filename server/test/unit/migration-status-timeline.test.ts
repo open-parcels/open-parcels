@@ -37,6 +37,7 @@ it("keeps the timeline and starts the 8 hours of parcels out for delivery now (0
       "0052-push-endpoints",
       "0053-parcel-sources",
       "0054-ask-now",
+      "0055-connection-reach",
     ]);
 
     const rows = await db
