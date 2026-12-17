@@ -696,7 +696,28 @@ export class Reconciler {
         }
       }
     }
-    return { parcelId, created: existing === undefined, events: derived.length, archived };
+    // A parcel removed after its grace and listed again comes back: clients that dropped it on
+    // `parcel.removed` need an event to show it again, even when its status did not change (AU-1-14).
+    const revived =
+      existing !== undefined &&
+      existing.removed_at !== null &&
+      !derived.some((event) => event.type.endsWith("registered"));
+    if (revived) {
+      const parcel = await new ParcelRepository(trx, this.presentation).get(parcelId);
+      if (parcel !== undefined) {
+        await appendEvent(trx, this.clock, {
+          type: parcel.direction === "sending" ? "parcel.sending_registered" : "parcel.registered",
+          parcelId,
+          payload: parcelEventPayload(parcel),
+        });
+      }
+    }
+    return {
+      parcelId,
+      created: existing === undefined,
+      events: derived.length + (revived ? 1 : 0),
+      archived,
+    };
   }
 
   async #upsertOrder(

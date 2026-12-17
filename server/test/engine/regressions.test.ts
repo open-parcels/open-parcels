@@ -439,3 +439,24 @@ describe("corrected settings", () => {
     expect(row.next_run_at).not.toBeNull();
   });
 });
+
+describe("a removed parcel listed again", () => {
+  it("comes back with an event, so event clients show it again (AU-1-14)", async () => {
+    const listed = snapshot({
+      carrier: "fakeshop",
+      trackingNumber: "FPX77700011",
+      status: "in_transit",
+      rawStatus: "On its way",
+    });
+    shop.listing = [listed];
+    const id = await addConnection("fakeshop", "shop");
+    await runNow(id);
+    await context.services.db
+      .updateTable("parcels")
+      .set({ removed_at: context.clock.now().toISOString() })
+      .execute();
+    const before = (await outbox("parcel.registered")).length;
+    await runNow(id);
+    expect((await outbox("parcel.registered")).length).toBe(before + 1);
+  });
+});
