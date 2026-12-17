@@ -1,19 +1,6 @@
 import type { FetchResult, ProviderContext } from "../api.js";
-import {
-  CaptchaError,
-  ConnectionResetError,
-  InvalidConfigError,
-  RateLimitedError,
-  RequestTimeoutError,
-  SignInRejectedError,
-  TransientError,
-} from "../errors.js";
-import {
-  HostNotAllowedError,
-  type HttpResponse,
-  type ProviderHttp,
-  type RequestOptions,
-} from "../http.js";
+import { TransientError } from "../errors.js";
+import type { HttpResponse, ProviderHttp, RequestOptions } from "../http.js";
 import { snapshot, type ParcelSnapshot } from "../snapshot.js";
 import { readJson } from "./json.js";
 
@@ -90,58 +77,8 @@ export function echoRef(echo: string | null, tracked: string): string | null {
 }
 
 /**
- * Errors that concern the whole connection (sign-in, rate limit, captcha, settings, the network):
- * they stop the run at once. Anything else is the carrier's answer to one code (an odd page, a
- * 500 for that number) and must not cost the other codes their lookup (AU-3-1).
- */
-function stopsTheRun(error: unknown): boolean {
-  return (
-    error instanceof SignInRejectedError ||
-    error instanceof RateLimitedError ||
-    error instanceof CaptchaError ||
-    error instanceof InvalidConfigError ||
-    error instanceof HostNotAllowedError ||
-    error instanceof RequestTimeoutError ||
-    error instanceof ConnectionResetError
-  );
-}
-
-/** After this many failed codes in a row the carrier is taken to be down: the run stops. */
-const MAX_FAILED_IN_A_ROW = 3;
-
-/**
- * Asks each unit (a code or a batch) in turn. A unit whose answer fails on its own is skipped and
- * left out of `asked`, so it keeps its lookup state; the run fails only when the error concerns
- * the connection, when several units fail in a row, or when every unit failed.
- */
-async function askEach<T>(
-  units: readonly T[],
-  ask: (unit: T) => Promise<void>,
-  codesOf: (unit: T) => readonly string[],
-): Promise<{ asked: string[]; skipped: boolean }> {
-  const asked: string[] = [];
-  let firstError: unknown;
-  let inARow = 0;
-  for (const unit of units) {
-    try {
-      await ask(unit);
-      asked.push(...codesOf(unit));
-      inARow = 0;
-    } catch (error) {
-      if (stopsTheRun(error)) throw error;
-      firstError ??= error;
-      inARow += 1;
-      if (inARow >= MAX_FAILED_IN_A_ROW) throw error;
-    }
-  }
-  if (firstError !== undefined && asked.length === 0) throw firstError;
-  return { asked, skipped: firstError !== undefined };
-}
-
-/**
- * Looks codes up one at a time, so the host limiter paces them. An error about the connection
- * (sign-in, rate limit, captcha, network) stops the run before more requests go out; a code whose
- * own answer fails is skipped and keeps its lookup state. `lookUp` gets the code as sent and as tracked. A null answer means
+ * Looks codes up one at a time, so the host limiter paces them and the first error stops the run
+ * before more requests go out. `lookUp` gets the code as sent and as tracked. A null answer means
  * "not found" and leaves the code out.
  *
  * Passing just a pattern checks and sends codes exactly as given, without de-duplication.
@@ -156,32 +93,26 @@ export async function trackEach(
   const normalize = settings.normalize ?? defaultNormalize;
   const snapshots: ParcelSnapshot[] = [];
   const done = new Set<string>();
-  const units: { code: string; trackingNumber: string }[] = [];
   for (const trackingNumber of trackingNumbers) {
     const code = normalize(trackingNumber);
     if ((settings.dedupe !== false && done.has(code)) || !settings.plausible.test(code)) {
       continue;
     }
     done.add(code);
-    units.push({ code, trackingNumber });
+    const found = await lookUp(code, trackingNumber);
+    if (found !== null) {
+      snapshots.push(asTracked(found, trackingNumber));
+    }
   }
-  const { asked, skipped } = await askEach(
-    units,
-    async ({ code, trackingNumber }) => {
-      const found = await lookUp(code, trackingNumber);
-      if (found !== null) snapshots.push(asTracked(found, trackingNumber));
-    },
-    ({ trackingNumber }) => [trackingNumber],
-  );
   // A lookup answers only for the codes asked; whether a missing one is gone is the not-found
   // lookup state's call (archived after 30 days), never the removal grace period's.
-  return { snapshots, complete: false, ...(skipped ? { asked } : {}) };
+  return { snapshots, complete: false };
 }
 
 /**
  * Looks codes up `size` at a time, for carriers that answer several codes in one request
- * (OP-111). The batches go out one after the other, so the host limiter paces them; errors are
- * handled as in `trackEach`, per batch. `lookUp` gets the codes as sent and returns the answers it found, keyed by
+ * (OP-111). The batches go out one after the other, so the host limiter paces them and the first
+ * error stops the run. `lookUp` gets the codes as sent and returns the answers it found, keyed by
  * the code as sent; a code it leaves out (or maps to null) was not found. Each answer is filed
  * under the code as tracked, as with `trackEach`.
  *
@@ -210,24 +141,17 @@ export async function trackBatches(
   }
   const codes = [...tracked.keys()];
   const snapshots: ParcelSnapshot[] = [];
-  const batches: string[][] = [];
   for (let start = 0; start < codes.length; start += size) {
-    batches.push(codes.slice(start, start + size));
-  }
-  const { asked, skipped } = await askEach(
-    batches,
-    async (batch) => {
-      const found = await lookUp(batch);
-      for (const code of batch) {
-        const snapshot = found.get(code) ?? null;
-        if (snapshot !== null) {
-          snapshots.push(asTracked(snapshot, tracked.get(code) ?? code));
-        }
+    const batch = codes.slice(start, start + size);
+    const found = await lookUp(batch);
+    for (const code of batch) {
+      const snapshot = found.get(code) ?? null;
+      if (snapshot !== null) {
+        snapshots.push(asTracked(snapshot, tracked.get(code) ?? code));
       }
-    },
-    (batch) => batch.map((code) => tracked.get(code) ?? code),
-  );
-  return { snapshots, complete: false, ...(skipped ? { asked } : {}) };
+    }
+  }
+  return { snapshots, complete: false };
 }
 
 /**
