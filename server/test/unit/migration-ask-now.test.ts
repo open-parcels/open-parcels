@@ -19,7 +19,7 @@ it("adds ask_now: links stored before start without it, new links start with it 
     }
     await sql`insert into parcel_connections (parcel_id, connection_id, role, last_seen_at)
       values ('p-old', 'c-track', 'primary', ${at})`.execute(db);
-    expect(await migrateToLatest(db)).toEqual(["0054-ask-now", "0055-connection-reach"]);
+    expect(await migrateToLatest(db)).toEqual(["0054-ask-now", "0055-connection-reach", "0056-token-expiry-utc"]);
     await sql`insert into parcel_connections (parcel_id, connection_id, role, last_seen_at)
       values ('p-new', 'c-track', 'primary', ${at})`.execute(db);
     const rows = await db

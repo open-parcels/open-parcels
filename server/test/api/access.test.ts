@@ -569,3 +569,29 @@ describe("upgrading from the single owner password", () => {
     expect((await signInWith(app, OWNER_PASSWORD)).role).toBe("admin");
   });
 });
+
+describe("API token expiry (AU-1-22)", () => {
+  it("is stored in UTC and refused when already past", async () => {
+    const { ctx, app } = await start({ env: { OPENPARCELS_PASSWORD: READER_PASSWORD } });
+    const admin = { ...(await signIn(ctx, app)), role: "admin" };
+    const later = new Date(ctx.clock.now().getTime() + 30 * 86_400_000);
+    const withOffset = `${later.toISOString().slice(0, 19)}-08:00`;
+    const created = await app.inject({
+      method: "POST",
+      url: "/api/v1/tokens",
+      headers: headersOf(admin),
+      payload: { name: "offset", scopes: ["read"], expires_at: withOffset },
+    });
+    expect(created.statusCode).toBe(201);
+    expect(created.json<{ info: { expires_at: string } }>().info.expires_at).toBe(
+      new Date(withOffset).toISOString(),
+    );
+    const past = await app.inject({
+      method: "POST",
+      url: "/api/v1/tokens",
+      headers: headersOf(admin),
+      payload: { name: "past", scopes: ["read"], expires_at: "2001-01-01T00:00:00Z" },
+    });
+    expect(past.statusCode).toBe(400);
+  });
+});

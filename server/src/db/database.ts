@@ -56,6 +56,7 @@ import * as m0052 from "./migrations/0052-push-endpoints.js";
 import * as m0053 from "./migrations/0053-parcel-sources.js";
 import * as m0054 from "./migrations/0054-ask-now.js";
 import * as m0055 from "./migrations/0055-connection-reach.js";
+import * as m0056 from "./migrations/0056-token-expiry-utc.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -118,6 +119,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0053-parcel-sources": m0053,
   "0054-ask-now": m0054,
   "0055-connection-reach": m0055,
+  "0056-token-expiry-utc": m0056,
 };
 
 const staticProvider: MigrationProvider = {

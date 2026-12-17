@@ -225,6 +225,7 @@ describe("migrations", () => {
         "0053-parcel-sources",
         "0054-ask-now",
         "0055-connection-reach",
+        "0056-token-expiry-utc",
       ]);
       expect(await migrateToLatest(db)).toEqual([]);
       // Every table rebuild kept its references whole (OP-025).
