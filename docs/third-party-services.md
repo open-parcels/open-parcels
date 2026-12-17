@@ -123,7 +123,7 @@ import), and the code paths that apply them are `server/src/provider/http.ts`,
   fresh 8 hours).
 - **Inboxes** (IMAP) reconnect after 30 s × 2ⁿ, at most 15 min; the wait resets only after a whole
   sync, so a server that drops every connection straight away is not asked again every 30 s.
-- **Fallback services** are paced as the README describes (universal lookup: each code at most every
+- **Lookup services** are paced as the README describes (universal lookup: each code at most every
   3 h, 20 a run; 17TRACK: within your quota).
 - **Caps per run:** Amazon loads at most 8 shipments' tracking pages and only the first orders page;
   account lists stop at a fixed page cap (Canada Post, Pošta Slovenije 20 pages, Mondial Relay,

@@ -16,6 +16,8 @@ org profile).
       compared with the median of the last 5 comparable runs (same machine, similar load), a
       warning (not a failure) above +20 % and +2 s; an accepted slowdown is recorded with a reason
       and becomes the baseline. Builds on hyperfine JSON, vitest's JSON reporter, autocannon.
+      When every gate records timings and each has run at least once: report all numbers to the
+      owner with outliers marked (owner 2026-12-17).
 - [ ] Duplicate-code warning in every gate (owner 2026-12-17): jscpd, 5 lines / 50 tokens,
       warn-only; each duplicated block listed with both places and "could this be a shared
       function?"; existing duplicates recorded once as a baseline so only new ones warn.
@@ -34,24 +36,21 @@ org profile).
       - ha-apps: hadolint, shellcheck, yamllint + config.yaml schema
       - android: detekt, ktlint/ktfmt, OWASP dependency-check, dependency analysis plugin
       - registry + website: schema check before signing (AU-8-4), html-validate, lychee
-- [ ] AU-3-1 / AU-9-1 decided (owner 2026-12-17): skip a number whose own answer is odd (5xx,
-      odd page), keep its lookup state; sign-in, rate limit, captcha and network errors still stop
-      at once; three failures in a row stop the run. Update the providers' tests to match.
-- [ ] Fix the audit findings in `tasks/audit-2026-12-17.md` (189: 10 high, 67 med, 112 low),
-      starting with its "fix first" list: AU-4-1, AU-4-2, AU-1-6, AU-1-5, AU-1-4, AU-1-2,
-      AU-1-3, AU-1-10/AU-6-1, AU-5-2, AU-8-1
+- [ ] Rest of the audit findings in `tasks/audit-2026-12-17.md` (batch 1 and the "fix first"
+      list shipped; see `WIP.md` for what is being fixed now). Owner decisions so far: AU-3-1 /
+      AU-9-1 skip a number's own odd answer, stop on sign-in, rate limit, captcha, network; AU-9-2
+      providers-nc stays unpublished
 
-- [ ] Tracking rewrite, decision record 0008 (in progress on `feat/accepts-0008`): ask every
-      provider whose `accepts` matches, merge with the carrier leading, per-parcel source
-      checkbox, per-provider queue and backoff, no carrier picker (web and app)
+- [ ] Decision record 0008, the open rest (matching, asking, ticks, backoff and the lead shipped
+      2026-12-12/13): the per-provider queue with the manifest's `limits` (record §7)
 - [ ] Thousands of installed providers (the noncommercial port of universal-parcel-scraper's
-      ~3200 carriers, local repo `/workspace/work/open-parcels-providers-nc`, its
+      ~3200 carriers, local repo `/mnt/tertiary_cache/t3/repos/open-parcels-providers-nc`, its
       `docs/install.md`): one shared sandbox per installed repository instead of one process per
       provider; bulk install and a higher item limit than `MAX_ITEMS` 250; shared code between
       bundles (core, cheerio, luxon repeat in each, ~1.1 MB × 3200); pass a 429's body to the
       provider when it asks (DSV's puzzle); and under 0008 a broad number must not wake hundreds
       of providers (rank and cap who is asked). Licensing of that repo (PolyForm NC code, AGPL
-      catalog data) stays private and unpublished until the owner decides
+      catalog data): stays private and unpublished (owner 2026-12-17, AU-9-2)
 - [ ] After the tracking rewrite: new carrier providers. First the carriers of the owner's
       parcels that matched no carrier (or only a lookup service), then the big EU ones missing
       (Asendia, Chronopost, Correos Express, Allegro One), then a full comparison with

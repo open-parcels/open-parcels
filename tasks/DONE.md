@@ -4,12 +4,49 @@ Shipped work, newest first, with the commit that shipped it.
 
 ## 2026-12-17
 
+- Audit fixes, batch 1 (deployed `ba64f36`): secrets saved in the UI are logged as set/unset only
+  (`c341346`, AU-1-6); a guest cannot crash the server through prototype capability names
+  (`ba7cfe0`, AU-1-5); official providers stay registered while their sandbox restarts (`adadb1c`,
+  AU-1-4); the scheduler claims a connection when queued and re-checks it before running
+  (`6bdf331`, AU-1-3); a dropped inbox connection stops its timer and late syncs (`8820216`,
+  `15f5f61`, AU-1-2); shutdown ends within seconds: streams closed, bounded grace for runs, every
+  step runs, an 8 s deadline (`08f6b6b`, AU-1-10; Home Assistant app `timeout: 20`, ha-apps
+  `46b1e01`, AU-6-1); the last good signed registry index is saved, a failed read retried within
+  minutes, an older index refused, non-official installs wait for a blocklist (`4dcd9f1`, AU-8-1,
+  AU-1-38); a quiet first inbox sync no longer reads the whole folder later (`823e037`, AU-1-1);
+  connection state flips no longer resend all its data to clients (`e85a3b9`, migration 0055,
+  AU-1-7); shared rules 2.0.0-dev.25 bound every mail part before any pattern runs (rules
+  `3358adf`, `81f7786`; server `f3f2ed7`, `15f5f61`; AU-4-1, AU-4-2)
+- Registry `build-index` checks every entry against the server's schema before signing and warns
+  before expiry (registry `f5d6ef7`, `3afd472`, AU-8-4, AU-8-5); the website names the GitHub
+  traffic and how to switch it off (website `1b61701`, AU-8-6)
+- Inboxes keep their connection (a first drop reconnects quietly), no FedEx connection without a
+  key, the Data page no longer stalls the server (`20ee750`); providers 1.0.42: universal_lookup's
+  German "no details" filler is no status, 17TRACK warns once per quota answer (providers `2101319`)
+- The delivered list opens with the latest delivery first (`256660e`)
 - Full read-only audit of every open-parcels repository, nine chunks in sequence (Fable low for
   1–6, Opus medium for 7–9 after Fable credit ran out): 189 findings in
   `tasks/audit-2026-12-17.md`; fixes tracked in `TODO.md`
 
+## 2026-12-13 and 2026-12-14
+
+- Sources (decision record 0008, follow-ups): one parcel per number, no status taken back, safe
+  relinks (`01676d7`); each source named by its connection's label (`323cdc9`); relinks on
+  provider changes, no automatic connection for postcode carriers without Home's postcode
+  (`d33dbaa`); forced lookups, "ask now" per source, admin lookups, placeholder answers
+  (`3c28776`); look-alike links that never found the parcel are dropped, numbers lose separators
+  (`ca24d6b`); the owner orders the lookup services and settings show them in that order
+  (`904a422`)
+
 ## 2026-12-12
 
+- Tracking rewrite, decision record 0008 (merged from `feat/accepts-0008`): providers declare the
+  numbers they accept and the core matches them (`1ee6fa8`, `9a87aa3`); every accepting provider
+  is asked, per-source ticks and backoff, the carrier leads (`4c725ba`); the web shows parcel
+  sources with a tick each and scan sources in the timeline, no carrier picker (`0a7f3f2`);
+  changelog, glossary and record status (`b14ef2d`)
+- The server says how a parcel travels (`716210d`); Universal Parcel Scraper and Parcels
+  (parcelsapp) as lookup services (`6a279e9`, `8f7dac3`); a long timeline folds (`b25000c`)
 - Maps (web `638b399`…`14d4093`, Android `d57be18`…`1626cf9`): finer zoom with a magnifier
   slider and half steps, fullscreen on the web too; the slider opens on demand and no longer pans
   the map; CARTO styles end at 18 (their free key refuses 19/20, which left the map blank) and

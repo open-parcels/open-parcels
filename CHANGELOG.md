@@ -2,6 +2,35 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Fixed: findings of the 2026-12-17 audit, first batch
+
+- A secret saved or reset in the UI (reader password, map keys) is logged as set or unset, never
+  its value.
+- Shutdown ends within seconds: open event streams are closed, queued carrier runs no longer
+  start, runs in flight get a few seconds to save what they read, and the process exits after
+  8 s whatever hangs. The Home Assistant app gives it 20 s before a kill.
+- One mail can no longer stall the server: every mail part is cut to a sane size and long runs of
+  spaces and blank lines are cut short before any rule's pattern runs (shared rules
+  2.0.0-dev.25).
+- An inbox whose first sync found nothing in its window no longer reads the whole folder as new
+  mail on the next sync. A dropped inbox connection can no longer tear down its reconnection.
+- Two overlapping scheduler cycles no longer run a connection twice or past its backoff.
+- Installing or updating a provider no longer stops a connection that ran meanwhile.
+- Installed provider code can no longer crash the server through the sandbox's messages.
+- The last good signed registry index is kept in the data folder (`registry-index.json`) and used
+  after a restart; a failed read is retried within minutes; an older signed index is refused;
+  nothing outside the official set installs before a blocklist was read once (refusal
+  `registry_unavailable`).
+- A connection's state changing (ok, error, idle) no longer makes every client download all its
+  parcels, orders and returns again (migration 0055).
+
+### Changed: the delivered list opens with the latest delivery first
+
+### Changed: you order the lookup services
+
+Settings list the lookup services in the order you choose; that order ranks them among a parcel's
+sources.
+
 ### Changed: every provider that accepts a number is asked (decision record 0008)
 
 A parcel is linked to the tracking connection of every installed provider whose

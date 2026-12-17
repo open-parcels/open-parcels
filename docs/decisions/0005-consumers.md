@@ -1,6 +1,7 @@
 # 0005: Consumers: installable outputs for events (ntfy, email, …)
 
-- **Status:** proposed 2026-11-25 (owner's idea; draft, scheduled after TODO §3 provider rewrite).
+- **Status:** accepted and built 2026-11-26 (`b5222e7`: consumers with notification rules,
+  delivery from the outbox, ntfy/email/webhook/Apprise; migration 0031).
 - **Builds on:** 0002 (installable providers, tiers, sandbox, repo manifest), 0004 (Android app,
   UnifiedPush), glossary ("Consumer", owner's choice 2026-11-25).
 

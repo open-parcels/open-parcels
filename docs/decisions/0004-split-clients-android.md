@@ -1,8 +1,8 @@
 # 0004: Separate server and web, client libraries, native Android app
 
-- **Status:** proposed 2026-11-25 (owner's request; brainstorm, not yet built). The items marked
-  **early** in §6 are scheduled now because they shape the API; everything else waits until
-  `tasks/TODO.md` §1–§10 are done.
+- **Status:** proposed 2026-11-25 (owner's request), partly built: the Android app exists since
+  2026-12-10 (`open-parcels-android`, not released yet). The split of server and web, the
+  templates and the client libraries are still open (`tasks/TODO.md` §3).
 - **Builds on:** 0001 (architecture), 0002 (providers), 0003 (accounts).
 
 ## 1. What the owner wants

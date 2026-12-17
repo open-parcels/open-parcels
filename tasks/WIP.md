@@ -2,5 +2,10 @@
 
 Items being worked on right now, with who is on it. Move them to `DONE.md` when shipped.
 
-Nothing at the moment (2026-12-12). The provider-logo review moved back to `TODO.md` §1; the
-declarative providers (rules 2.0.0-dev.21, providers 1.0.32) shipped on 2026-12-10.
+- Audit fixes (`tasks/audit-2026-12-17.md`), started 2026-12-17. Server and web: the main
+  thread, in batches (batch 1 shipped, batch 2 = AU-3-1 in the gate). Other repositories: one
+  fixer agent each (rules, providers, providers-nc, Android, Home Assistant integration + app,
+  extension; registry + website done). State and resume steps:
+  `/mnt/tertiary_cache/t3/fixer-state.md`
+- Vodafone mails (provider, SSCC as DHL, mail-named carrier wins): providers and rules fixers,
+  server part in the main thread's next batch
