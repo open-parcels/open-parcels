@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  RateLimitedError,
   SignInRejectedError,
   TransientError,
   UnexpectedResponseError,
@@ -11,7 +12,7 @@ import { mergeSnapshots } from "../../src/provider/kit/merge.js";
 import { BoundSession, bindingOf, oauthToken } from "../../src/provider/kit/oauth.js";
 import { localDateTime, readClock, readDate } from "../../src/provider/kit/time.js";
 import { RecheckLog } from "../../src/provider/kit/recheck.js";
-import { trackBatches } from "../../src/provider/kit/track.js";
+import { trackBatches, trackEach } from "../../src/provider/kit/track.js";
 import { weightKg } from "../../src/provider/kit/units.js";
 import { postcodeSchema } from "../../src/provider/postcode.js";
 import type { ParcelSnapshot } from "../../src/provider/snapshot.js";
@@ -164,14 +165,40 @@ describe("trackBatches (OP-111)", () => {
     expect(result.complete).toBe(false);
   });
 
-  it("sends codes as given with a bare pattern, and stops at the first error", async () => {
+  it("sends codes as given with a bare pattern, and stops at once on an error about the connection", async () => {
     let calls = 0;
     const run = trackBatches(["a1", "a2", "a3"], /^a\d$/, 1, () => {
       calls += 1;
+      return Promise.reject(new RateLimitedError("slow down", 60));
+    });
+    await expect(run).rejects.toBeInstanceOf(RateLimitedError);
+    expect(calls).toBe(1);
+  });
+
+  it("skips a code whose own answer fails and asks the rest (AU-3-1)", async () => {
+    const asked: string[] = [];
+    const result = await trackEach(["a1", "a2", "a3"], /^a\d$/, (code) => {
+      asked.push(code);
+      return code === "a1"
+        ? Promise.reject(new TransientError("odd answer for this number"))
+        : Promise.resolve(parcel(`X-${code}`));
+    });
+    expect(asked).toEqual(["a1", "a2", "a3"]);
+    expect(result.snapshots.map((found) => found.trackingNumber)).toEqual(["a2", "a3"]);
+    expect(result.asked).toEqual(["a2", "a3"]);
+  });
+
+  it("stops when several codes fail in a row, or every one did", async () => {
+    let calls = 0;
+    const down = trackEach(["a1", "a2", "a3", "a4", "a5"], /^a\d$/, () => {
+      calls += 1;
       return Promise.reject(new TransientError("down"));
     });
-    await expect(run).rejects.toBeInstanceOf(TransientError);
-    expect(calls).toBe(1);
+    await expect(down).rejects.toBeInstanceOf(TransientError);
+    expect(calls).toBe(3);
+    await expect(
+      trackEach(["a1"], /^a\d$/, () => Promise.reject(new TransientError("down"))),
+    ).rejects.toBeInstanceOf(TransientError);
   });
 
   it("refuses a batch size below one", async () => {
