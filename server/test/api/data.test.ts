@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { App } from "../../src/api/app.js";
@@ -66,6 +66,23 @@ describe("data page", () => {
     expect(data.parcels).toBeGreaterThan(0);
     expect(data.orders).toBeGreaterThan(0);
     expect(data.archived_parcels).toBe(0);
+  });
+
+  it("reuses a cache folder's size until the cache is cleared", async () => {
+    const tiles = path.join(context.dataDir, "tiles");
+    mkdirSync(path.join(tiles, "1"), { recursive: true });
+    writeFileSync(path.join(tiles, "1", "a.png"), Buffer.alloc(100));
+    const bytes = async () =>
+      (await app.inject({ url: "/api/v1/data", headers })).json<{
+        cache_bytes: { tiles: number };
+      }>().cache_bytes.tiles;
+    expect(await bytes()).toBe(100);
+    // Adding the folder up again takes seconds on a slow disk: the size is reused for a while.
+    writeFileSync(path.join(tiles, "1", "b.png"), Buffer.alloc(50));
+    expect(await bytes()).toBe(100);
+    const cleared = await clear({ what: "cache", cache: "tiles" });
+    expect(cleared.body.bytes).toBe(150);
+    expect(await bytes()).toBe(0);
   });
 
   it("deletes archived parcels only", async () => {

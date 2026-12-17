@@ -68,7 +68,7 @@ function connect(): { client: ReturnType<typeof imapClientFactory>; flow: FakeIm
 
 describe("IMAP connection options (OP-012)", () => {
   it("require STARTTLS without TLS from the start, unless cleartext was allowed", () => {
-    expect(imapOptions(config, secret)).toMatchObject({ secure: true });
+    expect(imapOptions(config, secret)).toMatchObject({ secure: true, maxIdleTime: 240_000 });
     expect(imapOptions(config, secret)).not.toHaveProperty("doSTARTTLS");
 
     const starttls = mailConfigSchema.parse({

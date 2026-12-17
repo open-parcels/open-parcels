@@ -7,6 +7,9 @@ import type {
   MailSecret,
 } from "./types.js";
 
+/** How long one IDLE runs before it is restarted, so the connection never goes quiet for long. */
+const IDLE_RESTART_MS = 4 * 60 * 1000;
+
 /** The connection options for a mailbox. */
 export function imapOptions(config: MailConfig, secret: MailSecret): ImapFlowOptions {
   return {
@@ -19,6 +22,9 @@ export function imapOptions(config: MailConfig, secret: MailSecret): ImapFlowOpt
     auth: { user: secret.username, pass: secret.password },
     // imapflow's own logging would print server responses, which can contain personal data.
     logger: false,
+    // Restart IDLE every few minutes: a silent IDLE is dropped by routers and NAT after about a
+    // quarter of an hour (Gmail inboxes dropped every ~14 minutes, 2026-12).
+    maxIdleTime: IDLE_RESTART_MS,
   };
 }
 

@@ -238,7 +238,7 @@ describe("mail watcher", () => {
     ).toEqual(["FP0009"]);
   });
 
-  it("asks for a new password when the server rejects the sign-in, and retries on network errors", async () => {
+  it("asks for a new password when the server rejects the sign-in, and reconnects after a drop", async () => {
     mailbox.connectError = Object.assign(new Error("auth"), { authenticationFailed: true });
     const id = await addMailbox();
     expect((await context.services.connections.get(id))?.state).toBe("needs_sign_in");
@@ -248,7 +248,8 @@ describe("mail watcher", () => {
     await context.services.mail.settled(id);
     mailbox.closed?.(new Error("connection reset"));
     await new Promise((resolve) => setImmediate(resolve));
-    expect((await context.services.connections.get(id))?.state).toBe("error");
+    // One drop of a working connection is not an error: it reconnects (servers end idle ones).
+    expect((await context.services.connections.get(id))?.state).toBe("ok");
   });
 
   it("starts with an unreadable mailbox and marks it instead of failing (OP-016)", async () => {

@@ -35,8 +35,9 @@ export function homeFor(
 
 /**
  * True when the provider can run with an empty configuration, so a connection can be made for it:
- * its settings validate empty and, when its manifest says it `needs_postcode`, Home has a postcode
- * it gets.
+ * it runs without sign-in data (FedEx's tracking needs the user's own API key; a carrier whose
+ * sign-in is only for its account does not), its settings validate empty and, when its manifest
+ * says it `needs_postcode`, Home has a postcode it gets.
  */
 export function acceptsEmptyConfig(
   provider: RegisteredProvider,
@@ -47,6 +48,7 @@ export function acceptsEmptyConfig(
   }
   try {
     provider.validateConfig({});
+    provider.validateSecret(null);
     return true;
   } catch (error) {
     if (error instanceof InvalidConnectionConfigError) {

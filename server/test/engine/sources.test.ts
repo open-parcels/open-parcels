@@ -295,6 +295,19 @@ describe("the owner's order of lookup services", () => {
   });
 });
 
+describe("a provider that tracks only with the user's own key", () => {
+  it("gets no connection of its own, so the parcel is not linked to it", async () => {
+    await setUp(() => [
+      fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" }),
+      fakeSource("keyed", world("keyed"), { accepts: "AL[0-9]{6}", needsKey: true }),
+    ]);
+    const parcel = (await add("AL123456")).json<{ id: string }>();
+    expect((await links(parcel.id)).map((link) => link.provider)).toEqual(["alpha"]);
+    const connections = await context.services.connections.list();
+    expect(connections.some((connection) => connection.provider === "keyed")).toBe(false);
+  });
+});
+
 describe("a number nothing accepts", () => {
   it("is refused", async () => {
     await setUp(() => [fakeSource("alpha", world("alpha"), { accepts: "AL[0-9]{6}" })]);

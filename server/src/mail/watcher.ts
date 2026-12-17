@@ -487,16 +487,20 @@ export class MailWatcher {
     const attempt = (this.#retries.get(connectionId) ?? 0) + 1;
     this.#retries.set(connectionId, attempt);
     const delay = Math.min(RECONNECT_BASE_MS * 2 ** (attempt - 1), RECONNECT_MAX_MS);
-    this.deps.logger.warn(
-      {
-        connection: connectionId,
-        attempt,
-        retryInMs: delay,
-        error: error instanceof Error ? error.message : "unknown",
-      },
-      "Inbox connection failed.",
-    );
-    await this.deps.connections.setState(connectionId, "error", cause("inbox_unreachable"));
+    const details = {
+      connection: connectionId,
+      attempt,
+      retryInMs: delay,
+      error: error instanceof Error ? error.message : "unknown",
+    };
+    if (attempt === 1) {
+      // A connection that worked and then dropped (servers and routers end idle ones): reconnect
+      // without calling the inbox broken. Only a reconnect that fails too is an error.
+      this.deps.logger.info(details, "Inbox connection dropped; reconnecting.");
+    } else {
+      this.deps.logger.warn(details, "Inbox connection failed.");
+      await this.deps.connections.setState(connectionId, "error", cause("inbox_unreachable"));
+    }
     this.#reconnectAt.set(
       connectionId,
       new Date(this.deps.clock.now().getTime() + delay).toISOString(),

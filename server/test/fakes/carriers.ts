@@ -335,6 +335,8 @@ export interface SourceOptions {
   readonly needsPostcode?: boolean;
   /** Its manifest's `tracking.placeholders`. */
   readonly placeholders?: readonly string[];
+  /** Tracks only with the user's own API key (as FedEx does), so it is never made on its own. */
+  readonly needsKey?: boolean;
 }
 
 /**
@@ -353,8 +355,8 @@ export function fakeSource(
         options.needsSettings === true
           ? z.looseObject({ postalCode: z.string() })
           : z.looseObject({}),
-      secretSchema: z.null(),
-      signIn: { type: "none" },
+      secretSchema: options.needsKey === true ? z.object({ apiKey: z.string().min(1) }) : z.null(),
+      signIn: { type: options.needsKey === true ? "api_key" : "none" },
       http: { limits: { "*": { intervalMs: 1000, burst: 2 } } },
       ...(options.check === undefined ? {} : { checkTrackingNumber: options.check }),
       track(context, trackingNumbers) {
@@ -382,6 +384,7 @@ export function fakeSource(
         ...(options.placeholders === undefined ? {} : { placeholders: [...options.placeholders] }),
       },
       ...(options.needsPostcode === true ? { permissions: { home_postcode: true } } : {}),
+      ...(options.needsKey === true ? { permissions: { secrets: ["api_key"] } } : {}),
     }),
   );
 }

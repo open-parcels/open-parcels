@@ -35,7 +35,22 @@ async function fileBytes(file: string): Promise<number> {
   }
 }
 
-/** Total size of the files below `dir`; 0 when it does not exist. */
+/** Files looked at together: all ~14 000 map tiles at once kept every other request waiting. */
+const STAT_BATCH = 64;
+/** How long a cache folder's size is reused: adding it up takes seconds on a slow disk. */
+const SIZE_REUSE_MS = 10 * 60 * 1000;
+const sizes = new Map<string, { readonly bytes: number; readonly at: number }>();
+
+async function fileSize(file: string): Promise<number> {
+  try {
+    const info = await stat(file);
+    return info.isFile() ? info.size : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Total size of the files below `dir`, a batch at a time; 0 when it does not exist. */
 async function directoryBytes(dir: string): Promise<number> {
   let entries: string[];
   try {
@@ -43,17 +58,22 @@ async function directoryBytes(dir: string): Promise<number> {
   } catch {
     return 0;
   }
-  const sizes = await Promise.all(
-    entries.map(async (entry) => {
-      try {
-        const info = await stat(path.join(dir, entry));
-        return info.isFile() ? info.size : 0;
-      } catch {
-        return 0;
-      }
-    }),
-  );
-  return sizes.reduce((sum, size) => sum + size, 0);
+  let total = 0;
+  for (let start = 0; start < entries.length; start += STAT_BATCH) {
+    const batch = entries.slice(start, start + STAT_BATCH);
+    const batchSizes = await Promise.all(batch.map((entry) => fileSize(path.join(dir, entry))));
+    total += batchSizes.reduce((sum, size) => sum + size, 0);
+  }
+  return total;
+}
+
+/** `directoryBytes`, reused for {@link SIZE_REUSE_MS}; `clearCache` forgets it. */
+async function cachedDirectoryBytes(dir: string, now = Date.now()): Promise<number> {
+  const known = sizes.get(dir);
+  if (known !== undefined && now - known.at < SIZE_REUSE_MS) return known.bytes;
+  const bytes = await directoryBytes(dir);
+  sizes.set(dir, { bytes, at: now });
+  return bytes;
 }
 
 export async function dataSummary(
@@ -73,7 +93,7 @@ export async function dataSummary(
     .executeTakeFirst();
   const caches = await Promise.all(
     CACHE_NAMES.map(
-      async (name) => [name, await directoryBytes(path.join(dataDir, name))] as const,
+      async (name) => [name, await cachedDirectoryBytes(path.join(dataDir, name))] as const,
     ),
   );
   return {
@@ -94,5 +114,6 @@ export async function clearCache(dataDir: string, name: CacheName): Promise<numb
   const bytes = await directoryBytes(dir);
   await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
+  sizes.delete(dir);
   return bytes;
 }
