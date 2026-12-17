@@ -10,6 +10,7 @@ import { AddParcelDialog } from "./AddParcelDialog";
 import { flag, pickOne, useUrlParam } from "../lib/urlState";
 import {
   PARCEL_DEFAULT_SORT,
+  PARCEL_DELIVERED_SORT,
   PARCEL_FILTERS,
   PARCEL_SORT_COLUMNS,
   ParcelTable,
@@ -35,7 +36,11 @@ export function ParcelsPage(): ReactNode {
   };
   const [carrierParam, setCarrierParam] = useUrlParam("carrier");
   const carrier = carrierParam?.toLowerCase() ?? "";
-  const [sorting, setSorting] = useTableSort("sort", PARCEL_SORT_COLUMNS, PARCEL_DEFAULT_SORT);
+  const [sorting, setSorting] = useTableSort(
+    "sort",
+    PARCEL_SORT_COLUMNS,
+    filter === "delivered" ? PARCEL_DELIVERED_SORT : PARCEL_DEFAULT_SORT,
+  );
   const search = useTableSearch("q");
   const [adding, setAdding] = useState(false);
   const admin = useIsAdmin();

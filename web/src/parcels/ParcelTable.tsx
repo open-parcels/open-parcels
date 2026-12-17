@@ -103,6 +103,8 @@ export const PARCEL_SORT_COLUMNS = [
 ] as const;
 
 export const PARCEL_DEFAULT_SORT: SortingState = [{ id: "updated_at", desc: true }];
+/** Delivered parcels: the latest delivery first. */
+export const PARCEL_DELIVERED_SORT: SortingState = [{ id: "expected", desc: true }];
 
 /**
  * The parcel list: rows the server searched, filtered, sorted and paged. The Show filter is owned
