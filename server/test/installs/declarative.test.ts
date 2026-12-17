@@ -142,6 +142,31 @@ describe("the official declarative providers", () => {
     official.stop();
   });
 
+  it("keep a provider registered while a restart replaces it (AU-1-4)", async () => {
+    const dir = tempDir();
+    const removed: string[] = [];
+    const registry = new (class extends ProviderRegistry {
+      override remove(id: string): void {
+        removed.push(id);
+        super.remove(id);
+      }
+    })([]);
+    const missing = pathToFileURL(path.join(dir, "missing.js"));
+    const official = new OfficialProviders({
+      dir,
+      files: { child: missing, guest: missing, installedGuest: missing, officialGuest: missing, readable: [] },
+      clock: systemClock,
+      logger: pino({ level: "silent" }),
+      registry,
+    });
+    await official.serve(new Map([["zalando", ZALANDO]]));
+    await official.serve(new Map([["zalando", ZALANDO]]));
+    expect(removed).toEqual([]);
+    expect(registry.get("zalando")).toBeDefined();
+    official.stop();
+    expect(removed).toEqual(["zalando"]);
+  });
+
   it("read their shop's email in full, so the shared rules never read it too", async () => {
     const zalando = declarativeProvider(
       parseManifest(JSON.parse(read(MANIFEST).toString("utf8")), "zalando"),

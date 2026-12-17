@@ -102,8 +102,14 @@ export class OfficialProviders {
    * the server runs from its sources (then the code providers stay off and this throws).
    */
   async serve(folders: ReadonlyMap<string, string>): Promise<readonly string[]> {
-    this.stop();
-    if (folders.size === 0) return [];
+    if (folders.size === 0) {
+      this.stop();
+      return [];
+    }
+    // The providers served now stay registered until their replacements are: a run during the
+    // restart finds its provider instead of failing as "not installed" (AU-1-4).
+    const previous = this.#running;
+    const previousSandbox = this.#sandbox;
     const running: string[] = [];
     const failed: string[] = [];
     const code = new Map<string, string>();
@@ -130,7 +136,7 @@ export class OfficialProviders {
         fail(id, error);
       }
     }
-    this.#running = [...running];
+    this.#running = [...new Set([...previous, ...running])];
     if (code.size > 0) {
       const sandbox = this.#sandboxFor(code);
       try {
@@ -148,6 +154,14 @@ export class OfficialProviders {
         sandbox.stop();
       }
       this.#sandbox = sandbox;
+    } else {
+      this.#sandbox = undefined;
+    }
+    if (previousSandbox !== this.#sandbox) previousSandbox?.stop();
+    for (const id of previous) {
+      if (running.includes(id) || failed.includes(id)) continue;
+      this.deps.registry.remove(id);
+      removeProviderTexts(id);
     }
     this.#running = running;
     this.deps.logger.info(
