@@ -108,4 +108,23 @@ describe("start-up and shutdown (OP-070)", () => {
     await running.stop();
     await expect(fetch(`http://127.0.0.1:${String(port)}/api/v1/health/live`)).rejects.toThrow();
   });
+
+  it("stops within seconds while a client holds the event stream open (AU-1-10)", async () => {
+    dataDir = mkdtempSync(path.join(tmpdir(), "open-parcels-stop-"));
+    const port = await freePort();
+    const running = await startServer({
+      OPENPARCELS_DATA_DIR: dataDir,
+      OPENPARCELS_HOST: "127.0.0.1",
+      OPENPARCELS_PORT: String(port),
+      OPENPARCELS_WEB_DIR: dataDir,
+      OPENPARCELS_LOG_LEVEL: "fatal",
+      OPENPARCELS_TIMEZONE: "Europe/Berlin",
+    });
+    const stream = await fetch(`http://127.0.0.1:${String(port)}/api/v1/events`);
+    expect(stream.status).toBe(200);
+    const started = Date.now();
+    await running.stop();
+    expect(Date.now() - started).toBeLessThan(5_000);
+    await stream.body?.cancel().catch(() => undefined);
+  });
 });

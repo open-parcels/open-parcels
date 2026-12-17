@@ -78,7 +78,11 @@ export interface SchedulerDeps {
  * every carrier at once.
  */
 export class Scheduler {
+  /** Connections queued or running in a cycle. */
   readonly #running = new Set<string>();
+  /** Connections whose run has started and not ended. */
+  readonly #inFlight = new Set<string>();
+  #shutDown = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #stopped = true;
   #lastCycleAt: string | null = null;
@@ -97,14 +101,28 @@ export class Scheduler {
 
   start(): void {
     this.#stopped = false;
+    this.#shutDown = false;
     this.#arm(0);
   }
 
   stop(): void {
+    // A scheduler that ran and stops is shutting down: queued connections no longer start.
+    if (!this.#stopped) this.#shutDown = true;
     this.#stopped = true;
     if (this.#timer !== undefined) {
       clearTimeout(this.#timer);
       this.#timer = undefined;
+    }
+  }
+
+  /**
+   * Resolves once the runs in flight have ended, or after `boundMs`, whichever comes first.
+   * After `stop()` no queued connection starts, so this is how long a shutdown waits.
+   */
+  async settled(boundMs: number): Promise<void> {
+    const deadline = Date.now() + boundMs;
+    while (this.#inFlight.size > 0 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
     }
   }
 
@@ -125,7 +143,7 @@ export class Scheduler {
         this.deps.logger.error({ err: error }, "Scheduler cycle failed.");
         // The error itself goes to the log; clients get a code and show their own text.
         this.#lastError = "cycle_failed";
-        this.#arm(MAX_SLEEP_MS);
+        if (!this.#stopped) this.#arm(MAX_SLEEP_MS);
       });
     }, delayMs);
     // The scheduler must never keep the process alive on its own.
@@ -178,6 +196,11 @@ export class Scheduler {
       { length: Math.min(this.deps.concurrency ?? DEFAULT_CONCURRENCY, queue.length) },
       async () => {
         for (let connection = queue.shift(); connection !== undefined; connection = queue.shift()) {
+          // After stop() nothing new starts; the claims left in the queue are released below.
+          if (this.#shutDown) {
+            this.#running.delete(connection.id);
+            continue;
+          }
           await this.#runOne(connection);
         }
       },
@@ -207,6 +230,7 @@ export class Scheduler {
   }
 
   async #runOne(connection: ConnectionRow): Promise<void> {
+    this.#inFlight.add(connection.id);
     try {
       if (!(await this.#stillDue(connection.id))) return;
       const outcome = await this.deps.runner.run(connection.id);
@@ -215,6 +239,7 @@ export class Scheduler {
       // refresh even when its state did not change.
       await this.deps.connections.announceRun(connection.id, outcome.ok);
     } finally {
+      this.#inFlight.delete(connection.id);
       this.#running.delete(connection.id);
     }
   }

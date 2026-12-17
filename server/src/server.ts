@@ -22,6 +22,26 @@ import { tailscaleEnv } from "./tailscale/env.js";
 
 const MAINTENANCE_INTERVAL_MS = 60 * 60 * 1000;
 const FIRST_MAINTENANCE_DELAY_MS = 60 * 1000;
+/** How long a shutdown waits for carrier runs in flight (Docker kills after 10 s by default). */
+const RUNS_GRACE_MS = 4_000;
+/** How long requests in flight may finish once the server stops listening. */
+const HTTP_GRACE_MS = 1_000;
+
+/**
+ * Stops listening and ends every connection: event streams never end on their own, so after a
+ * short grace for requests in flight the rest is closed instead of keeping the process up.
+ */
+async function closeServer(server: App): Promise<void> {
+  const grace = setTimeout(() => {
+    server.server.closeAllConnections();
+  }, HTTP_GRACE_MS);
+  grace.unref();
+  try {
+    await server.close();
+  } finally {
+    clearTimeout(grace);
+  }
+}
 
 /** A started server: its services, and the one way to stop it cleanly. */
 export interface RunningServer {
@@ -189,20 +209,34 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
     async stop() {
       clearInterval(maintenance);
       clearTimeout(firstMaintenance);
-      services.scheduler.stop();
-      services.jobs.stop();
-      services.live.stop();
-      services.places.stop();
-      services.courierAddresses.stop();
-      services.notifications.stop();
-      services.pushPinger.stop();
-      services.providerPool?.stop();
-      services.installs.stop();
-      await services.tailscale.stop();
-      health.stop();
-      await services.mail.stop();
-      await Promise.all(servers.map((server) => server.close()));
-      await db.destroy();
+      // Each step runs whatever another one does: a failing step must not keep the database open
+      // (AU-1-10). Failures are logged and reported together at the end.
+      const failures: unknown[] = [];
+      const step = async (name: string, run: () => unknown): Promise<void> => {
+        try {
+          await run();
+        } catch (error) {
+          logger.error({ err: error, step: name }, "A shutdown step failed.");
+          failures.push(error);
+        }
+      };
+      await step("scheduler", () => services.scheduler.stop());
+      await step("jobs", () => services.jobs.stop());
+      await step("live", () => services.live.stop());
+      await step("places", () => services.places.stop());
+      await step("courier addresses", () => services.courierAddresses.stop());
+      await step("notifications", () => services.notifications.stop());
+      await step("push", () => services.pushPinger.stop());
+      await step("provider pool", () => services.providerPool?.stop());
+      await step("installs", () => services.installs.stop());
+      await step("tailscale", () => services.tailscale.stop());
+      await step("health", () => health.stop());
+      await step("mail", () => services.mail.stop());
+      // Runs in flight finish (a rotated sign-in token gets saved) within a bound.
+      await step("runs", () => services.scheduler.settled(RUNS_GRACE_MS));
+      await step("http", () => Promise.all(servers.map((server) => closeServer(server))));
+      await step("database", () => db.destroy());
+      if (failures.length > 0) throw new AggregateError(failures, "Shutdown failed.");
     },
   };
 }
