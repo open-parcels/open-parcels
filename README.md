@@ -28,6 +28,8 @@ the REST API with its event stream, the Docker image and the Unraid template.
 - Home Assistant app (runs the server inside Home Assistant, in the sidebar): [open-parcels-ha-apps](https://github.com/open-parcels/open-parcels-ha-apps)
 - Shared carrier and email rules: [open-parcels-rules](https://github.com/open-parcels/open-parcels-rules)
 - Browser extension for app-only carrier sign-ins: [open-parcels-extension](https://github.com/open-parcels/open-parcels-extension)
+- Android app (no release yet): [open-parcels-android](https://github.com/open-parcels/open-parcels-android)
+- The official providers, installed by the server: [open-parcels-providers](https://github.com/open-parcels/open-parcels-providers)
 
 ## Quick start
 
@@ -35,7 +37,11 @@ the REST API with its event stream, the Docker image and the Unraid template.
 docker compose up -d   # uses docker-compose.yml from this repository
 ```
 
-Then open <http://localhost:3000> and finish the setup with the code from `docker compose logs open-parcels`. The website has guides for Unraid and Home Assistant. For something to look at before
+Then open <http://localhost:3000> and finish the setup with the code from `docker compose logs open-parcels`.
+On its first start the server downloads the official providers (carriers, shops, themes) as a
+signed package from GitHub, so it needs internet access once; until then only the demo
+connections work. The
+website has guides for Unraid and Home Assistant. For something to look at before
 you add real accounts, add the **Demo shop** and **Demo courier** connections: three made-up parcels
 in two orders, with a live courier on the map.
 
@@ -169,8 +175,7 @@ Options the panel sets itself, and `--auth-key`, `--socket`, `--reset`, `--force
 `--json` and `--timeout`, are refused as extra options (tailscaled: `--socket`, `--statedir`,
 `--state`, `--tun`, `--cleanup`). Tailscale runs in userspace mode here, so routes and exit nodes it
 *uses* only carry traffic sent through Tailscale's proxy, not the server's own connections; offering
-routes, an exit node and SSH work.
-Tailscale runs in userspace mode, as the same unprivileged user, so the container needs no extra
+routes, an exit node and SSH work. It runs as the same unprivileged user, so the container needs no extra
 capabilities and no `/dev/net/tun`. Without `TS_STATE_DIR` the image behaves as before.
 Tailscale is not part of the image: the first start with `TS_STATE_DIR` set downloads the release
 the image pins from `pkgs.tailscale.com`, checks its SHA-256 against the pinned one and keeps it in
@@ -258,7 +263,7 @@ To ask now anyway:
 - **Ask now** on one source of a parcel (`POST /api/v1/parcels/{id}/sources/{connection_id}/ask`)
   does the same for that source alone. The sources list says when each source asks next.
 - **`POST /api/v1/lookups`** (admin) asks one installed provider (`{"tracking_number": "…",
-  "provider": "dhl"}`) or every provider that accepts the number (without `provider`) and
+  "provider": "dhl_deutsche_post"}`) or every provider that accepts the number (without `provider`) and
   returns their raw snapshots, without adding a parcel or storing anything. For testing providers.
 
 A number just linked to a source is asked at once in the same way, even when the service asked it
@@ -270,7 +275,9 @@ after a 429 (or a captcha) a source waits as long as the carrier asked (`waiting
 
 ```sh
 npm install
-npm run gate   # format check, lint, type check, tests, build
+# the providers' tests need a checkout of open-parcels-providers next to this one
+OPENPARCELS_PROVIDERS_DIR=../open-parcels-providers npm run providers
+npm run gate   # format check, lint, knip, type check, tests, build
 ```
 
 API reference: [`docs/openapi.json`](docs/openapi.json) (see [API](#api)). Branding assets: [`docs/branding`](docs/branding).
