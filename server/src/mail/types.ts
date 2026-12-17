@@ -128,8 +128,11 @@ export interface FetchedMessage {
 /** What the watcher needs from an IMAP connection; the real one wraps imapflow, tests use a fake. */
 export interface MailboxClient {
   connect(): Promise<void>;
-  /** Opens a folder read-only and returns its UIDVALIDITY. */
-  open(folder: string): Promise<{ uidValidity: string }>;
+  /**
+   * Opens a folder read-only and returns its UIDVALIDITY and UIDNEXT (the UID the next message
+   * gets; every message now in the folder has a lower one).
+   */
+  open(folder: string): Promise<{ uidValidity: string; uidNext: number }>;
   /** UIDs of messages received on or after `since`, from one of `senders` (domains) when given. */
   searchSince(since: Date, senders?: readonly string[]): Promise<number[]>;
   /** Messages with a UID above `afterUid`, oldest first. */

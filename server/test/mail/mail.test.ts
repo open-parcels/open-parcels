@@ -28,9 +28,13 @@ class FakeMailbox implements MailboxClient {
   connect(): Promise<void> {
     return this.connectError === undefined ? Promise.resolve() : Promise.reject(this.connectError);
   }
-  open(folder: string): Promise<{ uidValidity: string }> {
+  open(folder: string): Promise<{ uidValidity: string; uidNext: number }> {
     this.current = folder;
-    return Promise.resolve({ uidValidity: this.#folder().uidValidity });
+    const { uidValidity, messages } = this.#folder();
+    return Promise.resolve({
+      uidValidity,
+      uidNext: Math.max(0, ...messages.map((message) => message.uid)) + 1,
+    });
   }
   async searchSince(since: Date): Promise<number[]> {
     await this.searchGate;
@@ -250,6 +254,17 @@ describe("mail watcher", () => {
     await new Promise((resolve) => setImmediate(resolve));
     // One drop of a working connection is not an error: it reconnects (servers end idle ones).
     expect((await context.services.connections.get(id))?.state).toBe("ok");
+  });
+
+  it("starts after what the folder held when the first sync found nothing new enough (AU-1-1)", async () => {
+    mailbox.add(1, "2020-01-01T10:00:00Z", "Ancient FP0001");
+    mailbox.add(2, "2020-02-01T10:00:00Z", "Ancient FP0002");
+    await addMailbox();
+    mailbox.fetched = [];
+    mailbox.add(3, "2026-11-18T10:00:00Z", "New FP0003");
+    mailbox.newMail?.();
+    await context.services.mail.stop();
+    expect(mailbox.fetched).toEqual([3]);
   });
 
   it("ignores a dropped connection's late triggers, so they cannot fail the inbox (AU-1-2)", async () => {

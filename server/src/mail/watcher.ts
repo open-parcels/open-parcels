@@ -362,7 +362,7 @@ export class MailWatcher {
     let progress = connection.progress;
     // The first folder is opened last so it stays selected for IDLE.
     for (const folder of [...folders].reverse()) {
-      const { uidValidity } = await connection.client.open(folder);
+      const { uidValidity, uidNext } = await connection.client.open(folder);
       const known = progress[folder];
       let lastUid = known?.uidValidity === uidValidity ? known.lastUid : 0;
       const readUpTo = lastUid;
@@ -389,6 +389,10 @@ export class MailWatcher {
         returns.push(...read.returns);
         orders.push(...read.orders);
       }
+      // A first sync starts after what the folder held when it was opened, even when nothing in
+      // the window was new enough to read: otherwise the next sync fetches `1:*`, the whole
+      // folder, and reads years of mail as new (AU-1-1).
+      if (readUpTo === 0) lastUid = Math.max(lastUid, uidNext - 1);
       progress = { ...progress, [folder]: { uidValidity, lastUid } };
     }
     if (snapshots.length > 0 || returns.length > 0 || orders.length > 0) {

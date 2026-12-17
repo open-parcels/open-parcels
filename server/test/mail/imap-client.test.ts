@@ -22,9 +22,12 @@ const { FakeImapFlow } = await vi.hoisted(async () => {
       return Promise.resolve();
     }
 
-    mailboxOpen(folder: string, options: unknown): Promise<{ uidValidity: bigint }> {
+    mailboxOpen(
+      folder: string,
+      options: unknown,
+    ): Promise<{ uidValidity: bigint; uidNext: number }> {
       this.calls.push(["mailboxOpen", folder, options]);
-      return Promise.resolve({ uidValidity: 42n });
+      return Promise.resolve({ uidValidity: 42n, uidNext: 7 });
     }
 
     search(query: unknown, options: unknown): Promise<number[] | false> {
@@ -93,7 +96,7 @@ describe("the IMAP client (OP-070)", () => {
     const { client, flow } = connect();
     expect(flow.options).toMatchObject({ logger: false });
     await client.connect();
-    expect(await client.open("INBOX")).toEqual({ uidValidity: "42" });
+    expect(await client.open("INBOX")).toEqual({ uidValidity: "42", uidNext: 7 });
     expect(flow.calls).toContainEqual(["mailboxOpen", "INBOX", { readOnly: true }]);
   });
 

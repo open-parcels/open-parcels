@@ -22,8 +22,11 @@ class FakeMailbox implements MailboxClient {
   connect(): Promise<void> {
     return Promise.resolve();
   }
-  open(): Promise<{ uidValidity: string }> {
-    return Promise.resolve({ uidValidity: "1" });
+  open(): Promise<{ uidValidity: string; uidNext: number }> {
+    return Promise.resolve({
+      uidValidity: "1",
+      uidNext: Math.max(0, ...this.messages.map((message) => message.uid)) + 1,
+    });
   }
   searchSince(): Promise<number[]> {
     return Promise.resolve(this.messages.map((message) => message.uid));

@@ -48,7 +48,7 @@ export const imapClientFactory: MailboxClientFactory = (config, secret) => {
     connect: () => client.connect(),
     async open(folder) {
       const mailbox = await client.mailboxOpen(folder, { readOnly: true });
-      return { uidValidity: String(mailbox.uidValidity) };
+      return { uidValidity: String(mailbox.uidValidity), uidNext: mailbox.uidNext };
     },
     async searchSince(since, senders = []) {
       const from = senders.map((domain) => ({ from: domain }));
