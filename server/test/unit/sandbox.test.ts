@@ -98,7 +98,11 @@ describe("sandbox", () => {
     };
     for (const name of ["toString", "constructor", "__proto__", "hasOwnProperty"]) {
       await expect(
-        box.call("ask", { capability: name, payload: null }, { capabilities: {}, timeoutMs: 5_000 }),
+        box.call(
+          "ask",
+          { capability: name, payload: null },
+          { capabilities: {}, timeoutMs: 5_000 },
+        ),
       ).rejects.toThrow(new RegExp(`may not use ${name}`));
     }
     await expect(

@@ -154,7 +154,13 @@ describe("the official declarative providers", () => {
     const missing = pathToFileURL(path.join(dir, "missing.js"));
     const official = new OfficialProviders({
       dir,
-      files: { child: missing, guest: missing, installedGuest: missing, officialGuest: missing, readable: [] },
+      files: {
+        child: missing,
+        guest: missing,
+        installedGuest: missing,
+        officialGuest: missing,
+        readable: [],
+      },
       clock: systemClock,
       logger: pino({ level: "silent" }),
       registry,

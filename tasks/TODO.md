@@ -10,6 +10,33 @@ org profile).
 
 ## 1. Next up (no owner input needed)
 
+- [ ] Timing regression tracker (owner 2026-12-17): every gate appends its timings (gate steps,
+      per-test-file durations, a seeded ~5,000-parcel server response/start-up/mail-parse bench,
+      and the rules, Android and providers builds) to `tasks/perf/history.jsonl` in the repo;
+      compared with the median of the last 5 comparable runs (same machine, similar load), a
+      warning (not a failure) above +20 % and +2 s; an accepted slowdown is recorded with a reason
+      and becomes the baseline. Builds on hyperfine JSON, vitest's JSON reporter, autocannon.
+- [ ] Duplicate-code warning in every gate (owner 2026-12-17): jscpd, 5 lines / 50 tokens,
+      warn-only; each duplicated block listed with both places and "could this be a shared
+      function?"; existing duplicates recorded once as a baseline so only new ones warn.
+- [ ] More gate checks (owner 2026-12-17, "all"), each warn-only with a baseline first, failing
+      once the baseline is cleaned:
+      - every repo: gitleaks, typos, lychee, editorconfig-checker, jscpd
+      - open-parcels: npm audit + osv-scanner, madge, dependency-cruiser layer rules, Stryker
+        (weekly, mail/scheduler/sync), size-limit, Lighthouse CI/axe, sqlfluff, hadolint,
+        shellcheck, trivy image scan
+      - rules: knip, regex backtracking check (recheck/safe-regex2) over all patterns, ruff +
+        mypy for the Python port
+      - providers: its own gate (AU-3-3), regex check over email-rules.json, manifest host check
+      - providers-nc: ESLint, prettier, knip, licence check (AU-9-2)
+      - extension: prettier, knip
+      - ha: hassfest + HACS validation locally, pytest with coverage in the gate, bandit
+      - ha-apps: hadolint, shellcheck, yamllint + config.yaml schema
+      - android: detekt, ktlint/ktfmt, OWASP dependency-check, dependency analysis plugin
+      - registry + website: schema check before signing (AU-8-4), html-validate, lychee
+- [ ] AU-3-1 / AU-9-1 decided (owner 2026-12-17): skip a number whose own answer is odd (5xx,
+      odd page), keep its lookup state; sign-in, rate limit, captcha and network errors still stop
+      at once; three failures in a row stop the run. Update the providers' tests to match.
 - [ ] Fix the audit findings in `tasks/audit-2026-12-17.md` (189: 10 high, 67 med, 112 low),
       starting with its "fix first" list: AU-4-1, AU-4-2, AU-1-6, AU-1-5, AU-1-4, AU-1-2,
       AU-1-3, AU-1-10/AU-6-1, AU-5-2, AU-8-1

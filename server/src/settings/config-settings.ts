@@ -55,7 +55,8 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.str
 const isOwnForm = (key: SettingKey): boolean => "ownForm" in SETTINGS[key];
 /** A value for the log; a secret only says whether it is set. */
 const shown = (key: SettingKey, value: unknown): string => {
-  if (SETTINGS[key].secret === true) return value === undefined || value === "" ? "[unset]" : "[set]";
+  if (SETTINGS[key].secret === true)
+    return value === undefined || value === "" ? "[unset]" : "[set]";
   return value === undefined ? "unset" : JSON.stringify(value);
 };
 

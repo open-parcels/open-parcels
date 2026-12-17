@@ -61,7 +61,9 @@ describe("the registry client", () => {
     const remote = new FakeRemote();
     const clock = new FakeClock();
     const signer = serve(remote, index("2026-11-20T00:00:00.000Z"));
-    const client = new RegistryClient(remote.fetch, clock, REGISTRY, true, { keys: [signer.publicKey] });
+    const client = new RegistryClient(remote.fetch, clock, REGISTRY, true, {
+      keys: [signer.publicKey],
+    });
     const first = await client.read();
     expect(first.error).toBeNull();
     expect(first.index?.entries[0]?.id).toBe("example_theme");
@@ -75,7 +77,9 @@ describe("the registry client", () => {
     const remote = new FakeRemote();
     const clock = new FakeClock();
     const signer = serve(remote, index("2027-01-01T00:00:00.000Z"));
-    const client = new RegistryClient(remote.fetch, clock, REGISTRY, true, { keys: [signer.publicKey] });
+    const client = new RegistryClient(remote.fetch, clock, REGISTRY, true, {
+      keys: [signer.publicKey],
+    });
     await client.read();
     serve(remote, { ...index("2027-01-01T00:00:00.000Z"), entries: [] });
     const state = await client.read(true);
@@ -86,22 +90,40 @@ describe("the registry client", () => {
   it("keeps the last good index across a restart, retries a failure soon and refuses an older one (AU-8-1, AU-1-38)", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "op-registry-"));
     try {
-            const remote = new FakeRemote();
+      const remote = new FakeRemote();
       const clock = new FakeClock();
       const signer = testSigner();
-      serve(remote, { ...index("2027-01-01T00:00:00.000Z"), generated_at: "2026-11-20T00:00:00.000Z" }, signer);
-      await new RegistryClient(remote.fetch, clock, REGISTRY, true, { dataDir: dir, keys: [signer.publicKey] }).read();
+      serve(
+        remote,
+        { ...index("2027-01-01T00:00:00.000Z"), generated_at: "2026-11-20T00:00:00.000Z" },
+        signer,
+      );
+      await new RegistryClient(remote.fetch, clock, REGISTRY, true, {
+        dataDir: dir,
+        keys: [signer.publicKey],
+      }).read();
 
       // Restarted while the registry is down: the saved copy holds the blocklist.
       remote.files.clear();
-      const restarted = new RegistryClient(remote.fetch, clock, REGISTRY, true, { dataDir: dir, keys: [signer.publicKey] });
+      const restarted = new RegistryClient(remote.fetch, clock, REGISTRY, true, {
+        dataDir: dir,
+        keys: [signer.publicKey],
+      });
       expect(restarted.known).toBe(true);
       const down = await restarted.read();
       expect(down.error).not.toBeNull();
       expect(down.index?.blocklist).toHaveLength(1);
 
       // An older signed index is refused; the next try comes after minutes, not 12 hours.
-      serve(remote, { ...index("2027-01-01T00:00:00.000Z"), generated_at: "2026-11-01T00:00:00.000Z", blocklist: [] }, signer);
+      serve(
+        remote,
+        {
+          ...index("2027-01-01T00:00:00.000Z"),
+          generated_at: "2026-11-01T00:00:00.000Z",
+          blocklist: [],
+        },
+        signer,
+      );
       const before = remote.asked.length;
       clock.advance(6 * 60 * 1000);
       const older = await restarted.read();

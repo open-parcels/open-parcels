@@ -317,7 +317,11 @@ describe("parcels stored before decision record 0008", () => {
         values ('p-found', 'c-track', 'primary', ${at}), ('p-found', 'c-inbox', 'mail', ${at}),
           ('p-missing', 'c-track', 'primary', ${at})`.execute(db);
 
-      expect(await migrateToLatest(db)).toEqual(["0053-parcel-sources", "0054-ask-now", "0055-connection-reach"]);
+      expect(await migrateToLatest(db)).toEqual([
+        "0053-parcel-sources",
+        "0054-ask-now",
+        "0055-connection-reach",
+      ]);
       const rows = await db
         .selectFrom("parcel_connections")
         .select(["parcel_id", "connection_id", "answer", "answered_at", "ignored", "misses"])
