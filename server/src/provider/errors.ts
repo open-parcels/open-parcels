@@ -77,13 +77,21 @@ export class TransientError extends ProviderError {
   override readonly name: string = "TransientError";
 }
 
+/**
+ * A request got no answer at all (DNS, TLS, refused, reset, timeout): the network or the carrier
+ * is down, so a run stops instead of asking the next number.
+ */
+export class NetworkError extends TransientError {
+  override readonly name: string = "NetworkError";
+}
+
 /** A request got no answer within its timeout. Transient; a provider may treat a hang specially. */
-export class RequestTimeoutError extends TransientError {
+export class RequestTimeoutError extends NetworkError {
   override readonly name = "RequestTimeoutError";
 }
 
 /** The carrier (or the firewall in front of it) cut the connection instead of answering. */
-export class ConnectionResetError extends TransientError {
+export class ConnectionResetError extends NetworkError {
   override readonly name = "ConnectionResetError";
 }
 

@@ -6,6 +6,7 @@ import { guardedFetch, privateNetworkFetch, type FetchLike } from "../net/guarde
 import { userAgent } from "../version.js";
 import {
   ConnectionResetError,
+  NetworkError,
   RateLimitedError,
   RequestTimeoutError,
   TransientError,
@@ -359,7 +360,7 @@ export function coreTransport(
           ? RequestTimeoutError
           : RESET_CAUSES.has(cause)
             ? ConnectionResetError
-            : TransientError;
+            : NetworkError;
       throw new Failure(message, { cause: error });
     }
     const retryAfter = parseRetryAfter(response.headers.get("retry-after"), clock.now());

@@ -1,10 +1,9 @@
 import type { FetchResult, ProviderContext } from "../api.js";
 import {
   CaptchaError,
-  ConnectionResetError,
   InvalidConfigError,
+  NetworkError,
   RateLimitedError,
-  RequestTimeoutError,
   SignInRejectedError,
   TransientError,
 } from "../errors.js";
@@ -101,8 +100,7 @@ function stopsTheRun(error: unknown): boolean {
     error instanceof CaptchaError ||
     error instanceof InvalidConfigError ||
     error instanceof HostNotAllowedError ||
-    error instanceof RequestTimeoutError ||
-    error instanceof ConnectionResetError
+    error instanceof NetworkError
   );
 }
 
@@ -120,7 +118,7 @@ async function askEach<T>(
   codesOf: (unit: T) => readonly string[],
 ): Promise<{ asked: string[]; skipped: boolean }> {
   const asked: string[] = [];
-  let firstError: unknown;
+  let firstError: Error | undefined;
   let inARow = 0;
   for (const unit of units) {
     try {
@@ -129,7 +127,7 @@ async function askEach<T>(
       inARow = 0;
     } catch (error) {
       if (stopsTheRun(error)) throw error;
-      firstError ??= error;
+      firstError ??= error instanceof Error ? error : new TransientError(String(error));
       inARow += 1;
       if (inARow >= MAX_FAILED_IN_A_ROW) throw error;
     }

@@ -4,6 +4,7 @@ import {
   ConnectionResetError,
   CONFIG_REASONS,
   InvalidConfigError,
+  NetworkError,
   PageChangedError,
   ProviderError,
   RateLimitedError,
@@ -132,6 +133,7 @@ const PLAIN: Readonly<Record<string, new (message: string) => Error>> = {
   UnexpectedResponseError,
   RequestTimeoutError,
   ConnectionResetError,
+  NetworkError,
   HostNotAllowedError,
 };
 
@@ -145,6 +147,7 @@ const KNOWN: readonly (readonly [string, abstract new (...args: never[]) => Erro
   ["UnexpectedResponseError", UnexpectedResponseError],
   ["RequestTimeoutError", RequestTimeoutError],
   ["ConnectionResetError", ConnectionResetError],
+  ["NetworkError", NetworkError],
   ["SignInRejectedError", SignInRejectedError],
   ["CaptchaError", CaptchaError],
   ["InvalidConfigError", InvalidConfigError],
