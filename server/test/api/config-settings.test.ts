@@ -185,6 +185,24 @@ describe("server settings", () => {
     });
   });
 
+  it("never logs a secret when it is saved or reset", async () => {
+    context = await createTestContext();
+    const lines: string[] = [];
+    const logger = pino({ level: "info" }, { write: (line: string) => lines.push(line) });
+    const config = loadConfig({ OPENPARCELS_DATA_DIR: context.dataDir });
+    const settings = new ConfigSettings(context.services.db, context.clock, logger, config);
+    await settings.load();
+    const value = ["map", "key", "made", "up", "1234"].join("-");
+    expect(await settings.patch({ OPENPARCELS_MAP_CARTO_KEY: value })).toMatchObject({ ok: true });
+    expect(await settings.reset("OPENPARCELS_MAP_CARTO_KEY")).toMatchObject({ ok: true });
+    const logged = lines.map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(logged.map(({ previous, value: now }) => [previous, now])).toEqual([
+      ["[unset]", "[set]"],
+      ["[set]", "[unset]"],
+    ]);
+    expect(lines.join("")).not.toContain(value);
+  });
+
   it("needs the admin scope", async () => {
     const { app } = await setUp();
     const { token } = await context.services.auth.createToken("reader", ["read"], null);

@@ -53,7 +53,11 @@ const refuse = (key: string, reason: SettingProblem, message: string): PatchResu
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 const isOwnForm = (key: SettingKey): boolean => "ownForm" in SETTINGS[key];
-const shown = (value: unknown): string => (value === undefined ? "unset" : JSON.stringify(value));
+/** A value for the log; a secret only says whether it is set. */
+const shown = (key: SettingKey, value: unknown): string => {
+  if (SETTINGS[key].secret === true) return value === undefined || value === "" ? "[unset]" : "[set]";
+  return value === undefined ? "unset" : JSON.stringify(value);
+};
 
 /**
  * The OPENPARCELS_* settings: the environment with the values saved in the UI on top. A saved
@@ -168,7 +172,7 @@ export class ConfigSettings {
     });
     for (const [key, value] of accepted) {
       this.logger.info(
-        { key, previous: shown(this.#configured(key)), value: shown(value) },
+        { key, previous: shown(key, this.#configured(key)), value: shown(key, value) },
         "Setting changed in the UI.",
       );
       this.#overrides.set(key, value);
@@ -187,7 +191,7 @@ export class ConfigSettings {
     this.#overrides.delete(key);
     this.#applyLive(key);
     this.logger.info(
-      { key, previous: shown(previous), value: shown(this.#configured(key)) },
+      { key, previous: shown(key, previous), value: shown(key, this.#configured(key)) },
       "Setting reset to the environment or default.",
     );
     return { ok: true, changed: [key] };
