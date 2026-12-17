@@ -242,6 +242,8 @@ export class MailWatcher {
     client.onClose((error) => {
       if (this.#connections.get(connectionId) === connection) {
         this.#connections.delete(connectionId);
+        // Its resync timer would otherwise sync the dead client and tear down the reconnection.
+        if (connection.resync !== undefined) clearInterval(connection.resync);
         this.#failed(
           connectionId,
           error ?? new Error("The mail server closed the connection."),
@@ -339,9 +341,12 @@ export class MailWatcher {
   }
 
   #queueSync(connectionId: string, connection: Connection, folders: readonly string[]): void {
+    // A connection that was replaced or closed meanwhile neither syncs nor reports a failure: that
+    // would mark, or reconnect over, the inbox's current connection (AU-1-2).
+    const current = (): boolean => this.#connections.get(connectionId) === connection;
     connection.syncing = connection.syncing
-      .then(() => this.#sync(connectionId, connection, folders))
-      .catch((error: unknown) => this.#failed(connectionId, error));
+      .then(() => (current() ? this.#sync(connectionId, connection, folders) : undefined))
+      .catch((error: unknown) => (current() ? this.#failed(connectionId, error) : undefined));
   }
 
   async #sync(

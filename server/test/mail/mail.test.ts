@@ -252,6 +252,18 @@ describe("mail watcher", () => {
     expect((await context.services.connections.get(id))?.state).toBe("ok");
   });
 
+  it("ignores a dropped connection's late triggers, so they cannot fail the inbox (AU-1-2)", async () => {
+    const id = await addMailbox();
+    const oldTrigger = mailbox.newMail;
+    mailbox.closed?.(new Error("connection reset"));
+    await new Promise((resolve) => setImmediate(resolve));
+    const open = vi.spyOn(mailbox, "open").mockRejectedValue(new Error("socket gone"));
+    oldTrigger?.();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(open).not.toHaveBeenCalled();
+    expect((await context.services.connections.get(id))?.state).toBe("ok");
+  });
+
   it("starts with an unreadable mailbox and marks it instead of failing (OP-016)", async () => {
     const lostKey = await addMailbox();
     const badConfig = await addMailbox();
