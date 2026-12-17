@@ -10,6 +10,10 @@ org profile).
 
 ## 1. Next up (no owner input needed)
 
+- [ ] Fix the audit findings in `tasks/audit-2026-12-17.md` (189: 10 high, 67 med, 112 low),
+      starting with its "fix first" list: AU-4-1, AU-4-2, AU-1-6, AU-1-5, AU-1-4, AU-1-2,
+      AU-1-3, AU-1-10/AU-6-1, AU-5-2, AU-8-1
+
 - [ ] Tracking rewrite, decision record 0008 (in progress on `feat/accepts-0008`): ask every
       provider whose `accepts` matches, merge with the carrier leading, per-parcel source
       checkbox, per-provider queue and backoff, no carrier picker (web and app)

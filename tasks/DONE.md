@@ -2,6 +2,12 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2026-12-17
+
+- Full read-only audit of every open-parcels repository, nine chunks in sequence (Fable low for
+  1–6, Opus medium for 7–9 after Fable credit ran out): 189 findings in
+  `tasks/audit-2026-12-17.md`; fixes tracked in `TODO.md`
+
 ## 2026-12-12
 
 - Maps (web `638b399`…`14d4093`, Android `d57be18`…`1626cf9`): finer zoom with a magnifier
