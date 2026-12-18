@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { App } from "../../src/api/app.js";
 import { RateLimitedError } from "../../src/provider/errors.js";
-import { FakeWorld, fakeSource, snapshot } from "../fakes/carriers.js";
+import { FakeWorld, fakePost, fakeSource, snapshot } from "../fakes/carriers.js";
 import { createTestContext, signIn, type TestContext } from "../helpers.js";
 
 /* `POST /api/v1/lookups`: asking providers directly, storing nothing. Every code is made up. */
@@ -11,6 +11,7 @@ let app: App;
 let headers: Record<string, string>;
 const alpha = new FakeWorld();
 const lookup = new FakeWorld();
+const post = new FakeWorld();
 
 beforeEach(async () => {
   alpha.listing = [
@@ -26,12 +27,14 @@ beforeEach(async () => {
       fakeSource("alpha", alpha, { accepts: "AL[0-9]{6}" }),
       fakeSource("lookup", lookup, { accepts: ".*", lookup: true, empty: ["AL123456"] }),
       fakeSource("nobody", new FakeWorld(), { accepts: "AL[0-9]{6}" }),
+      // Keeps run state in its session, like keyless carriers (and GLS's app registration).
+      fakePost(post),
     ],
   });
   app = await context.app();
   const session = await signIn(context, app);
   headers = { cookie: session.cookie, "x-csrf-token": session.csrf };
-  for (const provider of ["alpha", "lookup"]) {
+  for (const provider of ["alpha", "lookup", "fakepost"]) {
     await context.services.connections.create({
       provider,
       kind: "tracking",
@@ -68,6 +71,18 @@ it("asks one provider, forced, and stores nothing", async () => {
   expect(
     await context.services.db.selectFrom("parcel_connections").select("parcel_id").execute(),
   ).toEqual([]);
+});
+
+it("keeps what a provider saved in its session during the probe (AU-1-12)", async () => {
+  const response = await ask({ tracking_number: "FP123456", provider: "fakepost" });
+  expect(response.statusCode).toBe(200);
+  const row = await context.services.db
+    .selectFrom("connections")
+    .select("session_blob")
+    .where("provider", "=", "fakepost")
+    .executeTakeFirst();
+  // A rotated token or a registered app instance is the connection's from now on.
+  expect(row?.session_blob).not.toBeNull();
 });
 
 it("asks every accepting provider without one named, saying which could not be asked", async () => {

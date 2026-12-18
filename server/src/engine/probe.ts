@@ -2,7 +2,7 @@ import type { Kysely } from "kysely";
 import type { Logger } from "pino";
 import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
-import type { ParcelSnapshot, SessionStore } from "../provider/api.js";
+import type { ParcelSnapshot } from "../provider/api.js";
 import { redactText } from "../log/redact.js";
 import { MAX_TRACKING_NUMBER_LENGTH } from "../provider/manifest.js";
 import { acceptingProviders, normalizedNumber } from "./accepts.js";
@@ -46,24 +46,13 @@ export class UnknownProbeProviderError extends Error {
   override readonly name = "UnknownProbeProviderError";
 }
 
-/** A session store that hands the provider its saved session and keeps every change to itself. */
-function scratchSession(stored: SessionStore): SessionStore {
-  let value = stored.load();
-  return {
-    load: () => value,
-    save: (next) => {
-      value = next;
-      return Promise.resolve();
-    },
-  };
-}
-
 /**
  * Asks installed providers about a tracking number without a parcel, for admins and agents testing
  * a provider: `providerId`, or every provider whose `tracking.accepts` takes the number. Each is
  * asked through its own tracking connection (its config, secret and session), forced past its
- * recheck interval. Read-only: no parcel, link, scan, session change or unknown-value report is
- * stored. The upstream's limits still hold: requests go through the shared per-host pacing, a
+ * recheck interval. No parcel, link, scan or unknown-value report is stored; a session change
+ * is, like after a run: a token rotated or an app instance registered during the probe is the
+ * connection's from then on, or its next run would be refused or register again (AU-1-12, AU-3-10). The upstream's limits still hold: requests go through the shared per-host pacing, a
  * connection in a carrier's pause is not asked (`waiting`), and a 429 or captcha here pauses the
  * connection as it would after a run. Placeholder scans (`tracking.placeholders`) are dropped as
  * in a run, so the outcome is what a run would make of the answer.
@@ -104,20 +93,25 @@ async function probeOne(
     .orderBy("created_at")
     .executeTakeFirst();
   if (row === undefined) return { provider: id, connection_id: null, outcome: "no_connection" };
-  const now = deps.clock.now().getTime();
-  if (row.backoff_until !== null && Date.parse(row.backoff_until) > now) {
-    return { provider: id, connection_id: row.id, outcome: "waiting", until: row.backoff_until };
-  }
   const log = deps.logger.child({ provider: id, connection: row.id, probe: true });
   try {
-    return await deps.runner.exclusive(row.id, async () => {
+    return await deps.runner.exclusive(row.id, async (): Promise<ProbeAnswer> => {
+      // Read inside the lock: a run that just ended may have paused the connection (AU-1-12).
+      const current = await deps.db
+        .selectFrom("connections")
+        .select("backoff_until")
+        .where("id", "=", row.id)
+        .executeTakeFirst();
+      const until = current?.backoff_until ?? null;
+      if (until !== null && Date.parse(until) > deps.clock.now().getTime()) {
+        return { provider: id, connection_id: row.id, outcome: "waiting", until };
+      }
       const { base, config, secret } = deps.runner.contextFor(row, provider, log);
       const result = withoutPlaceholders(
         provider.manifest,
         await provider.track(
           {
             ...base,
-            session: scratchSession(base.session),
             forced: [number],
             reportUnknown: () => undefined,
           },
