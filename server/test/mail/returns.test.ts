@@ -2,6 +2,7 @@ import { loadRules, withEmailRules } from "open-parcels-rules";
 import { withDeclarativeRules } from "../official-carriers.js";
 import { describe, expect, it } from "vitest";
 import { AMAZON_EMAIL_RULES } from "../../src/carriers/amazon/email-rules.js";
+import { senderDomain } from "../../src/mail/interpret.js";
 import { createReturnInterpreter } from "../../src/mail/returns.js";
 import type { MailInput } from "../../src/mail/types.js";
 
@@ -16,12 +17,14 @@ const interpret = createReturnInterpreter(
 );
 const ORDER = "302-0000000-0000001";
 
+/** A made-up mail its sender's domain signed (DMARC pass), as genuine shop mail is (AU-4-4). */
 function mail(partial: Partial<MailInput> & Pick<MailInput, "subject" | "text">): MailInput {
+  const from = partial.from ?? '"rueckgabe@amazon.de" <rueckgabe@amazon.de>';
   return {
     messageId: null,
-    from: '"rueckgabe@amazon.de" <rueckgabe@amazon.de>',
+    from,
     html: null,
-    authentication: null,
+    authentication: `mx.example.invalid; dmarc=pass header.from=${senderDomain(from) ?? ""}`,
     date: new Date("2026-11-18T09:00:00Z"),
     ...partial,
   };
