@@ -116,7 +116,7 @@ export interface BackupDeps {
   readonly settings: () => BackupSettings;
 }
 
-function fileName(at: Date): string {
+export function backupFileName(at: Date): string {
   return `openparcels-${at.toISOString().replaceAll(":", "-").replace(".", "-")}.db`;
 }
 
@@ -250,7 +250,7 @@ export class BackupService {
   async #run(reason: BackupReason): Promise<BackupResult> {
     const { directory, keep } = this.deps.settings();
     const at = this.deps.clock.now();
-    const name = fileName(at);
+    const name = backupFileName(at);
     const target = path.join(directory, name);
     const partial = `${target}.partial`;
     let result: BackupResult;

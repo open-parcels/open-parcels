@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { sql, type Kysely } from "kysely";
 import { HealthWatch } from "./status/health-watch.js";
 import { fileURLToPath } from "node:url";
 import { buildApp, type App } from "./api/app.js";
@@ -6,7 +8,9 @@ import { HA_INGRESS_ADDRESS } from "./api/auth-plugin.js";
 import { systemClock } from "./clock.js";
 import { loadConfig } from "./config.js";
 import { loadSecretKey, SecretBox } from "./crypto/secrets.js";
-import { migrateToLatest, openDatabase } from "./db/database.js";
+import { migrateToLatest, openDatabase, pendingMigrations } from "./db/database.js";
+import type { Database } from "./db/schema.js";
+import { backupFileName } from "./data/backup.js";
 import { cleanupMailFalsePositives } from "./engine/mail-cleanup.js";
 import { loadRules } from "open-parcels-rules";
 import {
@@ -79,6 +83,25 @@ async function runMaintenance(services: Services): Promise<void> {
 }
 
 /**
+ * A copy of the database before migrations change it, in the backup folder under the usual name
+ * (so it is pruned like the others): some migrations merge and delete rows (AU-1-31). Nothing on a
+ * fresh database or when nothing is pending; a failed copy stops the start.
+ */
+async function backUpBeforeMigrating(
+  db: Kysely<Database>,
+  directory: string,
+  logger: Logger,
+): Promise<void> {
+  const { pending, applied } = await pendingMigrations(db);
+  if (pending === 0 || applied === 0) return;
+  mkdirSync(directory, { recursive: true, mode: 0o700 });
+  const file = path.join(directory, backupFileName(new Date()));
+  writeFileSync(file, "", { mode: 0o600, flag: "wx" });
+  await sql`vacuum into ${file}`.execute(db);
+  logger.info({ file: path.basename(file), pending }, "Database copied before migrating.");
+}
+
+/**
  * Opens the database, starts the API (and the Home Assistant ingress listener) and every background
  * service, in the order that keeps clients from seeing state a start-up repair is about to change.
  */
@@ -90,6 +113,7 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
   mkdirSync(config.dataDir, { recursive: true });
 
   const { db } = openDatabase(config.databasePath);
+  await backUpBeforeMigrating(db, config.backup.directory, logger);
   const applied = await migrateToLatest(db);
   if (applied.length > 0) {
     logger.info({ migrations: applied }, "Database migrated.");

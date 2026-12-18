@@ -147,6 +147,16 @@ export function openDatabase(file: string): OpenedDatabase {
 }
 
 /** Applies every pending migration; returns the names that ran. */
+/** The migrations not applied yet; empty on a fresh database's first run as well. */
+export async function pendingMigrations(db: Kysely<Database>): Promise<{
+  readonly pending: number;
+  readonly applied: number;
+}> {
+  const all = await new Migrator({ db, provider: staticProvider }).getMigrations();
+  const applied = all.filter((migration) => migration.executedAt !== undefined).length;
+  return { pending: all.length - applied, applied };
+}
+
 export async function migrateToLatest(db: Kysely<Database>): Promise<string[]> {
   const migrator = new Migrator({ db, provider: staticProvider });
   const { error, results } = await migrator.migrateToLatest();
