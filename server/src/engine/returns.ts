@@ -132,7 +132,12 @@ async function writeItems(
     const key = stem(title);
     if (key === "" || seen.has(key)) continue;
     seen.add(key);
-    const line = lines.find((entry) => entry.title.toLowerCase().startsWith(key));
+    // A cut-short title ("Some product…") matches the line it starts; a whole one only itself, so
+    // "Phone X" is not taken for "Phone X Case" (AU-1-66).
+    const cut = /(?:\.{2,}|…)\s*$/u.test(title);
+    const line = lines.find((entry) =>
+      cut ? stem(entry.title).startsWith(key) : stem(entry.title) === key,
+    );
     await trx
       .insertInto("return_items")
       .values({ return_id: returnId, position, title, order_item_id: line?.id ?? null })

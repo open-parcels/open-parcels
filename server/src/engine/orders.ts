@@ -32,6 +32,11 @@ function reportedStatus(shop: string, status: ReportedOrderStatus): ReportedOrde
 }
 
 /** An item title as emails shorten it, for comparing lines. */
+/** A title an email cut short ("Some product…"): only such a title may stand for a longer one. */
+function truncated(title: string): boolean {
+  return /(?:\.{2,}|…)\s*$/u.test(title);
+}
+
 function titleKey(title: string): string {
   return title
     .replace(/(?:\.{2,}|…)\s*$/u, "")
@@ -47,16 +52,24 @@ async function addItems(trx: Trx, orderId: string, titles: readonly string[]): P
     .select(["title", "position"])
     .where("order_id", "=", orderId)
     .execute();
-  const known = stored.map((item) => titleKey(item.title));
+  const known = stored.map((item) => ({ key: titleKey(item.title), cut: truncated(item.title) }));
   let position = stored.reduce((max, item) => Math.max(max, item.position + 1), 0);
   let added = 0;
   for (const title of titles) {
     const key = titleKey(title);
-    // "Some product…" in one email and "Some product, red" in another are one line.
-    if (key === "" || known.some((other) => other.startsWith(key) || key.startsWith(other))) {
+    const cut = truncated(title);
+    // "Some product…" in one email and "Some product, red" in another are one line; "Phone X"
+    // and "Phone X Case" are two (AU-1-66): a prefix counts only from a title cut short.
+    const same = known.some(
+      (other) =>
+        other.key === key ||
+        (other.cut && key.startsWith(other.key)) ||
+        (cut && other.key.startsWith(key)),
+    );
+    if (key === "" || same) {
       continue;
     }
-    known.push(key);
+    known.push({ key, cut });
     await trx
       .insertInto("order_items")
       .values({
