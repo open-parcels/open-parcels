@@ -38,6 +38,10 @@ export interface PlaceResolverDeps {
 export const MISS_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
 /** Lookups per run: the geocoder spaces them a second apart, so a run takes a few seconds. */
 export const LOOKUPS_PER_RUN = 5;
+/** A name whose lookup failed waits this long before it is asked again. */
+const FAILED_KEY_PAUSE_MS = 30 * 60 * 1000;
+/** After two failed lookups in one run the service is taken to be away for this long. */
+const OUTAGE_PAUSE_MS = 10 * 60 * 1000;
 const RUN_INTERVAL_MS = 60_000;
 /** Names per `places` query, well under SQLite's limit of bound values per statement. */
 export const KEYS_PER_QUERY = 500;
@@ -79,6 +83,10 @@ export interface ResolveSummary {
 export class PlaceResolver {
   #timer: ReturnType<typeof setInterval> | undefined;
   #running = false;
+  /** No lookup before this time: the place search looked away. */
+  #pausedUntil = 0;
+  /** Names whose lookup failed, until when they wait. */
+  readonly #failedKeys = new Map<string, number>();
 
   constructor(private readonly deps: PlaceResolverDeps) {}
 
@@ -111,6 +119,8 @@ export class PlaceResolver {
 
   async #run(): Promise<ResolveSummary> {
     const { db } = this.deps;
+    // Geocoding off: nothing to look up, so the scans are not read every minute (AU-1-53).
+    if (!(this.deps.enabled?.() ?? true)) return { looked: 0, events: 0, parcels: 0 };
     // Every scan of the parcels that have one to place or to judge again: the others are context.
     // Archived parcels are done; their history is not re-read every run.
     const events = await db
@@ -177,18 +187,26 @@ export class PlaceResolver {
     }
 
     let looked = 0;
-    const allowed = this.deps.enabled?.() ?? true;
-    for (const [key, text] of allowed ? texts : new Map<string, string>()) {
+    const failed: string[] = [];
+    const now = clock.now().getTime();
+    for (const [key, text] of now < this.#pausedUntil ? new Map<string, string>() : texts) {
       if (known.has(key)) continue;
+      if ((this.#failedKeys.get(key) ?? 0) > now) continue;
       if (looked === LOOKUPS_PER_RUN) break;
       let found: readonly Place[];
       try {
         found = await this.deps.geocoder.search(text.trim().replace(/\s+/gu, " "));
       } catch (error) {
         if (!(error instanceof GeocodeError)) throw error;
-        // The service is away or refusing: try again next run rather than record a miss.
+        // One name failing no longer blocks every later one; a second failure in a run means the
+        // service is away: all lookups pause for a while (AU-1-53).
+        failed.push(key);
         this.deps.logger.debug({ err: error }, "Place lookup failed; retrying later.");
-        break;
+        if (failed.length >= 2) {
+          this.#pausedUntil = now + OUTAGE_PAUSE_MS;
+          break;
+        }
+        continue;
       }
       looked += 1;
       const candidates = usableCandidates(found);
@@ -199,6 +217,10 @@ export class PlaceResolver {
         .onConflict((oc) => oc.column("key").doUpdateSet(row))
         .execute();
       known.set(key, candidates);
+    }
+    // Others worked: the failure was this name's, which waits before it is asked again.
+    if (looked > 0) {
+      for (const key of failed) this.#failedKeys.set(key, now + FAILED_KEY_PAUSE_MS);
     }
     return { looked, known };
   }

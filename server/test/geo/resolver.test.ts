@@ -81,10 +81,12 @@ class FakeSearch implements PlaceSearch {
   readonly asked: string[] = [];
   answers = new Map<string, readonly Place[]>();
   failing = false;
+  /** Names the service fails for, whatever else works. */
+  readonly failFor = new Set<string>();
 
   search(query: string): Promise<readonly Place[]> {
     this.asked.push(query);
-    if (this.failing) return Promise.reject(new GeocodeError("down"));
+    if (this.failing || this.failFor.has(query)) return Promise.reject(new GeocodeError("down"));
     return Promise.resolve(this.answers.get(query) ?? []);
   }
 }
@@ -277,6 +279,20 @@ describe("PlaceResolver", () => {
     expect(await resolver.runOnce()).toMatchObject({ looked: 0, events: 0 });
     search.failing = false;
     expect(await resolver.runOnce()).toMatchObject({ looked: 1, events: 1 });
+  });
+
+  it("lets one failing name wait instead of blocking the others, and pauses on an outage (AU-1-53)", async () => {
+    search.answers.set("Testtown", [TOWN]);
+    search.failFor.add("Brokentown");
+    await track([
+      scan("2026-11-18T07:00:00Z", "Sorted", "in_transit", "Brokentown"),
+      scan("2026-11-18T08:00:00Z", "Sorted", "in_transit", "Testtown"),
+    ]);
+    expect((await resolver.runOnce()).looked).toBe(1);
+    search.asked.length = 0;
+    // The failing name waits; nothing else is open, so nothing is asked.
+    await resolver.runOnce();
+    expect(search.asked).toEqual([]);
   });
 
   it("lets the carrier's own position replace a looked-up one", async () => {
