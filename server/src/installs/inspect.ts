@@ -61,6 +61,8 @@ interface Context {
   readonly fetch: FetchLike;
   readonly repo: Repository;
   readonly commit: string;
+  /** The release offered, so a blocklist entry for that version applies (AU-1-37). */
+  readonly version: string;
   /** Ids already taken by built-in items, per kind. */
   readonly reserved: (kind: InstallKind, id: string) => boolean;
   readonly blocklist: readonly BlockEntry[];
@@ -133,7 +135,11 @@ async function offerOne(
     description: null,
     emailDomains: [],
   };
-  const block = blocked(context.blocklist, { repository: context.repo.url, id: entry.id });
+  const block = blocked(context.blocklist, {
+    repository: context.repo.url,
+    id: entry.id,
+    version: context.version,
+  });
   if (block !== null && block.severity !== "hidden") {
     return { ...base, hosts: [], refusal: "blocked", detail: block.reason };
   }
@@ -176,7 +182,7 @@ export async function inspectRepository(
   const count = manifest.providers.length + manifest.themes.length + manifest.consumers.length;
   if (count > MAX_ITEMS)
     throw new Error(`the repo manifest lists more than ${String(MAX_ITEMS)} items`);
-  const context: Context = { fetch, repo, commit, reserved, blocklist };
+  const context: Context = { fetch, repo, commit, version, reserved, blocklist };
   const items = await Promise.all([
     ...manifest.providers.map((entry) => offerOne(context, "provider", entry)),
     ...manifest.themes.map((entry) => offerOne(context, "theme", entry)),

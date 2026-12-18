@@ -438,7 +438,7 @@ export class InstallService {
       }
     }
     const code = await getBytes(this.deps.fetch, file(CODE_FILE[item.kind]), CODE_CAP);
-    return this.runCode(item.kind, item.id, raw, code);
+    return this.runCode(item.kind, item.id, raw, code, offer.version);
   }
 
   private async runCode(
@@ -446,10 +446,16 @@ export class InstallService {
     id: string,
     manifest: unknown,
     code: Buffer,
+    version?: string,
   ): Promise<string> {
     const digest = createHash("sha256").update(code).digest("hex");
     const { index } = await this.registry.readBlocklist();
-    const block = blocked(index?.blocklist ?? [], { id, digest });
+    // With the version, an entry blocking that release applies too, rollbacks included (AU-1-37).
+    const block = blocked(index?.blocklist ?? [], {
+      id,
+      digest,
+      ...(version === undefined ? {} : { version }),
+    });
     if (block !== null && block.severity !== "hidden") {
       throw new InstallError("blocked", block.reason);
     }
