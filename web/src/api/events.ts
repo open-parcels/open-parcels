@@ -92,7 +92,7 @@ export const LIVE_LIST_REFRESH_MS = 60_000;
  * Other parcel events refresh the lists at most this often: a first sync of hundreds of parcels
  * sent one list request per event to every open tab (AU-2-1). The first one goes at once.
  */
-export const EVENT_LIST_REFRESH_MS = 2_000;
+const EVENT_LIST_REFRESH_MS = 2_000;
 
 /**
  * Runs `refresh` at once when it has not run for `intervalMs`, otherwise once at the end of that
