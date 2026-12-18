@@ -32,6 +32,12 @@ describe("authenticatedSender", () => {
     }
   });
 
+  it("never reads a pass out of a quoted value (AU-1-43)", () => {
+    // A quoted value hides "; dkim=pass ..." from a plain split on ";".
+    const header = `mx.example.net; dkim=fail header.b="x; dkim=pass header.d=${DOMAIN}"`;
+    expect(authenticatedSender(header, DOMAIN)).toBe(false);
+  });
+
   it("refuses failures, other signers and checks that prove nothing about the sender", () => {
     for (const header of [
       null,

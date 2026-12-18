@@ -4,6 +4,33 @@ function withoutComments(value: string): string {
 }
 
 /**
+ * Splits on a separator outside quoted strings (RFC 8601 values may quote `;` and spaces), so a
+ * crafted quoted value cannot start a result of its own (AU-1-43).
+ */
+function splitOutsideQuotes(value: string, separator: RegExp): string[] {
+  const parts: string[] = [];
+  let current = "";
+  let quoted = false;
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value.charAt(index);
+    if (char === "\\" && quoted) {
+      current += char + value.charAt(index + 1);
+      index += 1;
+    } else if (char === '"') {
+      quoted = !quoted;
+      current += char;
+    } else if (!quoted && separator.test(char)) {
+      parts.push(current);
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  parts.push(current);
+  return parts;
+}
+
+/**
  * DMARC's relaxed alignment without the public suffix list: the signer is the sender's domain, a
  * parent of it or a child of it. A signer without a dot (a top-level domain) never aligns.
  */
@@ -27,8 +54,10 @@ function domainOf(identity: string | undefined): string | undefined {
 export function authenticatedSender(header: string | null, domain: string): boolean {
   if (header === null) return false;
   // The first part names the server that checked (authserv-id); each other part is one method.
-  for (const part of withoutComments(header).split(";").slice(1)) {
-    const [result = "", ...properties] = part.trim().split(/\s+/);
+  for (const part of splitOutsideQuotes(withoutComments(header), /;/).slice(1)) {
+    const [result = "", ...properties] = splitOutsideQuotes(part.trim(), /\s/).filter(
+      (token) => token !== "",
+    );
     const [method, outcome] = result.toLowerCase().split("=");
     if (outcome !== "pass") continue;
     const values = new Map(
