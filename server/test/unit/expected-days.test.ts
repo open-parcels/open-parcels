@@ -30,10 +30,22 @@ describe("expectedDays (OP-044)", () => {
     });
   });
 
+  it("gives the day of a latest day alone (by Friday, AU-1-24)", () => {
+    expect(expectedDays(null, "2026-11-17T22:59:00.000Z", BERLIN)).toEqual({
+      from: "2026-11-17",
+      to: "2026-11-17",
+    });
+    expect(expectedDays(null, "2026-11-17T23:00:00.000Z", BERLIN)).toEqual({
+      from: "2026-11-17",
+      to: "2026-11-17",
+    });
+    expect(expectedDays(null, "2026-11-17T12:00:00.000Z", BERLIN)).toBeNull();
+    expect(expectedDays(null, null, BERLIN)).toBeNull();
+  });
+
   it("is null for a window with times, a start that is not midnight, or no start", () => {
     expect(expectedDays("2026-11-17T09:00:00.000Z", "2026-11-17T11:00:00.000Z", BERLIN)).toBeNull();
     expect(expectedDays("2026-11-16T23:00:00.000Z", "2026-11-17T12:00:00.000Z", BERLIN)).toBeNull();
-    expect(expectedDays(null, "2026-11-17T22:59:00.000Z", BERLIN)).toBeNull();
     // Midnight in UTC is 01:00 in Berlin: not a whole day there.
     expect(expectedDays("2026-11-17T00:00:00.000Z", null, BERLIN)).toBeNull();
   });

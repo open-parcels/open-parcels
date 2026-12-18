@@ -21,6 +21,20 @@ function dayBefore(parts: LocalParts): string {
 }
 
 /**
+ * Only a latest day ("by Friday", AU-1-24): that day, when the end is a whole day's end (local
+ * midnight, exclusive, or 23:59); null for an end with a time.
+ */
+function latestDay(to: string, timeZone: string): ExpectedDays | null {
+  const last = localParts(new Date(to), timeZone);
+  if (last.hour === 0 && last.minute === 0) {
+    const day = dayBefore(last);
+    return { from: day, to: day };
+  }
+  if (last.hour === 23 && last.minute === 59) return { from: isoDay(last), to: isoDay(last) };
+  return null;
+}
+
+/**
  * The expected delivery as whole local days in `timeZone`, or null when it carries times (OP-044).
  *
  * It is whole days when `from` is at local midnight and `to` is missing (that one day), at a later
@@ -34,7 +48,7 @@ export function expectedDays(
   timeZone: string,
 ): ExpectedDays | null {
   if (from === null) {
-    return null;
+    return to === null ? null : latestDay(to, timeZone);
   }
   const start = new Date(from);
   const first = localParts(start, timeZone);

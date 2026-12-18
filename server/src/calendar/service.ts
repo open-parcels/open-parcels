@@ -1,5 +1,5 @@
 import type { Kysely } from "kysely";
-import type { Clock } from "../clock.js";
+import { DAY_MS, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import { parcelVisible } from "../db/visibility.js";
 import {
@@ -250,9 +250,10 @@ export class CalendarService {
       // below, per row.
       .where((eb) =>
         eb.or([
+          // Only a latest day ("by Friday") counts as that day (AU-1-24).
           eb.and([
-            eb("expected_from", "is not", null),
-            eb("expected_from", "<", toIso),
+            eb(eb.fn.coalesce("expected_from", "expected_to"), "is not", null),
+            eb(eb.fn.coalesce("expected_from", "expected_to"), "<", toIso),
             eb(eb.fn.coalesce("expected_to", "expected_from"), ">=", fromIso),
           ]),
           eb.and([eb("delivered_at", ">=", fromIso), eb("delivered_at", "<", toIso)]),
@@ -307,15 +308,26 @@ export class CalendarService {
             : new Date(start.getTime() + DELIVERED_MARKER_MS);
           return { ...base, kind: "delivered", late: false, ...this.#span(start, end, dateOnly) };
         }
-        if (row.expected_from === null || row.expected_from >= toIso) {
+        // Only a latest day ("by Friday"): shown on that day, as a single estimate (AU-1-24).
+        const expectedTo = row.expected_to;
+        const expectedFrom =
+          row.expected_from ??
+          (row.expected_to === null
+            ? null
+            : // The local midnight that starts the latest day.
+              nextLocalMidnight(
+                new Date(Date.parse(row.expected_to) - DAY_MS - 1),
+                this.timeZone,
+              ).toISOString());
+        if (expectedFrom === null || expectedFrom >= toIso) {
           return undefined;
         }
-        const start = new Date(row.expected_from);
+        const start = new Date(expectedFrom);
         // A date without a time is that whole day; another single point estimate is an hour.
-        const pointIsDay = row.expected_to === null && isDateOnly(start, this.timeZone);
+        const pointIsDay = expectedTo === null && isDateOnly(start, this.timeZone);
         const end =
-          row.expected_to !== null
-            ? new Date(row.expected_to)
+          expectedTo !== null
+            ? new Date(expectedTo)
             : pointIsDay
               ? nextLocalMidnight(start, this.timeZone)
               : new Date(start.getTime() + 60 * 60_000);
