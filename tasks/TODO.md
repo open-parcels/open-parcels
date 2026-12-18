@@ -38,7 +38,13 @@ org profile).
       Termux home, then scp; rish over a pty corrupts binaries) to
       /mnt/tertiary_cache/t3/dhl-app/apk; a subagent is decompiling it (notes in
       /mnt/tertiary_cache/t3/dhl-app/progress.md; the owner allows full NAS resources for it).
-      Find the app's tracking, live tracking, login and bot-protection details. Owner asked to look
+      Result (2026-12-18, decompiled to /mnt/tertiary_cache/t3/dhl-app/src): the app is a WebView
+      around the same dhl.de tracking page; no app-only tracking API, no native live tracking, no
+      bot-protection SDK. Signed in, it sets the `dhla0` (CIAM access token) and `dhlcs` cookies on
+      www.dhl.de; the page then gets account-level data. So: the account route we use is the
+      app's route too; without an account the postcode unlock needs a browser-like session
+      (Akamai cookies). Native APIs (push, device registration, Packstation list) are not for
+      tracking. Owner asked to look
       at the app's data partition too; not done (it holds login tokens). The owner offers their
       DHL account for tests of account-bound parcels (ask through a secret card, never chat).
 - [ ] Account first, no-account always as fallback, for every provider (owner 2026-12-18): an
