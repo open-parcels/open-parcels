@@ -107,7 +107,9 @@ export class LoginStore {
     if (row === undefined || row.refresh_expires_at <= isoNow(this.clock)) return undefined;
     const tokens = this.#newTokens();
     const now = isoNow(this.clock);
-    await this.db
+    // Only if nobody rotated it meanwhile: two refreshes racing with one token must not both
+    // succeed, or one client keeps a dead pair (AU-1-57). The loser gets "unknown token".
+    const rotated = await this.db
       .updateTable("logins")
       .set({
         access_hash: sha256Hex(tokens.accessToken),
@@ -118,7 +120,9 @@ export class LoginStore {
         last_used_at: now,
       })
       .where("id", "=", row.id)
-      .execute();
+      .where("refresh_hash", "=", hash)
+      .executeTakeFirst();
+    if (rotated.numUpdatedRows === 0n) return undefined;
     await this.recordUse({ kind: "login", id: row.id, lastUsedAt: now });
     return {
       ...tokens,
