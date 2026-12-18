@@ -28,8 +28,11 @@ export class PushEndpointStore {
     private readonly clock: Clock,
   ) {}
 
-  /** Adds or replaces an endpoint; false when it is new and the cap is reached. */
-  async put(registration: PushRegistration): Promise<boolean> {
+  /**
+   * Adds or replaces an endpoint. At the cap a new one replaces the one updated longest ago, so
+   * stale registrations cannot lock real apps out for good (AU-1-21).
+   */
+  async put(registration: PushRegistration): Promise<void> {
     const now = isoNow(this.clock);
     return this.db.transaction().execute(async (trx) => {
       const existing = await trx
@@ -42,7 +45,23 @@ export class PushEndpointStore {
           .selectFrom("push_endpoints")
           .select((eb) => eb.fn.countAll<number>().as("count"))
           .executeTakeFirstOrThrow();
-        if (count.count >= MAX_PUSH_ENDPOINTS) return false;
+        if (count.count >= MAX_PUSH_ENDPOINTS) {
+          const oldest = await trx
+            .selectFrom("push_endpoints")
+            .select("id")
+            .orderBy("updated_at")
+            .orderBy("id")
+            .limit(count.count - MAX_PUSH_ENDPOINTS + 1)
+            .execute();
+          await trx
+            .deleteFrom("push_endpoints")
+            .where(
+              "id",
+              "in",
+              oldest.map((row) => row.id),
+            )
+            .execute();
+        }
       }
       await trx
         .insertInto("push_endpoints")
@@ -66,7 +85,6 @@ export class PushEndpointStore {
           }),
         )
         .execute();
-      return true;
     });
   }
 

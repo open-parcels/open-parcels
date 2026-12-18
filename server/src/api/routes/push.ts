@@ -2,7 +2,6 @@ import { z } from "zod";
 import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
 import { requireScope } from "../auth-plugin.js";
-import { ApiError, errorBodySchema } from "../errors.js";
 import { MAX_PUSH_ENDPOINTS } from "../../push/endpoints.js";
 
 const idParams = z.object({
@@ -43,29 +42,21 @@ export function registerPushRoutes(app: TypedApp, services: Services): void {
           "polling. The ping carries no parcel data. Allowed to readers, and to anyone while " +
           "reading needs no login. An endpoint registered with a token login is removed when that " +
           "login ends; one that answers 404 or 410, or fails 20 times in a row, is removed too. " +
-          `At most ${String(MAX_PUSH_ENDPOINTS)} endpoints are kept: a new one beyond that is ` +
-          "refused with 409 `too_many_push_endpoints`.",
+          `At most ${String(MAX_PUSH_ENDPOINTS)} endpoints are kept: a new one beyond that ` +
+          "replaces the one updated longest ago.",
         params: idParams,
         body: endpointBody,
-        response: { 204: z.null(), 409: errorBodySchema },
+        response: { 204: z.null() },
       },
     },
     async (request, reply) => {
       const auth = request.auth;
-      const added = await services.pushEndpoints.put({
+      await services.pushEndpoints.put({
         id: request.params.id,
         endpoint: request.body.endpoint,
         name: request.body.name,
         loginId: auth?.kind === "login" ? auth.loginId : null,
       });
-      if (!added) {
-        throw new ApiError(
-          409,
-          "too_many_push_endpoints",
-          `Too many push endpoints are registered (at most ${String(MAX_PUSH_ENDPOINTS)}). Remove one first.`,
-          { max: MAX_PUSH_ENDPOINTS },
-        );
-      }
       return reply.code(204).send(null);
     },
   );

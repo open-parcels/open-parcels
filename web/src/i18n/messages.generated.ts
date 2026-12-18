@@ -1219,7 +1219,6 @@ export interface Messages {
       readonly tailscale_signed_in: string;
       readonly tailscale_invalid: string;
       readonly tailscale_failed: string;
-      readonly too_many_push_endpoints: string;
     };
     readonly reasons: {
       readonly not_found: {

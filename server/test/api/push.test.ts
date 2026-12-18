@@ -96,7 +96,7 @@ describe("push endpoints", () => {
     expect((await put(app, ID, { endpoint: ENDPOINT, name: "x".repeat(101) })).status).toBe(400);
   });
 
-  it("are capped; replacing one still works at the cap", async () => {
+  it("are capped: a new one replaces the one updated longest ago (AU-1-21)", async () => {
     const { ctx, app } = await start();
     for (let index = 0; index < MAX_PUSH_ENDPOINTS; index += 1) {
       const id = `made-up-install-id-${String(index).padStart(10, "0")}`;
@@ -107,14 +107,20 @@ describe("push endpoints", () => {
         loginId: null,
       });
     }
-    const over = await put(app, "made-up-install-id-overthecap", { endpoint: ENDPOINT, name: "P" });
-    expect(over.status).toBe(409);
-    expect(JSON.parse(over.body)).toMatchObject({ error: "too_many_push_endpoints" });
-    const again = await put(app, "made-up-install-id-0000000003", {
+    ctx.clock.advance(1000);
+    const again = await put(app, "made-up-install-id-0000000000", {
       endpoint: ENDPOINT,
       name: "P",
     });
     expect(again.status).toBe(204);
+    // Stale registrations cannot lock a real app out: the oldest untouched one makes room.
+    const over = await put(app, "made-up-install-id-overthecap", { endpoint: ENDPOINT, name: "P" });
+    expect(over.status).toBe(204);
+    const ids = (await ctx.services.pushEndpoints.list()).map((row) => row.id);
+    expect(ids).toHaveLength(MAX_PUSH_ENDPOINTS);
+    expect(ids).toContain("made-up-install-id-overthecap");
+    expect(ids).toContain("made-up-install-id-0000000000");
+    expect(ids).not.toContain("made-up-install-id-0000000001");
   });
 
   it("need a login when reading needs one, and go with the login", async () => {
