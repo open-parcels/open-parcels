@@ -52,8 +52,8 @@ export const PAGE_HEADERS: Readonly<Record<string, string>> = {
   "x-content-type-options": "nosniff",
   "x-frame-options": "SAMEORIGIN",
   "referrer-policy": "same-origin",
-  // "Use my location" in Settings needs geolocation; nothing else is used.
-  "permissions-policy": "geolocation=(self), camera=(), microphone=(), payment=()",
+  // The web UI uses none of these (AU-2-22: no "use my location" exists, so no geolocation).
+  "permissions-policy": "geolocation=(), camera=(), microphone=(), payment=()",
 };
 
 export interface WebUiOptions {
