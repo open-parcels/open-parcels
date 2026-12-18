@@ -1,5 +1,5 @@
 import { useState, type ReactNode, type SyntheticEvent } from "react";
-import { useCheckRepository, useInstallItem } from "../api/installs";
+import { refusedForOtherSource, useCheckRepository, useInstallItem } from "../api/installs";
 import type { InstallOffer, InstallSource } from "../api/types";
 import { Dialog, ErrorNotice, Field } from "../components/ui";
 import { t } from "../i18n";
@@ -61,20 +61,30 @@ function OfferedRow(props: {
               className="button primary"
               disabled={!understood || install.isPending || install.isSuccess}
               onClick={() => {
-                install.mutate(
-                  {
-                    url: offer.repository,
-                    ref: offer.commit,
-                    kind: item.kind,
-                    id: item.id,
-                    source: props.source,
+                const body = {
+                  url: offer.repository,
+                  ref: offer.commit,
+                  kind: item.kind,
+                  id: item.id,
+                  source: props.source,
+                };
+                const done = {
+                  onSuccess: () => {
+                    props.onInstalled(item.name);
                   },
-                  {
-                    onSuccess: () => {
-                      props.onInstalled(item.name);
-                    },
+                };
+                install.mutate(body, {
+                  ...done,
+                  onError: (error: unknown) => {
+                    // The id is installed from elsewhere: replacing hands it this code (AU-1-40).
+                    if (
+                      refusedForOtherSource(error) &&
+                      window.confirm(t.providers.replaceQuestion)
+                    ) {
+                      install.mutate({ ...body, replace: true }, done);
+                    }
                   },
-                );
+                });
               }}
             >
               {install.isPending

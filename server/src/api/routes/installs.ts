@@ -111,6 +111,12 @@ const sourceSchema = z.enum(["url", "community", "verified"]);
 const itemParams = z.object({ kind, id: z.string() });
 const errors = { 400: errorBodySchema, 404: errorBodySchema };
 
+/** Replace the same id installed from another source; refused with `other_source` otherwise. */
+const replaceField = z
+  .boolean()
+  .optional()
+  .describe("Replace the same id installed from another source (refused with `other_source`).");
+
 function refused(error: unknown): never {
   if (error instanceof InstallError) {
     throw new ApiError(400, "install_refused", error.message, {
@@ -266,6 +272,34 @@ async function availableItems(
   return { items, checked_at: search.checkedAt, error: search.error };
 }
 
+/** `POST /api/v1/providers/upload`: an item from an uploaded `.opp` file. */
+function registerUploadRoute(app: TypedApp, services: Services): void {
+  const admin = requireScope("admin");
+  app.post(
+    "/api/v1/providers/upload",
+    {
+      preHandler: admin,
+      bodyLimit: 6 * 1024 * 1024,
+      schema: {
+        tags: ["providers"],
+        summary: "Installs a provider or consumer from an uploaded `.opp` file (a gzipped tar).",
+        body: z.object({
+          file: z.base64().describe("The file's bytes as base64."),
+          replace: replaceField,
+        }),
+        response: { 200: installedSchema, ...errors },
+      },
+    },
+    async (request) =>
+      installedView(
+        services,
+        await services.installs
+          .upload(Buffer.from(request.body.file, "base64"), request.body.replace === true)
+          .catch(refused),
+      ),
+  );
+}
+
 export function registerInstallRoutes(app: TypedApp, services: Services): void {
   const read = requireScope("read");
   const admin = requireScope("admin");
@@ -379,6 +413,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
           source: sourceSchema.describe(
             "Where the user found it: the URL dialog, the community list, or the registry.",
           ),
+          replace: replaceField,
         }),
         response: { 200: installedSchema, ...errors },
       },
@@ -386,24 +421,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
     async (request) => installedView(services, await installs.install(request.body).catch(refused)),
   );
 
-  app.post(
-    "/api/v1/providers/upload",
-    {
-      preHandler: admin,
-      bodyLimit: 6 * 1024 * 1024,
-      schema: {
-        tags: ["providers"],
-        summary: "Installs a provider or consumer from an uploaded `.opp` file (a gzipped tar).",
-        body: z.object({ file: z.base64().describe("The file's bytes as base64.") }),
-        response: { 200: installedSchema, ...errors },
-      },
-    },
-    async (request) =>
-      installedView(
-        services,
-        await installs.upload(Buffer.from(request.body.file, "base64")).catch(refused),
-      ),
-  );
+  registerUploadRoute(app, services);
 
   app.post(
     "/api/v1/providers/:kind/:id/rollback",

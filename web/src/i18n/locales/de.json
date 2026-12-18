@@ -464,6 +464,7 @@
     "installFromUrl": "Von URL installieren",
     "upload": "Von Datei installieren",
     "uploadQuestion": "{file} installieren? open-parcels hat sie nicht geprüft. Installiere nur Dateien von Leuten, denen du vertraust.",
+    "replaceQuestion": "Diese ID ist schon aus einer anderen Quelle installiert. Wenn du sie ersetzt, laufen ihre Verbindungen samt Anmeldungen mit diesem Code. Ersetzen?",
     "rollback": "Zurück zu {version}",
     "blocked": "Von der open-parcels-Sperrliste abgeschaltet: {reason}",
     "updateAsks": "Version {version} wartet, weil sie mehr verlangt: {adds}",

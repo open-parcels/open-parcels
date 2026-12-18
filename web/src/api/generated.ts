@@ -13731,6 +13731,8 @@ export type PostApiV1ProvidersInstallBody = {
   id: string;
   /** Where the user found it: the URL dialog, the community list, or the registry. */
   source: PostApiV1ProvidersInstallBodySource;
+  /** Replace the same id installed from another source (refused with reason `other_source` otherwise); its connections then run this code. */
+  replace?: boolean;
 };
 
 export type PostApiV1ProvidersInstall200Kind = "provider" | "theme" | "consumer";
@@ -13928,6 +13930,8 @@ export type PostApiV1ProvidersUploadBody = {
    * @pattern ^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$
    */
   file: string;
+  /** Replace the same id installed from another source (reason `other_source`). */
+  replace?: boolean;
 };
 
 export type PostApiV1ProvidersUpload200Kind = "provider" | "theme" | "consumer";

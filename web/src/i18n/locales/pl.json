@@ -464,6 +464,7 @@
     "installFromUrl": "Zainstaluj z adresu URL",
     "upload": "Zainstaluj z pliku",
     "uploadQuestion": "Zainstalować {file}? open-parcels tego nie sprawdził. Instaluj tylko pliki od zaufanych osób.",
+    "replaceQuestion": "Ten identyfikator jest już zainstalowany z innego źródła. Zastąpienie przekaże jego połączenia, razem z logowaniami, temu kodowi. Zastąpić?",
     "rollback": "Wróć do {version}",
     "blocked": "Wyłączone przez listę blokad open-parcels: {reason}",
     "updateAsks": "Wersja {version} czeka, bo wymaga więcej uprawnień: {adds}",

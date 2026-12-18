@@ -464,6 +464,7 @@
     "installFromUrl": "Installeren via URL",
     "upload": "Installeren uit bestand",
     "uploadQuestion": "{file} installeren? Open Parcels heeft het niet gecontroleerd. Installeer alleen bestanden van mensen die je vertrouwt.",
+    "replaceQuestion": "Deze id is al vanuit een andere bron geïnstalleerd. Vervangen geeft de verbindingen, inclusief aanmeldingen, aan deze code. Vervangen?",
     "rollback": "Terug naar {version}",
     "blocked": "Uitgeschakeld door de blokkeerlijst van Open Parcels: {reason}",
     "updateAsks": "Versie {version} wacht omdat ze meer vraagt: {adds}",

@@ -475,6 +475,7 @@ export interface Messages {
     readonly installFromUrl: string;
     readonly upload: string;
     readonly uploadQuestion: (values: { file: string }) => string;
+    readonly replaceQuestion: string;
     readonly rollback: (values: { version: string }) => string;
     readonly blocked: (values: { reason: string }) => string;
     readonly updateAsks: (values: { version: string; adds: string }) => string;

@@ -464,6 +464,7 @@
     "installFromUrl": "Installer depuis une URL",
     "upload": "Installer depuis un fichier",
     "uploadQuestion": "Installer {file} ? open-parcels ne l’a pas vérifié. N’installez que des fichiers de personnes de confiance.",
+    "replaceQuestion": "Cet identifiant est déjà installé depuis une autre source. Le remplacer confie ses connexions, identifiants compris, à ce code. Le remplacer ?",
     "rollback": "Revenir à {version}",
     "blocked": "Désactivé par la liste de blocage d’open-parcels : {reason}",
     "updateAsks": "La version {version} est en attente, car elle demande davantage : {adds}",

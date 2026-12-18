@@ -26487,6 +26487,10 @@
                       "verified"
                     ],
                     "description": "Where the user found it: the URL dialog, the community list, or the registry."
+                  },
+                  "replace": {
+                    "description": "Replace the same id installed from another source (refused with reason `other_source` otherwise); its connections then run this code.",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -26827,6 +26831,10 @@
                     "format": "base64",
                     "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$",
                     "description": "The file's bytes as base64."
+                  },
+                  "replace": {
+                    "description": "Replace the same id installed from another source (reason `other_source`).",
+                    "type": "boolean"
                   }
                 },
                 "required": [

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { InstallError } from "./install-error.js";
+import { otherSource, repositoryAt } from "./same-source.js";
 import type { Kysely } from "kysely";
 import type { Logger } from "pino";
 import type { Clock } from "../clock.js";
@@ -297,18 +298,10 @@ export class InstallService {
     }
   }
 
-  private repository(url: string): Repository {
-    try {
-      return parseRepositoryUrl(url);
-    } catch (error) {
-      throw new InstallError("bad_url", (error as Error).message);
-    }
-  }
-
   /** What a repository offers at `ref` (default: its newest release tag). */
   async check(url: string, ref: string | undefined): Promise<Offer> {
     this.requireRemote();
-    const repo = this.repository(url);
+    const repo = repositoryAt(url);
     const state = await this.registry.readBlocklist();
     const block = blocked(state.index?.blocklist ?? [], { repository: repo.url });
     if (block !== null && block.severity !== "hidden") {
@@ -347,10 +340,14 @@ export class InstallService {
     source: InstallSource;
     /** An update nobody looks at: refused when it asks for more than the installed version. */
     unattended?: boolean;
+    /** The owner confirmed replacing the same id installed from another source (AU-1-40). */
+    replace?: boolean | undefined;
   }): Promise<InstalledRecord> {
     const offer = await this.check(input.url, input.ref);
     if (offer.repository === OFFICIAL_REPOSITORY) return this.installOfficial(offer, input);
     this.requireNotOfficial(input.kind, input.id);
+    if (input.replace !== true)
+      otherSource(await this.list(), input.kind, input.id, offer.repository);
     const item = offer.items.find((entry) => entry.kind === input.kind && entry.id === input.id);
     if (item === undefined) {
       throw new InstallError(
@@ -368,7 +365,7 @@ export class InstallService {
       verified !== undefined ? "verified" : input.source === "community" ? "community" : "custom";
     let digest: string | null = null;
     if (item.kind === "theme") {
-      await this.placeTheme(this.repository(offer.repository), offer.commit, item);
+      await this.placeTheme(repositoryAt(offer.repository), offer.commit, item);
     } else {
       const found = { ...item, kind: item.kind };
       digest = await this.placeCode(offer, found, input.unattended === true);
@@ -424,7 +421,7 @@ export class InstallService {
     item: OfferedItem & { readonly kind: CodeKind },
     unattended: boolean,
   ): Promise<string> {
-    const repo = this.repository(offer.repository);
+    const repo = repositoryAt(offer.repository);
     const file = (name: string): URL => rawFileUrl(repo, offer.commit, `${item.folder}/${name}`);
     const raw = await getJson(this.deps.fetch, file(CODE_MANIFEST[item.kind]), 64 * 1024);
     const current = this.deps.code.manifest(item.kind, item.id);
@@ -468,7 +465,7 @@ export class InstallService {
   }
 
   /** Installs an uploaded `.opp` file (`archive.ts`): one item's folder, no network needed. */
-  async upload(packed: Buffer): Promise<InstalledRecord> {
+  async upload(packed: Buffer, replace = false): Promise<InstalledRecord> {
     let files: ReadonlyMap<string, Buffer>;
     try {
       files = readArchive(packed);
@@ -493,6 +490,7 @@ export class InstallService {
       throw new InstallError("reserved", `open-parcels comes with ${kind} ${id}.`);
     }
     this.requireNotOfficial(kind, id);
+    if (!replace) otherSource(await this.list(), kind, id, UPLOADED);
     const digest = await this.runCode(kind, id, raw, code);
     const version = `sha-${digest.slice(0, 7)}`;
     const origin = { tier: "custom", repository: UPLOADED, folder: "", version, commit: digest };
@@ -628,7 +626,7 @@ export class InstallService {
       const newest = entry?.versions[0];
       return newest === undefined ? null : { version: newest.version, commit: newest.commit };
     }
-    const tag = (await releaseTags(this.deps.fetch, this.repository(record.repository)))[0];
+    const tag = (await releaseTags(this.deps.fetch, repositoryAt(record.repository)))[0];
     return tag === undefined ? null : { version: tag.name, commit: tag.commit };
   }
 
@@ -733,7 +731,7 @@ export class InstallService {
     offer: Offer,
     input: { kind: InstallKind; id: string },
   ): Promise<InstalledRecord> {
-    const repo = this.repository(offer.repository);
+    const repo = repositoryAt(offer.repository);
     try {
       const manifest = await fetchPackage(this.deps.fetch, repo, offer.commit);
       const item = manifest.items.find(
@@ -768,7 +766,7 @@ export class InstallService {
     records: readonly InstalledRecord[],
   ): Promise<{ id: string; error: string | null }[]> {
     if (records.length === 0) return [];
-    const repo = this.repository(OFFICIAL_REPOSITORY);
+    const repo = repositoryAt(OFFICIAL_REPOSITORY);
     let tag: { name: string; commit: string } | undefined;
     let manifest: PackageManifest;
     let due: InstalledRecord[];
@@ -886,7 +884,7 @@ export class InstallService {
 
   private async runOfficialSet(): Promise<number> {
     this.requireRemote();
-    const repo = this.repository(OFFICIAL_REPOSITORY);
+    const repo = repositoryAt(OFFICIAL_REPOSITORY);
     const status = (state: OfficialSetStatus["state"], more: Partial<OfficialSetStatus> = {}) => {
       this.#officialSet = { ...this.#officialSet, state, ...more };
     };

@@ -12,6 +12,7 @@ import {
   type PostApiV1ProvidersCheckBody,
   type PostApiV1ProvidersInstallBody,
 } from "./generated";
+import { ApiError } from "./fetcher";
 import type { InstallKind } from "./types";
 
 /** The Providers page's queries: installed and available items, checking and installing. */
@@ -86,7 +87,11 @@ async function base64(file: File): Promise<string> {
 export function useUploadItem() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (file: File) => postApiV1ProvidersUpload({ file: await base64(file) }),
+    mutationFn: async ({ file, replace }: { readonly file: File; readonly replace?: boolean }) =>
+      postApiV1ProvidersUpload({
+        file: await base64(file),
+        ...(replace === undefined ? {} : { replace }),
+      }),
     onSuccess: () => invalidate(client),
   });
 }
@@ -116,4 +121,16 @@ export function useUninstallItem() {
       deleteApiV1ProvidersKindId(input.kind, input.id),
     onSuccess: () => invalidate(client),
   });
+}
+
+/**
+ * Whether an install was refused because the same id is installed from another source: then the
+ * owner may confirm replacing it (AU-1-40).
+ */
+export function refusedForOtherSource(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.code === "install_refused" &&
+    error.params["reason"] === "other_source"
+  );
 }

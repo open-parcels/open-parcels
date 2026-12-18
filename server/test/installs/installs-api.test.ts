@@ -148,6 +148,45 @@ describe("the Providers page's routes", () => {
     expect(code.json<{ params: { reason: string } }>().params.reason).toBe("needs_bundles");
   });
 
+  it("refuses the same id from another repository until the owner confirms (AU-1-40)", async () => {
+    const first = await call("POST", "/api/v1/providers/install", {
+      url: REPO,
+      kind: "theme",
+      id: "paper_copy",
+      source: "url",
+    });
+    expect(first.statusCode, first.body).toBe(200);
+    // The same theme id, offered by someone else.
+    const other = "https://github.com/example/op-other";
+    const rawOther = (file: string) =>
+      `https://raw.githubusercontent.com/example/op-other/${V2}/${file}`;
+    remote.json("https://api.github.com/repos/example/op-other/tags?per_page=100", [
+      { name: "v9.0.0", commit: { sha: V2 } },
+    ]);
+    remote.json(rawOther("open-parcels-repo.json"), {
+      schema: 1,
+      providers: [],
+      themes: [{ id: "paper_copy", folder: "themes/paper_copy" }],
+    });
+    const theme = JSON.parse(
+      readFileSync(new URL("open-parcels-theme.json", PAPER), "utf8"),
+    ) as Record<string, unknown>;
+    remote.json(rawOther("themes/paper_copy/open-parcels-theme.json"), {
+      ...theme,
+      id: "paper_copy",
+      name: "Imposter",
+    });
+    for (const file of ["logo.svg", "preview.webp"]) {
+      remote.files.set(rawOther(`themes/paper_copy/${file}`), readFileSync(new URL(file, PAPER)));
+    }
+    const body = { url: other, kind: "theme", id: "paper_copy", source: "url" };
+    const refused = await call("POST", "/api/v1/providers/install", body);
+    expect(refused.statusCode).toBe(400);
+    expect(refused.json()).toMatchObject({ params: { reason: "other_source" } });
+    const replaced = await call("POST", "/api/v1/providers/install", { ...body, replace: true });
+    expect(replaced.statusCode, replaced.body).toBe(200);
+  });
+
   it("installs a theme, switches auto-update, updates it and uninstalls it", async () => {
     const installed = await call("POST", "/api/v1/providers/install", {
       url: REPO,

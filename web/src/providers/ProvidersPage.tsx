@@ -3,6 +3,7 @@ import { Timed } from "../components/Time";
 import { useState, type ReactNode } from "react";
 import {
   useAvailableItems,
+  refusedForOtherSource,
   useInstallItem,
   useInstalledItems,
   useRefreshAvailable,
@@ -378,7 +379,20 @@ function UploadButton(): ReactNode {
               file !== undefined &&
               window.confirm(t.providers.uploadQuestion({ file: file.name }))
             ) {
-              upload.mutate(file);
+              upload.mutate(
+                { file },
+                {
+                  onError: (error: unknown) => {
+                    // Installed from elsewhere under this id: replace only when confirmed (AU-1-40).
+                    if (
+                      refusedForOtherSource(error) &&
+                      window.confirm(t.providers.replaceQuestion)
+                    ) {
+                      upload.mutate({ file, replace: true });
+                    }
+                  },
+                },
+              );
             }
           }}
         />
