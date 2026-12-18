@@ -15,6 +15,8 @@ type Db = Kysely<Database> | Transaction<Database>;
 export interface ReturnQuery {
   readonly ids?: readonly string[];
   readonly orderIds?: readonly string[];
+  /** Only returns whose return-by day is in this range, both ends included (`YYYY-MM-DD`). */
+  readonly returnBy?: { readonly from: string; readonly to: string };
 }
 
 /** The server's local day, `YYYY-MM-DD`: what return-by dates are compared with. */
@@ -47,6 +49,11 @@ export async function loadReturns(db: Db, query: ReturnQuery, today: string): Pr
     .where(returnVisible);
   if (query.ids !== undefined) select = select.where("returns.id", "in", query.ids);
   if (query.orderIds !== undefined) select = select.where("returns.order_id", "in", query.orderIds);
+  if (query.returnBy !== undefined) {
+    select = select
+      .where("returns.return_by", ">=", query.returnBy.from)
+      .where("returns.return_by", "<=", query.returnBy.to);
+  }
   const rows = await select.orderBy("returns.created_at", "desc").orderBy("returns.id").execute();
   if (rows.length === 0) return [];
   const items = await db
@@ -61,6 +68,13 @@ export async function loadReturns(db: Db, query: ReturnQuery, today: string): Pr
     .orderBy("return_items.return_id")
     .orderBy("return_items.position")
     .execute();
+  // Grouped once, not filtered per return (AU-1-27).
+  const itemsOf = new Map<string, { title: string; order_item_position: number | null }[]>();
+  for (const item of items) {
+    const list = itemsOf.get(item.return_id) ?? [];
+    list.push({ title: item.title, order_item_position: item.position ?? null });
+    itemsOf.set(item.return_id, list);
+  }
   return rows.map((row) => ({
     id: row.id,
     order_id: row.order_id,
@@ -82,9 +96,7 @@ export async function loadReturns(db: Db, query: ReturnQuery, today: string): Pr
       row.refund_status === null
         ? null
         : { amount: row.refund_amount, currency: row.refund_currency, status: row.refund_status },
-    items: items
-      .filter((item) => item.return_id === row.id)
-      .map((item) => ({ title: item.title, order_item_position: item.position ?? null })),
+    items: itemsOf.get(row.id) ?? [],
     created_at: row.created_at,
     updated_at: row.updated_at,
   }));

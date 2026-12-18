@@ -12,6 +12,7 @@ import { localParts, nextLocalMidnight, zonedTime } from "../engine/tz.js";
 import { awaitingDropOff, type Return, type ReturnStatus } from "../domain/return.js";
 import { ParcelRepository, RAW_PRESENTATION, type Presentation } from "../parcels/repository.js";
 import type { OrderService } from "../orders/service.js";
+import { localDay } from "../returns/repository.js";
 import type { ReturnService } from "../returns/service.js";
 
 /** How long a delivered parcel's marker lasts on the calendar. */
@@ -184,7 +185,11 @@ export class CalendarService {
    */
   async #returnEntries(from: Date, to: Date): Promise<CalendarEntry[]> {
     if (this.returns === undefined) return [];
-    const all = await this.returns.list("all");
+    // A day either side: the range is read in the server's zone below, exactly (AU-1-27).
+    const all = await this.returns.dueBetween(
+      localDay(new Date(from.getTime() - DAY_MS), this.timeZone),
+      localDay(new Date(to.getTime() + DAY_MS), this.timeZone),
+    );
     const archived = await this.#archivedOrders(all.map((entry) => entry.order_id));
     const entries: CalendarEntry[] = [];
     for (const entry of all) {

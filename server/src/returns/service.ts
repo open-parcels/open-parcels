@@ -39,6 +39,11 @@ export class ReturnService {
     return all.filter((entry) => inReturnView(view, entry.status));
   }
 
+  /** Every return whose return-by day lies in `[from, to]` (`YYYY-MM-DD`), for the calendar. */
+  async dueBetween(from: string, to: string): Promise<Return[]> {
+    return loadReturns(this.db, { returnBy: { from, to } }, this.today());
+  }
+
   async get(id: string): Promise<Return | undefined> {
     const [found] = await loadReturns(this.db, { ids: [id] }, this.today());
     return found;
