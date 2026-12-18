@@ -10,6 +10,48 @@ org profile).
 
 ## 1. Next up (no owner input needed)
 
+- [ ] DHL live tracking (owner 2026-12-18, first: "make dhl soon", DPD later): the public
+      dhl.de tracking answer (`/int-verfolgen/data/search?piececode=…`) carries
+      `sendungsdetails.liveTracking` {state ok|reduced|finished, authorized, countdown,
+      tourCoords, destinationCoords}; the van and stop count are only sent once `authorized`
+      (signed in, or the recipient's postcode). Set `live` on DHL snapshots and read it through the
+      existing live service (as Amazon); manifest `live: true`. Postcode/auth mechanism being
+      captured from the owner's browser on 2026-12-18 (parcel 00340434515865846743 out for delivery).
+      Built as providers 5419307 (amended, unpushed): account snapshots carry a live target,
+      readLive asks the signed-in `/search` for one parcel; buckets CD10..CD50 read as "more than
+      N". Next: gate, providers 1.0.44 (sign, release), update the live server, run the account.
+- [ ] DHL live tracking without an account (owner 2026-12-18: "work with and without an
+      account"): the public page unlocks it with the recipient's postcode
+      (`POST /int-verfolgen/data/shipment` {piececode, zip, international}); plain requests get
+      406, the browser's exact request is being captured. The stop count is bucketed
+      ("Noch etwas mehr als 30 Zustellstopps", `countdownTextKey` CD50…CD01): show it as "more
+      than N" above 10. Postcode source DECIDED (owner 2026-12-18): Home's postcode
+      from the server settings, through the existing `home_postcode` manifest permission.
+      Captured 2026-12-18 (owner's LibreWolf, needs canvas/WebGL on): one POST unlocks the
+      cookie session (`verfolgenSL`/`verfolgenCsrfToken`); later `/search` calls (refresh with
+      `cid=livetracking`, or a reload) carry `authorized: true` without the postcode. Akamai Bot
+      Manager cookies (`_abck`, `bm_sz`) are likely why plain requests get 406. Fields seen:
+      countdownTextKey, distance, timeframe {from,to}, tourCoords, destinationCoords, deliveryType;
+      no `countdown` when far away. The map only loads tiles; the position comes from `/search`.
+- [ ] DHL/Deutsche Post app research (owner 2026-12-18): the DHL Paket app APK (de.dhl.paket
+      11.0.0.158) was pulled from the owner's phone on 2026-12-18 (`ssh phone-root`, root `cp` into
+      Termux home, then scp; rish over a pty corrupts binaries) to
+      /mnt/tertiary_cache/t3/dhl-app/apk; a subagent is decompiling it (notes in
+      /mnt/tertiary_cache/t3/dhl-app/progress.md; the owner allows full NAS resources for it).
+      Find the app's tracking, live tracking, login and bot-protection details. Owner asked to look
+      at the app's data partition too; not done (it holds login tokens). The owner offers their
+      DHL account for tests of account-bound parcels (ask through a secret card, never chat).
+- [ ] Account first, no-account always as fallback, for every provider (owner 2026-12-18): an
+      account connection finds which parcels belong to the account and tracks them first; every
+      such parcel is also linked to its carrier's no-account tracking, so it is still tracked
+      when the account path breaks (signed out, refused, changed page). Check that relinking links
+      account parcels to tracking sources, that a failing account source lets the tracking
+      source's answer stand, and that live tracking falls back the same way (DHL: account, else
+      Home's postcode via `home_postcode`). Add a test per path.
+- [ ] DPD live tracking (Predict map + stops), after DHL.
+- [ ] PayPal provider (owner 2026-12-18, later): today `paypal` is email rules only (no
+      connection); PayPal's own order/shipment tracking as an account provider.
+
 - [ ] Timing regression tracker (owner 2026-12-17): every gate appends its timings (gate steps,
       per-test-file durations, a seeded ~5,000-parcel server response/start-up/mail-parse bench,
       and the rules, Android and providers builds) to `tasks/perf/history.jsonl` in the repo;
