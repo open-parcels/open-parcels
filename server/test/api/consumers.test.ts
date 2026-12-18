@@ -312,6 +312,46 @@ describe("delivery from the outbox", () => {
     expect(ntfy.requests).toHaveLength(2);
   });
 
+  it("gives up on each digest row after its own attempts, not the batch's oldest (AU-1-46)", async () => {
+    const dead = await add({
+      consumer: "ntfy",
+      label: "Dead digest",
+      config: { server: "http://127.0.0.1:9", topic: "t" },
+      rules: { ...DEFAULT_RULES, digest: "hourly" },
+    });
+    await parcelEvent("parcel.registered", "registered");
+    await parcelEvent("parcel.status_changed", "out_for_delivery");
+    // Collected for the hour, not sent yet.
+    await context.services.notifications.runOnce();
+    const { db } = context.services;
+    const rows = await db
+      .selectFrom("notification_deliveries")
+      .select("notification_id")
+      .where("consumer_id", "=", dead.id)
+      .orderBy("notification_id")
+      .execute();
+    expect(rows).toHaveLength(2);
+    // The older row has been tried nine times already; the newer one never.
+    await db
+      .updateTable("notification_deliveries")
+      .set({ attempts: 9 })
+      .where("consumer_id", "=", dead.id)
+      .where("notification_id", "=", rows[0]?.notification_id ?? -1)
+      .execute();
+    context.clock.advance(60 * 60 * 1000);
+    await context.services.notifications.runOnce();
+    const after = await db
+      .selectFrom("notification_deliveries")
+      .select(["state", "attempts"])
+      .where("consumer_id", "=", dead.id)
+      .orderBy("notification_id")
+      .execute();
+    expect(after).toEqual([
+      { state: "failed", attempts: 10 },
+      { state: "pending", attempts: 1 },
+    ]);
+  });
+
   it("collects a digest until the hour", async () => {
     const ntfy = await http();
     await add({

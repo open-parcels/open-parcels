@@ -336,12 +336,22 @@ export class ConsumerDispatcher {
         .execute();
       return outcome.kind === "ok";
     }
+    // Each row gives up after its own attempts (AU-1-46): a digest's oldest row reaching the
+    // limit must not fail rows that were tried once or never. The wait follows the most-tried one.
     const attempt = Math.max(...rows.map((row) => row.attempts)) + 1;
-    if (attempt >= MAX_ATTEMPTS) {
-      this.deps.logger.warn({ consumer: consumer.id }, "A notification failed too often; dropped.");
+    const exhausted = rows.filter((row) => row.attempts + 1 >= MAX_ATTEMPTS).map((row) => row.id);
+    const retried = ids.filter((id) => !exhausted.includes(id));
+    if (exhausted.length > 0) {
+      this.deps.logger.warn(
+        { consumer: consumer.id, notifications: exhausted.length },
+        "A notification failed too often; dropped.",
+      );
+      await this.#reschedule(consumer.id, exhausted, now, true, true);
     }
-    const next = addMs(now, retryDelay(attempt, outcome.retryAfterSeconds));
-    await this.#reschedule(consumer.id, ids, next, true, attempt >= MAX_ATTEMPTS);
+    if (retried.length > 0) {
+      const next = addMs(now, retryDelay(attempt, outcome.retryAfterSeconds));
+      await this.#reschedule(consumer.id, retried, next, true);
+    }
     return false;
   }
 
