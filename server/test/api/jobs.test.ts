@@ -220,6 +220,22 @@ describe("jobs", () => {
     expect(await outboxTypes()).toContain("job.paused");
   });
 
+  it("fails instead of staying running when its checkpoint no longer decrypts (AU-1-44)", async () => {
+    const id = await connection();
+    world.script = [undefined, new RateLimitedError("slow down", 120)];
+    const started = await start(id);
+    expect((await job(started.id)).state).toBe("paused");
+    // The key changed since: the stored checkpoint cannot be read any more.
+    await context.services.db
+      .updateTable("jobs")
+      .set({ checkpoint_blob: Buffer.from("not-a-checkpoint") })
+      .where("id", "=", started.id)
+      .execute();
+    context.clock.advance(121_000);
+    context.services.jobs.wake();
+    expect((await job(started.id)).state).toBe("failed");
+  });
+
   it("fails with page_changed when a page changed its shape, keeping the checkpoint", async () => {
     const id = await connection();
     world.script = [undefined, new PageChangedError("no years")];

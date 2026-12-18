@@ -67,6 +67,19 @@ export type JobErrorCode =
   | "invalid_input"
   | "job_state";
 
+/**
+ * A job's saved progress. One that no longer decrypts (the key changed) is no sign-in problem:
+ * the job fails and can be started over from nothing (AU-1-44).
+ */
+function readCheckpoint(secrets: SecretBox, job: JobRow): unknown {
+  if (job.checkpoint_blob === null) return undefined;
+  try {
+    return secrets.decryptJson(job.checkpoint_blob, checkpointAad(job.id));
+  } catch {
+    throw new Error("The job's saved progress cannot be read any more; start it over.");
+  }
+}
+
 export class JobError extends Error {
   override readonly name = "JobError";
 
@@ -510,10 +523,11 @@ export class JobService {
     );
     if (started === undefined) return;
     const log = this.deps.logger.child({ provider: job.provider, connection: job.connection_id });
-    let release = await this.deps.runner.acquire(job.connection_id);
+    let release = (): void => undefined;
     try {
+      release = await this.deps.runner.acquire(job.connection_id);
       const row = await this.#connection(job.connection_id);
-      if (row === undefined) return;
+      if (row === undefined) throw new Error("The connection of this job is gone.");
       const call = this.#call(started, running, {
         release: () => {
           release();
@@ -531,6 +545,11 @@ export class JobService {
       if (running.closed || this.#stopped) return;
       await this.store.update(job.id, { progress: JSON.stringify(call.progress()) });
       await this.#record(job.id, running, outcome, log, call.retries());
+    } catch (error) {
+      // Before its leg started (the lock, the connection, a checkpoint that no longer decrypts)
+      // or while recording: the job ends as failed instead of staying "running" (AU-1-44).
+      if (running.closed || this.#stopped) return;
+      await this.#record(job.id, running, error, log, started.retries);
     } finally {
       release();
     }
@@ -569,10 +588,7 @@ export class JobService {
       lock.release();
       await lock.acquire();
     };
-    let checkpoint =
-      job.checkpoint_blob === null
-        ? undefined
-        : secrets.decryptJson(job.checkpoint_blob, checkpointAad(job.id));
+    let checkpoint = readCheckpoint(secrets, job);
     let progress: JobProgressBody = JSON.parse(job.progress) as JobProgressBody;
     let retries = job.retries;
     let reported = Number.NEGATIVE_INFINITY;
