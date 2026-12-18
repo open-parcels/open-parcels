@@ -136,9 +136,11 @@ function list(history: Scan[]): void {
 /** Polls the fake account again, with the carrier now reporting this history. */
 async function refetch(history: Scan[]): Promise<void> {
   list(history);
+  // The account; the parcel also has its carrier's tracking as the fallback.
   const connection = await context.services.db
     .selectFrom("connections")
     .select("id")
+    .where("kind", "=", "account")
     .executeTakeFirst();
   await context.services.runner.run(connection?.id ?? "");
 }

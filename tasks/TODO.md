@@ -58,9 +58,8 @@ org profile).
       relinks, removals judged by listings). Open: F5 live fallback, F6/F7 providers without a
       working no-account path, F8 stale side fields, F9 lead order
       (/mnt/tertiary_cache/t3/audit-account-fallback/report.md).
-- [ ] Tests that pick "the first connection" row (about ten files, e.g. engine, mail, api): with
-      account parcels now also linked to tracking they can pick the wrong one at random (one hit in
-      geo/resolver, fixed 402e7c3). Make each select the connection it means.
+- [x] Tests that pick "the first connection" row: the two in geo/resolver were the only ones
+      left (402e7c3, and the refetch helper 2026-12-18).
 - [~] "more than N stops" in Home Assistant and Android: HA 0.15.1 released (2026-12-18), Android
       committed (740ffb7), ships with the Android release.
 - [ ] DHL live follow-ups from the delivery watch (2026-12-18, report in the PC thread and
