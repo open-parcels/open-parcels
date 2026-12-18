@@ -141,4 +141,41 @@ describe("an inferred hand-off", () => {
       .execute();
     expect(raw).toEqual([{ parcel_id: parcels[0]?.id, payload: '{"order":"made-up"}' }]);
   });
+
+  it("keeps a manual status the fold carried over for the events it derives (AU-1-64)", async () => {
+    // The shop's own parcel, with the owner's status on it.
+    shop.listing = [
+      snapshot({
+        carrier: "fakeshop",
+        trackingNumber: "SHOP-OWN-1",
+        status: null,
+        rawStatus: null,
+      }),
+    ];
+    const fromShop = await shopConnection();
+    await context.services.runner.run(fromShop);
+    await context.services.db
+      .updateTable("parcels")
+      .set({ manual_status: "in_transit", manual_at: "2026-11-18T11:00:00.000Z" })
+      .where("tracking_number", "=", "SHOP-OWN-1")
+      .execute();
+    // The shop now names the carrier's parcel, which the carrier says is delivered.
+    shop.listing = [
+      snapshot({
+        carrier: "fakeshop",
+        trackingNumber: "SHOP-OWN-1",
+        status: "delivered",
+        rawStatus: "Delivered",
+        handoff: { carrier: "fakepost", trackingNumber: CODE },
+      }),
+    ];
+    await context.services.runner.run(fromShop);
+    const delivered = await context.services.db
+      .selectFrom("outbox")
+      .select("type")
+      .where("type", "=", "parcel.delivered")
+      .execute();
+    // The owner's "in transit" wins over the carrier's word until they change it.
+    expect(delivered).toEqual([]);
+  });
 });

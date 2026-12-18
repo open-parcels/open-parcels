@@ -84,3 +84,23 @@ export async function findParcelByAnySpelling(
     .orderBy("parcels.first_seen_at")
     .executeTakeFirst();
 }
+
+/** The parcel this tracking connection asked about under this number, by its link. */
+export async function askedParcel(
+  trx: Kysely<Database>,
+  connectionId: string,
+  trackingNumber: string,
+  carrier: string,
+): Promise<ParcelRow | undefined> {
+  // One number may be tracked under two carriers (two parcels): the answer the runner filed under
+  // a parcel's carrier is that parcel's (AU-1-68); the oldest otherwise.
+  return trx
+    .selectFrom("parcels")
+    .innerJoin("parcel_connections", "parcel_connections.parcel_id", "parcels.id")
+    .selectAll("parcels")
+    .where("parcel_connections.connection_id", "=", connectionId)
+    .where("parcels.tracking_number", "=", trackingNumber)
+    .orderBy((eb) => eb.case().when("parcels.carrier", "=", carrier).then(0).else(1).end())
+    .orderBy("parcels.first_seen_at")
+    .executeTakeFirst();
+}

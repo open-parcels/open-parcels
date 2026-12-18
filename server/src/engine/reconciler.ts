@@ -43,7 +43,7 @@ import { ReturnService } from "../returns/service.js";
 import { coordinates, fingerprint, unmappedMail } from "./snapshot-fields.js";
 import { recordUnknown, type UnknownValue } from "./vocab.js";
 import { announceRevival, namedCarrier } from "./carrier-correction.js";
-import { findParcelByNumber } from "./identity.js";
+import { askedParcel, findParcelByNumber } from "./identity.js";
 import { scansOfOtherSources } from "./scan-dedup.js";
 import {
   leadCandidates,
@@ -164,26 +164,6 @@ async function storedHistory(trx: Trx, parcelId: string): Promise<SnapshotEvent[
     rawStatus: row.raw_status,
     location: row.location_text,
   }));
-}
-
-/** The parcel this tracking connection asked about under this number, by its link. */
-async function askedParcel(
-  trx: Trx,
-  connectionId: string,
-  trackingNumber: string,
-  carrier: string,
-): Promise<ParcelRow | undefined> {
-  // One number may be tracked under two carriers (two parcels): the answer the runner filed under
-  // a parcel's carrier is that parcel's (AU-1-68); the oldest otherwise.
-  return trx
-    .selectFrom("parcels")
-    .innerJoin("parcel_connections", "parcel_connections.parcel_id", "parcels.id")
-    .selectAll("parcels")
-    .where("parcel_connections.connection_id", "=", connectionId)
-    .where("parcels.tracking_number", "=", trackingNumber)
-    .orderBy((eb) => eb.case().when("parcels.carrier", "=", carrier).then(0).else(1).end())
-    .orderBy("parcels.first_seen_at")
-    .executeTakeFirst();
 }
 
 /**
@@ -533,7 +513,16 @@ export class Reconciler {
       existing = await findListedParcel(trx, connection, key.carrier, snapshot.externalRef);
     }
     if (snapshot.handoff !== null) {
-      existing = await foldShopDuplicate(trx, this.#twinEnv(), snapshot, existing);
+      const folded = await foldShopDuplicate(trx, this.#twinEnv(), snapshot, existing);
+      // Read again: the fold may have carried a manual status or label over (AU-1-64).
+      existing =
+        folded === undefined
+          ? undefined
+          : await trx
+              .selectFrom("parcels")
+              .selectAll()
+              .where("id", "=", folded.id)
+              .executeTakeFirst();
     }
     if (existing !== undefined) await updates.parcel(existing.id);
     const authority = await this.#authority(trx, connection, snapshot, existing);
