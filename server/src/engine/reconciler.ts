@@ -914,46 +914,45 @@ export class Reconciler {
    */
   async judgeRemovals(): Promise<number> {
     const cutoff = addMs(this.clock.now(), -REMOVAL_GRACE_MS).toISOString();
-    const candidates = await this.db
-      .selectFrom("parcels")
-      .select("parcels.id")
-      .where("parcels.delivered", "=", 0)
-      .where("parcels.removed_at", "is", null)
-      .where("parcels.archived_at", "is", null)
-      .where("parcels.manual_status", "is", null)
-      .where((eb) =>
-        eb.exists(
-          eb
-            .selectFrom("parcel_connections")
-            .select("parcel_connections.parcel_id")
-            .whereRef("parcel_connections.parcel_id", "=", "parcels.id"),
-        ),
-      )
-      .where((eb) =>
-        eb.not(
+    // Chosen inside the transaction that marks them: a run that just saw a parcel again (its
+    // link no longer missing) cannot be overridden by a choice made before it (AU-1-62).
+    const removed = await this.db.transaction().execute(async (trx) => {
+      const candidates = await trx
+        .selectFrom("parcels")
+        .select("parcels.id")
+        .where("parcels.delivered", "=", 0)
+        .where("parcels.removed_at", "is", null)
+        .where("parcels.archived_at", "is", null)
+        .where("parcels.manual_status", "is", null)
+        .where((eb) =>
           eb.exists(
             eb
               .selectFrom("parcel_connections")
-              .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
               .select("parcel_connections.parcel_id")
-              .whereRef("parcel_connections.parcel_id", "=", "parcels.id")
-              .where((inner) =>
-                inner.or([
-                  inner("parcel_connections.missing_since", "is", null),
-                  inner("parcel_connections.missing_since", ">", cutoff),
-                  inner("connections.state", "!=", "ok"),
-                  // A tracking link never judges a removal, even one marked by an older version.
-                  inner("connections.kind", "=", "tracking"),
-                ]),
-              ),
+              .whereRef("parcel_connections.parcel_id", "=", "parcels.id"),
           ),
-        ),
-      )
-      .execute();
-    if (candidates.length === 0) {
-      return 0;
-    }
-    await this.db.transaction().execute(async (trx) => {
+        )
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("parcel_connections")
+                .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+                .select("parcel_connections.parcel_id")
+                .whereRef("parcel_connections.parcel_id", "=", "parcels.id")
+                .where((inner) =>
+                  inner.or([
+                    inner("parcel_connections.missing_since", "is", null),
+                    inner("parcel_connections.missing_since", ">", cutoff),
+                    inner("connections.state", "!=", "ok"),
+                    // A tracking link never judges a removal, even one marked by an older version.
+                    inner("connections.kind", "=", "tracking"),
+                  ]),
+                ),
+            ),
+          ),
+        )
+        .execute();
       const repository = new ParcelRepository(trx, this.presentation);
       for (const { id } of candidates) {
         await trx
@@ -970,8 +969,9 @@ export class Reconciler {
           });
         }
       }
+      return candidates.length;
     });
-    await this.bus.notify();
-    return candidates.length;
+    if (removed > 0) await this.bus.notify();
+    return removed;
   }
 }
