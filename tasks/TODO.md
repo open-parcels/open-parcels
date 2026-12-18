@@ -10,7 +10,7 @@ org profile).
 
 ## 1. Next up (no owner input needed)
 
-- [ ] DHL live tracking (owner 2026-12-18, first: "make dhl soon", DPD later): the public
+- [x] DHL live tracking with the account: live 2026-12-18 12:22 (providers 1.0.45, verified on a real parcel: en route, "more than 10 stops", exact courier position). Was: (owner 2026-12-18, first: "make dhl soon", DPD later): the public
       dhl.de tracking answer (`/int-verfolgen/data/search?piececode=…`) carries
       `sendungsdetails.liveTracking` {state ok|reduced|finished, authorized, countdown,
       tourCoords, destinationCoords}; the van and stop count are only sent once `authorized`
@@ -54,6 +54,9 @@ org profile).
       account parcels to tracking sources, that a failing account source lets the tracking
       source's answer stand, and that live tracking falls back the same way (DHL: account, else
       Home's postcode via `home_postcode`). Add a test per path.
+- [ ] Tests that pick "the first connection" row (about ten files, e.g. engine, mail, api): with
+      account parcels now also linked to tracking they can pick the wrong one at random (one hit in
+      geo/resolver, fixed 402e7c3). Make each select the connection it means.
 - [ ] DPD live tracking (Predict map + stops), after DHL.
 - [ ] PayPal provider (owner 2026-12-18, later): today `paypal` is email rules only (no
       connection); PayPal's own order/shipment tracking as an account provider.
