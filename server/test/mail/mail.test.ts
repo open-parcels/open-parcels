@@ -25,8 +25,12 @@ class FakeMailbox implements MailboxClient {
   closed: ((error: Error | undefined) => void) | undefined;
   fetched: number[] = [];
 
+  /** Clients opened and not closed yet: every connect is one client of the watcher. */
+  clients = 0;
   connect(): Promise<void> {
-    return this.connectError === undefined ? Promise.resolve() : Promise.reject(this.connectError);
+    if (this.connectError !== undefined) return Promise.reject(this.connectError);
+    this.clients += 1;
+    return Promise.resolve();
   }
   open(folder: string): Promise<{ uidValidity: string; uidNext: number }> {
     this.current = folder;
@@ -69,6 +73,7 @@ class FakeMailbox implements MailboxClient {
     this.closed = listener;
   }
   close(): Promise<void> {
+    this.clients -= 1;
     return Promise.resolve();
   }
   #folder() {
@@ -387,6 +392,15 @@ describe("mail watcher", () => {
     release();
     await context.services.mail.settled(response.json<{ id: string }>().id);
     expect(seen.map((mail) => mail.subject)).toEqual(["First FP0001"]);
+  });
+
+  it("runs overlapping connects one after the other, leaving one client open (AU-1-47)", async () => {
+    const id = await addMailbox();
+    expect(mailbox.clients).toBe(1);
+    // A settings change and the reconnect timer at once.
+    await Promise.all([context.services.mail.connect(id), context.services.mail.connect(id)]);
+    await context.services.mail.settled(id);
+    expect(mailbox.clients).toBe(1);
   });
 
   it("schedules one reconnect however often a mailbox fails before it runs (OP-040)", async () => {

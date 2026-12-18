@@ -155,6 +155,8 @@ export class MailWatcher {
   readonly #connections = new Map<string, Connection>();
   readonly #retries = new Map<string, number>();
   readonly #timers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** The connect running per connection; the next one waits for it. */
+  readonly #connecting = new Map<string, Promise<void>>();
   readonly #reconnectAt = new Map<string, string>();
   #stopped = true;
 
@@ -198,8 +200,23 @@ export class MailWatcher {
     await Promise.all([...this.#connections.keys()].map((id) => this.disconnect(id)));
   }
 
-  /** (Re)connects one inbox connection; safe to call after its settings or sign-in changed. */
+  /**
+   * (Re)connects one inbox connection; safe to call after its settings or sign-in changed. Calls
+   * for one connection run one after the other: two overlapping ones (a settings change and the
+   * reconnect timer) would otherwise both open a client, one left alive untracked (AU-1-47).
+   */
   async connect(connectionId: string): Promise<void> {
+    const previous = this.#connecting.get(connectionId) ?? Promise.resolve();
+    const run = previous.catch(() => undefined).then(() => this.#connectOnce(connectionId));
+    this.#connecting.set(connectionId, run);
+    try {
+      await run;
+    } finally {
+      if (this.#connecting.get(connectionId) === run) this.#connecting.delete(connectionId);
+    }
+  }
+
+  async #connectOnce(connectionId: string): Promise<void> {
     await this.disconnect(connectionId);
     const row = await this.deps.db
       .selectFrom("connections")
