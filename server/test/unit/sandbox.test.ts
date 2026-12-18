@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  CRASH_PAUSE_MS,
   Sandbox,
   SandboxCrashedError,
   SandboxDisabledError,
@@ -26,12 +27,13 @@ const started: Sandbox[] = [];
 function sandbox(
   idleMs?: number,
   guest = new URL("../fakes/sandbox-guest.ts", import.meta.url),
+  clock = new FakeClock(),
 ): Sandbox {
   const box = new Sandbox({
     child: new URL("../../src/sandbox/child.ts", import.meta.url),
     guest,
     memoryMb: 64,
-    clock: new FakeClock(),
+    clock,
     rebuildError: (wire) => Object.assign(new Error(wire.message), wire),
     ...(idleMs === undefined ? {} : { idleMs }),
   });
@@ -159,6 +161,25 @@ describe("sandbox", () => {
     await expect(box.call("echo", 1, none)).rejects.toBeInstanceOf(SandboxDisabledError);
     box.enable();
     await expect(box.call("echo", 2, none)).resolves.toBe(2);
+  });
+
+  it("comes back on its own after the pause, which doubles when it crashes again (AU-1-42)", async () => {
+    const clock = new FakeClock();
+    const box = sandbox(undefined, undefined, clock);
+    const crashThrice = async (): Promise<void> => {
+      for (let crash = 0; crash < 3; crash += 1) {
+        await expect(box.call("crash", null, none)).rejects.toBeInstanceOf(SandboxCrashedError);
+      }
+    };
+    await crashThrice();
+    clock.advance(CRASH_PAUSE_MS - 1);
+    await expect(box.call("echo", 1, none)).rejects.toBeInstanceOf(SandboxDisabledError);
+    clock.advance(1);
+    await crashThrice();
+    clock.advance(CRASH_PAUSE_MS);
+    await expect(box.call("echo", 2, none)).rejects.toBeInstanceOf(SandboxDisabledError);
+    clock.advance(CRASH_PAUSE_MS);
+    await expect(box.call("echo", 3, none)).resolves.toBe(3);
   });
 });
 

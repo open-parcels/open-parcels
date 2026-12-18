@@ -55,7 +55,7 @@ export class SandboxCrashedError extends Error {
   override readonly name = "SandboxCrashedError";
 }
 
-/** The child crashed too often; calls fail until `enable()`. */
+/** The child crashed too often; calls fail until the pause ends or `enable()`. */
 export class SandboxDisabledError extends Error {
   override readonly name = "SandboxDisabledError";
 }
@@ -67,6 +67,9 @@ class SandboxUnsupportedError extends Error {
 
 const CRASH_LIMIT = 3;
 const CRASH_WINDOW_MS = 10 * 60_000;
+/** After too many crashes the sandbox pauses this long, doubled each time up to the cap (AU-1-42). */
+export const CRASH_PAUSE_MS = 10 * 60_000;
+const CRASH_PAUSE_MAX_MS = 6 * 60 * 60_000;
 /** How long a new child may take to load its guest and say it is ready. */
 const START_TIMEOUT_MS = 10_000;
 
@@ -88,7 +91,10 @@ export class Sandbox {
   #nextCall = 1;
   readonly #pending = new Map<number, Pending>();
   #crashes: number[] = [];
-  #disabled = false;
+  /** Until when calls fail after too many crashes; null while on. */
+  #disabledUntil: number | null = null;
+  /** Pauses in a row, for the doubling; a call that succeeds after one resets it. */
+  #pauses = 0;
   /** Calls not finished yet, those still waiting for the child to start included. */
   #active = 0;
   #idle: NodeJS.Timeout | undefined;
@@ -97,13 +103,20 @@ export class Sandbox {
 
   /** Runs `method` of the guest with `args`; `options.capabilities` answer its requests. */
   async call(method: string, args: unknown, options: CallOptions): Promise<unknown> {
-    if (this.#disabled) {
-      throw new SandboxDisabledError("The sandbox crashed too often and is switched off.");
+    if (this.#disabledUntil !== null) {
+      if (this.options.clock.now().getTime() < this.#disabledUntil) {
+        throw new SandboxDisabledError("The sandbox crashed too often and is paused.");
+      }
+      // The pause is over: try again, with a fresh crash count.
+      this.#disabledUntil = null;
+      this.#crashes = [];
     }
     this.#clearIdle();
     this.#active += 1;
     try {
-      return await this.#run(method, args, options);
+      const value = await this.#run(method, args, options);
+      if (this.#crashes.length === 0) this.#pauses = 0;
+      return value;
     } finally {
       this.#active -= 1;
       if (this.#active === 0) this.#armIdle();
@@ -144,7 +157,8 @@ export class Sandbox {
 
   /** Switches a sandbox that crashed too often back on. */
   enable(): void {
-    this.#disabled = false;
+    this.#disabledUntil = null;
+    this.#pauses = 0;
     this.#crashes = [];
   }
 
@@ -275,7 +289,8 @@ export class Sandbox {
     const now = this.options.clock.now().getTime();
     this.#crashes = [...this.#crashes.filter((at) => now - at < CRASH_WINDOW_MS), now];
     if (this.#crashes.length >= CRASH_LIMIT) {
-      this.#disabled = true;
+      this.#disabledUntil = now + Math.min(CRASH_PAUSE_MS * 2 ** this.#pauses, CRASH_PAUSE_MAX_MS);
+      this.#pauses += 1;
     }
   }
 
