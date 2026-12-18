@@ -22,10 +22,32 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
  * with the default theme (CHANGELOG 2.0.0-dev).
  */
 export function migrateStoredAppearance(): void {
-  const old = localStorage.getItem(OLD_KEY);
+  const old = stored(OLD_KEY);
   if (old === null) return;
-  if (old === "dark" || old === "light") localStorage.setItem(MODE_KEY, old);
-  localStorage.removeItem(OLD_KEY);
+  if (old === "dark" || old === "light") store(MODE_KEY, old);
+  store(OLD_KEY, null);
+}
+
+/**
+ * Browser storage that may be blocked (site data off, some private windows): its accessors throw
+ * there, which before the first render left the page blank (AU-2-2). The appearance then simply
+ * is not remembered.
+ */
+function stored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function store(key: string, value: string | null): void {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Not remembered; the choice still applies on this page.
+  }
 }
 
 interface Appearance {
@@ -40,7 +62,7 @@ interface Appearance {
 }
 
 function storedMode(): Mode {
-  const value = localStorage.getItem(MODE_KEY);
+  const value = stored(MODE_KEY);
   return value === "dark" || value === "light" ? value : "automatic";
 }
 
@@ -53,7 +75,7 @@ const listeners = new Set<() => void>();
 
 function appearance(): Appearance {
   current ??= {
-    theme: localStorage.getItem(THEME_KEY) ?? DEFAULT_THEME,
+    theme: stored(THEME_KEY) ?? DEFAULT_THEME,
     mode: storedMode(),
     fixed: null,
     logo: null,
@@ -75,8 +97,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 function remember(key: string, value: string, fallback: string): void {
-  if (value === fallback) localStorage.removeItem(key);
-  else localStorage.setItem(key, value);
+  store(key, value === fallback ? null : value);
 }
 
 export function setTheme(theme: string): void {

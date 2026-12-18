@@ -36,11 +36,17 @@ export function useAvailableItems(source: GetApiV1ProvidersAvailableSource, enab
   });
 }
 
-/** A changed install also changes the themes the Settings page offers. */
+/**
+ * A changed install also changes the themes the Settings page offers, the carriers "Add
+ * connection" lists and the notification services (AU-2-3).
+ */
 async function invalidate(client: QueryClient): Promise<void> {
   await Promise.all([
     client.invalidateQueries({ queryKey: ["installs"] }),
     client.invalidateQueries({ queryKey: ["themes"] }),
+    client.invalidateQueries({ queryKey: ["carriers"] }),
+    client.invalidateQueries({ queryKey: ["consumers"] }),
+    client.invalidateQueries({ queryKey: ["consumers-available"] }),
   ]);
 }
 
