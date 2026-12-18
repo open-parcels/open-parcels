@@ -55,16 +55,24 @@ function deliveredBefore(iso: string) {
  * Archives the parcels in `ids`, firing `parcel.archived` for each, so clients that keep state
  * from events drop them from their active lists without a full reload.
  */
+/** `archive_reason` of a parcel retention archived because no source found it for long. */
+export const NOT_FOUND_ARCHIVE = "not_found";
+
 async function archive(
   trx: Kysely<Database>,
   clock: Clock,
   presentation: Presentation,
   ids: readonly string[],
+  reason: string | null = null,
 ): Promise<number> {
   const at = isoNow(clock);
   const repository = new ParcelRepository(trx, presentation);
   for (const id of ids) {
-    await trx.updateTable("parcels").set({ archived_at: at }).where("id", "=", id).execute();
+    await trx
+      .updateTable("parcels")
+      .set({ archived_at: at, archive_reason: reason })
+      .where("id", "=", id)
+      .execute();
     const parcel = await repository.get(id);
     if (parcel !== undefined) {
       await appendEvent(trx, clock, {
@@ -115,11 +123,13 @@ export async function applyRetention(
             .where("lookup_state", "=", "not_found")
             .where("lookup_since", "<", iso(policy.notFoundArchiveDays))
             .execute();
+    // Marked, so a later report that the parcel moves brings it back (AU-1-15).
     const notFoundArchived = await archive(
       trx,
       clock,
       presentation,
       lost.map((row) => row.id),
+      NOT_FOUND_ARCHIVE,
     );
     // Deleting is the owner's choice: with deleteAfterDays 0 nothing is ever deleted on its own.
     if (policy.deleteAfterDays === 0) {
@@ -129,6 +139,15 @@ export async function applyRetention(
       .selectFrom("parcels")
       .select("id")
       .where("archived_at", "<", iso(policy.deleteAfterDays))
+      // Only what is over: delivered (by the carrier or the owner), or archived for a reason
+      // (not found, not a shipment). A parcel still on its way is never deleted (AU-1-15).
+      .where((eb) =>
+        eb.or([
+          eb("delivered", "=", 1),
+          eb("manual_status", "=", "delivered"),
+          eb("archive_reason", "is not", null),
+        ]),
+      )
       // Imported history was fetched on purpose, to keep: it is deleted only by hand.
       .where("imported_at", "is", null)
       .execute();

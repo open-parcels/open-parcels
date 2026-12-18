@@ -152,6 +152,38 @@ describe("carrier lookups", () => {
     expect(await lookupOf(waiting)).toMatchObject({ state: "not_found" });
   });
 
+  it("brings a parcel archived as not found back when a source reports it moving (AU-1-15)", async () => {
+    const lost = await track("FP2101");
+    await context.services.scheduler.runDue();
+    const policy = { ...POLICY, notFoundArchiveDays: 30 };
+    context.clock.advance(31 * DAY);
+    expect(
+      (await applyRetention(context.services.db, context.clock, policy)).notFoundArchived,
+    ).toBe(1);
+    // Months later the owner's account lists it on its way (tracking skips archived parcels).
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP2101",
+        status: "in_transit",
+        rawStatus: "x",
+      }),
+    ];
+    const account = await context.services.connections.create({
+      provider: "fakepost",
+      kind: "account",
+      label: "account",
+      config: {},
+      secret: { username: "user@example.invalid", password: ["x", "y"].join("-") },
+    });
+    await context.services.runner.run(account.id);
+    const active = await context.services.parcels.repository.list({}, false);
+    expect(active.map((parcel) => [parcel.id, parcel.status])).toEqual([[lost, "in_transit"]]);
+    // On its way again, so never deleted by retention.
+    context.clock.advance(400 * DAY);
+    expect((await applyRetention(context.services.db, context.clock, policy)).deleted).toBe(0);
+  });
+
   it("archives a parcel the carrier has not known for the configured days, unless set by hand", async () => {
     const lost = await track("FP2001");
     const kept = await track("FP2002");

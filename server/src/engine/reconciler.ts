@@ -1,3 +1,4 @@
+import { NOT_FOUND_ARCHIVE } from "./retention.js";
 import { newParcelRow } from "../parcels/new-row.js";
 import type { ExpressionBuilder, Kysely, Transaction } from "kysely";
 import { linkOrderParcel } from "./order-parcels.js";
@@ -577,8 +578,14 @@ export class Reconciler {
         .execute();
     } else {
       const state = stateColumns(after);
+      // Archived because nobody found it, now reported on its way: it comes back (AU-1-15).
+      const revived =
+        existing.archived_at !== null &&
+        existing.archive_reason === NOT_FOUND_ARCHIVE &&
+        snapshot.empty !== true;
       // "Last change" moves only on a change: a run that sees the parcel as it was leaves it be.
       const changed =
+        revived ||
         before === null ||
         JSON.stringify(state) !== JSON.stringify(stateColumns(before)) ||
         existing.tracking_number !== key.trackingNumber ||
@@ -594,6 +601,7 @@ export class Reconciler {
           last_seen_at: now,
           updated_at: changed ? now : existing.updated_at,
           removed_at: null,
+          ...(revived ? { archived_at: null, archive_reason: null } : {}),
         })
         .where("id", "=", parcelId)
         .execute();
