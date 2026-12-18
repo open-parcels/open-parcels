@@ -24,6 +24,7 @@ it("adds ask_now: links stored before start without it, new links start with it 
       "0055-connection-reach",
       "0056-token-expiry-utc",
       "0057-live-stops-more",
+      "0058-number-index",
     ]);
     await sql`insert into parcel_connections (parcel_id, connection_id, role, last_seen_at)
       values ('p-new', 'c-track', 'primary', ${at})`.execute(db);
