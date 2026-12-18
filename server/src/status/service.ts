@@ -233,7 +233,12 @@ export async function collectStatus(services: Services): Promise<StatusReport> {
   const scheduler = services.scheduler.status();
   const lastCycle = scheduler.lastCycleAt === null ? undefined : Date.parse(scheduler.lastCycleAt);
   // The first cycle starts at once; afterwards one follows at least every five minutes.
-  const stalled = lastCycle !== undefined && now.getTime() - lastCycle > SCHEDULER_STALL_MS;
+  // A long cycle with runs still in flight is busy, not stalled: health no longer flaps while
+  // a slow carrier answers (AU-1-75).
+  const stalled =
+    lastCycle !== undefined &&
+    scheduler.inFlight === 0 &&
+    now.getTime() - lastCycle > SCHEDULER_STALL_MS;
 
   const checks: Record<CheckName, CheckState> = {
     database: "ok",
