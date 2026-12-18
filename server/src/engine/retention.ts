@@ -1,4 +1,4 @@
-import type { ExpressionBuilder, Kysely } from "kysely";
+import type { Expression, ExpressionBuilder, Kysely, SqlBool } from "kysely";
 import { DAY_MS, isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import { appendEvent } from "../events/bus.js";
@@ -36,7 +36,9 @@ export interface RetentionResult {
  * Delivered as every client sees it: a manual status wins over the carrier's (a parcel marked
  * delivered by hand counts, one the owner set back to "in transit" does not).
  */
-export function effectivelyDelivered(eb: ExpressionBuilder<Database, "parcels">) {
+export function effectivelyDelivered(
+  eb: ExpressionBuilder<Database, "parcels">,
+): Expression<SqlBool> {
   return eb.or([
     eb.and([eb("manual_status", "is", null), eb("delivered", "=", 1)]),
     eb("manual_status", "=", "delivered"),
