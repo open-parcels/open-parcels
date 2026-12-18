@@ -66,4 +66,25 @@ export class LoginThrottle {
   reset(key: string): void {
     this.#failures.delete(key);
   }
+
+  /**
+   * Counts an attempt before its password is checked, so parallel guesses all count (AU-1-20);
+   * `succeeded` takes it back. Returns the outcome handler.
+   */
+  attempt(key: string): { succeeded(admin: boolean): void } {
+    this.recordFailure(key);
+    return {
+      succeeded: (admin) => {
+        // Only the admin password clears the count: a reader login between admin guesses must
+        // not reset them.
+        if (admin) {
+          this.reset(key);
+          return;
+        }
+        const times = this.#failures.get(key);
+        times?.pop();
+        if (times?.length === 0) this.#failures.delete(key);
+      },
+    };
+  }
 }

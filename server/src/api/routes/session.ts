@@ -58,7 +58,11 @@ async function startSession(
   return { csrf_token: session.csrfToken, role };
 }
 
-function registerAdminPasswordRoutes(app: TypedApp, services: Services): void {
+function registerAdminPasswordRoutes(
+  app: TypedApp,
+  services: Services,
+  throttle: LoginThrottle,
+): void {
   app.put(
     "/api/v1/admin-password",
     {
@@ -75,7 +79,7 @@ function registerAdminPasswordRoutes(app: TypedApp, services: Services): void {
             .describe("The current admin password; may be null only through Home Assistant."),
           next: passwordSchema,
         }),
-        response: { 204: z.null(), 400: errorBodySchema },
+        response: { 204: z.null(), 400: errorBodySchema, 429: errorBodySchema },
       },
     },
     async (request, reply) => {
@@ -83,7 +87,13 @@ function registerAdminPasswordRoutes(app: TypedApp, services: Services): void {
       if (current === null && request.auth?.kind !== "ingress") {
         throw new ApiError(400, "current_required", "Enter the current admin password.");
       }
+      // Wrong "current" guesses count like failed logins: a stolen session or token must not
+      // guess the password at full speed (AU-1-60).
+      checkThrottle(throttle, request, reply);
+      const attempt = throttle.attempt(request.ip);
       const result = await services.access.changeAdminPassword(current, next);
+      if (!result.ok && result.reason !== "wrong_current") attempt.succeeded(false);
+      if (result.ok) attempt.succeeded(true);
       if (!result.ok) {
         throw new ApiError(400, "invalid_password", result.error, {
           reason: result.reason,
@@ -225,13 +235,13 @@ export function registerSessionRoutes(app: TypedApp, services: Services): void {
     async (request, reply) => {
       warnAboutProxy(request);
       checkThrottle(throttle, request, reply);
+      const attempt = throttle.attempt(request.ip);
       const role = await services.access.roleFor(request.body.password);
       if (role === null) {
-        throttle.recordFailure(request.ip);
         services.logger.info({ ip: request.ip }, "A login failed.");
         throw new ApiError(401, "wrong_password", "That password is not correct.");
       }
-      throttle.reset(request.ip);
+      attempt.succeeded(role === "admin");
       return startSession(services, reply, request.headers["user-agent"], role);
     },
   );
@@ -257,6 +267,6 @@ export function registerSessionRoutes(app: TypedApp, services: Services): void {
     },
   );
 
-  registerAdminPasswordRoutes(app, services);
+  registerAdminPasswordRoutes(app, services, throttle);
   registerLoginRoutes(app, services, { throttle, warnAboutProxy });
 }

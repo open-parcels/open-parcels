@@ -136,6 +136,20 @@ describe("passwords", () => {
 });
 
 describe("login throttle", () => {
+  it("counts attempts before the check; only the admin's success clears them (AU-1-20)", () => {
+    const clock = new FakeClock();
+    const throttle = new LoginThrottle(clock);
+    // Parallel guesses: each counts before any password is checked.
+    const pending = Array.from({ length: 5 }, () => throttle.attempt("ip"));
+    expect(throttle.retryAfterSeconds("ip")).toBeGreaterThan(0);
+    // A reader login takes back only its own attempt, never the admin guesses.
+    pending[0]?.succeeded(false);
+    throttle.attempt("ip");
+    expect(throttle.retryAfterSeconds("ip")).toBeGreaterThan(0);
+    pending[1]?.succeeded(true);
+    expect(throttle.retryAfterSeconds("ip")).toBe(0);
+  });
+
   it("blocks after five failures and recovers after the window", () => {
     const clock = new FakeClock();
     const throttle = new LoginThrottle(clock);

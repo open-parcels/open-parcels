@@ -86,13 +86,13 @@ export function registerLoginRoutes(app: TypedApp, services: Services, guard: Lo
     async (request, reply) => {
       guard.warnAboutProxy(request);
       checkThrottle(guard.throttle, request, reply);
+      const attempt = guard.throttle.attempt(request.ip);
       const role = await services.access.roleFor(request.body.password);
       if (role === null) {
-        guard.throttle.recordFailure(request.ip);
         services.logger.info({ ip: request.ip }, "A token login failed.");
         throw new ApiError(401, "wrong_password", "That password is not correct.");
       }
-      guard.throttle.reset(request.ip);
+      attempt.succeeded(role === "admin");
       const granted = request.body.role === "reader" ? "reader" : role;
       return reply
         .code(201)
