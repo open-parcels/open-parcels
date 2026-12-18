@@ -88,6 +88,11 @@ export type LiveState = "connecting" | "live" | "offline";
 
 /** Live position updates arrive every 30 s per parcel; the lists follow them at most this often. */
 export const LIVE_LIST_REFRESH_MS = 60_000;
+/**
+ * Other parcel events refresh the lists at most this often: a first sync of hundreds of parcels
+ * sent one list request per event to every open tab (AU-2-1). The first one goes at once.
+ */
+export const EVENT_LIST_REFRESH_MS = 2_000;
 
 /**
  * Runs `refresh` at once when it has not run for `intervalMs`, otherwise once at the end of that
@@ -269,11 +274,12 @@ export function useLiveUpdates(enabled: boolean): LiveState {
     };
     // A live update changes one parcel's courier position, not what the lists show.
     const liveLists = throttled(refreshLists, LIVE_LIST_REFRESH_MS);
+    const eventLists = throttled(refreshLists, EVENT_LIST_REFRESH_MS);
     const onParcel = (event: MessageEvent<string>): void => {
       if (event.type === "parcel.live_updated") {
         liveLists.request();
       } else {
-        refreshLists();
+        eventLists.request();
       }
       const id = subjectIdOf(event.data);
       if (id !== undefined && event.type === "parcel.deleted") {
@@ -389,6 +395,7 @@ export function useLiveUpdates(enabled: boolean): LiveState {
     }
     return () => {
       liveLists.cancel();
+      eventLists.cancel();
       clearTimeout(reopen);
       clearTimeout(silence);
       stream.close();
