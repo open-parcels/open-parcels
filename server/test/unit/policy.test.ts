@@ -10,6 +10,8 @@ import {
   type PollContext,
 } from "../../src/engine/policy.js";
 import { soonerAgain } from "../../src/engine/scheduler.js";
+import { classify } from "../../src/engine/runner.js";
+import { PageChangedError } from "../../src/provider/errors.js";
 import { localParts, nextLocalMidnight, zonedTime } from "../../src/engine/tz.js";
 
 const TZ = "Europe/Berlin";
@@ -213,5 +215,13 @@ describe("retries after a failure (AU-1-74)", () => {
       45 * 60 * 1000,
     );
     expect(off.toISOString()).toBe("2026-11-18T00:45:00.000Z");
+  });
+});
+
+describe("a changed carrier page (AU-1-8)", () => {
+  it("pauses like a captcha instead of retrying soon", () => {
+    const classified = classify(new PageChangedError("The tracking page changed."));
+    expect(classified.kind).toBe("captcha");
+    expect(classified.why.reason).toBe("update_failed");
   });
 });

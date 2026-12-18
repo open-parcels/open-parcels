@@ -6,6 +6,7 @@ import type { Database, ConnectionRow } from "../db/schema.js";
 import type { EventBus } from "../events/bus.js";
 import {
   CaptchaError,
+  PageChangedError,
   RateLimitedError,
   SignInRejectedError,
   TransientError,
@@ -97,6 +98,11 @@ export function classify(error: unknown): {
     // A settings problem many providers share is shown by its code, in the client's language.
     const shared = CONFIG_REASONS.find((reason) => reason === error.values["config_reason"]);
     return { kind: "invalid_config", why: cause(shared ?? "invalid_config", error.message) };
+  }
+  if (error instanceof PageChangedError) {
+    // The carrier's page no longer looks as the provider expects: asking again soon only repeats
+    // it. It pauses like a captcha (6 hours) instead of retrying every 45 minutes (AU-1-8).
+    return { kind: "captcha", why: cause("update_failed", redactText(error.message)) };
   }
   if (error instanceof DecryptionError) {
     return { kind: "sign_in_rejected", why: cause("sign_in_unreadable") };
