@@ -57,6 +57,10 @@ org profile).
 - [ ] Tests that pick "the first connection" row (about ten files, e.g. engine, mail, api): with
       account parcels now also linked to tracking they can pick the wrong one at random (one hit in
       geo/resolver, fixed 402e7c3). Make each select the connection it means.
+- [ ] "more than N stops" in Home Assistant and Android (owner 2026-12-18 chose the API flag):
+      read `stops_more` from the parcel's live object and `parcel.live_position`
+      (HA: merge.py, coordinator.py; Android: Repository.kt, LiveStream.kt, ParcelsScreen.kt,
+      MapScreen.kt, Names.kt) and say "more than N stops away"; server 3d150eb, providers (DHL).
 - [ ] DPD live tracking (Predict map + stops), after DHL.
 - [ ] PayPal provider (owner 2026-12-18, later): today `paypal` is email rules only (no
       connection); PayPal's own order/shipment tracking as an account provider.
