@@ -366,7 +366,11 @@ export function registerConnectionRoutes(app: TypedApp, services: Services): voi
       await services.connections
         .checkSecret(request.params.id, request.body.secret)
         .catch(asBadRequest);
-      await services.connections.setSecret(request.params.id, request.body.secret);
+      // Under the connection's lock: a run still using the old sign-in must not write its session
+      // over the cleared one, or mark the new sign-in refused, after it landed (AU-1-72).
+      await services.runner.exclusive(request.params.id, () =>
+        services.connections.setSecret(request.params.id, request.body.secret),
+      );
       if ((await services.connections.get(request.params.id))?.kind === "mail") {
         await services.mail.connect(request.params.id);
       }
