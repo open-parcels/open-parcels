@@ -107,6 +107,44 @@ const found = (
   history: ReturnType<typeof scan>[],
 ) => snapshot({ carrier: provider, trackingNumber, status, rawStatus: status, history });
 
+describe("one number under two carriers (AU-1-68)", () => {
+  it("files a lookup service's answer under both parcels", async () => {
+    await setUp(standard);
+    await addLookupConnection();
+    // Two carriers' parcels with one number, as two accounts can list them.
+    const first = await context.services.parcels.create({
+      carrier: "alpha",
+      trackingNumber: "AL000006",
+      direction: "receiving",
+      label: null,
+    });
+    const second = await context.services.parcels.create({
+      carrier: "beta",
+      trackingNumber: "AL000008",
+      direction: "receiving",
+      label: null,
+    });
+    await context.services.db
+      .updateTable("parcels")
+      .set({ tracking_number: "AL000006" })
+      .where("id", "=", second.id)
+      .execute();
+    await context.services.relink();
+    world("lookup").listing.push(
+      found("lookup", "AL000006", "in_transit", [
+        scan("2026-11-18T08:00:00Z", "Sorted", "in_transit"),
+      ]),
+    );
+    await runAll();
+    const statusOf = async (id: string) =>
+      (await context.services.parcels.repository.get(id))?.status;
+    expect([await statusOf(first.id), await statusOf(second.id)]).toEqual([
+      "in_transit",
+      "in_transit",
+    ]);
+  });
+});
+
 describe("asking every provider that accepts a number", () => {
   beforeEach(async () => {
     await setUp(standard);

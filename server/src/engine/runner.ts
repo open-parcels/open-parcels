@@ -127,12 +127,18 @@ interface TrackedParcel {
  * source that accepts a number answers for that one parcel (decision record 0008).
  */
 function underParcelCarrier(result: FetchResult, tracked: readonly TrackedParcel[]): FetchResult {
-  const carrierOf = new Map(tracked.map((parcel) => [parcel.tracking_number, parcel.carrier]));
+  // One number may be tracked under two carriers (two parcels): each gets the answer (AU-1-68).
+  const carriersOf = new Map<string, string[]>();
+  for (const parcel of tracked) {
+    const carriers = carriersOf.get(parcel.tracking_number) ?? [];
+    if (!carriers.includes(parcel.carrier)) carriers.push(parcel.carrier);
+    carriersOf.set(parcel.tracking_number, carriers);
+  }
   return {
     ...result,
-    snapshots: result.snapshots.map((found) => {
-      const carrier = carrierOf.get(found.trackingNumber);
-      return carrier === undefined ? found : { ...found, carrier };
+    snapshots: result.snapshots.flatMap((found) => {
+      const carriers = carriersOf.get(found.trackingNumber);
+      return carriers === undefined ? [found] : carriers.map((carrier) => ({ ...found, carrier }));
     }),
   };
 }

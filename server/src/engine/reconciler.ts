@@ -171,13 +171,17 @@ async function askedParcel(
   trx: Trx,
   connectionId: string,
   trackingNumber: string,
+  carrier: string,
 ): Promise<ParcelRow | undefined> {
+  // One number may be tracked under two carriers (two parcels): the answer the runner filed under
+  // a parcel's carrier is that parcel's (AU-1-68); the oldest otherwise.
   return trx
     .selectFrom("parcels")
     .innerJoin("parcel_connections", "parcel_connections.parcel_id", "parcels.id")
     .selectAll("parcels")
     .where("parcel_connections.connection_id", "=", connectionId)
     .where("parcels.tracking_number", "=", trackingNumber)
+    .orderBy((eb) => eb.case().when("parcels.carrier", "=", carrier).then(0).else(1).end())
     .orderBy("parcels.first_seen_at")
     .executeTakeFirst();
 }
@@ -505,7 +509,7 @@ export class Reconciler {
 
     let existing =
       connection.kind === "tracking" && snapshot.handoff === null
-        ? await askedParcel(trx, connection.id, key.trackingNumber)
+        ? await askedParcel(trx, connection.id, key.trackingNumber, key.carrier)
         : undefined;
     existing ??= await findParcelByNumber(trx, key.carrier, key.trackingNumber);
     let correctedCarrier: string | null = null;
