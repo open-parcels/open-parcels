@@ -1,6 +1,6 @@
 /** Small shared building blocks: buttons, fields, notices, dialogs. */
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { ApiError } from "../api/fetcher";
+import { ApiError, UnreachableError } from "../api/fetcher";
 import { t } from "../i18n";
 import { errorText } from "../i18n/errors";
 
@@ -9,6 +9,7 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     return errorText(error.code, error.params) ?? t.errors.http({ status: error.status });
   }
+  if (error instanceof UnreachableError) return t.errors.unreachable;
   if (error instanceof Error) return error.message;
   return t.common.somethingWentWrong;
 }

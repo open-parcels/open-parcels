@@ -6,6 +6,7 @@ import { ProviderName, useProviderNames } from "../components/CarrierLogo";
 import type { ParcelStatus, Return, ReturnStatus } from "../api/types";
 import { t } from "../i18n";
 import { formatMoney } from "../lib/format";
+import { safeHref } from "../lib/links";
 import { UI_LOCALE } from "../lib/locale";
 
 const RETURN_STATUS_LABELS: Readonly<Record<ReturnStatus, string>> = t.returns.status;
@@ -81,6 +82,7 @@ export function ReturnCard({
   const titleId = `return-${entry.id}`;
   const cost = costLabel(entry.cost);
   const refund = refundLabel(entry.refund);
+  const labelUrl = safeHref(entry.label_url);
   const title = entry.items.map((item) => item.title).join(", ");
   const nameOf = useProviderNames();
   return (
@@ -149,9 +151,9 @@ export function ReturnCard({
           </>
         )}
       </dl>
-      {entry.label_url === null ? null : (
+      {labelUrl === null ? null : (
         <a
-          href={entry.label_url}
+          href={labelUrl}
           target="_blank"
           rel="noreferrer noopener"
           className="button small"

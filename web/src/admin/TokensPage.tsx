@@ -5,6 +5,7 @@ import type { ApiToken } from "../api/types";
 import { useIsAdmin } from "../auth/session";
 import { ErrorNotice, Field, ReadOnlyHint, Spinner } from "../components/ui";
 import { t } from "../i18n";
+import { copyText } from "../lib/clipboard";
 
 type Scope = ApiToken["scopes"][number];
 const SCOPES: readonly Scope[] = ["read", "write", "admin"];
@@ -15,19 +16,11 @@ function CreateToken(): ReactNode {
   const [copied, setCopied] = useState<string | null>(null);
   const [name, setName] = useState("");
 
-  /**
-   * The clipboard exists only in secure contexts (HTTPS or localhost); over plain HTTP on the LAN
-   * the token is selected for a manual copy instead. Either way the user is told what happened.
-   */
+  /** Over plain HTTP the token is selected for a manual copy instead; either way the user is told. */
   async function copyToken(token: string): Promise<void> {
-    if (window.isSecureContext && "clipboard" in navigator) {
-      try {
-        await navigator.clipboard.writeText(token);
-        setCopied(t.admin.tokens.copied);
-        return;
-      } catch {
-        // Refused by the browser: fall through to selecting it for a manual copy.
-      }
+    if (await copyText(token)) {
+      setCopied(t.admin.tokens.copied);
+      return;
     }
     const code = tokenRef.current;
     if (code !== null) {

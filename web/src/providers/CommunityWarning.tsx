@@ -1,6 +1,7 @@
 import { Copy } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { t } from "../i18n";
+import { copyText } from "../lib/clipboard";
 
 /** For the user's own agent, so it stays English in every language. */
 function auditPrompt(values: {
@@ -31,7 +32,8 @@ export function CommunityWarning(props: {
   readonly name: string;
   readonly hosts: readonly string[];
 }): ReactNode {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const promptRef = useRef<HTMLPreElement>(null);
   const prompt = auditPrompt({
     repository: props.repository,
     commit: props.commit,
@@ -49,20 +51,29 @@ export function CommunityWarning(props: {
           aria-label={t.providers.community.copyPrompt}
           title={t.providers.community.copyPrompt}
           onClick={() => {
-            void navigator.clipboard.writeText(prompt).then(() => {
-              setCopied(true);
+            // Over plain HTTP the prompt is shown selected for a manual copy (AU-2-13).
+            void copyText(prompt).then((done) => {
+              setCopied(done);
+              if (!done) {
+                requestAnimationFrame(() => {
+                  if (promptRef.current !== null) {
+                    window.getSelection()?.selectAllChildren(promptRef.current);
+                  }
+                });
+              }
             });
           }}
         >
           <Copy size={16} aria-hidden="true" />
         </button>
-        {copied ? (
+        {copied === null ? null : (
           <span role="status" className="muted">
             {" "}
-            {t.providers.community.copied}
+            {copied ? t.providers.community.copied : t.providers.community.copyUnavailable}
           </span>
-        ) : null}
+        )}
       </p>
+      {copied === false ? <pre ref={promptRef}>{prompt}</pre> : null}
       <a
         href={`${props.repository}/tree/${props.commit}`}
         target="_blank"

@@ -21,6 +21,15 @@ export function setCsrfToken(token: string | null): void {
 /** Values the server sends for the code's text (`errors.ts` in each dictionary). */
 export type ErrorParams = Readonly<Record<string, string | number>>;
 
+/** A request that got no answer: the server is down or the network is gone. */
+export class UnreachableError extends Error {
+  override readonly name = "UnreachableError";
+
+  constructor(options: ErrorOptions) {
+    super("The server cannot be reached.", options);
+  }
+}
+
 export class ApiError extends Error {
   override readonly name = "ApiError";
 
@@ -113,12 +122,19 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (init.body === undefined || init.body === null) {
     headers.delete("content-type");
   }
-  const response = await fetch(apiUrl(path), {
-    ...init,
-    method,
-    headers,
-    credentials: "same-origin",
-  });
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(path), {
+      ...init,
+      method,
+      headers,
+      credentials: "same-origin",
+    });
+  } catch (error) {
+    // A cancelled request stays a cancellation; anything else got no answer at all (AU-2-20).
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new UnreachableError({ cause: error });
+  }
   const body = await readBody(response);
   if (!response.ok) {
     throw toApiError(response, body);

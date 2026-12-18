@@ -51,6 +51,8 @@ function Editor(props: {
           onText(e.target.value);
         }}
       >
+        {/* Unset shows as such, so picking the first choice is a change (AU-2-7, as OP-152). */}
+        {text === "" ? <option value="">{t.settings.server.unset}</option> : null}
         {setting.choices.map((choice) => (
           <option key={choice} value={choice}>
             {choice}

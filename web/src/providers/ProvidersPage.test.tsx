@@ -287,6 +287,7 @@ describe("providers page", () => {
     const user = userEvent.setup();
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    Object.defineProperty(window, "isSecureContext", { value: true, configurable: true });
     const calls = mockApi({
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),
       "GET /api/v1/providers/installed": () => ({ body: INSTALLED }),
@@ -311,6 +312,13 @@ describe("providers page", () => {
     await user.click(within(dialog).getByRole("button", { name: "Copy review prompt" }));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining(`${REPO} at commit ${COMMIT}`));
     expect(await within(dialog).findByText("Copied")).toBeInTheDocument();
+    // Plain HTTP on the LAN: no clipboard, so the prompt is shown for a manual copy (AU-2-13).
+    Object.defineProperty(window, "isSecureContext", { value: false, configurable: true });
+    await user.click(within(dialog).getByRole("button", { name: "Copy review prompt" }));
+    expect(await within(dialog).findByText(/copy it by hand/)).toBeInTheDocument();
+    expect(within(dialog).getByText(new RegExp(`${REPO} at commit ${COMMIT}`))).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    Reflect.deleteProperty(window, "isSecureContext");
     await user.click(
       within(dialog).getByRole("checkbox", { name: "I understand this code is unreviewed." }),
     );

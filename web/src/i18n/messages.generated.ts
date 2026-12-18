@@ -556,6 +556,7 @@ export interface Messages {
       readonly viewSource: string;
       readonly copyPrompt: string;
       readonly copied: string;
+      readonly copyUnavailable: string;
     };
   };
   readonly themes: {
@@ -1259,6 +1260,7 @@ export interface Messages {
         readonly too_short: (values: { min: string }) => string;
       };
     };
+    readonly unreachable: string;
     readonly http: (values: { status: number }) => string;
   };
 }

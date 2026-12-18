@@ -544,7 +544,8 @@
       "warning": "Dit is een ongecontroleerde community-add-on. Niemand bij Open Parcels heeft de code bekeken. Lees de broncode voordat je installeert, of geef haar aan je agent om te controleren:",
       "viewSource": "Broncode bekijken",
       "copyPrompt": "Controleprompt kopiëren",
-      "copied": "Gekopieerd"
+      "copied": "Gekopieerd",
+      "copyUnavailable": "Kopiëren is hier niet beschikbaar: de prompt is hieronder geselecteerd, kopieer hem handmatig."
     }
   },
   "themes": {
@@ -1227,6 +1228,7 @@
         "too_short": "Gebruik minstens {min} tekens."
       }
     },
+    "unreachable": "De server is niet bereikbaar. Controleer de verbinding en probeer het opnieuw.",
     "http": "De server antwoordde met fout {status, number}."
   }
 }

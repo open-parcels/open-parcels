@@ -1,6 +1,7 @@
 import { useState, type ReactNode, type SyntheticEvent } from "react";
 import { ErrorNotice, Spinner } from "../components/ui";
 import { t } from "../i18n";
+import { safeHref } from "../lib/links";
 import {
   changedFields,
   listText,
@@ -49,7 +50,7 @@ function publicAddress(view: TailscaleView, status: Status): string | null {
   const { settings } = view;
   if (status.dns_name === null || view.published === "off" || view.published === null) return null;
   if (settings.serve_protocol !== "https" || settings.serve_protocol_port !== 443) return null;
-  return `https://${status.dns_name}${settings.serve_path}`;
+  return safeHref(`https://${status.dns_name}${settings.serve_path}`, ["https:"]);
 }
 
 function StatusBlock({ view }: { readonly view: TailscaleView }): ReactNode {
@@ -149,7 +150,7 @@ function SignInBlock({ view }: { readonly view: TailscaleView }): ReactNode {
       </div>
     );
   }
-  const link = signIn.data?.login_url ?? status.auth_url;
+  const link = safeHref(signIn.data?.login_url ?? status.auth_url, ["https:"]);
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
     const trimmed = key.trim();

@@ -41,7 +41,17 @@ function EnumInput(props: FieldProps & { readonly id: string; readonly hint?: st
         props.onChange(e.target.value === "" ? undefined : e.target.value);
       }}
     >
-      {props.required ? null : <option value="">—</option>}
+      {/* A required choice without a value shows an empty placeholder, so the browser does not
+          display a first choice the form never sent (AU-2-6). */}
+      {props.required ? (
+        text(props.value) === "" ? (
+          <option value="" disabled>
+            —
+          </option>
+        ) : null
+      ) : (
+        <option value="">—</option>
+      )}
       {options.map((option) => (
         <option key={String(option)} value={String(option)}>
           {titleOf(option)}

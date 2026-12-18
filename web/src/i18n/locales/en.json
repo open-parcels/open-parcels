@@ -544,7 +544,8 @@
       "warning": "This is an unreviewed community add-on. Nobody at open-parcels has checked its code. Read its source code before you install it, or give it to your agent to check:",
       "viewSource": "View source",
       "copyPrompt": "Copy review prompt",
-      "copied": "Copied"
+      "copied": "Copied",
+      "copyUnavailable": "Copying is not available here: the prompt is selected below, copy it by hand."
     }
   },
   "themes": {
@@ -1227,6 +1228,7 @@
         "too_short": "Use at least {min} characters."
       }
     },
+    "unreachable": "The server cannot be reached. Check the connection and try again.",
     "http": "The server answered with error {status, number}."
   }
 }

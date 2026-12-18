@@ -152,10 +152,14 @@ function ConnectionActions(props: {
   const remove = useDeleteConnection();
   const clear = useClearConnection();
   const [counting, setCounting] = useState(false);
+  /** A failed count before "Clear data" asks (AU-2-12). */
+  const [countError, setCountError] = useState<unknown>(null);
   const enabled = connection.state !== "disabled";
   return (
     <>
-      <ErrorNotice error={sync.error ?? update.error ?? remove.error ?? clear.error} />
+      <ErrorNotice
+        error={sync.error ?? update.error ?? remove.error ?? clear.error ?? countError}
+      />
       <div className="actions">
         {/* A disabled connection neither runs nor signs in; enabling it comes first. */}
         {enabled && props.signIn ? (
@@ -215,6 +219,7 @@ function ConnectionActions(props: {
             disabled={counting || clear.isPending}
             onClick={() => {
               setCounting(true);
+              setCountError(null);
               void connectionDataCounts(connection.id)
                 .then((counts) => {
                   const shared =
@@ -230,6 +235,9 @@ function ConnectionActions(props: {
                   if (window.confirm(question)) {
                     clear.mutate(connection.id);
                   }
+                })
+                .catch((error: unknown) => {
+                  setCountError(error);
                 })
                 .finally(() => {
                   setCounting(false);

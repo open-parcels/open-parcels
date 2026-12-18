@@ -544,7 +544,8 @@
       "warning": "To niesprawdzony dodatek społeczności. Nikt z open-parcels nie sprawdził jego kodu. Przeczytaj jego kod źródłowy przed instalacją lub daj go swojemu agentowi do sprawdzenia:",
       "viewSource": "Zobacz kod źródłowy",
       "copyPrompt": "Kopiuj prompt do przeglądu",
-      "copied": "Skopiowano"
+      "copied": "Skopiowano",
+      "copyUnavailable": "Kopiowanie nie jest tu dostępne: prompt jest zaznaczony poniżej, skopiuj go ręcznie."
     }
   },
   "themes": {
@@ -1227,6 +1228,7 @@
         "too_short": "Użyj co najmniej {min} znaków."
       }
     },
+    "unreachable": "Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.",
     "http": "Serwer odpowiedział błędem {status, number}."
   }
 }

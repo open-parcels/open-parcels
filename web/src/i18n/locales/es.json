@@ -544,7 +544,8 @@
       "warning": "Este es un complemento de la comunidad sin revisar. Nadie de open-parcels ha comprobado su código. Lee su código fuente antes de instalarlo, o pásaselo a tu agente para que lo compruebe:",
       "viewSource": "Ver código fuente",
       "copyPrompt": "Copiar prompt de revisión",
-      "copied": "Copiado"
+      "copied": "Copiado",
+      "copyUnavailable": "Copiar no está disponible aquí: el prompt está seleccionado abajo, cópialo a mano."
     }
   },
   "themes": {
@@ -1227,6 +1228,7 @@
         "too_short": "Usa al menos {min} caracteres."
       }
     },
+    "unreachable": "No se puede contactar con el servidor. Comprueba la conexión e inténtalo de nuevo.",
     "http": "El servidor respondió con el error {status, number}."
   }
 }

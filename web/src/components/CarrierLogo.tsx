@@ -79,6 +79,9 @@ function isLight(image: HTMLImageElement): boolean {
   return weight > 0 && weight < 255 * size * size * 0.95 && light / weight > 205;
 }
 
+/** Logo addresses that failed once on this page load: no tile asks for them again (AU-2-19). */
+const failedLogos = new Set<string>();
+
 /** A carrier's tile from what the carrier list says: its logo, or else a monogram. */
 export function LogoTile(props: {
   readonly carrier: string;
@@ -89,7 +92,7 @@ export function LogoTile(props: {
   const size = props.size ?? 40;
   // A logo is fetched from the carrier's own address; one that cannot be had shows the monogram.
   const [failed, setFailed] = useState<string | null>(null);
-  if (props.logo !== null && failed !== props.logo) {
+  if (props.logo !== null && failed !== props.logo && !failedLogos.has(props.logo)) {
     const logo = props.logo;
     // Decoration: the carrier name is always written out next to it.
     return (
@@ -104,6 +107,7 @@ export function LogoTile(props: {
           event.currentTarget.classList.toggle("logo-light", isLight(event.currentTarget));
         }}
         onError={() => {
+          failedLogos.add(logo);
           setFailed(logo);
         }}
       />

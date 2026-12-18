@@ -544,7 +544,8 @@
       "warning": "Questo è un componente aggiuntivo della community non verificato. Nessuno di open-parcels ha controllato il suo codice. Leggi il suo codice sorgente prima di installarlo, oppure daglielo da controllare al tuo agente:",
       "viewSource": "Vedi sorgente",
       "copyPrompt": "Copia prompt di revisione",
-      "copied": "Copiato"
+      "copied": "Copiato",
+      "copyUnavailable": "La copia non è disponibile qui: il prompt è selezionato qui sotto, copialo a mano."
     }
   },
   "themes": {
@@ -1227,6 +1228,7 @@
         "too_short": "Usa almeno {min} caratteri."
       }
     },
+    "unreachable": "Il server non è raggiungibile. Controlla la connessione e riprova.",
     "http": "Il server ha risposto con l’errore {status, number}."
   }
 }

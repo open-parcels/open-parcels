@@ -544,7 +544,8 @@
       "warning": "Ceci est un module complémentaire de la communauté, non vérifié. Personne chez open-parcels n’a contrôlé son code. Lisez son code source avant de l’installer, ou confiez-le à votre agent pour vérification :",
       "viewSource": "Voir le code source",
       "copyPrompt": "Copier la consigne de revue",
-      "copied": "Copié"
+      "copied": "Copié",
+      "copyUnavailable": "La copie n’est pas disponible ici : la consigne est sélectionnée ci-dessous, copiez-la à la main."
     }
   },
   "themes": {
@@ -1227,6 +1228,7 @@
         "too_short": "Utilisez au moins {min} caractères."
       }
     },
+    "unreachable": "Le serveur est injoignable. Vérifiez la connexion et réessayez.",
     "http": "Le serveur a répondu par l’erreur {status, number}."
   }
 }

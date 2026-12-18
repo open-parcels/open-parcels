@@ -544,7 +544,8 @@
       "warning": "Dies ist eine ungeprüfte Community-Erweiterung. Niemand bei open-parcels hat ihren Code geprüft. Lies den Quellcode, bevor du sie installierst, oder gib ihn deinem Agenten zur Prüfung:",
       "viewSource": "Quellcode ansehen",
       "copyPrompt": "Prüf-Prompt kopieren",
-      "copied": "Kopiert"
+      "copied": "Kopiert",
+      "copyUnavailable": "Kopieren ist hier nicht möglich: der Prompt ist unten markiert, kopiere ihn von Hand."
     }
   },
   "themes": {
@@ -1227,6 +1228,7 @@
         "too_short": "Mindestens {min} Zeichen verwenden."
       }
     },
+    "unreachable": "Der Server ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
     "http": "Der Server hat mit Fehler {status, number} geantwortet."
   }
 }
