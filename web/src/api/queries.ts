@@ -69,6 +69,7 @@ import {
   type PostApiV1ParcelsBody,
   type PostApiV1ConnectionsBody,
   type PostApiV1TokensBody,
+  getApiV1ConnectionsIdActions,
 } from "./generated";
 import type { OrderSort, OrderView, ParcelDetail, ReturnView } from "./types";
 
@@ -85,6 +86,9 @@ export const keys = {
   returns: ["returns"] as const,
   returnList: (view: ReturnView) => ["returns", "list", { view }] as const,
   connections: ["connections"] as const,
+  /** A connection's actions as the server offers them now (cooldowns, settings, state). */
+  connectionActions: (id: string) => ["connection-actions", id] as const,
+  allConnectionActions: ["connection-actions"] as const,
   consumers: ["consumers"] as const,
   availableConsumers: ["consumers-available"] as const,
   jobs: ["jobs"] as const,
@@ -555,6 +559,18 @@ export function useJobs() {
   });
 }
 
+/**
+ * A connection's actions with whether each may start now, from the server, which knows cooldowns
+ * and whether a link can be built from this connection's settings (AU-2-21).
+ */
+export function useConnectionActions(connectionId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.connectionActions(connectionId),
+    queryFn: () => getApiV1ConnectionsIdActions(connectionId),
+    enabled,
+  });
+}
+
 /** Starts an action: a task's new job, or a link's address. */
 export function useStartAction() {
   const client = useQueryClient();
@@ -565,7 +581,10 @@ export function useStartAction() {
         args.action,
         args.input === undefined ? {} : { input: args.input },
       ),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.jobs }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: keys.jobs });
+      await client.invalidateQueries({ queryKey: keys.allConnectionActions });
+    },
   });
 }
 

@@ -330,6 +330,7 @@ export function useLiveUpdates(enabled: boolean): LiveState {
         void client.invalidateQueries({ queryKey: keys.themes });
       }
       void client.invalidateQueries({ queryKey: keys.connections });
+      void client.invalidateQueries({ queryKey: keys.allConnectionActions });
       void client.invalidateQueries({ queryKey: keys.status });
       // A run may have changed parcels without a parcel event (lookup state, last seen), and a
       // removed connection takes its links with it.
@@ -382,6 +383,8 @@ export function useLiveUpdates(enabled: boolean): LiveState {
     };
     const onJob = (): void => {
       void client.invalidateQueries({ queryKey: keys.jobs });
+      // A job's start and end change what a connection may start next.
+      void client.invalidateQueries({ queryKey: keys.allConnectionActions });
     };
     const onHealth = (): void => {
       void client.invalidateQueries({ queryKey: keys.status });

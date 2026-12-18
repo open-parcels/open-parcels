@@ -2,7 +2,7 @@ import { timeMark } from "../lib/time-mark";
 import { Timed } from "../components/Time";
 import { ExternalLink } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useJobControl, useStartAction } from "../api/queries";
+import { useConnectionActions, useJobControl, useStartAction } from "../api/queries";
 import type { CarrierAction, Connection, Job, JobState } from "../api/types";
 import { Dialog, ErrorNotice } from "../components/ui";
 import { t } from "../i18n";
@@ -168,6 +168,7 @@ export function ConnectionJobs(props: {
     (action.connection_kinds as readonly string[]).includes(connection.kind),
   );
   const busy = job !== undefined && ACTIVE.includes(job.state);
+  const offered = useConnectionActions(connection.id, props.admin && actions.length > 0);
   const run = (action: CarrierAction, input?: FormValues): void => {
     start.mutate(
       { connectionId: connection.id, action: action.id, ...(input === undefined ? {} : { input }) },
@@ -205,9 +206,9 @@ export function ConnectionJobs(props: {
           )}
           <div className="actions">
             {actions.map((action) => {
+              // The server's word: state, cooldown and whether a link can be built (AU-2-21).
               const allowed =
-                connection.state !== "disabled" &&
-                (action.when_state as readonly string[]).includes(connection.state);
+                offered.data?.find((entry) => entry.id === action.id)?.available === true;
               return (
                 <button
                   key={action.id}

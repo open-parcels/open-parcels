@@ -104,11 +104,17 @@ describe("useLiveUpdates (OP-163)", () => {
     ["parcel.deleted", { id: ID }, LISTS, [keys.parcel(ID)]],
     // Archived by retention: the lists drop it (OP-052).
     ["parcel.archived", { parcel: { id: ID } }, [...LISTS, keys.parcel(ID)], []],
-    ["connection.run_finished", { id: "c1" }, [keys.connections, keys.status, keys.parcels], []],
+    // A connection's state changes what it may start next (AU-2-21).
+    [
+      "connection.run_finished",
+      { id: "c1" },
+      [keys.connections, keys.allConnectionActions, keys.status, keys.parcels],
+      [],
+    ],
     [
       "connection.removed",
       { id: "c1" },
-      [keys.themes, keys.connections, keys.status, keys.parcels],
+      [keys.themes, keys.connections, keys.allConnectionActions, keys.status, keys.parcels],
       [],
     ],
     ["backup.finished", { ok: false }, [keys.backups, keys.status], []],

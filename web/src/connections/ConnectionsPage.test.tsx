@@ -141,6 +141,9 @@ describe("connections", () => {
         ],
       }),
       "GET /api/v1/jobs": () => ({ body: [running] }),
+      "GET /api/v1/connections/s3/actions": () => ({
+        body: [{ ...importHistory, available: false, cooldown_until: null }],
+      }),
       [`POST /api/v1/jobs/${running.id}/cancel`]: () => ({
         body: { ...running, state: "running" },
       }),
@@ -158,6 +161,38 @@ describe("connections", () => {
       );
     });
   });
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])(
+    "offers an action only when the server says it may start (available %s, AU-2-21)",
+    async (available, disabledButton) => {
+      mockApi({
+        "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+        "GET /api/v1/connections": () => ({ body: [{ ...disabled, state: "ok" }] }),
+        "GET /api/v1/carriers": () => ({
+          body: [carrier("dhl", "DHL", { actions: [importHistory] })],
+        }),
+        "GET /api/v1/jobs": () => ({ body: [] }),
+        // A cooldown the carrier list cannot know about.
+        "GET /api/v1/connections/s3/actions": () => ({
+          body: [
+            {
+              ...importHistory,
+              available,
+              cooldown_until: available ? null : "2026-11-02T10:00:00.000Z",
+            },
+          ],
+        }),
+      });
+      renderApp("/integrations");
+      const button = await screen.findByRole("button", { name: "Import history…" });
+      await waitFor(() => {
+        expect(button.hasAttribute("disabled")).toBe(disabledButton);
+      });
+    },
+  );
 
   it("switches the provider's theme from its connection card", async () => {
     const calls = mockApi({
