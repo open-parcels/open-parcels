@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, renameSync } from "node:fs";
+import { copyFileSync, existsSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import SQLite from "better-sqlite3";
 import { DecryptionError, type SecretBox } from "../crypto/secrets.js";
@@ -146,6 +146,15 @@ export function restoreBackup(options: RestoreOptions): RestoreReport {
     return { ...contents, backup, dryRun: true, previous: null };
   }
   const stamp = options.now.toISOString().replaceAll(":", "-").replace(/\..*$/, "");
+  // The copy comes first: a full disk or an I/O error then leaves the live database where it was
+  // (AU-1-29). Only a complete copy replaces it.
+  const incoming = `${target}.restoring`;
+  try {
+    copyFileSync(backup, incoming);
+  } catch (error) {
+    rmSync(incoming, { force: true });
+    throw error;
+  }
   let previous: string | null = null;
   if (existsSync(target)) {
     previous = `${target}.before-restore-${stamp}`;
@@ -156,8 +165,6 @@ export function restoreBackup(options: RestoreOptions): RestoreReport {
       }
     }
   }
-  const incoming = `${target}.restoring`;
-  copyFileSync(backup, incoming);
   renameSync(incoming, target);
   return { ...contents, backup, dryRun: false, previous };
 }
