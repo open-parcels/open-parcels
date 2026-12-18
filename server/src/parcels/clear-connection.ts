@@ -21,6 +21,14 @@ interface Deps {
 }
 
 async function exclusiveParcels(db: Kysely<Database>, connectionId: string): Promise<string[]> {
+  // A tracking connection only answers about numbers it was given (often added by hand): clearing
+  // it drops its links and answers, never the parcels, which it could not bring back (AU-1-25).
+  const connection = await db
+    .selectFrom("connections")
+    .select("kind")
+    .where("id", "=", connectionId)
+    .executeTakeFirst();
+  if (connection?.kind === "tracking") return [];
   const rows = await db
     .selectFrom("parcel_connections as mine")
     .select("mine.parcel_id")

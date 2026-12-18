@@ -106,3 +106,40 @@ describe("clearing a connection", () => {
     expect(response.statusCode).toBe(401);
   });
 });
+
+describe("clearing a tracking connection (AU-1-25)", () => {
+  it("drops its links but keeps the parcels it only tracked, hand-added ones included", async () => {
+    const tracking = await context.services.connections.create({
+      provider: "demo",
+      kind: "tracking",
+      label: "Demo tracking",
+      config: {},
+      secret: null,
+    });
+    const parcels = await context.services.db.selectFrom("parcels").select("id").execute();
+    await context.services.db
+      .insertInto("parcel_connections")
+      .values(
+        parcels.map((parcel) => ({
+          parcel_id: parcel.id,
+          connection_id: tracking.id,
+          external_ref: null,
+          role: "primary" as const,
+          last_seen_at: context.clock.now().toISOString(),
+        })),
+      )
+      .onConflict((oc) => oc.doNothing())
+      .execute();
+    await context.services.db.deleteFrom("parcel_connections").where("connection_id", "=", shopConnection).execute();
+    const cleared = await app.inject({
+      method: "POST",
+      url: `/api/v1/connections/${tracking.id}/clear`,
+      headers,
+    });
+    expect(cleared.statusCode).toBe(200);
+    expect(cleared.json<Counts>().parcels).toBe(0);
+    expect(await context.services.db.selectFrom("parcels").select("id").execute()).toHaveLength(
+      parcels.length,
+    );
+  });
+});
