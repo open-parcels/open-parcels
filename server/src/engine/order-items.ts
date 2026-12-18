@@ -60,9 +60,31 @@ export async function writeOrderItems(
     const next = snapshot.orderItems.map(row);
     // Unchanged lists are left alone: rewriting them would count as a change for delta sync.
     if (sameRows(stored, next)) return;
-    await trx.deleteFrom("order_items").where("order_id", "=", orderId).execute();
-    if (snapshot.orderItems.length > 0) {
-      await trx.insertInto("order_items").values(next).execute();
+    // Lines are updated in place by their key, so a return item keeps the line it names; only
+    // lines the shop no longer lists go (AU-1-65).
+    const unmatched = [...stored];
+    for (const line of next) {
+      const key = itemKey({ externalId: line.external_id, title: line.title });
+      const index = unmatched.findIndex(
+        (candidate) =>
+          itemKey({ externalId: candidate.external_id, title: candidate.title }) === key,
+      );
+      const match = index === -1 ? undefined : unmatched.splice(index, 1)[0];
+      if (match === undefined) {
+        await trx.insertInto("order_items").values(line).execute();
+      } else {
+        await trx.updateTable("order_items").set(line).where("id", "=", match.id).execute();
+      }
+    }
+    if (unmatched.length > 0) {
+      await trx
+        .deleteFrom("order_items")
+        .where(
+          "id",
+          "in",
+          unmatched.map((gone) => gone.id),
+        )
+        .execute();
     }
     return;
   }

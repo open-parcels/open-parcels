@@ -231,3 +231,37 @@ describe("several orders shipped in one parcel", () => {
     expect(left?.orders.map((order) => order.order_number)).toEqual(["ORDER-8"]);
   });
 });
+
+describe("a shop's line list that changes (AU-1-65)", () => {
+  it("keeps the lines it still lists, so a return keeps the line it names", async () => {
+    const shipped = (titles: readonly string[]) =>
+      snapshot({
+        carrier: "fakeshop",
+        trackingNumber: "LINES0001",
+        status: "in_transit",
+        rawStatus: "Shipped",
+        externalRef: "ORDER-9/LINES",
+        items: titles.map(item),
+        orderItems: titles.map(item),
+        order: { shop: "fakeshop", orderNumber: "ORDER-9", placedAt: null },
+      });
+    shop.listing = [shipped(["Lamp", "Cable"])];
+    await run();
+    const ids = async () =>
+      Object.fromEntries(
+        (await context.services.db.selectFrom("order_items").select(["id", "title"]).execute()).map(
+          (line) => [line.title, line.id],
+        ),
+      );
+    const before = await ids();
+    shop.listing = [shipped(["Lamp", "Cable", "Plug"])];
+    await run();
+    const after = await ids();
+    expect(after["Lamp"]).toBe(before["Lamp"]);
+    expect(after["Cable"]).toBe(before["Cable"]);
+    expect(Object.keys(after).sort()).toEqual(["Cable", "Lamp", "Plug"]);
+    shop.listing = [shipped(["Cable"])];
+    await run();
+    expect(await ids()).toEqual({ Cable: before["Cable"] });
+  });
+});
