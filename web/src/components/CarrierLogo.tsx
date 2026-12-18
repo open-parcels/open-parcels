@@ -7,20 +7,17 @@ import { apiUrl } from "../api/fetcher";
 import { useCarriers } from "../api/queries";
 
 /**
- * Brand colours for monograms of carriers without a bundled logo: the carrier's own identity, so
- * they stay the same in every theme. Other monograms take a colour from the id and the theme's
+ * A monogram's colours: the carrier's brand colours from its manifest (the carrier list carries
+ * them, AU-2-18), the same in every theme; otherwise a colour from the id with the theme's
  * `--monogram-text`.
  */
-const BRAND: Readonly<Record<string, readonly [string, string]>> = {
-  gls: ["#061ab1", "#ffd100"],
-  amazon: ["#232f3e", "#ff9900"],
-  postnl: ["#ff6200", "#ffffff"],
-};
-
-function colours(id: string): readonly [string, string] {
-  const known = BRAND[id.toLowerCase()];
-  if (known !== undefined) {
-    return known;
+function colours(
+  id: string,
+  brand: readonly string[] | null | undefined,
+): readonly [string, string] {
+  const [background, text] = brand ?? [];
+  if (background !== undefined && text !== undefined) {
+    return [background, text];
   }
   let hash = 0;
   for (const char of id) {
@@ -90,6 +87,7 @@ export function LogoTile(props: {
   readonly size?: number;
 }): ReactNode {
   const size = props.size ?? 40;
+  const carriers = useCarriers();
   // A logo is fetched from the carrier's own address; one that cannot be had shows the monogram.
   const [failed, setFailed] = useState<string | null>(null);
   if (props.logo !== null && failed !== props.logo && !failedLogos.has(props.logo)) {
@@ -113,7 +111,8 @@ export function LogoTile(props: {
       />
     );
   }
-  const [background, color] = colours(props.carrier);
+  const brand = carriers.data?.find((entry) => entry.id === props.carrier)?.brand_colors;
+  const [background, color] = colours(props.carrier, brand);
   const style: CSSProperties = {
     width: size,
     height: size,

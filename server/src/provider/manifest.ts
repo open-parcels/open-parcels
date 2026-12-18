@@ -174,6 +174,13 @@ const providerManifestSchema = z.strictObject({
    * bundled. Unset: the UI draws a monogram.
    */
   logo_url: z.url({ protocol: /^https$/ }).optional(),
+  /**
+   * The carrier's brand colours for its monogram when there is no logo: background and text, as
+   * `#rrggbb`. Unset: a colour from the id (AU-2-18).
+   */
+  brand_colors: z
+    .tuple([z.string().regex(/^#[0-9a-f]{6}$/i), z.string().regex(/^#[0-9a-f]{6}$/i)])
+    .optional(),
   provides: z.strictObject({
     /** None: a declarative provider (`isDeclarative`), which only reads email with its rules. */
     connections: z.array(z.enum(CONNECTION_KINDS)),

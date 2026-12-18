@@ -105,6 +105,8 @@ interface ProviderInfo {
   readonly aliases: readonly string[];
   /** Address of the carrier's logo (manifest `logo_url`), or null. */
   readonly logoUrl: string | null;
+  /** Monogram background and text colour (manifest `brand_colors`), or null. */
+  readonly brandColors: readonly [string, string] | null;
   /** Type of the default flow (`none`, `credentials`, `api_key` or `interactive`). */
   readonly signIn: string;
   readonly signInFlows: readonly SignInFlowInfo[];
@@ -410,6 +412,7 @@ export function register<Config, Secret>(
       connectionKinds: manifest.provides.connections,
       aliases: manifest.aliases ?? [],
       logoUrl: manifest.logo_url ?? null,
+      brandColors: manifest.brand_colors ?? null,
       signIn: flows[0]?.type ?? "none",
       signInFlows: flows.map((flow) => flowInfo(manifest, flow)),
       configSchema: provider.configSchema,

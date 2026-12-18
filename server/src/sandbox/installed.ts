@@ -65,6 +65,7 @@ function factsOf(manifest: ProviderManifest, description: ProviderDescription): 
       connectionKinds: manifest.provides.connections,
       aliases: manifest.aliases ?? [],
       logoUrl: manifest.logo_url ?? null,
+      brandColors: manifest.brand_colors ?? null,
       signIn: description.signIn,
       signInFlows: flows,
       configSchema,

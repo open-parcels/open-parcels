@@ -1,6 +1,9 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
+import { keys } from "../api/queries";
 import { t } from "../i18n";
 import { carrier } from "../test/helpers";
 import { pickerEntries, searchEntries, type PickerEntry } from "./picker";
@@ -37,9 +40,16 @@ describe("provider search", () => {
   });
 });
 
+/** Renders with a query client whose carrier list is `carriers` (the tiles read brand colours there). */
+function show(ui: ReactNode, carriers: unknown[] = []) {
+  const client = new QueryClient();
+  client.setQueryData(keys.carriers, carriers);
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
+
 describe("the provider picker", () => {
   it("lists providers, then the inbox and fallback services in their own section", () => {
-    render(<ProviderPicker entries={ENTRIES} onChoose={vi.fn()} />);
+    show(<ProviderPicker entries={ENTRIES} onChoose={vi.fn()} />);
     const providers = screen.getByRole("region", { name: t.connections.pickerProviders });
     const other = screen.getByRole("region", { name: t.connections.pickerOther });
     expect(providers).toHaveTextContent("DHL");
@@ -58,7 +68,7 @@ describe("the provider picker", () => {
 
   it("filters while typing and picks the first match on Enter", () => {
     const onChoose = vi.fn();
-    render(<ProviderPicker entries={ENTRIES} onChoose={onChoose} />);
+    show(<ProviderPicker entries={ENTRIES} onChoose={onChoose} />);
     const search = screen.getByRole("searchbox", { name: t.connections.pickerSearch });
     expect(search).toHaveFocus();
     fireEvent.change(search, { target: { value: "nord" } });
@@ -70,7 +80,7 @@ describe("the provider picker", () => {
   });
 
   it("moves through the rows with the arrow keys", () => {
-    render(<ProviderPicker entries={ENTRIES} onChoose={vi.fn()} />);
+    show(<ProviderPicker entries={ENTRIES} onChoose={vi.fn()} />);
     const search = screen.getByRole("searchbox");
     fireEvent.keyDown(search, { key: "ArrowDown" });
     const [first, second] = screen.getAllByRole("button");
@@ -86,12 +96,21 @@ describe("the provider picker", () => {
   });
 
   it("has no axe violations", async () => {
-    const { container } = render(
+    const { container } = show(
       <main>
         <ProviderPicker entries={ENTRIES} onChoose={vi.fn()} />
       </main>,
     );
     const result = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
     expect(result.violations.map((violation) => violation.id)).toEqual([]);
+  });
+
+  it("paints a monogram in the brand colours the carrier list names (AU-2-18)", () => {
+    const { container } = show(<ProviderPicker entries={ENTRIES} onChoose={vi.fn()} />, [
+      carrier("ceska_posta", "Česká pošta", { brand_colors: ["#123456", "#abcdef"] }),
+    ]);
+    const tiles = [...container.querySelectorAll<HTMLElement>("span.carrier-logo")];
+    const painted = tiles.map((tile) => `${tile.style.background} / ${tile.style.color}`);
+    expect(painted).toContain("rgb(18, 52, 86) / rgb(171, 205, 239)");
   });
 });

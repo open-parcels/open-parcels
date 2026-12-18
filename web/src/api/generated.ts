@@ -6836,6 +6836,13 @@ export type GetApiV1Carriers200Item = {
    * @nullable
    */
   logo: string | null;
+  /**
+   * The monogram's background and text colour (#rrggbb), or null: a colour from the id.
+   * @minItems 2
+   * @maxItems 2
+   * @nullable
+   */
+  brand_colors: string[] | null;
   connection_kinds: GetApiV1Carriers200ItemConnectionKindsItem[];
   /** A lookup service, not a carrier: asked about every number it accepts once the user added its connection (it is never added on its own), and never leads a parcel ahead of the number's carrier. */
   fallback: boolean;
@@ -13731,7 +13738,7 @@ export type PostApiV1ProvidersInstallBody = {
   id: string;
   /** Where the user found it: the URL dialog, the community list, or the registry. */
   source: PostApiV1ProvidersInstallBodySource;
-  /** Replace the same id installed from another source (refused with reason `other_source` otherwise); its connections then run this code. */
+  /** Replace the same id installed from another source (refused with `other_source`). */
   replace?: boolean;
 };
 
@@ -13930,7 +13937,7 @@ export type PostApiV1ProvidersUploadBody = {
    * @pattern ^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$
    */
   file: string;
-  /** Replace the same id installed from another source (reason `other_source`). */
+  /** Replace the same id installed from another source (refused with `other_source`). */
   replace?: boolean;
 };
 

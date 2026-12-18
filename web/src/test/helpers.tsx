@@ -156,6 +156,7 @@ export function carrier(id: string, name: string, extra: Partial<Carrier> = {}):
     countries: [],
     aliases: [],
     logo: null,
+    brand_colors: null,
     connection_kinds: ["tracking"],
     fallback: false,
     sign_in: "none",

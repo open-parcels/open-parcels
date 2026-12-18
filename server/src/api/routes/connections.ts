@@ -64,6 +64,12 @@ const carrierSchema = z.object({
       "Path of the provider's bundled logo (cache-busted by its content hash), or null: draw a " +
         "monogram instead.",
     ),
+  brand_colors: z
+    .tuple([z.string(), z.string()])
+    .nullable()
+    .describe(
+      "The monogram's background and text colour (#rrggbb), or null: a colour from the id.",
+    ),
   connection_kinds: z.array(providerKindSchema),
   fallback: z
     .boolean()
@@ -163,6 +169,7 @@ function registerCarrierRoutes(app: TypedApp, services: Services): void {
         countries: [...provider.info.countries],
         aliases: [...provider.info.aliases],
         logo: logoPath(provider.info.id, provider.info.logoUrl),
+        brand_colors: provider.info.brandColors === null ? null : [...provider.info.brandColors],
         connection_kinds: [...provider.info.connectionKinds],
         fallback: provider.info.fallback,
         sign_in: provider.info.signIn,

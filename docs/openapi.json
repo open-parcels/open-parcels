@@ -13042,6 +13042,23 @@
                         "description": "Path of the provider's bundled logo (cache-busted by its content hash), or null: draw a monogram instead.",
                         "type": "string"
                       },
+                      "brand_colors": {
+                        "nullable": true,
+                        "description": "The monogram's background and text colour (#rrggbb), or null: a colour from the id.",
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
                       "connection_kinds": {
                         "type": "array",
                         "items": {
@@ -13249,6 +13266,7 @@
                       "countries",
                       "aliases",
                       "logo",
+                      "brand_colors",
                       "connection_kinds",
                       "fallback",
                       "sign_in",
@@ -26489,7 +26507,7 @@
                     "description": "Where the user found it: the URL dialog, the community list, or the registry."
                   },
                   "replace": {
-                    "description": "Replace the same id installed from another source (refused with reason `other_source` otherwise); its connections then run this code.",
+                    "description": "Replace the same id installed from another source (refused with `other_source`).",
                     "type": "boolean"
                   }
                 },
@@ -26833,7 +26851,7 @@
                     "description": "The file's bytes as base64."
                   },
                   "replace": {
-                    "description": "Replace the same id installed from another source (reason `other_source`).",
+                    "description": "Replace the same id installed from another source (refused with `other_source`).",
                     "type": "boolean"
                   }
                 },
