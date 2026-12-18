@@ -31,6 +31,7 @@ export const LINK_COLUMNS = [
   "misses",
   "next_ask_at",
   "rank",
+  "ask_now",
 ] as const;
 
 /** The links' columns in {@link LINK_COLUMNS} order, `values` in place of the stored ones. */
@@ -163,6 +164,12 @@ export async function foldParcel(
     .where("parcel_id", "=", target.id)
     .execute();
   const orders = known.flatMap((row) => row.order_id ?? []);
+  // Returns too: their parcel would be cleared (`on delete set null`) for good (AU-1-63).
+  await trx
+    .updateTable("returns")
+    .set({ parcel_id: target.id })
+    .where("parcel_id", "=", duplicate.id)
+    .execute();
   await trx
     .updateTable("items")
     .set({ parcel_id: target.id })

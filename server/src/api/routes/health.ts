@@ -6,6 +6,7 @@ import { SCHEDULER_ERRORS } from "../../engine/scheduler.js";
 import type { Services } from "../../services.js";
 import { CHECK_NAMES, CHECK_STATES, collectStatus, type CheckName } from "../../status/service.js";
 import type { TypedApp } from "../app.js";
+import { requireScope } from "../auth-plugin.js";
 import { carrierMessageSchema, officialSetSchema, stateReasonSchema } from "../schemas.js";
 
 const healthSchema = z.object({ status: z.enum(["ok", "unavailable"]) });
@@ -167,6 +168,9 @@ export function registerHealthRoutes(app: TypedApp, services: Services): void {
   app.get(
     "/api/v1/status",
     {
+      // Connection labels, consumers and the install id are data: reading needs the read scope
+      // like every other data route (AU-1-58).
+      preHandler: requireScope("read"),
       schema: {
         tags: ["status"],
         summary:
