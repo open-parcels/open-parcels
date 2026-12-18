@@ -178,8 +178,7 @@ function failWith(reply: FastifyReply | null) {
 
 /**
  * Sign-in. Interactive flows run as attempts: start one, answer each step, poll while it waits for
- * an approval on another device. The provider's state stays encrypted on the server. The old
- * `start`/`finish` pair still drives a pasted-link flow in one call each.
+ * an approval on another device. The provider's state stays encrypted on the server.
  */
 export function registerSignInRoutes(app: TypedApp, services: Services): void {
   const admin = requireScope("admin");

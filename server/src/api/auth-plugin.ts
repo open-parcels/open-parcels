@@ -161,6 +161,9 @@ function checkCsrf(request: FastifyRequest, auth: AuthContext): void {
   if (auth.kind !== "session" || SAFE_METHODS.has(request.method)) {
     return;
   }
+  // Signing in (or the first setup) over a live reader session starts a new session and needs
+  // the password, not the old session's token (AU-1-59).
+  if (request.method === "POST" && isPublicRoute(request)) return;
   const sent = request.headers[CSRF_HEADER];
   if (typeof sent !== "string" || !safeEqual(sent, auth.csrfToken)) {
     throw new ApiError(
