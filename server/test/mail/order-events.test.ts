@@ -291,6 +291,15 @@ describe("order emails (stored orders)", () => {
     ]);
   });
 
+  it("does not join a receipt to a shop's order on a short number alone (AU-1-67)", async () => {
+    // Another shop's #1042 and a payment for some #1042: short numbers collide between shops.
+    await receive(await shopify("Example Coffee Roasters"), await paypalReceipt("1042"));
+    expect((await orders()).map((order) => [order.shop, order.order_number]).sort()).toEqual([
+      ["example-coffee-roasters", "1042"],
+      ["paypal", "1042"],
+    ]);
+  });
+
   it("files the parcel of an order update under the order", async () => {
     await receive(await ebayUpdate());
     const all = await orders();

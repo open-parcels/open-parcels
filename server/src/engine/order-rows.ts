@@ -12,6 +12,17 @@ export interface OrderKey {
 }
 
 /**
+ * Order numbers this short are matched across a payment service and a shop no more (AU-1-67):
+ * short sequential numbers of unrelated shops ("10234") collide; long ones do not in practice.
+ */
+const MIN_CROSS_SHOP_NUMBER = 8;
+
+/** Whether an order number is distinctive enough to join a receipt and a shop's order. */
+function distinctive(orderNumber: string): boolean {
+  return orderNumber.replace(/[^\p{L}\p{N}]+/gu, "").length >= MIN_CROSS_SHOP_NUMBER;
+}
+
+/**
  * The stored order a report is about, deleted ones included (callers decide what a tombstone
  * means). Orders merge by shop and order number, with one exception for payment receipts
  * (`PAYMENT_SHOPS`), which quote the shop's reference without naming the shop:
@@ -27,7 +38,9 @@ export async function findOrder(trx: Trx, key: OrderKey): Promise<OrderRow | und
       .selectAll()
       .where("order_number", "=", key.orderNumber)
       .execute();
-    const shops = rows.filter((row) => !PAYMENT_SHOPS.has(row.shop));
+    const shops = distinctive(key.orderNumber)
+      ? rows.filter((row) => !PAYMENT_SHOPS.has(row.shop))
+      : [];
     return (shops.length === 1 ? shops[0] : undefined) ?? rows.find((row) => row.shop === key.shop);
   }
   const exact = await trx
@@ -37,6 +50,7 @@ export async function findOrder(trx: Trx, key: OrderKey): Promise<OrderRow | und
     .where("order_number", "=", key.orderNumber)
     .executeTakeFirst();
   if (exact !== undefined) return exact;
+  if (!distinctive(key.orderNumber)) return undefined;
   const standIn = await trx
     .selectFrom("orders")
     .selectAll()
