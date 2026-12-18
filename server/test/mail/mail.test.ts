@@ -394,6 +394,33 @@ describe("mail watcher", () => {
     expect(seen.map((mail) => mail.subject)).toEqual(["First FP0001"]);
   });
 
+  it("stops a running first sync when the inbox is removed, reading no further (AU-1-48)", async () => {
+    for (let uid = 1; uid <= 50; uid += 1) {
+      mailbox.add(uid, "2026-11-17T10:00:00Z", `Parcel FP${String(1000 + uid)}`);
+    }
+    let release = (): void => undefined;
+    mailbox.searchGate = new Promise((resolve) => {
+      release = resolve;
+    });
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/v1/connections",
+      headers,
+      payload: {
+        provider: "imap",
+        kind: "mail",
+        label: "Inbox",
+        config: { host: "imap.example.invalid" },
+        secret: mailSecret,
+      },
+    });
+    const id = response.json<{ id: string }>().id;
+    const removed = context.services.mail.disconnect(id);
+    release();
+    await removed;
+    expect(seen).toEqual([]);
+  });
+
   it("runs overlapping connects one after the other, leaving one client open (AU-1-47)", async () => {
     const id = await addMailbox();
     expect(mailbox.clients).toBe(1);

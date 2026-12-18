@@ -197,7 +197,8 @@ export class MailWatcher {
     }
     this.#timers.clear();
     this.#reconnectAt.clear();
-    await Promise.all([...this.#connections.keys()].map((id) => this.disconnect(id)));
+    // A shutdown lets the syncs in flight finish (the server's exit deadline bounds them).
+    await Promise.all([...this.#connections.keys()].map((id) => this.disconnect(id, false)));
   }
 
   /**
@@ -293,7 +294,7 @@ export class MailWatcher {
     await this.#connections.get(connectionId)?.syncing;
   }
 
-  async disconnect(connectionId: string): Promise<void> {
+  async disconnect(connectionId: string, stopSync = true): Promise<void> {
     const connection = this.#connections.get(connectionId);
     this.#connections.delete(connectionId);
     if (connection === undefined) {
@@ -302,7 +303,10 @@ export class MailWatcher {
     if (connection.resync !== undefined) {
       clearInterval(connection.resync);
     }
-    // Let a sync that is already running finish; its own failures are handled inside the chain.
+    // Removed or changed: a running sync stops at its next message instead of reading on for
+    // minutes (a first sync spans up to a year of mail); what it read so far is read again by the
+    // next one (AU-1-48).
+    if (stopSync) connection.dropped = true;
     await connection.syncing;
     await connection.client.close().catch((error: unknown) => {
       this.deps.logger.debug(
@@ -397,6 +401,8 @@ export class MailWatcher {
               ),
             );
       for await (const message of messages) {
+        // Deleted, edited or shutting down: stop here; nothing of this sync is kept.
+        if (connection.dropped) return;
         // `UID FETCH n:*` returns the newest message even when nothing newer exists (`*` is the
         // highest UID, so the range turns around); it was read already.
         if (message.uid <= readUpTo) continue;
