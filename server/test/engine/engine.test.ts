@@ -336,7 +336,15 @@ describe("parcel.removed", () => {
       }),
     ];
     await runNow(id);
-    post.listing = [];
+    // Another parcel still listed: the listing is real, FP0001 is missing from it.
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP0002",
+        status: "in_transit",
+        rawStatus: "On its way",
+      }),
+    ];
     await runNow(id);
     context.clock.advance(5 * HOUR);
     expect(await context.services.reconciler.judgeRemovals()).toBe(0);
@@ -344,6 +352,23 @@ describe("parcel.removed", () => {
     expect(await context.services.reconciler.judgeRemovals()).toBe(1);
     expect(await context.services.reconciler.judgeRemovals()).toBe(0);
     expect((await eventTypes()).filter((type) => type === "parcel.removed")).toHaveLength(1);
+  });
+
+  it("takes an empty complete listing for a broken parser and marks nothing missing (AU-1-18)", async () => {
+    const id = await addAccount();
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP0001",
+        status: "in_transit",
+        rawStatus: "On its way",
+      }),
+    ];
+    await runNow(id);
+    post.listing = [];
+    await runNow(id);
+    context.clock.advance(7 * HOUR);
+    expect(await context.services.reconciler.judgeRemovals()).toBe(0);
   });
 
   it("judges nothing while the connection is failing, and forgets the absence when the parcel returns", async () => {
@@ -357,7 +382,14 @@ describe("parcel.removed", () => {
       }),
     ];
     await runNow(id);
-    post.listing = [];
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP0002",
+        status: "in_transit",
+        rawStatus: "On its way",
+      }),
+    ];
     await runNow(id);
     post.failWith = new TransientError("network down");
     await runNow(id);
@@ -369,6 +401,12 @@ describe("parcel.removed", () => {
       snapshot({
         carrier: "fakepost",
         trackingNumber: "FP0001",
+        status: "in_transit",
+        rawStatus: "On its way",
+      }),
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP0002",
         status: "in_transit",
         rawStatus: "On its way",
       }),

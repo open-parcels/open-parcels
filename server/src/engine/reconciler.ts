@@ -364,7 +364,10 @@ export class Reconciler {
       // A tracking connection only answers for the codes it was asked about. Whether such a code is
       // gone is the not-found lookup state's call (archived after 30 days, ADR §2.5), never
       // `parcel.removed`, whatever the provider says about completeness.
-      if (result.complete && connection.kind !== "tracking") {
+      // An empty "complete" listing is far more likely a broken parser than an account emptied at
+      // once: it marks nothing missing, or every open parcel would be removed 6 hours later
+      // (AU-1-18). Parcels that really went stay until a listing names any parcel again.
+      if (result.complete && connection.kind !== "tracking" && seen.size > 0) {
         await this.#markMissing(trx, connectionId, seen);
         if (connection.kind === "shop" || connection.kind === "account") {
           await foldShippedLines(trx, this.#twinEnv(), connectionId, seen);
