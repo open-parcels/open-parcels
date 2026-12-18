@@ -1,4 +1,4 @@
-import { createHash, createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, hkdfSync, randomUUID, timingSafeEqual } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { mkdirSync } from "node:fs";
 import { readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
@@ -16,6 +16,8 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const FETCH_TIMEOUT_MS = 15_000;
 const DEFAULT_CACHE_BYTES = 200 * 1024 * 1024;
+/** A failed download is not tried again this soon: a dead logo is no upstream fetch per request. */
+const FAILURE_MEMORY_MS = 10 * 60 * 1000;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 
 const LOGO_TYPES: ReadonlySet<string> = new Set([
@@ -89,6 +91,8 @@ export class ImageProxy {
   readonly #fetch: ImageFetch;
   readonly #resolve: Resolver;
   readonly #pending = new Map<string, Promise<{ body: Buffer; type: string }>>();
+  /** Downloads that failed lately, by cache name, until when, and why. */
+  readonly #failed = new Map<string, { until: number; error: ImageProxyError }>();
 
   constructor(private readonly options: ImageProxyOptions) {
     this.#key = Buffer.from(
@@ -136,10 +140,29 @@ export class ImageProxy {
     if (cached !== undefined) {
       return cached;
     }
-    // Concurrent requests for one image share one download.
+    return this.#shared(remote, name);
+  }
+
+  /**
+   * One download per image at a time, shared by concurrent requests; a failure is remembered for a
+   * while so a dead address is not fetched again on every request (AU-1-51).
+   */
+  #shared(remote: URL, name: string): Promise<{ body: Buffer; type: string }> {
+    const failed = this.#failed.get(name);
+    if (failed !== undefined && failed.until > Date.now()) return Promise.reject(failed.error);
     let pending = this.#pending.get(name);
     if (pending === undefined) {
-      pending = this.#download(remote, name).finally(() => this.#pending.delete(name));
+      pending = this.#download(remote, name)
+        .catch((error: unknown) => {
+          // A plain network error is the image host's problem, never an HTTP 500 of ours.
+          const failure =
+            error instanceof ImageProxyError
+              ? error
+              : new ImageProxyError(502, "The image host could not be reached.");
+          this.#failed.set(name, { until: Date.now() + FAILURE_MEMORY_MS, error: failure });
+          throw failure;
+        })
+        .finally(() => this.#pending.delete(name));
       this.#pending.set(name, pending);
     }
     return pending;
@@ -153,7 +176,7 @@ export class ImageProxy {
   async keep(remote: string): Promise<void> {
     const url = new URL(remote);
     const name = cacheName(url);
-    if ((await this.#readCache(name)) === undefined) await this.#download(url, name);
+    if ((await this.#readCache(name)) === undefined) await this.#shared(url, name);
   }
 
   /** A kept image by its original address, or undefined when it is not (or no longer) cached. */
@@ -224,11 +247,19 @@ export class ImageProxy {
     throw new ImageProxyError(502, "Too many redirects.");
   }
 
+  /**
+   * Writes both files through unique temporary names and renames: concurrent writers never share a
+   * temporary file, and a reader never sees a half-written one. The type goes first, so a body is
+   * never served with a stale type.
+   */
   async #store(name: string, body: Buffer, type: string): Promise<void> {
-    const file = path.join(this.#cacheDir, `${name}.bin`);
-    await writeFile(`${file}.tmp`, body);
-    await rename(`${file}.tmp`, file);
-    await writeFile(path.join(this.#cacheDir, `${name}.type`), type);
+    const write = async (file: string, data: Buffer | string): Promise<void> => {
+      const temporary = `${file}.${randomUUID()}.tmp`;
+      await writeFile(temporary, data);
+      await rename(temporary, file);
+    };
+    await write(path.join(this.#cacheDir, `${name}.type`), type);
+    await write(path.join(this.#cacheDir, `${name}.bin`), body);
   }
 
   /** Deletes the least recently written images until the cache fits its budget. */

@@ -98,6 +98,23 @@ describe("image proxy", () => {
     expect(agent).toMatch(/^open-parcels\//);
   });
 
+  it("remembers a failed image for a while and shares keep() downloads (AU-1-51)", async () => {
+    let calls = 0;
+    const { instance, cacheDir } = proxy(() => {
+      calls += 1;
+      return Promise.reject(new TypeError("fetch failed"));
+    });
+    const remote = "https://images.example.invalid/dead.svg";
+    // A plain network error is the host's problem: a 502, never our 500.
+    await expect(instance.keep(remote)).rejects.toMatchObject({ statusCode: 502 });
+    await expect(Promise.all([instance.keep(remote), instance.keep(remote)])).rejects.toMatchObject(
+      { statusCode: 502 },
+    );
+    expect(calls).toBe(1);
+    // No temporary file is left behind.
+    expect(readdirSync(cacheDir).filter((file) => file.endsWith(".tmp"))).toEqual([]);
+  });
+
   it("refuses forged or tampered addresses", async () => {
     const { instance } = proxy(() =>
       Promise.resolve(response(200, { "content-type": "image/png" })),
