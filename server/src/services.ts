@@ -652,6 +652,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
       logger,
       bus,
       settings: () => deps.config.backup,
+      databasePath: deps.config.databasePath,
     }),
   };
 }

@@ -1,6 +1,7 @@
 import { chmod, mkdir, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { sql, type Kysely } from "kysely";
+import SQLite from "better-sqlite3";
+import type { Kysely } from "kysely";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { isoNow, type Clock } from "../clock.js";
@@ -114,6 +115,8 @@ export interface BackupDeps {
   readonly bus: EventBus;
   /** Read on every use, so a change on the Settings page applies at once. */
   readonly settings: () => BackupSettings;
+  /** The live database file, copied through a connection of the backup's own. */
+  readonly databasePath: string;
 }
 
 export function backupFileName(at: Date): string {
@@ -258,9 +261,16 @@ export class BackupService {
       await mkdir(directory, { recursive: true, mode: DIRECTORY_MODE });
       await chmod(directory, DIRECTORY_MODE);
       await rm(partial, { force: true });
-      // VACUUM INTO accepts an empty file and keeps its mode, so the copy is never readable by others.
+      // The copy goes into an empty file made first, so it is never readable by others.
       await writeFile(partial, "", { mode: FILE_MODE, flag: "wx" });
-      await sql`vacuum into ${partial}`.execute(this.deps.db);
+      // SQLite's online backup copies in steps and yields between them, so requests, the event
+      // stream and IMAP keep going while a large database is copied (AU-1-32).
+      const source = new SQLite(this.deps.databasePath, { readonly: true, fileMustExist: true });
+      try {
+        await source.backup(partial);
+      } finally {
+        source.close();
+      }
       await chmod(partial, FILE_MODE);
       await rename(partial, target);
       const bytes = (await stat(target)).size;
