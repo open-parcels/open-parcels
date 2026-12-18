@@ -61,6 +61,12 @@ org profile).
       read `stops_more` from the parcel's live object and `parcel.live_position`
       (HA: merge.py, coordinator.py; Android: Repository.kt, LiveStream.kt, ParcelsScreen.kt,
       MapScreen.kt, Names.kt) and say "more than N stops away"; server 3d150eb, providers (DHL).
+- [ ] DHL live follow-ups from the delivery watch (2026-12-18, report in the PC thread and
+      ~/dhl-watch-progress.md on the PC): next release carries 3f… "delivery that removes the map
+      reads as delivered" (providers, committed, unreleased). Open ideas: `distance` = remaining
+      stops / ~30 as an estimate while only CD10 is given; "delivered to recipient" from
+      zustellung.empfaenger/zugestelltAnEmpfaenger; a stalled courier (same tourCoords for 20+ min)
+      has no flag; DHL never sends CD01/countdown 0, so "next stop" rarely shows.
 - [ ] DPD live tracking (Predict map + stops), after DHL.
 - [ ] PayPal provider (owner 2026-12-18, later): today `paypal` is email rules only (no
       connection); PayPal's own order/shipment tracking as an account provider.
