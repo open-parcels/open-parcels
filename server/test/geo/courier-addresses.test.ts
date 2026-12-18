@@ -55,6 +55,42 @@ it("names the street where the courier was, asking once per place", async () => 
   ]);
 });
 
+it("sends no courier position to the geocoder while place lookups are off (AU-1-49)", async () => {
+  const { services, clock } = context;
+  const parcel = await services.parcels.create({
+    carrier: "dhl_deutsche_post",
+    trackingNumber: "TEST0000000011",
+    direction: "receiving",
+    label: null,
+  });
+  await services.db
+    .insertInto("timeline_entries")
+    .values({
+      parcel_id: parcel.id,
+      kind: "live",
+      value: "en_route",
+      at: clock.now().toISOString(),
+      stops_away: 2,
+      ...PLACE,
+    })
+    .execute();
+  const addressAt = vi.fn(() => Promise.resolve<string | null>("Teststraße 1"));
+  let on = false;
+  const addresses = new CourierAddresses({
+    db: services.db,
+    geocoder: { addressAt },
+    bus: services.bus,
+    clock,
+    logger: services.logger,
+    presentation: RAW_PRESENTATION,
+    enabled: () => on,
+  });
+  expect(await addresses.runOnce()).toBe(0);
+  expect(addressAt).not.toHaveBeenCalled();
+  on = true;
+  expect(await addresses.runOnce()).toBe(1);
+});
+
 it("forgets the addresses of positions no parcel keeps any more (AU-1-50)", async () => {
   const { services, clock } = context;
   const parcel = await services.parcels.create({

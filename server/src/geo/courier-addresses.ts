@@ -20,6 +20,11 @@ export interface CourierAddressDeps {
   readonly clock: Clock;
   readonly logger: Logger;
   readonly presentation: Presentation;
+  /**
+   * Whether places may be looked up (`OPENPARCELS_GEOCODING`), read on every run: courier
+   * positions near the owner's door go to the geocoder only while it is on (AU-1-49).
+   */
+  readonly enabled?: () => boolean;
 }
 
 /** A stop of a courier usually takes a minute or more; a new one is looked up this soon. */
@@ -112,6 +117,7 @@ export class CourierAddresses {
 
   async #run(): Promise<number> {
     const { db, clock, geocoder } = this.deps;
+    if (!(this.deps.enabled?.() ?? true)) return 0;
     const rows = await db
       .selectFrom("timeline_entries")
       .innerJoin("parcels", "parcels.id", "timeline_entries.parcel_id")

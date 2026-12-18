@@ -372,7 +372,7 @@ export const SETTINGS = {
   OPENPARCELS_GEOCODING: setting({
     group: "map",
     description:
-      "Background place lookup: look up the places named in carrier scans with the place search service below (OpenStreetMap Nominatim unless changed), so scans without coordinates still show on the map. This sends those place names (never codes or addresses of yours) to that service, one a second at most. Off by default; the address search on the Settings page works either way.",
+      "Background place lookup: look up the places named in carrier scans with the place search service below (OpenStreetMap Nominatim unless changed), so scans without coordinates still show on the map. This sends those place names (never codes or addresses of yours) to that service, one a second at most. It also names the street where a courier stopped on the last mile, so courier positions near your door go to that service too. Off by default; the address search on the Settings page works either way.",
     schema: booleanFlag,
     default: false,
     apply: "live",
