@@ -181,7 +181,6 @@ export interface Messages {
       readonly button: string;
       readonly hint: string;
       readonly checking: (values: { names: string }) => string;
-      readonly recent: (values: { names: string }) => string;
       readonly waiting: (values: { names: string }) => string;
       readonly nothing: string;
     };
