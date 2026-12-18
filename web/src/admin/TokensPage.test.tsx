@@ -22,7 +22,11 @@ describe("API tokens", () => {
     renderApp("/tokens");
     const row = (await screen.findByText("Made-up client")).closest("tr");
     expect(row).not.toBeNull();
-    expect(within(row as HTMLElement).getByText("never")).toBeInTheDocument();
+    // Columns: name, scopes, created, last used, expires (AU-2-11).
+    const cell = (tr: Element, index: number): HTMLElement =>
+      tr.querySelectorAll("td")[index] as HTMLElement;
+    expect(within(cell(row as HTMLElement, 3)).getByText("never")).toBeInTheDocument();
+    expect(cell(row as HTMLElement, 4)).toHaveTextContent("never");
     const before = calls.filter((call) => call.path === "/api/v1/tokens").length;
 
     used = new Date(Date.now() - 60_000).toISOString();
@@ -32,9 +36,9 @@ describe("API tokens", () => {
     });
     const updated = (await screen.findByText("Made-up client")).closest("tr") as HTMLElement;
     await waitFor(() => {
-      expect(within(updated).queryByText("never")).not.toBeInTheDocument();
+      expect(within(cell(updated, 3)).queryByText("never")).not.toBeInTheDocument();
     });
-    expect(within(updated).getByText("1 minute ago")).toBeInTheDocument();
+    expect(within(cell(updated, 3)).getByText("1 minute ago")).toBeInTheDocument();
   });
 
   it("says whether Copy worked, and selects the token where the clipboard is missing (OP-146)", async () => {
@@ -57,6 +61,33 @@ describe("API tokens", () => {
     expect(await screen.findByText(/copy it by hand/)).toBeInTheDocument();
     expect(window.getSelection()?.toString()).toBe("opt_made_up_value");
     Reflect.deleteProperty(window, "isSecureContext");
+  });
+
+  it("sends an expiry as the end of the chosen day in UTC, and always asks for read (AU-2-11)", async () => {
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/tokens": () => ({ body: [] }),
+      "GET /api/v1/logins": () => ({ body: [] }),
+      "POST /api/v1/tokens": () => ({
+        status: 201,
+        body: { ...token, last_used_at: null, token: "opt_made_up_value" },
+      }),
+    });
+    const user = userEvent.setup();
+    renderApp("/tokens");
+    await user.type(await screen.findByLabelText("Name"), "Made-up client");
+    expect(screen.getByRole("checkbox", { name: "read" })).toBeDisabled();
+    await user.type(screen.getByLabelText("Expires"), "2030-01-31");
+    await user.click(screen.getByRole("button", { name: "Create token" }));
+    await waitFor(() => {
+      expect(calls.some((call) => call.path === "/api/v1/tokens" && call.method === "POST")).toBe(
+        true,
+      );
+    });
+    const sent = calls.find((call) => call.path === "/api/v1/tokens" && call.method === "POST")
+      ?.body as { scopes: string[]; expires_at: string };
+    expect(sent.scopes).toContain("read");
+    expect(sent.expires_at).toBe(new Date("2030-01-31T23:59:59").toISOString());
   });
 
   it("lists token logins and logs one out", async () => {

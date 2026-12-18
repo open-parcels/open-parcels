@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { uiLocale } from "../lib/locale";
 import { build, parse, type Catalog, type Values } from "./catalog";
@@ -103,5 +104,50 @@ describe("the language", () => {
     expect(t.shell.nav.parcels).toBe("Pakete");
     const { STATUS_LABELS } = await import("../lib/format");
     expect(STATUS_LABELS.delivered).toBe("Zugestellt");
+  });
+});
+
+/**
+ * Keys that appear twice in one object of a catalog file, as "path.key". JSON.parse keeps the
+ * last one silently, so a new text can hide an older one of the same name.
+ */
+function duplicateKeys(source: string): string[] {
+  const found: string[] = [];
+  const stack: Set<string>[] = [];
+  const path: string[] = [];
+  let pendingKey: string | null = null;
+  const pattern = /"(?:[^"\\]|\\.)*"|[{}[\]:,]/gu;
+  let previous = "";
+  for (const match of source.matchAll(pattern)) {
+    const token = match[0];
+    if (token === "{") {
+      stack.push(new Set());
+      path.push(pendingKey ?? "");
+      pendingKey = null;
+    } else if (token === "}") {
+      stack.pop();
+      path.pop();
+    } else if (token.startsWith('"') && (previous === "{" || previous === ",")) {
+      const key = JSON.parse(token) as string;
+      const keys = stack.at(-1);
+      if (keys?.has(key) === true) found.push([...path.slice(1), key].join("."));
+      keys?.add(key);
+      pendingKey = key;
+    }
+    previous = token;
+  }
+  return found;
+}
+
+// The tests run from the web folder (import.meta.url is not a file URL under jsdom).
+const LOCALES_DIR = path.resolve("src/i18n/locales");
+
+describe("catalog files", () => {
+  it("have no key twice in one object", () => {
+    for (const code of LANGUAGE_CODES) {
+      const source = readFileSync(`${LOCALES_DIR}/${code}.json`, "utf8");
+      expect(duplicateKeys(source), code).toEqual([]);
+    }
+    expect(duplicateKeys('{"a": {"b": "1", "b": "2"}}')).toEqual(["a.b"]);
   });
 });

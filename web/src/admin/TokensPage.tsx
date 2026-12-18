@@ -29,14 +29,18 @@ function CreateToken(): ReactNode {
     setCopied(t.admin.tokens.copyUnavailable);
   }
   const [scopes, setScopes] = useState<Scope[]>(["read"]);
+  const [expires, setExpires] = useState("");
 
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
+    // The end of the chosen local day, sent in UTC (AU-1-22, AU-2-11); empty: it never expires.
+    const expires_at = expires === "" ? null : new Date(`${expires}T23:59:59`).toISOString();
     create.mutate(
-      { name: name.trim(), scopes },
+      { name: name.trim(), scopes, expires_at },
       {
         onSuccess: () => {
           setName("");
+          setExpires("");
         },
       },
     );
@@ -71,6 +75,8 @@ function CreateToken(): ReactNode {
               <input
                 type="checkbox"
                 checked={scopes.includes(scope)}
+                // Every route needs read: a token without it could list nothing (AU-2-11).
+                disabled={scope === "read"}
                 onChange={(e) => {
                   toggle(scope, e.target.checked);
                 }}
@@ -79,6 +85,20 @@ function CreateToken(): ReactNode {
             </label>
           ))}
         </fieldset>
+        <p className="muted">{t.admin.tokens.readAlways}</p>
+        <Field label={t.admin.tokens.tokenExpires} hint={t.admin.tokens.expiresHint}>
+          {(id, hint) => (
+            <input
+              id={id}
+              type="date"
+              aria-describedby={hint}
+              value={expires}
+              onChange={(e) => {
+                setExpires(e.target.value);
+              }}
+            />
+          )}
+        </Field>
         <ErrorNotice error={create.error} />
         <div className="actions">
           <button
@@ -167,6 +187,7 @@ function TokenList(): ReactNode {
                 <th scope="col">{t.admin.tokens.scopes}</th>
                 <th scope="col">{t.admin.tokens.created}</th>
                 <th scope="col">{t.admin.tokens.lastUsed}</th>
+                <th scope="col">{t.admin.tokens.tokenExpires}</th>
                 <th scope="col">
                   <span className="visually-hidden">{t.admin.tokens.actions}</span>
                 </th>
@@ -175,7 +196,7 @@ function TokenList(): ReactNode {
             <tbody>
               {tokens.data.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="muted empty">
+                  <td colSpan={6} className="muted empty">
                     {t.admin.tokens.none}
                   </td>
                 </tr>
@@ -191,6 +212,13 @@ function TokenList(): ReactNode {
                   </td>
                   <td>
                     <Time at={token.last_used_at} />
+                  </td>
+                  <td>
+                    {token.expires_at === null ? (
+                      t.admin.tokens.neverExpires
+                    ) : (
+                      <Time at={token.expires_at} />
+                    )}
                   </td>
                   <td>
                     <button

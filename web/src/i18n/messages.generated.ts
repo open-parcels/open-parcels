@@ -989,6 +989,10 @@ export interface Messages {
       readonly none: string;
       readonly revokeConfirm: (values: { name: string }) => string;
       readonly revoke: string;
+      readonly tokenExpires: string;
+      readonly expiresHint: string;
+      readonly neverExpires: string;
+      readonly readAlways: string;
       readonly logins: string;
       readonly loginsHint: string;
       readonly role: string;
