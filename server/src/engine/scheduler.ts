@@ -244,8 +244,42 @@ export class Scheduler {
     }
   }
 
+  /**
+   * The connection as it is now, after its run: the owner may have disabled it, or asked for a
+   * run, while it ran (AU-1-9). Undefined when it was deleted.
+   */
+  async #current(id: string) {
+    return this.deps.db
+      .selectFrom("connections")
+      .select(["state", "next_run_at"])
+      .where("id", "=", id)
+      .executeTakeFirst();
+  }
+
+  /** The run's own next time, unless a run request during the run set an earlier one. */
+  #keepEarlier(
+    planned: string | null,
+    before: string | null,
+    current: string | null,
+  ): string | null {
+    const requested = current !== before ? current : null;
+    if (requested === null) return planned;
+    return planned === null || requested < planned ? requested : planned;
+  }
+
   async #record(connection: ConnectionRow, outcome: RunOutcome): Promise<void> {
     const now = this.deps.clock.now();
+    const current = await this.#current(connection.id);
+    if (current === undefined) return;
+    if (current.state === "disabled") {
+      // Disabled during the run: the run's result is no reason to switch it back on.
+      await this.deps.db
+        .updateTable("connections")
+        .set({ last_run_at: now.toISOString() })
+        .where("id", "=", connection.id)
+        .execute();
+      return;
+    }
     if (outcome.ok) {
       this.deps.onRunSucceeded?.(connection.id, outcome.liveTargets);
       const usual = nextRunAfterSuccess({
@@ -263,7 +297,11 @@ export class Scheduler {
         .set({
           consecutive_failures: 0,
           backoff_until: null,
-          next_run_at: next?.toISOString() ?? null,
+          next_run_at: this.#keepEarlier(
+            next?.toISOString() ?? null,
+            connection.next_run_at,
+            current.next_run_at,
+          ),
           last_run_at: now.toISOString(),
           // A run that deliberately did nothing is no success to report.
           ...(outcome.idle === undefined ? { last_ok_at: now.toISOString() } : {}),
@@ -291,7 +329,11 @@ export class Scheduler {
         // A wait the carrier imposed (its 429, a captcha) binds manual syncs too; our own retry
         // delay after a network error does not, so the user can always try again by hand.
         backoff_until: outcome.kind === "rate_limited" || outcome.kind === "captcha" ? next : null,
-        next_run_at: next,
+        // A carrier's wait (429, captcha) binds a run request made during the run as well.
+        next_run_at:
+          outcome.kind === "rate_limited" || outcome.kind === "captcha"
+            ? next
+            : this.#keepEarlier(next, connection.next_run_at, current.next_run_at),
         last_run_at: now.toISOString(),
       })
       .where("id", "=", connection.id)

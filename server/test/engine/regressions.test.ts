@@ -460,3 +460,19 @@ describe("a removed parcel listed again", () => {
     expect((await outbox("parcel.registered")).length).toBe(before + 1);
   });
 });
+
+describe("a connection changed during its run (AU-1-9)", () => {
+  it("stays disabled when the owner disabled it while it ran", async () => {
+    const id = await addConnection("fakeshop", "shop");
+    await context.services.connections.requestRun(id);
+    const run = vi
+      .spyOn(context.services.runner, "run")
+      .mockImplementationOnce(async (connectionId) => {
+        await context.services.connections.updateSettings(connectionId, { enabled: false });
+        return { ok: true, created: 0, updated: 0, events: 0, liveTargets: [] };
+      });
+    await context.services.scheduler.runDue();
+    expect(run).toHaveBeenCalled();
+    expect((await context.services.connections.get(id))?.state).toBe("disabled");
+  });
+});
