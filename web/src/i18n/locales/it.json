@@ -340,6 +340,7 @@
     "cancelBusy": "L’estensione è occupata: un altro accesso attende la conferma, oppure questa scheda non era in primo piano. Concludi quell’accesso, poi riprova da questa scheda.",
     "cancelError": "L’estensione ha riscontrato un errore.",
     "cancelOther": "L’estensione si è fermata.",
+    "insecureAddress": "Questo indirizzo di accesso non è https, quindi non viene aperto. Incolla invece a mano l’indirizzo dalla pagina del corriere.",
     "extensionWaiting": "Accedi nella finestra che si è aperta. Si chiude da sola quando hai finito.",
     "extensionIntro": "L’estensione apre la pagina del corriere; accedi lì come al solito.",
     "waitingSignIn": "In attesa dell’accesso…",
@@ -570,6 +571,7 @@
     "progress": "{done} di {total}",
     "progressDone": "{done} completati",
     "resumesAt": "Riprende {when}",
+    "openLink": "Apri {label} (se non si è aperta nessuna finestra)",
     "state": {
       "queued": "In attesa",
       "running": "In esecuzione",

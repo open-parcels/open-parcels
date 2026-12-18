@@ -340,6 +340,7 @@
     "cancelBusy": "Rozszerzenie jest zajęte: inne logowanie czeka na zatwierdzenie albo ta karta nie była na wierzchu. Dokończ tamto, a potem spróbuj ponownie z tej karty.",
     "cancelError": "Rozszerzenie napotkało błąd.",
     "cancelOther": "Rozszerzenie się zatrzymało.",
+    "insecureAddress": "Ten adres logowania nie jest https, więc nie zostanie otwarty. Zamiast tego wklej ręcznie adres ze strony przewoźnika.",
     "extensionWaiting": "Zaloguj się w oknie, które się otworzyło. Zamknie się samo, gdy skończysz.",
     "extensionIntro": "Rozszerzenie otwiera stronę przewoźnika; logujesz się tam jak zwykle.",
     "waitingSignIn": "Czekam na zalogowanie…",
@@ -570,6 +571,7 @@
     "progress": "{done} z {total}",
     "progressDone": "Gotowe: {done}",
     "resumesAt": "Wznowienie {when}",
+    "openLink": "Otwórz {label} (jeśli nie otworzyło się okno)",
     "state": {
       "queued": "Oczekuje",
       "running": "Działa",

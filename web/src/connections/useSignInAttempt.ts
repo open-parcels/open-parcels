@@ -39,9 +39,21 @@ export function useSignInAttempt(connectionId: string) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const attemptRef = useRef<string | null>(null);
+  /** False once the dialog closed; an answer arriving later cancels its attempt (AU-2-16). */
+  const mountedRef = useRef(true);
 
   const apply = useCallback(
     (result: SignInResult): void => {
+      if (!mountedRef.current) {
+        // The dialog closed while the start was in flight: end the attempt on the server too,
+        // instead of leaving it open (an SMS may already be on its way) until it expires.
+        if (result.status !== "done") {
+          deleteApiV1ConnectionsIdSignInAttemptsAttempt(connectionId, result.attempt_id).catch(
+            () => undefined,
+          );
+        }
+        return;
+      }
       // A later answer replaces an earlier "unavailable" or captcha error (OP-154).
       setError(null);
       if (result.status === "done") {
@@ -57,7 +69,7 @@ export function useSignInAttempt(connectionId: string) {
         }));
       }
     },
-    [client],
+    [client, connectionId],
   );
 
   const run = useCallback(
@@ -108,16 +120,17 @@ export function useSignInAttempt(connectionId: string) {
   }, [connectionId]);
 
   // Closing the dialog unmounts the sign-in: the attempt left open is cancelled on the server too.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
       const attempt = attemptRef.current;
       attemptRef.current = null;
       if (attempt !== null) {
         deleteApiV1ConnectionsIdSignInAttemptsAttempt(connectionId, attempt).catch(() => undefined);
       }
-    },
-    [connectionId],
-  );
+    };
+  }, [connectionId]);
 
   // Approval steps: ask the server at its own interval until the step changes.
   const step = state.phase === "step" ? state.attempt.step : null;

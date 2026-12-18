@@ -131,6 +131,27 @@ export function throttled(
 interface EventPayload {
   readonly id?: unknown;
   readonly parcel?: { readonly id?: unknown };
+  readonly merged_into?: unknown;
+}
+
+/**
+ * Parcels folded into another one (a shop's parcel into its carrier's) on this page load: the
+ * open parcel page follows its parcel there instead of saying "not found" (AU-2-8).
+ */
+const mergedParcels = new Map<string, string>();
+
+/** Where a deleted parcel went, when it was folded into another one. */
+export function mergedInto(parcelId: string): string | undefined {
+  return mergedParcels.get(parcelId);
+}
+
+function mergedIntoOf(data: string): string | undefined {
+  try {
+    const target = (JSON.parse(data) as EventPayload).merged_into;
+    return typeof target === "string" ? target : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** A courier position from `parcel.live_position`; never replayed. */
@@ -298,6 +319,8 @@ export function useLiveUpdates(enabled: boolean): LiveState {
       }
       const id = subjectIdOf(event.data);
       if (id !== undefined && event.type === "parcel.deleted") {
+        const target = mergedIntoOf(event.data);
+        if (target !== undefined) mergedParcels.set(id, target);
         client.removeQueries({ queryKey: keys.parcel(id) });
       } else if (id !== undefined) {
         void client.invalidateQueries({ queryKey: keys.parcel(id) });

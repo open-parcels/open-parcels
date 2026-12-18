@@ -112,50 +112,62 @@ function ManualGuide({ step }: { readonly step: OpenUrl }): ReactNode {
   const app = isAppAddress(step.redirect_prefix);
   const firefox = isFirefox();
   const devtools = firefox ? t.connections.devtoolsFirefox : t.connections.devtoolsOther;
+  // An address that is not https is never opened; say so instead of doing nothing (AU-2-15).
+  const [refused, setRefused] = useState(false);
+  const open = (url: string): void => {
+    setRefused(!openPopup(url));
+  };
   return (
-    <ol className="steps">
-      <li>
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            openPopup(step.url);
-          }}
-        >
-          {t.connections.openSignInPage}
-        </button>{" "}
-        {t.connections.inNewWindow}
-      </li>
-      {app ? <li>{devtools}</li> : null}
-      <li>{t.connections.signInWithCode}</li>
-      {step.resume_url === null ? null : (
+    <>
+      {refused ? (
+        <p role="alert" className="notice notice-error">
+          {t.connections.insecureAddress}
+        </p>
+      ) : null}
+      <ol className="steps">
         <li>
-          {t.connections.pageWhite}{" "}
           <button
             type="button"
             className="button"
             onClick={() => {
-              if (step.resume_url !== null) openPopup(step.resume_url);
+              open(step.url);
             }}
           >
-            {t.connections.continueSignIn}
+            {t.connections.openSignInPage}
           </button>{" "}
-          {t.connections.noNewPasswordText}
+          {t.connections.inNewWindow}
         </li>
-      )}
-      {app ? (
-        <li>
-          {t.connections.networkRow} <strong>302</strong> {t.connections.networkUsually}{" "}
-          <code>{AUTHORIZE_REQUEST}</code>
-          {t.connections.networkCopy} <strong>{LOCATION_HEADER}</strong>
-          {t.connections.networkStarts} <code>{step.redirect_prefix}</code>.
-          {firefox ? t.connections.networkErrorPage : null}
-        </li>
-      ) : (
-        <li>{t.connections.copyFinal}</li>
-      )}
-      <li>{t.connections.pasteBelow}</li>
-    </ol>
+        {app ? <li>{devtools}</li> : null}
+        <li>{t.connections.signInWithCode}</li>
+        {step.resume_url === null ? null : (
+          <li>
+            {t.connections.pageWhite}{" "}
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                if (step.resume_url !== null) open(step.resume_url);
+              }}
+            >
+              {t.connections.continueSignIn}
+            </button>{" "}
+            {t.connections.noNewPasswordText}
+          </li>
+        )}
+        {app ? (
+          <li>
+            {t.connections.networkRow} <strong>302</strong> {t.connections.networkUsually}{" "}
+            <code>{AUTHORIZE_REQUEST}</code>
+            {t.connections.networkCopy} <strong>{LOCATION_HEADER}</strong>
+            {t.connections.networkStarts} <code>{step.redirect_prefix}</code>.
+            {firefox ? t.connections.networkErrorPage : null}
+          </li>
+        ) : (
+          <li>{t.connections.copyFinal}</li>
+        )}
+        <li>{t.connections.pasteBelow}</li>
+      </ol>
+    </>
   );
 }
 

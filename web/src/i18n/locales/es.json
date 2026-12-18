@@ -340,6 +340,7 @@
     "cancelBusy": "La extensión está ocupada: otro inicio de sesión espera aprobación, o esta pestaña no estaba delante. Termina ese y vuelve a intentarlo desde esta pestaña.",
     "cancelError": "La extensión ha tenido un error.",
     "cancelOther": "La extensión se ha detenido.",
+    "insecureAddress": "Esta dirección de inicio de sesión no es https, así que no se abre. Pega a mano la dirección de la página del transportista.",
     "extensionWaiting": "Inicia sesión en la ventana que se ha abierto. Se cierra sola cuando termines.",
     "extensionIntro": "La extensión abre la página del transportista; inicias sesión allí como siempre.",
     "waitingSignIn": "Esperando el inicio de sesión…",
@@ -570,6 +571,7 @@
     "progress": "{done} de {total}",
     "progressDone": "{done} hechos",
     "resumesAt": "Continúa {when}",
+    "openLink": "Abrir {label} (si no se abrió ninguna ventana)",
     "state": {
       "queued": "En espera",
       "running": "En curso",

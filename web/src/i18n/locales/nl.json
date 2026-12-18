@@ -340,6 +340,7 @@
     "cancelBusy": "De extensie is bezig: een andere login wacht op goedkeuring, of dit tabblad was niet op de voorgrond. Rond die af en probeer het dan opnieuw vanuit dit tabblad.",
     "cancelError": "De extensie is op een fout gestuit.",
     "cancelOther": "De extensie is gestopt.",
+    "insecureAddress": "Dit aanmeldadres is geen https en wordt daarom niet geopend. Plak in plaats daarvan het adres van de pagina van de vervoerder met de hand.",
     "extensionWaiting": "Log in in het venster dat is geopend. Het sluit vanzelf als je klaar bent.",
     "extensionIntro": "De extensie opent de pagina van de vervoerder; daar log je gewoon in.",
     "waitingSignIn": "Wachten op inloggen…",
@@ -570,6 +571,7 @@
     "progress": "{done} van {total}",
     "progressDone": "{done} klaar",
     "resumesAt": "Gaat verder {when}",
+    "openLink": "{label} openen (als er geen venster openging)",
     "state": {
       "queued": "Wacht",
       "running": "Bezig",

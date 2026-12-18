@@ -340,6 +340,7 @@
     "cancelBusy": "L’extension est occupée : une autre connexion attend sa validation, ou cet onglet n’était pas au premier plan. Terminez-la, puis réessayez depuis cet onglet.",
     "cancelError": "L’extension a rencontré une erreur.",
     "cancelOther": "L’extension s’est arrêtée.",
+    "insecureAddress": "Cette adresse de connexion n’est pas en https, elle n’est donc pas ouverte. Collez plutôt à la main l’adresse de la page du transporteur.",
     "extensionWaiting": "Connectez-vous dans la fenêtre ouverte. Elle se ferme d’elle-même une fois terminé.",
     "extensionIntro": "L’extension ouvre la page du transporteur ; vous vous y connectez comme d’habitude.",
     "waitingSignIn": "En attente de la connexion…",
@@ -570,6 +571,7 @@
     "progress": "{done} sur {total}",
     "progressDone": "{done} terminé(s)",
     "resumesAt": "Reprend {when}",
+    "openLink": "Ouvrir {label} (si aucune fenêtre ne s’est ouverte)",
     "state": {
       "queued": "En attente",
       "running": "En cours",

@@ -6,6 +6,7 @@ import { useJobControl, useStartAction } from "../api/queries";
 import type { CarrierAction, Connection, Job, JobState } from "../api/types";
 import { Dialog, ErrorNotice } from "../components/ui";
 import { t } from "../i18n";
+import { safeHref } from "../lib/links";
 import { formatNumber } from "../lib/locale";
 import { SchemaFields } from "./SchemaForm";
 import { asSchema, cleanValues, initialValues, type FormValues } from "./schema";
@@ -156,6 +157,13 @@ export function ConnectionJobs(props: {
   const { connection, job } = props;
   const start = useStartAction();
   const [asking, setAsking] = useState<CarrierAction | null>(null);
+  /**
+   * A link action's address, also shown as a link: the window opens only after the request, and
+   * browsers that tie popups to the click may block it without a word (AU-2-14).
+   */
+  const [opened, setOpened] = useState<{ readonly label: string; readonly url: string } | null>(
+    null,
+  );
   const actions = props.actions.filter((action) =>
     (action.connection_kinds as readonly string[]).includes(connection.kind),
   );
@@ -166,7 +174,11 @@ export function ConnectionJobs(props: {
       {
         onSuccess: (answer) => {
           setAsking(null);
-          if ("url" in answer) window.open(answer.url, "_blank", "noopener,noreferrer");
+          if (!("url" in answer)) return;
+          const url = safeHref(answer.url, ["https:"]);
+          if (url === null) return;
+          setOpened({ label: action.label, url });
+          window.open(url, "_blank", "noopener,noreferrer");
         },
       },
     );
@@ -184,6 +196,13 @@ export function ConnectionJobs(props: {
       {props.admin && actions.length > 0 ? (
         <>
           <ErrorNotice error={start.error} />
+          {opened === null ? null : (
+            <p role="status" className="muted">
+              <a href={opened.url} target="_blank" rel="noreferrer noopener">
+                {t.jobs.openLink({ label: opened.label })}
+              </a>
+            </p>
+          )}
           <div className="actions">
             {actions.map((action) => {
               const allowed =

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeHref } from "../lib/links";
 
 /**
  * The page side of the companion extension protocol (docs/extension-protocol.md, v1): the
@@ -80,6 +81,15 @@ export function captureSignIn(request: {
   readonly redirectPrefix: string;
   readonly resumeUrl: string | null;
 }): { readonly result: Promise<CaptureOutcome>; readonly cancel: () => void } {
+  // Only https addresses go to the extension; anything else is refused here, so the page says
+  // why instead of leaving the extension as the only check (AU-2-15).
+  const insecure = (url: string | null) => url !== null && safeHref(url, ["https:"]) === null;
+  if (insecure(request.url) || insecure(request.resumeUrl)) {
+    return {
+      result: Promise.resolve({ status: "cancelled", reason: "invalid" }),
+      cancel: () => undefined,
+    };
+  }
   const requestId = crypto.randomUUID();
   let listener: ((event: MessageEvent) => void) | null = null;
   let timer: number | undefined;

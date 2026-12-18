@@ -340,6 +340,7 @@
     "cancelBusy": "Die Erweiterung ist beschäftigt: Eine andere Anmeldung wartet auf Freigabe, oder dieser Tab war nicht im Vordergrund. Jene abschließen und es dann in diesem Tab erneut versuchen.",
     "cancelError": "In der Erweiterung ist ein Fehler aufgetreten.",
     "cancelOther": "Die Erweiterung hat abgebrochen.",
+    "insecureAddress": "Diese Anmeldeadresse ist kein https und wird deshalb nicht geöffnet. Füge stattdessen die Adresse von der Seite des Paketdienstes von Hand ein.",
     "extensionWaiting": "Im geöffneten Fenster anmelden. Es schließt sich von selbst, wenn du fertig bist.",
     "extensionIntro": "Die Erweiterung öffnet die Seite des Paketdienstes; dort wie gewohnt anmelden.",
     "waitingSignIn": "Warte auf die Anmeldung…",
@@ -570,6 +571,7 @@
     "progress": "{done} von {total}",
     "progressDone": "{done} erledigt",
     "resumesAt": "Geht {when} weiter",
+    "openLink": "{label} öffnen (falls sich kein Fenster geöffnet hat)",
     "state": {
       "queued": "Wartet",
       "running": "Läuft",

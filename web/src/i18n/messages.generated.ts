@@ -351,6 +351,7 @@ export interface Messages {
     readonly cancelBusy: string;
     readonly cancelError: string;
     readonly cancelOther: string;
+    readonly insecureAddress: string;
     readonly extensionWaiting: string;
     readonly extensionIntro: string;
     readonly waitingSignIn: string;
@@ -581,6 +582,7 @@ export interface Messages {
     readonly progress: (values: { done: string; total: string }) => string;
     readonly progressDone: (values: { done: string }) => string;
     readonly resumesAt: (values: { when: string }) => string;
+    readonly openLink: (values: { label: string }) => string;
     readonly state: {
       readonly queued: string;
       readonly running: string;

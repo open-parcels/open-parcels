@@ -340,6 +340,7 @@
     "cancelBusy": "The extension is busy: another sign-in waits for approval, or this tab was not in front. Finish that one, then try again from this tab.",
     "cancelError": "The extension ran into an error.",
     "cancelOther": "The extension stopped.",
+    "insecureAddress": "This sign-in address is not https, so it is not opened. Paste the address from the carrier's page by hand instead.",
     "extensionWaiting": "Sign in in the window that opened. It closes by itself when you are done.",
     "extensionIntro": "The extension opens the carrier's page; you sign in there as usual.",
     "waitingSignIn": "Waiting for sign-in…",
@@ -570,6 +571,7 @@
     "progress": "{done} of {total}",
     "progressDone": "{done} done",
     "resumesAt": "Continues {when}",
+    "openLink": "Open {label} (if no window opened)",
     "state": {
       "queued": "Waiting",
       "running": "Running",

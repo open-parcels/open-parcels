@@ -1,5 +1,5 @@
 import { Time, Timed } from "../components/Time";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Calendar,
@@ -9,7 +9,8 @@ import {
   MapPin,
   PackageOpen,
 } from "lucide-react";
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { mergedInto } from "../api/events";
 import { useParcel, useUpdateParcel } from "../api/queries";
 import type { ParcelDetail } from "../api/types";
 import { ProviderName, useProviderName, useProviderNames } from "../components/CarrierLogo";
@@ -433,6 +434,14 @@ function Overview({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
 export function ParcelDetailPage({ parcelId }: { readonly parcelId: string }): ReactNode {
   const query = useParcel(parcelId);
   const parcel = query.data;
+  const navigate = useNavigate();
+  // The parcel was folded into another one (a shop's into its carrier's): follow it (AU-2-8).
+  const target = query.isError ? mergedInto(parcelId) : undefined;
+  useEffect(() => {
+    if (target !== undefined) {
+      void navigate({ to: "/parcels/$parcelId", params: { parcelId: target }, replace: true });
+    }
+  }, [navigate, target]);
 
   return (
     <section aria-labelledby="parcel-title" className="stack">
