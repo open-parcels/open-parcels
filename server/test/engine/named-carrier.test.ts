@@ -32,10 +32,21 @@ async function setUp(guessFound: boolean, named = NUMBER) {
   });
   if (guessFound) {
     guess.listing = [
-      snapshot({ carrier: "guesscarrier", trackingNumber: NUMBER, status: "in_transit", rawStatus: "On its way" }),
+      snapshot({
+        carrier: "guesscarrier",
+        trackingNumber: NUMBER,
+        status: "in_transit",
+        rawStatus: "On its way",
+      }),
     ];
     await context.services.runner.run(
-      (await context.services.db.selectFrom("connections").select("id").where("provider", "=", "guesscarrier").executeTakeFirstOrThrow()).id,
+      (
+        await context.services.db
+          .selectFrom("connections")
+          .select("id")
+          .where("provider", "=", "guesscarrier")
+          .executeTakeFirstOrThrow()
+      ).id,
     );
   }
   const shopConnection = (
@@ -48,7 +59,12 @@ async function setUp(guessFound: boolean, named = NUMBER) {
     })
   ).id;
   shop.listing = [
-    snapshot({ carrier: "fakepost", trackingNumber: named, status: "in_transit", rawStatus: "Sent with Fake Post" }),
+    snapshot({
+      carrier: "fakepost",
+      trackingNumber: named,
+      status: "in_transit",
+      rawStatus: "Sent with Fake Post",
+    }),
   ];
   await context.services.runner.run(shopConnection);
   const after = await context.services.parcels.repository.get(parcel.id);

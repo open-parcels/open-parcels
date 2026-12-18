@@ -14,7 +14,10 @@ export function fingerprint(
 }
 
 /** An event's position, only when both halves are real coordinates. */
-export function coordinates(event: SnapshotEvent): { latitude: number | null; longitude: number | null } {
+export function coordinates(event: SnapshotEvent): {
+  latitude: number | null;
+  longitude: number | null;
+} {
   const { latitude, longitude } = event;
   const valid =
     latitude !== undefined &&
@@ -38,4 +41,3 @@ export function unmappedMail(snapshot: ParcelSnapshot): UnknownValue | null {
   const key = maskIdentifiers(raw);
   return key === "" ? null : { provider: snapshot.carrier, kind: "mail_subject", key };
 }
-

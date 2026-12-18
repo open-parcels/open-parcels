@@ -48,7 +48,10 @@ export async function namedCarrier(
   let parcel = existing;
   if (parcel === undefined) {
     const guessed = await findParcelByAnySpelling(trx, report.trackingNumber);
-    if (guessed !== undefined && (await namedCarrierWins(trx, isCarrier, guessed, report.carrier))) {
+    if (
+      guessed !== undefined &&
+      (await namedCarrierWins(trx, isCarrier, guessed, report.carrier))
+    ) {
       parcel = guessed;
     }
   }

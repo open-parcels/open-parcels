@@ -18,7 +18,11 @@ export async function up(db: Kysely<unknown>): Promise<void> {
       if (row.expires_at === null) continue;
       const utc = new Date(row.expires_at).toISOString();
       if (utc === row.expires_at) continue;
-      await typed.updateTable("api_tokens").set({ expires_at: utc }).where("id", "=", row.id).execute();
+      await typed
+        .updateTable("api_tokens")
+        .set({ expires_at: utc })
+        .where("id", "=", row.id)
+        .execute();
     }
   });
 }

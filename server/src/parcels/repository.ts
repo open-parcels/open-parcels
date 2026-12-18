@@ -703,7 +703,11 @@ export class ParcelRepository {
 /** How each parcel travels: from its loaded history, else from its scans' texts alone. */
 function transportsOf(
   history: ReadonlyMap<string, readonly HistoryEntry[]> | null,
-  texts: readonly { readonly parcel_id: string; readonly raw_status: string; readonly at: string }[],
+  texts: readonly {
+    readonly parcel_id: string;
+    readonly raw_status: string;
+    readonly at: string;
+  }[],
 ): Map<string, Transport> {
   const transports = new Map<string, Transport>();
   if (history !== null) {
