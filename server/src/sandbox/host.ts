@@ -204,6 +204,13 @@ export class Sandbox {
         }
         this.#onMessage(child, message);
       });
+      // A failed spawn (ENOMEM on a Pi) or a send to a child that just died: without a listener
+      // the `error` event would end the server (AU-1-35). The child is stopped like a crash.
+      child.on("error", (error) => {
+        clearTimeout(timer);
+        reject(new SandboxCrashedError(`The sandbox failed: ${error.message}`));
+        if (this.#child === child) this.#kill();
+      });
       child.on("exit", () => {
         clearTimeout(timer);
         reject(

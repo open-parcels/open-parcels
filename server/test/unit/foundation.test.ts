@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { sql } from "kysely";
 import { afterEach, describe, expect, it } from "vitest";
 import { hashPassword, humanCode, verifyPassword } from "../../src/auth/crypto.js";
-import { LoginThrottle } from "../../src/auth/throttle.js";
+import { clientKey, LoginThrottle } from "../../src/auth/throttle.js";
 import { ConfigError, loadConfig } from "../../src/config.js";
 import {
   DecryptionError,
@@ -136,6 +136,18 @@ describe("passwords", () => {
 });
 
 describe("login throttle", () => {
+  it("counts an IPv6 client per /64, so rotating addresses gives no new guesses (AU-1-61)", () => {
+    expect(clientKey("2001:db8:1:2::5")).toBe("2001:db8:1:2::/64");
+    expect(clientKey("2001:0db8:0001:0002:aaaa:bbbb:cccc:dddd")).toBe("2001:db8:1:2::/64");
+    expect(clientKey("::1")).toBe("0:0:0:0::/64");
+    expect(clientKey("::ffff:192.0.2.7")).toBe("192.0.2.7");
+    expect(clientKey("192.0.2.7")).toBe("192.0.2.7");
+    const throttle = new LoginThrottle(new FakeClock());
+    for (let host = 1; host <= 5; host += 1) throttle.attempt(`2001:db8:1:2::${String(host)}`);
+    expect(throttle.retryAfterSeconds("2001:db8:1:2::ffff")).toBeGreaterThan(0);
+    expect(throttle.retryAfterSeconds("2001:db8:1:3::1")).toBe(0);
+  });
+
   it("counts attempts before the check; only the admin's success clears them (AU-1-20)", () => {
     const clock = new FakeClock();
     const throttle = new LoginThrottle(clock);

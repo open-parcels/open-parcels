@@ -193,6 +193,13 @@ describe("configuration", () => {
       loadConfig({ ...base, OPENPARCELS_TRUST_PROXY: "10.0.0.2, 172.18.0.0/16" }).trustProxy,
     ).toEqual(["10.0.0.2", "172.18.0.0/16"]);
     expect(() => loadConfig({ ...base, OPENPARCELS_TRUST_PROXY: "everyone" })).toThrow(ConfigError);
+    // Real addresses and ranges only: these passed a character check and broke the next start.
+    for (const bad of ["10.0.0.300", "10.0.0.0/99", "::1/129", "10.0.0.1/8/8", "1.2.3"]) {
+      expect(() => loadConfig({ ...base, OPENPARCELS_TRUST_PROXY: bad })).toThrow(ConfigError);
+    }
+    expect(loadConfig({ ...base, OPENPARCELS_TRUST_PROXY: "fd00::/8" }).trustProxy).toEqual([
+      "fd00::/8",
+    ]);
   });
 
   it("words a wait for people", () => {

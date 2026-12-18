@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import path from "node:path";
 import { z } from "zod";
 import { isValidTimeZone } from "./engine/tz.js";
@@ -155,7 +156,7 @@ export const SETTINGS = {
       .trim()
       .min(1)
       .refine(
-        (value) => value.split(",").every((part) => /^[\da-f.:]+(\/\d+)?$/i.test(part.trim())),
+        (value) => value.split(",").every((part) => isProxyAddress(part.trim())),
         "List proxy addresses or CIDR ranges, separated by commas.",
       )
       .optional(),
@@ -574,6 +575,20 @@ function isOrigin(value: string): boolean {
   if (!URL.canParse(value)) return false;
   const url = new URL(value);
   return (url.protocol === "https:" || url.protocol === "http:") && url.origin === value;
+}
+
+/**
+ * A real address or CIDR range (AU-1-33): a character check let `10.0.0.300` or `/99` through,
+ * and the next start then failed in Fastify's `trustProxy`.
+ */
+function isProxyAddress(part: string): boolean {
+  const [address = "", bits, ...rest] = part.split("/");
+  if (rest.length > 0) return false;
+  const version = isIP(address);
+  if (version === 0) return false;
+  if (bits === undefined) return true;
+  if (!/^\d{1,3}$/u.test(bits)) return false;
+  return Number(bits) <= (version === 4 ? 32 : 128);
 }
 
 function parseTrustProxy(value: string | undefined): TrustProxy {

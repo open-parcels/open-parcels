@@ -1,5 +1,6 @@
 import type { FetchResult, ParcelSnapshot } from "../provider/api.js";
 import { emptyAnswer } from "../provider/kit/track.js";
+import { compareTimes } from "./utc.js";
 import type { ProviderManifest } from "../provider/manifest.js";
 
 const compiledByManifest = new WeakMap<ProviderManifest, readonly RegExp[]>();
@@ -22,7 +23,12 @@ function withoutPlaceholderScans(
   const history = found.history.filter((event) => !isPlaceholder(event.rawStatus));
   if (history.length === found.history.length && !isPlaceholder(found.rawStatus)) return found;
   if (history.length === 0) return emptyAnswer(found.carrier, found.trackingNumber);
-  const newest = history[0];
+  // The host sorts the history later (reconciler); the newest scan is picked by time, not place.
+  const newest = history.reduce<(typeof history)[number] | undefined>(
+    (latest, event) =>
+      latest === undefined || compareTimes(event.at, latest.at) > 0 ? event : latest,
+    undefined,
+  );
   return {
     ...found,
     history,
