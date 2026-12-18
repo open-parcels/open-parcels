@@ -897,6 +897,74 @@ export type PutApiV1AdminPassword400 = {
 /**
  * Stable machine-readable error code.
  */
+export type PutApiV1AdminPassword429Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PutApiV1AdminPassword429Params = { [key: string]: string | number };
+
+export type PutApiV1AdminPassword429 = {
+  /** Stable machine-readable error code. */
+  error: PutApiV1AdminPassword429Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PutApiV1AdminPassword429Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
 export type DeleteApiV1AdminPassword409Error =
   | "unauthorized"
   | "forbidden"
