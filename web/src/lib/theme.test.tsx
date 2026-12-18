@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockApi } from "../test/helpers";
 import {
   migrateStoredAppearance,
@@ -134,5 +134,25 @@ describe("the stored setting from before themes", () => {
     migrateStoredAppearance();
     expect(localStorage.getItem("open-parcels.mode")).toBeNull();
     expect(localStorage.getItem("open-parcels.theme")).toBeNull();
+  });
+});
+
+describe("appearance with browser storage blocked (AU-2-2)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("starts and changes without throwing", () => {
+    const blocked = (): never => {
+      throw new DOMException("blocked", "SecurityError");
+    };
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(blocked);
+    expect(() => {
+      migrateStoredAppearance();
+      setTheme("default");
+      setMode("dark");
+    }).not.toThrow();
   });
 });
