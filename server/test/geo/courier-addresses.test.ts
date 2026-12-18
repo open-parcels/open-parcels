@@ -55,6 +55,41 @@ it("names the street where the courier was, asking once per place", async () => 
   ]);
 });
 
+it("forgets the addresses of positions no parcel keeps any more (AU-1-50)", async () => {
+  const { services, clock } = context;
+  const parcel = await services.parcels.create({
+    carrier: "dhl_deutsche_post",
+    trackingNumber: "TEST0000000010",
+    direction: "receiving",
+    label: null,
+  });
+  const at = clock.now().toISOString();
+  await services.db
+    .insertInto("timeline_entries")
+    .values({ parcel_id: parcel.id, kind: "live", value: "en_route", at, stops_away: 3, ...PLACE })
+    .execute();
+  await services.db
+    .insertInto("places")
+    .values([
+      { key: "@10.5000,20.2500", candidates: "[]", looked_at: at },
+      { key: "@11.0000,21.0000", candidates: "[]", looked_at: at },
+      { key: "Testtown", candidates: "[]", looked_at: at },
+    ])
+    .execute();
+  const addresses = new CourierAddresses({
+    db: services.db,
+    geocoder: { addressAt: vi.fn() },
+    bus: services.bus,
+    clock,
+    logger: services.logger,
+    presentation: RAW_PRESENTATION,
+  });
+  expect(await addresses.prune()).toBe(1);
+  const keys = await services.db.selectFrom("places").select("key").orderBy("key").execute();
+  // The kept parcel's position and place names stay; the passed-by doorstep goes.
+  expect(keys.map((row) => row.key)).toEqual(["@10.5000,20.2500", "Testtown"]);
+});
+
 it("asks the reverse endpoint beside the search and writes the address short", async () => {
   const asked: string[] = [];
   const answers: unknown[] = [

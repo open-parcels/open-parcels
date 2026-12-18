@@ -63,6 +63,7 @@ async function runMaintenance(services: Services): Promise<void> {
   const deliveryPhotos = await services.deliveryPhotos.prune();
   const tiles = await services.tiles.prune();
   const collages = await services.collages.prune();
+  const courierPlaces = await services.courierAddresses.prune();
   const retention = await services.parcels.applyRetention(services.config.retention);
   const notifications = await services.notifications.prune();
   services.logger.debug(
@@ -75,6 +76,7 @@ async function runMaintenance(services: Services): Promise<void> {
       deliveryPhotos,
       tiles,
       collages,
+      courierPlaces,
       notifications,
       ...retention,
     },

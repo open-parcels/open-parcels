@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { isoNow, type Clock } from "../clock.js";
@@ -77,6 +77,29 @@ export class CourierAddresses {
   }
 
   /** One pass, newest positions first; returns how many addresses were looked up. */
+  /**
+   * Drops the addresses of courier positions no parcel keeps any more (AU-1-50): one row per
+   * doorstep a courier passed, which otherwise grows without bound and rides in every backup.
+   * Positions still on a parcel's journey or timeline keep theirs. Returns how many went.
+   */
+  async prune(): Promise<number> {
+    const result = await this.deps.db
+      .deleteFrom("places")
+      .where("key", "like", "@%")
+      .where(
+        "key",
+        "not in",
+        sql<string>`(
+          select printf('@%.4f,%.4f', latitude, longitude) from courier_positions
+          union
+          select printf('@%.4f,%.4f', latitude, longitude) from timeline_entries
+          where latitude is not null and longitude is not null
+        )`,
+      )
+      .executeTakeFirst();
+    return Number(result.numDeletedRows);
+  }
+
   async runOnce(): Promise<number> {
     if (this.#running) return 0;
     this.#running = true;
