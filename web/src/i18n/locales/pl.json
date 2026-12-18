@@ -1169,7 +1169,7 @@
       "sign_in_expired": "To logowanie wygasło. Zacznij je od nowa.",
       "sign_in_timeout": "Zatwierdzenie nie dotarło na czas. Zacznij od nowa.",
       "sign_in_refused": "Przewoźnik to odrzucił. Sprawdź dane i spróbuj ponownie.",
-      "sign_in_failed": "To się nie udało. Sprawdź, co wpisano, i spróbuj ponownie.",
+      "sign_in_failed": "To nie zadziałało po stronie przewoźnika. Twoje logowanie zostaje zachowane; spróbuj tego samego kroku później.",
       "sign_in_wrong_step": "Ten krok już minął. Kontynuuj od bieżącego kroku.",
       "sign_in_poll_too_soon": "Poczekaj chwilę, zanim sprawdzisz ponownie.",
       "sign_in_unavailable": "Nie można połączyć się z przewoźnikiem. Twoje logowanie zostaje; spróbuj tego samego kroku ponownie.",

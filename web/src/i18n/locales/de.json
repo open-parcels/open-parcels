@@ -1169,7 +1169,7 @@
       "sign_in_expired": "Diese Anmeldung ist abgelaufen. Bitte neu beginnen.",
       "sign_in_timeout": "Die Bestätigung kam nicht rechtzeitig. Bitte neu beginnen.",
       "sign_in_refused": "Der Paketdienst hat das abgelehnt. Bitte prüfen und erneut versuchen.",
-      "sign_in_failed": "Das hat nicht geklappt. Bitte Eingaben prüfen und erneut versuchen.",
+      "sign_in_failed": "Das hat beim Paketdienst nicht geklappt. Deine Anmeldung bleibt erhalten; versuche denselben Schritt später noch einmal.",
       "sign_in_wrong_step": "Dieser Schritt ist schon erledigt. Mit dem aktuellen Schritt weitermachen.",
       "sign_in_poll_too_soon": "Bitte einen Moment warten, bevor erneut geprüft wird.",
       "sign_in_unavailable": "Der Paketdienst war nicht erreichbar. Deine Anmeldung bleibt erhalten; versuche denselben Schritt noch einmal.",

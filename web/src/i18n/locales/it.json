@@ -1169,7 +1169,7 @@
       "sign_in_expired": "Questo accesso è scaduto. Avvialo di nuovo.",
       "sign_in_timeout": "La conferma non è arrivata in tempo. Ricomincia.",
       "sign_in_refused": "Il corriere l’ha rifiutato. Controlla e riprova.",
-      "sign_in_failed": "Non ha funzionato. Controlla quanto hai inserito e riprova.",
+      "sign_in_failed": "Non ha funzionato presso il corriere. Il tuo accesso resta; riprova lo stesso passaggio più tardi.",
       "sign_in_wrong_step": "Questo passaggio è già andato avanti. Continua con il passaggio attuale.",
       "sign_in_poll_too_soon": "Attendi un momento prima di controllare di nuovo.",
       "sign_in_unavailable": "Il corriere non è raggiungibile. Il tuo accesso è conservato; ripeti lo stesso passaggio.",

@@ -1169,7 +1169,7 @@
       "sign_in_expired": "Dit inloggen is verlopen. Begin opnieuw.",
       "sign_in_timeout": "De goedkeuring kwam niet op tijd binnen. Begin opnieuw.",
       "sign_in_refused": "De vervoerder weigerde dat. Controleer het en probeer het opnieuw.",
-      "sign_in_failed": "Dat is niet gelukt. Controleer wat je hebt ingevoerd en probeer het opnieuw.",
+      "sign_in_failed": "Dat lukte niet bij de vervoerder. Je aanmelding blijft bewaard; probeer dezelfde stap later opnieuw.",
       "sign_in_wrong_step": "Deze stap is al voorbij. Ga verder met de huidige stap.",
       "sign_in_poll_too_soon": "Wacht even voordat je opnieuw controleert.",
       "sign_in_unavailable": "De vervoerder was niet bereikbaar. Je login blijft bewaard; probeer dezelfde stap opnieuw.",

@@ -235,7 +235,8 @@ export class SignInService {
       );
     }
     await this.#sweep(connectionId);
-    const turn = await this.#guarded(null, () =>
+    await this.#checkCarrierWait(connectionId);
+    const turn = await this.#guarded(connectionId, null, () =>
       this.#call(provider, connection, { action: "start", flowId: flow.id }),
     );
     return this.#settle(connection, flow.id, null, turn, false);
@@ -251,7 +252,7 @@ export class SignInService {
     const attempt = await this.#load(connection.id, attemptId, false);
     this.#checkUnchanged(attempt, seen);
     const checked = checkedInput(attempt.step, input);
-    const turn = await this.#guarded(attempt, () =>
+    const turn = await this.#guarded(connectionId, attempt, () =>
       this.#call(provider, connection, {
         action: "continue",
         flowId: attempt.flow,
@@ -287,7 +288,7 @@ export class SignInService {
         { seconds: Math.ceil((notBefore - now) / 1000) },
       );
     }
-    const turn = await this.#guarded(attempt, () =>
+    const turn = await this.#guarded(connectionId, attempt, () =>
       this.#call(provider, connection, {
         action: "poll",
         flowId: attempt.flow,
@@ -349,14 +350,57 @@ export class SignInService {
     }
   }
 
-  /** Maps provider errors; failures count against the attempt, unreachable carriers do not. */
+  /**
+   * A carrier that asked to wait (a captcha, a rate limit) is not asked for a new sign-in before
+   * that time, whoever starts one (AU-1-73).
+   */
+  async #checkCarrierWait(connectionId: string): Promise<void> {
+    const row = await this.deps.db
+      .selectFrom("connections")
+      .select("backoff_until")
+      .where("id", "=", connectionId)
+      .executeTakeFirst();
+    const until =
+      row?.backoff_until === null || row === undefined ? 0 : Date.parse(row.backoff_until);
+    const seconds = Math.ceil((until - this.deps.clock.now().getTime()) / 1000);
+    if (seconds > 0) {
+      throw new SignInError(
+        "sign_in_captcha",
+        "The carrier asked to wait before the next sign-in; try again after the wait.",
+        seconds,
+      );
+    }
+  }
+
+  /** Stores a carrier's wait on the connection, so a new start meets it too (AU-1-73). */
+  async #storeCarrierWait(connectionId: string, seconds: number): Promise<void> {
+    const until = new Date(this.deps.clock.now().getTime() + seconds * 1000).toISOString();
+    await this.deps.db
+      .updateTable("connections")
+      .set({ backoff_until: until })
+      .where("id", "=", connectionId)
+      .where((eb) => eb.or([eb("backoff_until", "is", null), eb("backoff_until", "<", until)]))
+      .execute();
+  }
+
+  /**
+   * Maps provider errors. Only a refusal (wrong code or password) counts against the attempt: a
+   * changed page, an unreachable carrier or a sandbox failure is not the user's fault (AU-1-73).
+   */
   async #guarded(
+    connectionId: string,
     attempt: LoadedAttempt | null,
     run: () => Promise<SignInTurn<unknown>>,
   ): Promise<SignInTurn<unknown>> {
     try {
       return await run();
     } catch (error) {
+      if (error instanceof RateLimitedError && error.retryAfterSeconds !== undefined) {
+        await this.#storeCarrierWait(connectionId, error.retryAfterSeconds);
+      }
+      if (error instanceof CaptchaError) {
+        await this.#storeCarrierWait(connectionId, CAPTCHA_RETRY_SECONDS);
+      }
       if (error instanceof TransientError || error instanceof RateLimitedError) {
         throw new SignInError(
           "sign_in_unavailable",
@@ -378,12 +422,14 @@ export class SignInService {
           ...error.values,
         });
       }
-      if (attempt !== null) {
-        await this.#fail(attempt);
+      if (error instanceof SignInRejectedError) {
+        if (attempt !== null) await this.#fail(attempt);
+        throw new SignInError(
+          "sign_in_refused",
+          "The carrier refused that. Check it and try again.",
+        );
       }
-      throw error instanceof SignInRejectedError
-        ? new SignInError("sign_in_refused", "The carrier refused that. Check it and try again.")
-        : new SignInError("sign_in_failed", "That did not work. Check it and try again.");
+      throw new SignInError("sign_in_failed", "That did not work. Try the same step again later.");
     }
   }
 

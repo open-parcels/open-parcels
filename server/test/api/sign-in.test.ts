@@ -307,6 +307,29 @@ describe("interactive sign-in", () => {
     expect(row.failures).toBe(2);
   });
 
+  it("keeps a carrier's captcha wait for new starts, and counts only refusals (AU-1-73)", async () => {
+    const id = await newConnection();
+    const otp = await upToMethod(id, "sms");
+    // Not the user's fault: an unreachable carrier is no failed try.
+    await answer(id, otp.attempt_id, { code: "net" });
+    const failures = async () =>
+      (
+        await context.services.db
+          .selectFrom("sign_in_attempts")
+          .select("failures")
+          .executeTakeFirstOrThrow()
+      ).failures;
+    expect(await failures()).toBe(0);
+    const captcha = await answer(id, otp.attempt_id, { code: "captcha" });
+    expect(captcha.json()).toMatchObject({ error: "sign_in_captcha" });
+    // A new start meets the stored wait instead of asking the carrier again at once.
+    const again = await post(`/api/v1/connections/${id}/sign-in/attempts`);
+    expect(again.json()).toMatchObject({ error: "sign_in_captcha" });
+    expect(world.starts).toBe(1);
+    context.clock.advance(24 * 60 * 60 * 1000);
+    expect((await start(id)).step).toMatchObject({ kind: "form" });
+  });
+
   it("cancels an attempt", async () => {
     const id = await newConnection();
     const first = await start(id);

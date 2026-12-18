@@ -1169,7 +1169,7 @@
       "sign_in_expired": "Cette connexion a expiré. Recommencez.",
       "sign_in_timeout": "La validation n’est pas arrivée à temps. Recommencez.",
       "sign_in_refused": "Le transporteur a refusé. Vérifiez et réessayez.",
-      "sign_in_failed": "Cela n’a pas fonctionné. Vérifiez votre saisie et réessayez.",
+      "sign_in_failed": "Cela n’a pas fonctionné chez le transporteur. Votre connexion est conservée ; réessayez la même étape plus tard.",
       "sign_in_wrong_step": "Cette étape est dépassée. Poursuivez avec l’étape en cours.",
       "sign_in_poll_too_soon": "Patientez un instant avant de vérifier de nouveau.",
       "sign_in_unavailable": "Le transporteur est injoignable. Votre connexion est conservée ; réessayez la même étape.",

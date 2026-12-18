@@ -1169,7 +1169,7 @@
       "sign_in_expired": "This sign-in has expired. Start it again.",
       "sign_in_timeout": "The approval did not arrive in time. Start again.",
       "sign_in_refused": "The carrier refused that. Check it and try again.",
-      "sign_in_failed": "That did not work. Check what you entered and try again.",
+      "sign_in_failed": "That did not work at the carrier. Your sign-in is kept; try the same step again later.",
       "sign_in_wrong_step": "This step has moved on. Continue with the current step.",
       "sign_in_poll_too_soon": "Wait a moment before checking again.",
       "sign_in_unavailable": "The carrier could not be reached. Your sign-in is kept; try the same step again.",

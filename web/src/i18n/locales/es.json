@@ -1169,7 +1169,7 @@
       "sign_in_expired": "Este inicio de sesión ha caducado. Empieza de nuevo.",
       "sign_in_timeout": "La aprobación no llegó a tiempo. Empieza de nuevo.",
       "sign_in_refused": "El transportista lo rechazó. Compruébalo e inténtalo de nuevo.",
-      "sign_in_failed": "Eso no ha funcionado. Comprueba lo que has introducido e inténtalo de nuevo.",
+      "sign_in_failed": "Eso no funcionó en el transportista. Tu inicio de sesión se conserva; vuelve a intentar el mismo paso más tarde.",
       "sign_in_wrong_step": "Este paso ya ha avanzado. Continúa con el paso actual.",
       "sign_in_poll_too_soon": "Espera un momento antes de volver a comprobarlo.",
       "sign_in_unavailable": "No se pudo contactar con el transportista. Tu inicio de sesión se conserva; repite el mismo paso.",
