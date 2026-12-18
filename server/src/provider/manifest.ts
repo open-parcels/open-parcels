@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CONNECTION_KINDS } from "./api.js";
+import { backtracksBadly } from "./pattern-guard.js";
 
 /**
  * The provider manifest, format 1 (`docs/provider-manifest-and-sandbox.md`): what a provider is and
@@ -108,19 +109,12 @@ const filterText = z.string().trim().min(2).max(200);
 /** The longest normalised tracking number a manifest's patterns are ever run against. */
 export const MAX_TRACKING_NUMBER_LENGTH = 40;
 
-/**
- * A repeated group that itself repeats, such as `(a+)+` or `(\d*)*`: on a number that almost
- * fits, the engine tries every split and can hang the server. Manifests come from anyone, so
- * such patterns are refused.
- */
-const NESTED_REPEAT = /\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)[+*{]/u;
-
 /** A regular expression a manifest brings: compiles, bounded, without nested repetition. */
 const manifestPattern = z
   .string()
   .min(1)
   .max(4000)
-  .refine((pattern) => !NESTED_REPEAT.test(pattern), {
+  .refine((pattern) => !backtracksBadly(pattern), {
     message: "a repeated group must not repeat again (catastrophic backtracking)",
   })
   .refine(

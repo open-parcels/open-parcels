@@ -3,6 +3,9 @@ import { emptyAnswer } from "../provider/kit/track.js";
 import { compareTimes } from "./utc.js";
 import type { ProviderManifest } from "../provider/manifest.js";
 
+/** A carrier's status text past this is not a placeholder; the cap also bounds the patterns' work. */
+const MAX_PLACEHOLDER_TEXT = 500;
+
 const compiledByManifest = new WeakMap<ProviderManifest, readonly RegExp[]>();
 
 function patternsOf(manifest: ProviderManifest): readonly RegExp[] {
@@ -45,7 +48,9 @@ export function withoutPlaceholders(manifest: ProviderManifest, result: FetchRes
   const patterns = patternsOf(manifest);
   if (patterns.length === 0) return result;
   const isPlaceholder = (text: string | null): boolean =>
-    text !== null && patterns.some((pattern) => pattern.test(text));
+    text !== null &&
+    text.length <= MAX_PLACEHOLDER_TEXT &&
+    patterns.some((pattern) => pattern.test(text));
   return {
     ...result,
     snapshots: result.snapshots.map((found) => withoutPlaceholderScans(found, isPlaceholder)),

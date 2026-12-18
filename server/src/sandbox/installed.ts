@@ -10,6 +10,7 @@ import { parseWith, type RegisteredProvider } from "../engine/registry.js";
 import { fileUnderTracked } from "../engine/tracked.js";
 import type { EmailRuleDefinition } from "../provider/api.js";
 import { networkAllowList, type ProviderManifest } from "../provider/manifest.js";
+import { backtracksBadly, schemaPatterns } from "../provider/pattern-guard.js";
 import { Sandbox } from "./host.js";
 import { descriptionSchema, type ProviderDescription } from "./installed-wire.js";
 import { isolated, type ProviderFacts, type SandboxFiles } from "./providers.js";
@@ -41,7 +42,12 @@ export function available(files: SandboxFiles, guest: URL = files.installedGuest
   }
 }
 
+/** A guest's JSON Schema, compiled for the core; a pattern that could hang it is refused (AU-1-36). */
 function fromJson(schema: Readonly<Record<string, unknown>>): z.ZodType {
+  const bad = schemaPatterns(schema).find(backtracksBadly);
+  if (bad !== undefined) {
+    throw new Error(`A schema pattern can backtrack without end: ${bad.slice(0, 80)}`);
+  }
   return z.fromJSONSchema(schema);
 }
 
