@@ -152,7 +152,11 @@ describe("data page", () => {
       ).toHaveLength(1);
     }
     expect(
-      await db.selectFrom("orders").select("id").where("id", "=", "made-up-deleted-order").execute(),
+      await db
+        .selectFrom("orders")
+        .select("id")
+        .where("id", "=", "made-up-deleted-order")
+        .execute(),
     ).toHaveLength(1);
   });
 

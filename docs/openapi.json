@@ -946,6 +946,10 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "version": {
+                      "type": "string",
+                      "description": "The server's version, so an app can tell before signing in whether it fits."
+                    },
                     "authenticated": {
                       "type": "boolean",
                       "description": "Logged in, or a token or Home Assistant ingress."
@@ -998,6 +1002,7 @@
                     }
                   },
                   "required": [
+                    "version",
                     "authenticated",
                     "method",
                     "role",
@@ -2792,6 +2797,98 @@
                   "required": [
                     "token",
                     "info"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed",
+                        "too_many_push_endpoints"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
                   ],
                   "additionalProperties": false
                 }
@@ -5365,7 +5462,7 @@
         "tags": [
           "parcels"
         ],
-        "description": "Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them and stays so; the source that leads it is marked `lead` on its link. There is no carrier to choose: `carrier` is still accepted from older clients and ignored.",
+        "description": "Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them and stays so; the source that leads it is marked `lead` on its link. There is no carrier to choose.",
         "requestBody": {
           "required": true,
           "content": {
@@ -5373,11 +5470,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "carrier": {
-                    "description": "Ignored: the server decides which providers to ask.",
-                    "type": "string",
-                    "maxLength": 64
-                  },
                   "tracking_number": {
                     "type": "string",
                     "minLength": 4,
@@ -9539,13 +9631,6 @@
                       },
                       "description": "Asked now."
                     },
-                    "recent": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "description": "Always empty: a check always asks. Kept for older clients."
-                    },
                     "waiting": {
                       "type": "array",
                       "items": {
@@ -9556,7 +9641,6 @@
                   },
                   "required": [
                     "checking",
-                    "recent",
                     "waiting"
                   ],
                   "additionalProperties": false

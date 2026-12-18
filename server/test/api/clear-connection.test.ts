@@ -130,7 +130,10 @@ describe("clearing a tracking connection (AU-1-25)", () => {
       )
       .onConflict((oc) => oc.doNothing())
       .execute();
-    await context.services.db.deleteFrom("parcel_connections").where("connection_id", "=", shopConnection).execute();
+    await context.services.db
+      .deleteFrom("parcel_connections")
+      .where("connection_id", "=", shopConnection)
+      .execute();
     const cleared = await app.inject({
       method: "POST",
       url: `/api/v1/connections/${tracking.id}/clear`,

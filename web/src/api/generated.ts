@@ -424,6 +424,8 @@ export type GetApiV1Session200Method =
 export type GetApiV1Session200Role = "reader" | "admin" | null;
 export type GetApiV1Session200ScopesItem = "read" | "write" | "admin";
 export type GetApiV1Session200 = {
+  /** The server's version, so an app can tell before signing in whether it fits. */
+  version: string;
   /** Logged in, or a token or Home Assistant ingress. */
   authenticated: boolean;
   /** @nullable */
@@ -1360,6 +1362,74 @@ export type PostApiV1Tokens201Info = {
 export type PostApiV1Tokens201 = {
   token: string;
   info: PostApiV1Tokens201Info;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PostApiV1Tokens400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed"
+  | "too_many_push_endpoints";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PostApiV1Tokens400Params = { [key: string]: string | number };
+
+export type PostApiV1Tokens400 = {
+  /** Stable machine-readable error code. */
+  error: PostApiV1Tokens400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PostApiV1Tokens400Params;
 };
 
 /**
@@ -2712,11 +2782,6 @@ export type GetApiV1Parcels200Item = {
 
 export type PostApiV1ParcelsBodyDirection = "receiving" | "sending";
 export type PostApiV1ParcelsBody = {
-  /**
-   * Ignored: the server decides which providers to ask.
-   * @maxLength 64
-   */
-  carrier?: string;
   /**
    * @minLength 4
    * @maxLength 64
@@ -4989,8 +5054,6 @@ export type PatchApiV1ParcelsIdSourcesConnectionId404 = {
 export type PostApiV1ParcelsIdCheck202 = {
   /** Asked now. */
   checking: string[];
-  /** Always empty: a check always asks. Kept for older clients. */
-  recent: string[];
   /** The carrier asked us to wait; asked as soon as it allows. */
   waiting: string[];
 };
@@ -16696,7 +16759,7 @@ export const getPostApiV1ParcelsUrl = () => {
 };
 
 /**
- * Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them and stays so; the source that leads it is marked `lead` on its link. There is no carrier to choose: `carrier` is still accepted from older clients and ignored.
+ * Every installed provider whose `tracking.accepts` takes the number is asked about it (decision record 0008); the parcel's `carrier` is the best of them and stays so; the source that leads it is marked `lead` on its link. There is no carrier to choose.
  * @summary Start tracking a tracking number.
  */
 export const postApiV1Parcels = async (
