@@ -110,6 +110,21 @@ describe("an order's lines that ship", () => {
     expect(lines.map((row) => row.parcel_id)).toEqual([parcels[1]?.id, parcels[1]?.id]);
   });
 
+  it("never folds a real shipment that dropped out, only a line (AU-1-70)", async () => {
+    // A shipment with carrier scans, then a second one with the same item title.
+    shop.listing = [
+      {
+        ...line("SHIP0000001", "ORDER-2/SHIP0000001", ["Socks"]),
+        history: [
+          { at: "2026-11-18T08:00:00Z", status: "in_transit", rawStatus: "Sorted", location: null },
+        ],
+      },
+    ];
+    await run();
+    shop.listing = [line("SHIP0000002", "ORDER-2/SHIP0000002", ["Socks"])];
+    expect((await run()).map((row) => row.tracking_number)).toEqual(["SHIP0000001", "SHIP0000002"]);
+  });
+
   it("stay when two listed parcels carry their item (which one is not clear)", async () => {
     shop.listing = [line("ORDER-2-aaaa", "ORDER-2/ORDER-2-aaaa", ["Socks"])];
     await run();

@@ -330,8 +330,30 @@ export async function foldShippedLines(
     trx,
     [...gone, ...listed].map((row) => row.id),
   );
+  // Only a parcel that looks like an order line is folded (AU-1-70): filed under the shop itself
+  // and without a single carrier scan. A real second shipment with the same item title has its
+  // carrier's number or scans, and stays.
+  const shop = await trx
+    .selectFrom("connections")
+    .select("provider")
+    .where("id", "=", connectionId)
+    .executeTakeFirst();
+  const scanned = new Set(
+    (
+      await trx
+        .selectFrom("parcel_events")
+        .select("parcel_id")
+        .where(
+          "parcel_id",
+          "in",
+          gone.map((row) => row.id),
+        )
+        .execute()
+    ).map((row) => row.parcel_id),
+  );
   let folded = 0;
   for (const line of gone) {
+    if (line.carrier !== shop?.provider || scanned.has(line.id)) continue;
     const own = titles.get(line.id);
     if (own === undefined || own.size === 0) continue;
     const others = await trx
