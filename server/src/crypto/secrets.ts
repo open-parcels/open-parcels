@@ -50,7 +50,7 @@ export function loadSecretKey(
   }
   if (options.create === false) {
     throw new SecretKeyError(
-      `There is no encryption key: set OPENPARCELS_SECRET_KEY, or start the server once so it creates ${file}.`,
+      `There is no encryption key, but the database holds encrypted sign-ins: put the secret.key that belongs to it back at ${file} (or set OPENPARCELS_SECRET_KEY). A new key would lock every sign-in.`,
     );
   }
   const key = randomBytes(KEY_BYTES);

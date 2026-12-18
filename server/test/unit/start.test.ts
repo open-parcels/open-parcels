@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -107,6 +107,23 @@ describe("start-up and shutdown (OP-070)", () => {
     server = undefined;
     await running.stop();
     await expect(fetch(`http://127.0.0.1:${String(port)}/api/v1/health/live`)).rejects.toThrow();
+  });
+
+  it("refuses to start without the key of a database that holds encrypted sign-ins (AU-1-28)", async () => {
+    dataDir = mkdtempSync(path.join(tmpdir(), "open-parcels-key-"));
+    await brokenDatabase(dataDir);
+    rmSync(path.join(dataDir, "secret.key"));
+    await expect(
+      startServer({
+        OPENPARCELS_DATA_DIR: dataDir,
+        OPENPARCELS_HOST: "127.0.0.1",
+        OPENPARCELS_PORT: String(await freePort()),
+        OPENPARCELS_WEB_DIR: dataDir,
+        OPENPARCELS_LOG_LEVEL: "fatal",
+        OPENPARCELS_TIMEZONE: "Europe/Berlin",
+      }),
+    ).rejects.toThrow(/secret\.key/);
+    expect(existsSync(path.join(dataDir, "secret.key"))).toBe(false);
   });
 
   it("stops within seconds while a client holds the event stream open (AU-1-10)", async () => {

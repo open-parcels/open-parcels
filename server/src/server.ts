@@ -95,7 +95,17 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
     logger.info({ migrations: applied }, "Database migrated.");
   }
 
-  const { key, created } = loadSecretKey(config.secretKey, config.dataDir);
+  // A database that holds encrypted sign-ins never gets a new key on its own: one restored or
+  // moved without `secret.key` would lock every sign-in for good (AU-1-28). The server refuses to
+  // start instead and says what is missing.
+  const encrypted = await db
+    .selectFrom("connections")
+    .select("id")
+    .where((eb) => eb.or([eb("secret_blob", "is not", null), eb("session_blob", "is not", null)]))
+    .executeTakeFirst();
+  const { key, created } = loadSecretKey(config.secretKey, config.dataDir, {
+    create: encrypted === undefined,
+  });
   if (created) {
     logger.warn(
       "Created a new encryption key in the data directory. Back it up together with the database.",
