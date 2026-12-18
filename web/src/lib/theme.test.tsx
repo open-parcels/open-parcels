@@ -3,12 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockApi } from "../test/helpers";
-import {
-  settleAppearance,
-  setMode,
-  setTheme,
-  useResolvedMode,
-} from "./theme";
+import { settleAppearance, setMode, setTheme, useResolvedMode } from "./theme";
 import { useThemeApplier } from "./theme-applier";
 
 function Shown(): ReactNode {
