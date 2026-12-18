@@ -1,3 +1,4 @@
+import { chmodSync, existsSync } from "node:fs";
 import SQLite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { Migrator, type Migration, type MigrationProvider } from "kysely/migration";
@@ -141,6 +142,13 @@ export interface OpenedDatabase {
 export function openDatabase(file: string): OpenedDatabase {
   const sqlite = new SQLite(file);
   sqlite.pragma("journal_mode = WAL");
+  // The database holds encrypted sign-ins, mail and addresses: owner-only like the backups and
+  // the key (AU-1-34), its WAL and shared-memory files too. Nothing for an in-memory database.
+  if (file !== ":memory:") {
+    for (const part of [file, `${file}-wal`, `${file}-shm`]) {
+      if (existsSync(part)) chmodSync(part, 0o600);
+    }
+  }
   sqlite.pragma("foreign_keys = ON");
   sqlite.pragma("busy_timeout = 5000");
   sqlite.pragma("synchronous = NORMAL");

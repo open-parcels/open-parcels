@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -93,6 +93,8 @@ describe("start-up and shutdown (OP-070)", () => {
 
     const ready = await fetch(`http://127.0.0.1:${String(port)}/api/v1/health/ready`);
     expect(ready.status).toBe(200);
+    // Owner-only, like the backups and the key (AU-1-34).
+    expect(statSync(path.join(dataDir, "openparcels.db")).mode & 0o777).toBe(0o600);
     const { connections } = server.services;
     expect(await connections.get("lost-key")).toMatchObject({ state: "needs_sign_in" });
     expect(await connections.get("bad-config")).toMatchObject({ state: "error" });

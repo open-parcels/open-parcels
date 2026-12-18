@@ -112,7 +112,8 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
   const env = supervised ? supervisedEnvironment(processEnv) : processEnv;
   const config = loadConfig(env, supervised ? appOptionKeys(processEnv, env) : new Set());
   const logger = createLogger(config.logLevel);
-  mkdirSync(config.dataDir, { recursive: true });
+  // A new data directory is owner-only (AU-1-34); an existing one keeps the mode it was given.
+  mkdirSync(config.dataDir, { recursive: true, mode: 0o700 });
 
   const { db } = openDatabase(config.databasePath);
   await backUpBeforeMigrating(db, config.backup.directory, logger);
