@@ -142,6 +142,9 @@ export function registerEventRoutes(app: TypedApp, services: Services): void {
       const send = (event: OutboxEvent): void => {
         if (replaying) {
           pending.push(event);
+          // A client that stopped reading mid-replay: closed rather than piling events up; it
+          // reconnects with Last-Event-ID (AU-1-45).
+          if (pending.length > MAX_PENDING_EVENTS) close();
           return;
         }
         if (event.seq <= lastSent) {
@@ -174,7 +177,10 @@ export function registerEventRoutes(app: TypedApp, services: Services): void {
             }
           },
           (error: unknown) => {
+            // Access that cannot be confirmed is not assumed: the client reconnects and is
+            // checked afresh (AU-1-45).
             services.logger.warn({ err: error }, "Checking an event stream's access failed.");
+            close();
           },
         );
       }, HEARTBEAT_MS);
@@ -183,7 +189,7 @@ export function registerEventRoutes(app: TypedApp, services: Services): void {
       });
 
       try {
-        lastSent = await catchUp(services, since, write, drained, mask);
+        lastSent = await catchUp(services, since, { write, drained, isClosed: () => closed }, mask);
       } catch (error) {
         services.logger.error({ err: error }, "Replaying events failed.");
         close();
@@ -199,6 +205,8 @@ export function registerEventRoutes(app: TypedApp, services: Services): void {
 
 /** Bytes a client may leave unread before its stream is closed. */
 const MAX_BUFFERED_BYTES = 4 * 1024 * 1024;
+/** Live events held back while a replay runs, at most. */
+const MAX_PENDING_EVENTS = 5000;
 
 /**
  * Brings a (re)connecting client up to the bus head and returns the seq it now stands at.
@@ -212,10 +220,14 @@ const MAX_BUFFERED_BYTES = 4 * 1024 * 1024;
 async function catchUp(
   services: Services,
   since: number | undefined,
-  write: (chunk: string) => void,
-  drained: () => Promise<void>,
+  stream: {
+    readonly write: (chunk: string) => void;
+    readonly drained: () => Promise<void>;
+    readonly isClosed: () => boolean;
+  },
   mask: Masker | null,
 ): Promise<number> {
+  const { write, drained, isClosed } = stream;
   const { bus } = services;
   const head = bus.head;
   if (since === undefined) {
@@ -232,14 +244,18 @@ async function catchUp(
   let cursor = since;
   for (;;) {
     const page = await bus.replayPage(cursor);
+    // Waits for the socket after each event that fills it, not after a whole page, so a client
+    // reading at its own pace never trips the buffer cut-off during a replay (AU-1-45).
     for (const event of page.events) {
+      if (isClosed()) return cursor;
       write(formatEvent(event, mask));
+      cursor = event.seq;
+      await drained();
     }
     cursor = page.last;
-    if (!page.more) {
+    if (!page.more || isClosed()) {
       return cursor;
     }
-    await drained();
   }
 }
 
