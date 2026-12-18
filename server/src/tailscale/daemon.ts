@@ -10,6 +10,8 @@ export interface Tailscaled {
   start(extraArgs: readonly string[]): Promise<void>;
   /** Stops it, waiting (bounded) for it to exit. */
   stop(): Promise<void>;
+  /** Whether the process started last is still running (false after it died or was stopped). */
+  readonly running: boolean;
 }
 
 const ANSWER_TRIES = 60;
@@ -58,6 +60,9 @@ export function tailscaled(options: Options): Tailscaled {
 
   return {
     stop,
+    get running() {
+      return child !== null;
+    },
     start: async (extraArgs) => {
       await stop();
       output = "";

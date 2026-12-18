@@ -109,11 +109,16 @@ function prefArgs(wanted: ResolvedSettings): string[] {
  * Choices are saved in the database and win over the TS_* variables, which stay the defaults.
  * tailscaled runs only when TS_STATE_DIR is set.
  */
+/** How often tailscaled is checked for having died. */
+const WATCH_MS = 60_000;
+
 export class TailscaleService {
   #queue: Promise<unknown> = Promise.resolve();
   #login: CliProcess | null = null;
   /** The tailscaled arguments it runs with now. */
   #daemonArgs: readonly string[] | null = null;
+  /** Checks that tailscaled still runs, and starts it again when it died (AU-1-54). */
+  #watch: ReturnType<typeof setInterval> | undefined;
 
   constructor(private readonly deps: Deps) {}
 
@@ -173,6 +178,25 @@ export class TailscaleService {
       }
       await this.#apply(this.settings, null);
     });
+    this.#watch ??= setInterval(() => {
+      void this.#revive();
+    }, WATCH_MS);
+    this.#watch.unref();
+  }
+
+  /** Starts tailscaled again with its arguments when it died since the last look. */
+  async #revive(): Promise<void> {
+    const { daemon } = this.deps.env;
+    const args = this.#daemonArgs;
+    if (daemon === null || args === null || daemon.running) return;
+    await this.#exclusive(async () => {
+      if (daemon.running) return;
+      this.deps.logger.warn("Tailscale: tailscaled stopped on its own; starting it again.");
+      await daemon.start(args);
+      await this.#apply(this.settings, null);
+    }).catch((error: unknown) => {
+      this.deps.logger.warn({ err: error }, "Tailscale: starting tailscaled again failed.");
+    });
   }
 
   /** Saves and applies; nothing is saved when tailscale refuses the change. */
@@ -219,6 +243,8 @@ export class TailscaleService {
   }
 
   async stop(): Promise<void> {
+    clearInterval(this.#watch);
+    this.#watch = undefined;
     this.#stopLogin();
     await this.deps.env.daemon?.stop();
   }
@@ -240,7 +266,8 @@ export class TailscaleService {
   /** Restarts tailscaled for new arguments; when they fail, it runs again with the old ones. */
   async #restartIfNeeded(args: readonly string[]): Promise<void> {
     const daemon = this.#daemon();
-    if (same(args, this.#daemonArgs)) return;
+    // Same arguments and still running: nothing to do. A daemon that died is started again.
+    if (same(args, this.#daemonArgs) && daemon.running) return;
     const previous = this.#daemonArgs ?? this.deps.env.defaults.tailscaled_args;
     this.#stopLogin();
     try {

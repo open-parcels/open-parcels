@@ -48,16 +48,27 @@ export class FakeTailscale {
   authUrl = "";
   finishLogin: (() => void) | null = null;
 
-  readonly daemon: Tailscaled = {
+  /** Whether the fake tailscaled runs; a test sets it false to play a crash. */
+  daemonRunning = false;
+
+  readonly daemon: Tailscaled = ((fake: FakeTailscale): Tailscaled => ({
     start: (args) => {
-      this.daemonStarts.push([...args]);
-      if (this.badDaemonArg !== null && args.includes(this.badDaemonArg)) {
+      fake.daemonStarts.push([...args]);
+      if (fake.badDaemonArg !== null && args.includes(fake.badDaemonArg)) {
+        fake.daemonRunning = false;
         return Promise.reject(new Error("tailscaled did not start: flag provided but not defined"));
       }
+      fake.daemonRunning = true;
       return Promise.resolve();
     },
-    stop: () => Promise.resolve(),
-  };
+    stop: () => {
+      fake.daemonRunning = false;
+      return Promise.resolve();
+    },
+    get running() {
+      return fake.daemonRunning;
+    },
+  }))(this);
 
   env(defaults: Partial<ResolvedSettings> = {}, authKey?: string): TailscaleEnv {
     return {

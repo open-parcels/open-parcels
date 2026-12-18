@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { tailscaleEnv } from "../../src/tailscale/env.js";
 import { TailscaleError } from "../../src/tailscale/service.js";
 import {
@@ -171,6 +171,28 @@ describe("the Tailscale service", () => {
     );
     expect(fake.daemonStarts.at(-1)).toEqual(["--port=41641"]);
     expect(service.settings.tailscaled_args).toEqual(["--port=41641"]);
+  });
+
+  it("starts tailscaled again when it died, on its own and when settings are saved (AU-1-54)", async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = new FakeTailscale();
+      const service = await setUp(fake);
+      await service.start();
+      expect(fake.daemonStarts).toEqual([[]]);
+      // It dies; the next look starts it again with the same arguments.
+      fake.daemonRunning = false;
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(fake.daemonStarts).toEqual([[], []]);
+      expect(fake.daemonRunning).toBe(true);
+      // Dead again: saving unchanged arguments starts it too instead of returning early.
+      fake.daemonRunning = false;
+      await service.update({ tailscaled_args: [] });
+      expect(fake.daemonStarts).toEqual([[], [], []]);
+      await service.stop();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("signs in with a key through a private file, never on the command line", async () => {
