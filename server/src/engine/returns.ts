@@ -22,6 +22,8 @@ export interface ReturnEnv extends OrderEnv {
   readonly timeZone: string;
   /** Stores the return's own parcel (outgoing) and returns its id. */
   readonly trackParcel: (parcel: ParcelSnapshot) => Promise<string>;
+  /** Counts a parcel the report names as listed by the connection. */
+  readonly listed: (parcelId: string) => void;
 }
 
 /** The order the return belongs to; one is made for an order no connection listed yet. */
@@ -192,6 +194,7 @@ async function applyReturn(
             rawStatus: null,
           }),
         );
+  if (parcelId !== null) env.listed(parcelId);
   const next: Columns = {
     ...merged(row, report),
     carrier: tracking?.carrier ?? row?.carrier ?? null,

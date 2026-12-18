@@ -15,6 +15,7 @@ import {
   type SnapshotEvent,
 } from "../../src/provider/api.js";
 import type { ProviderManifest } from "../../src/provider/manifest.js";
+import type { ReturnSnapshot } from "../../src/provider/snapshot.js";
 import { testManifest } from "../manifests.js";
 
 /**
@@ -25,6 +26,8 @@ export class FakeWorld {
   listing: ParcelSnapshot[] = [];
   /** Orders reported without a parcel. */
   orders: OrderSnapshot[] = [];
+  /** Returns reported alongside the listing. */
+  returns: ReturnSnapshot[] = [];
   complete = true;
   /** When set, runs report that they deliberately did nothing, for this reason. */
   idle: string | undefined;
@@ -55,6 +58,7 @@ export class FakeWorld {
     return {
       snapshots: this.listing,
       ...(this.orders.length === 0 ? {} : { orders: this.orders }),
+      ...(this.returns.length === 0 ? {} : { returns: this.returns }),
       complete: this.complete,
       ...(this.asked === undefined ? {} : { asked: this.asked }),
       ...(this.blocked === undefined ? {} : { blocked: this.blocked }),

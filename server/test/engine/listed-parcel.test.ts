@@ -280,3 +280,41 @@ describe("a shop's line list that changes (AU-1-65)", () => {
     expect(await ids()).toEqual({ Cable: before["Cable"] });
   });
 });
+
+describe("a return's own parcel on a complete listing (AU-1-69)", () => {
+  it("counts as listed, so it is never judged gone", async () => {
+    shop.listing = [
+      {
+        ...listed("SHOP0000001", "ORDER-5/SHOP0000001"),
+        order: { shop: "fakeshop", orderNumber: "ORDER-5", placedAt: null },
+      },
+    ];
+    shop.returns = [
+      {
+        order: { shop: "fakeshop", orderNumber: "ORDER-5" },
+        externalRef: "R-1",
+        status: "label_created",
+        reason: null,
+        returnBy: null,
+        dropOff: [],
+        cost: null,
+        labelUrl: null,
+        tracking: { carrier: "fakeshop", trackingNumber: "RETURN0001" },
+        refund: null,
+        items: [],
+        mayCreate: true,
+      },
+    ];
+    await run();
+    await run();
+    context.clock.advance(7 * 60 * 60 * 1000);
+    await context.services.reconciler.judgeRemovals();
+    const numbers = await context.services.db
+      .selectFrom("parcels")
+      .select("tracking_number")
+      .where("removed_at", "is", null)
+      .orderBy("tracking_number")
+      .execute();
+    expect(numbers.map((row) => row.tracking_number)).toEqual(["RETURN0001", "SHOP0000001"]);
+  });
+});

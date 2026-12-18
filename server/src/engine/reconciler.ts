@@ -339,6 +339,10 @@ export class Reconciler {
         importedAt,
         timeZone: this.timeZone,
         trackParcel,
+        // A parcel a return report names is one the connection listed too (AU-1-69).
+        listed: (parcelId: string) => {
+          seen.add(parcelId);
+        },
         orderView,
         updates,
       };
@@ -368,6 +372,8 @@ export class Reconciler {
       // An empty "complete" listing is far more likely a broken parser than an account emptied at
       // once: it marks nothing missing, or every open parcel would be removed 6 hours later
       // (AU-1-18). Parcels that really went stay until a listing names any parcel again.
+      // Returns before judging what went missing: their parcels count as listed (AU-1-69).
+      summary.events += await applyReturns(trx, env, connection.id, result.returns ?? []);
       if (result.complete && connection.kind !== "tracking" && seen.size > 0) {
         await this.#markMissing(trx, connectionId, seen);
         if (connection.kind === "shop" || connection.kind === "account") {
@@ -379,7 +385,6 @@ export class Reconciler {
         seen,
         empty: options.empty ?? [],
       });
-      summary.events += await applyReturns(trx, env, connection.id, result.returns ?? []);
       summary.events += await updates.announce();
       if (importedAt !== null) {
         const { created, updated } = summary;
