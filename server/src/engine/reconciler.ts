@@ -924,12 +924,16 @@ export class Reconciler {
         .where("parcels.removed_at", "is", null)
         .where("parcels.archived_at", "is", null)
         .where("parcels.manual_status", "is", null)
+        // Only listings judge: tracking links never list, and an account's parcel has them too as
+        // its fallback, so they neither make a parcel a candidate nor keep it.
         .where((eb) =>
           eb.exists(
             eb
               .selectFrom("parcel_connections")
+              .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
               .select("parcel_connections.parcel_id")
-              .whereRef("parcel_connections.parcel_id", "=", "parcels.id"),
+              .whereRef("parcel_connections.parcel_id", "=", "parcels.id")
+              .where("connections.kind", "!=", "tracking"),
           ),
         )
         .where((eb) =>
@@ -940,13 +944,13 @@ export class Reconciler {
                 .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
                 .select("parcel_connections.parcel_id")
                 .whereRef("parcel_connections.parcel_id", "=", "parcels.id")
+                // A tracking link never judges a removal, even one marked by an older version.
+                .where("connections.kind", "!=", "tracking")
                 .where((inner) =>
                   inner.or([
                     inner("parcel_connections.missing_since", "is", null),
                     inner("parcel_connections.missing_since", ">", cutoff),
                     inner("connections.state", "!=", "ok"),
-                    // A tracking link never judges a removal, even one marked by an older version.
-                    inner("connections.kind", "=", "tracking"),
                   ]),
                 ),
             ),

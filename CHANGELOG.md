@@ -2,6 +2,15 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Changed: an account's parcels are tracked without the account too
+
+A parcel a carrier account lists is now also linked to the carrier's public tracking and the
+lookup services that take its number, so it keeps updating when the account needs a new sign-in,
+is paused or is removed (the account is still asked; the newest scan wins). Removing an account
+relinks its parcels at once. "Removed from the account" is still judged by the account's own
+listing; tracking links never decide it. Parcels a shop lists keep getting only the providers
+whose number format takes them.
+
 ### Fixed: findings of the 2026-12-17 audit, first batch
 
 - A secret saved or reset in the UI (reader password, map keys) is logged as set or unset, never

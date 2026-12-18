@@ -432,6 +432,8 @@ export function registerConnectionRoutes(app: TypedApp, services: Services): voi
       if (!(await services.connections.delete(request.params.id))) {
         throw notFound("connection");
       }
+      // Its parcels fall back to the sources that remain, at once (AU account fallback F4).
+      await services.relink();
       return reply.code(204).send(null);
     },
   );

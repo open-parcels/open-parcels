@@ -123,7 +123,10 @@ describe("a request without an answer (AU-2-20)", () => {
   });
 
   it("is told as the server being unreachable, in the UI's language", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
     const error: unknown = await apiFetch("/api/v1/parcels").catch((e: unknown) => e);
     expect(error).toBeInstanceOf(UnreachableError);
     expect(errorMessage(error)).toBe(
@@ -133,7 +136,10 @@ describe("a request without an answer (AU-2-20)", () => {
 
   it("keeps a cancelled request a cancellation", async () => {
     const abort = new DOMException("Aborted", "AbortError");
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(abort)));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(abort)),
+    );
     await expect(apiFetch("/api/v1/parcels")).rejects.toBe(abort);
   });
 });

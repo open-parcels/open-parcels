@@ -452,6 +452,9 @@ describe("scheduler", () => {
     const delay = Date.parse(row.next_run_at ?? "") - context.clock.now().getTime();
     expect(delay).toBeGreaterThanOrEqual(45 * MINUTE);
     expect(delay).toBeLessThanOrEqual(51 * MINUTE);
+    // The parcel's tracking fallback, linked by that run, runs once; the account is not due.
+    expect(await context.services.scheduler.runDue()).toBe(1);
+    expect((await connectionRow(id)).next_run_at).toBe(row.next_run_at);
     expect(await context.services.scheduler.runDue()).toBe(0);
   });
 

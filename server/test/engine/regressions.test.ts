@@ -325,27 +325,18 @@ describe("connection states", () => {
     ];
     await runNow(await addConnection("fakepost", "account"));
     const [parcel] = await context.services.parcels.repository.list({}, false);
-    context.clock.advance(1000);
-    const tracking = await context.services.connections.ensureTrackingConnection("fakepost");
-    await context.services.db
-      .insertInto("parcel_connections")
-      .values({
-        parcel_id: parcel?.id ?? "",
-        connection_id: tracking,
-        external_ref: null,
-        role: "primary",
-        last_seen_at: context.clock.now().toISOString(),
-      })
-      .execute();
+    // The account's run linked the carrier's public tracking as the fallback.
     // Public tracking did not return it; the account did.
     await context.services.db
       .updateTable("parcels")
       .set({ lookup_state: "not_found", lookup_since: context.clock.now().toISOString() })
       .execute();
     const after = await context.services.parcels.repository.get(parcel?.id ?? "");
-    expect(after?.connections.map((connection) => [connection.label, connection.kind])).toEqual([
-      ["account", "account"],
+    expect(
+      after?.connections.map((connection) => [connection.label, connection.kind]).sort(),
+    ).toEqual([
       ["Fake Post tracking", "tracking"],
+      ["account", "account"],
     ]);
     // Found since the account first listed it, never "since never".
     expect(after?.lookup).toMatchObject({ state: "found", since: parcel?.first_seen_at });
@@ -371,6 +362,47 @@ describe("connection states", () => {
     expect(stored?.lookup_state).toBe("pending");
     const after = await context.services.parcels.repository.get(parcel?.id ?? "");
     expect(after?.lookup).toMatchObject({ state: "found", since: parcel?.first_seen_at });
+  });
+
+  it("links a parcel its account lists to tracking too, which keeps it once the account fails", async () => {
+    // The owner's rule (2026-12-18): the account first, tracking without one always as fallback.
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP7100",
+        status: "in_transit",
+        rawStatus: "x",
+      }),
+    ];
+    const account = await addConnection("fakepost", "account");
+    await runNow(account);
+    const [parcel] = await context.services.parcels.repository.list({}, false);
+    const kinds = async () =>
+      (await context.services.parcels.repository.get(parcel?.id ?? ""))?.connections.map(
+        (connection) => connection.kind,
+      );
+    expect((await kinds())?.sort()).toEqual(["account", "tracking"]);
+
+    // The account loses its sign-in; the carrier's public tracking still moves the parcel.
+    await context.services.db
+      .updateTable("connections")
+      .set({ state: "needs_sign_in", next_run_at: null })
+      .where("id", "=", account)
+      .execute();
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP7100",
+        status: "delivered",
+        rawStatus: "y",
+      }),
+    ];
+    context.clock.advance(60 * 60 * 1000);
+    await context.services.scheduler.runDue();
+    expect(post.trackCalls.flat()).toContain("FP7100");
+    expect((await context.services.parcels.repository.get(parcel?.id ?? ""))?.status).toBe(
+      "delivered",
+    );
   });
 
   it("dates a found parcel without a recorded start from when it was first seen", async () => {

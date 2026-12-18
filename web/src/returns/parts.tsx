@@ -152,12 +152,7 @@ export function ReturnCard({
         )}
       </dl>
       {labelUrl === null ? null : (
-        <a
-          href={labelUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="button small"
-        >
+        <a href={labelUrl} target="_blank" rel="noreferrer noopener" className="button small">
           {t.returns.label}
         </a>
       )}

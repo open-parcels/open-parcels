@@ -349,9 +349,11 @@ export async function makeDue(
  * Links active parcels to every source that accepts their number (decision record 0008): parcels
  * from emails, shops and imports, parcels stored before, parcels whose number changed, and all of
  * them again once the installed providers changed. At most {@link RELINK_BATCH} parcels per pass,
- * newest change first. A parcel its own account lists (a carrier account, a shop delivering itself)
- * is left to that account: its "number" may be the shop's own reference. Connections that gained
- * parcels are made due at once. Returns them.
+ * newest change first. A parcel an account lists is linked too, so it stays tracked when the
+ * account fails (the owner's rule: account first, tracking without an account always as the
+ * fallback). A shop's own parcel or one a shop handed over gets only the providers that take its
+ * number, since the "number" may be the shop's own reference. Connections that gained parcels are
+ * made due at once. Returns them.
  */
 export async function relinkSources(
   db: Kysely<Database>,
@@ -364,8 +366,8 @@ export async function relinkSources(
     .selectFrom("parcels")
     .leftJoin("source_checks", "source_checks.parcel_id", "parcels.id")
     .select(["parcels.id", "parcels.carrier", "parcels.tracking_number"])
-    // As before decision record 0008: a parcel a shop hands over or an account lists is not also
-    // its carrier's; one only its tracking sources follow is.
+    // A parcel a shop lists or hands over may carry the shop's reference, so it is not also its
+    // carrier's by default; one a carrier account or only tracking sources follow is.
     .select((eb) =>
       eb
         .exists(
@@ -374,8 +376,15 @@ export async function relinkSources(
             .innerJoin("connections as follower", "follower.id", "followed.connection_id")
             .select("followed.parcel_id")
             .whereRef("followed.parcel_id", "=", "parcels.id")
-            .where("followed.role", "in", ["primary", "handoff"])
-            .where("follower.kind", "!=", "tracking"),
+            .where((inner) =>
+              inner.or([
+                inner("followed.role", "=", "handoff"),
+                inner.and([
+                  inner("followed.role", "=", "primary"),
+                  inner("follower.kind", "=", "shop"),
+                ]),
+              ]),
+            ),
         )
         .as("followed"),
     )
@@ -394,20 +403,6 @@ export async function relinkSources(
         eb("source_checks.registry", "!=", signature),
         eb("source_checks.number", "!=", eb.ref("parcels.tracking_number")),
       ]),
-    )
-    .where((eb) =>
-      eb.not(
-        eb.exists(
-          eb
-            .selectFrom("parcel_connections as own")
-            .innerJoin("connections as owner", "owner.id", "own.connection_id")
-            .select("own.parcel_id")
-            .whereRef("own.parcel_id", "=", "parcels.id")
-            .where("own.role", "=", "primary")
-            .where("owner.kind", "in", ["account", "shop"])
-            .whereRef("owner.provider", "=", "parcels.carrier"),
-        ),
-      ),
     )
     .orderBy("parcels.updated_at", "desc")
     .limit(RELINK_BATCH)

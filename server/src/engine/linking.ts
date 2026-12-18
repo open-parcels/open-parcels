@@ -176,9 +176,13 @@ export async function linkUntrackedParcels(
         eb.exists(
           eb
             .selectFrom("parcel_connections as followed")
+            .innerJoin("connections as follower", "follower.id", "followed.connection_id")
             .select("followed.parcel_id")
             .whereRef("followed.parcel_id", "=", "parcels.id")
-            .where("followed.role", "in", ["primary", "handoff"]),
+            // An account or shop following it is no tracking: the parcel still gets its carrier's,
+            // as the fallback when the account fails.
+            .where("followed.role", "in", ["primary", "handoff"])
+            .where("follower.kind", "=", "tracking"),
         ),
       ),
     )
