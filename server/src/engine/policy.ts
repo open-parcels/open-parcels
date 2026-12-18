@@ -86,6 +86,26 @@ export function nextRunAfterSuccess(context: PollContext): Date | null {
   return respectQuietWindow(now, target, context);
 }
 
+/**
+ * When to retry after a failed run that waits `delayMs`: the quiet window holds for retries too
+ * (AU-1-74), so a failing connection is not asked every 45 minutes through the night. Only later,
+ * never sooner, so a carrier's own wait is still kept.
+ */
+export function nextRunAfterFailure(
+  context: Pick<PollContext, "now" | "timeZone" | "quietWindow" | "staggerMinutes"> & {
+    readonly fixedIntervalMs?: number | null;
+  },
+  delayMs: number,
+): Date {
+  const target = new Date(context.now.getTime() + delayMs);
+  if (!context.quietWindow || (context.fixedIntervalMs ?? null) !== null) return target;
+  return respectQuietWindow(context.now, target, {
+    ...context,
+    kind: "account",
+    active: [],
+  });
+}
+
 export type FailureKind =
   "rate_limited" | "captcha" | "transient" | "sign_in_rejected" | "invalid_config";
 

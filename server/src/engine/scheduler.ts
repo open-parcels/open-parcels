@@ -5,6 +5,7 @@ import type { Database, ConnectionRow } from "../db/schema.js";
 import { statusOrUnknown } from "../domain/parcel.js";
 import {
   delayAfterFailure,
+  nextRunAfterFailure,
   nextRunAfterSuccess,
   staggerMinutes,
   type ActiveParcel,
@@ -321,7 +322,19 @@ export class Scheduler {
     }
     const failures = connection.consecutive_failures + 1;
     const delay = delayAfterFailure(outcome.kind, failures, outcome.retryAfterSeconds);
-    const next = delay === null ? null : new Date(now.getTime() + delay).toISOString();
+    const next =
+      delay === null
+        ? null
+        : nextRunAfterFailure(
+            {
+              now,
+              timeZone: this.deps.timeZone,
+              quietWindow: this.deps.quietWindow ?? true,
+              staggerMinutes: staggerMinutes(`${this.deps.installId}:${connection.id}`),
+              fixedIntervalMs: this.deps.pollIntervalOf?.(connection.provider) ?? null,
+            },
+            delay,
+          ).toISOString();
     await this.deps.db
       .updateTable("connections")
       .set({

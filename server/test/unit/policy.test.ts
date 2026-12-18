@@ -5,6 +5,7 @@ import {
   POLL_HOT_MS,
   POLL_IDLE_MS,
   POLL_MID_MS,
+  nextRunAfterFailure,
   staggerMinutes,
   type PollContext,
 } from "../../src/engine/policy.js";
@@ -195,5 +196,22 @@ describe("soonerAgain", () => {
   it("keeps the usual run when it is sooner, or nothing was asked", () => {
     expect(soonerAgain(usual, now, 2 * 3_600_000)).toBe(usual);
     expect(soonerAgain(usual, now)).toBe(usual);
+  });
+});
+
+describe("retries after a failure (AU-1-74)", () => {
+  it("keep the quiet window", () => {
+    // 01:00 in Berlin: a 45-minute retry would fall in the night and waits until 06:00.
+    const now = new Date("2026-11-18T00:00:00Z");
+    const next = nextRunAfterFailure(
+      { now, timeZone: "Europe/Berlin", quietWindow: true, staggerMinutes: 0 },
+      45 * 60 * 1000,
+    );
+    expect(next.toISOString()).toBe("2026-11-18T05:00:00.000Z");
+    const off = nextRunAfterFailure(
+      { now, timeZone: "Europe/Berlin", quietWindow: false, staggerMinutes: 0 },
+      45 * 60 * 1000,
+    );
+    expect(off.toISOString()).toBe("2026-11-18T00:45:00.000Z");
   });
 });
