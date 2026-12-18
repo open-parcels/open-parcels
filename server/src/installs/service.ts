@@ -429,8 +429,8 @@ export class InstallService {
     const raw = await getJson(this.deps.fetch, file(CODE_MANIFEST[item.kind]), 64 * 1024);
     const current = this.deps.code.manifest(item.kind, item.id);
     if (unattended && current !== undefined) {
-      const had = new Set(permissionsOf(item.kind, current));
-      const adds = permissionsOf(item.kind, raw).filter((permission) => !had.has(permission));
+      const had = new Set(permissionsOf(item.kind, current, true));
+      const adds = permissionsOf(item.kind, raw, true).filter((permission) => !had.has(permission));
       if (adds.length > 0) {
         const { version, commit } = offer;
         this.#waiting.set(`${item.kind}/${item.id}`, { version, commit, adds });

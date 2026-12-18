@@ -29,10 +29,28 @@ export const CODE_MANIFEST: Readonly<Record<CodeKind, string>> = {
   consumer: "open-parcels-consumer.json",
 };
 
-/** Every permission a manifest asks for, one short text each, to compare two versions. */
-export function permissionsOf(kind: CodeKind, raw: unknown): string[] {
-  const hosts = (entries: readonly ({ host: string } | { config: string })[]): string[] =>
-    entries.map((entry) => ("host" in entry ? `host ${entry.host}` : `host from ${entry.config}`));
+/**
+ * Every permission a manifest asks for, one short text each, to compare two versions. `wide` adds
+ * what else widens the code's reach (connection kinds, the courier map, actions, the numbers it
+ * takes, its logo address): for code the owner did not sign, an update that changes those waits
+ * for them too (AU-1-39). Official releases, signed by the owner, are held for permissions only.
+ */
+export function permissionsOf(kind: CodeKind, raw: unknown, wide = false): string[] {
+  const hosts = (
+    entries: readonly (
+      { host: string } | { config: string; private_network_opt_in?: string | undefined }
+    )[],
+  ): string[] =>
+    entries.flatMap((entry) =>
+      "host" in entry
+        ? [`host ${entry.host}`]
+        : [
+            `host from ${entry.config}`,
+            ...(entry.private_network_opt_in === undefined
+              ? []
+              : [`own network via ${entry.private_network_opt_in}`]),
+          ],
+    );
   if (kind === "consumer") {
     const manifest = parseConsumerManifest(raw, "the installed consumer");
     return [
@@ -40,9 +58,21 @@ export function permissionsOf(kind: CodeKind, raw: unknown): string[] {
       ...manifest.fields.map((field) => `field ${field}`),
     ];
   }
-  const { permissions, email } = parseManifest(raw, "the installed provider");
+  const manifest = parseManifest(raw, "the installed provider");
+  const { permissions, email } = manifest;
   const switches = { session: permissions.session, user_agent: permissions.user_agent };
+  // Not only permissions: anything that widens what the code is given or asked (AU-1-39).
+  const reach = !wide
+    ? []
+    : [
+        ...manifest.provides.connections.map((kind) => `connection ${kind}`),
+        ...(manifest.provides.live ? ["courier map"] : []),
+        ...manifest.actions.map((action) => `action ${action.id}`),
+        ...(manifest.tracking === undefined ? [] : [`numbers ${manifest.tracking.accepts}`]),
+        ...(manifest.logo_url === undefined ? [] : [`logo ${manifest.logo_url}`]),
+      ];
   return [
+    ...reach,
     ...hosts(permissions.network),
     ...permissions.image_hosts.map((host) => `pictures from ${host}`),
     ...permissions.secrets.map((secret) => `stores ${secret}`),
