@@ -1109,6 +1109,18 @@
     "label": "Etiqueta o código QR"
   },
   "calendar": {
+    "feed": {
+      "title": "Feed para apps de calendario",
+      "hint": "Una dirección secreta a la que se suscriben las apps de calendario (entregas previstas y plazos de devolución). Quien la tenga puede leer el calendario; una dirección nueva anula la anterior.",
+      "create": "Nueva dirección",
+      "off": "Desactivar el feed",
+      "offDone": "El feed está desactivado; su dirección ya no funciona.",
+      "replaceQuestion": "¿Crear una nueva dirección del feed? La anterior deja de funcionar al instante.",
+      "onlyOnce": "Añade ahora esta dirección a tu app de calendario. Solo se muestra una vez.",
+      "copy": "Copiar",
+      "copied": "Copiado.",
+      "copyByHand": "Copiar no está disponible aquí: la dirección está seleccionada, cópiala a mano."
+    },
     "title": "Calendario",
     "returnBy": "Fecha límite de devolución: {title}"
   },

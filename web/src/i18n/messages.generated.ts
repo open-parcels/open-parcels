@@ -1141,6 +1141,18 @@ export interface Messages {
     readonly label: string;
   };
   readonly calendar: {
+    readonly feed: {
+      readonly title: string;
+      readonly hint: string;
+      readonly create: string;
+      readonly off: string;
+      readonly offDone: string;
+      readonly replaceQuestion: string;
+      readonly onlyOnce: string;
+      readonly copy: string;
+      readonly copied: string;
+      readonly copyByHand: string;
+    };
     readonly title: string;
     readonly returnBy: (values: { title: string }) => string;
   };

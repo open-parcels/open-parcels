@@ -1109,6 +1109,18 @@
     "label": "Etikett oder QR-Code"
   },
   "calendar": {
+    "feed": {
+      "title": "Feed für Kalender-Apps",
+      "hint": "Eine geheime Adresse, die Kalender-Apps abonnieren (erwartete Zustellungen und Rückgabefristen). Wer sie kennt, kann den Kalender lesen; eine neue Adresse beendet die alte.",
+      "create": "Neue Adresse",
+      "off": "Feed ausschalten",
+      "offDone": "Der Feed ist aus; seine Adresse funktioniert nicht mehr.",
+      "replaceQuestion": "Neue Feed-Adresse erstellen? Die alte funktioniert sofort nicht mehr.",
+      "onlyOnce": "Trage diese Adresse jetzt in deiner Kalender-App ein. Sie wird nur einmal angezeigt.",
+      "copy": "Kopieren",
+      "copied": "Kopiert.",
+      "copyByHand": "Kopieren ist hier nicht möglich: die Adresse ist markiert, kopiere sie von Hand."
+    },
     "title": "Kalender",
     "returnBy": "Zurücksenden bis: {title}"
   },

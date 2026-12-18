@@ -1,4 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockApi, renderApp, SIGNED_IN } from "../test/helpers";
 import type { CalendarEntry } from "../api/types";
@@ -79,5 +80,35 @@ describe("calendar entries", () => {
       end: "2026-11-18",
       allDay: true,
     });
+  });
+});
+
+describe("the calendar app feed (AU-2-5)", () => {
+  it("makes a new address, shows it once, and turns the feed off", async () => {
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/calendar": () => ({ body: [] }),
+      "POST /api/v1/calendar/feed": () => ({
+        status: 201,
+        body: {
+          path: "/ical/made-up-secret.ics",
+          url: "https://parcels.example/ical/made-up-secret.ics",
+        },
+      }),
+      "DELETE /api/v1/calendar/feed": () => ({ status: 204, body: null }),
+    });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
+    renderApp("/calendar");
+    await user.click(await screen.findByRole("button", { name: "New address" }));
+    expect(
+      await screen.findByText("https://parcels.example/ical/made-up-secret.ics"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Turn the feed off" }));
+    expect(await screen.findByText(/feed is off/)).toBeInTheDocument();
+    expect(screen.queryByText(/made-up-secret/)).not.toBeInTheDocument();
+    expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual(
+      expect.arrayContaining(["POST /api/v1/calendar/feed", "DELETE /api/v1/calendar/feed"]),
+    );
   });
 });

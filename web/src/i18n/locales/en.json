@@ -1109,6 +1109,18 @@
     "label": "Label or QR code"
   },
   "calendar": {
+    "feed": {
+      "title": "Calendar app feed",
+      "hint": "A secret address calendar apps subscribe to (expected deliveries and return deadlines). Anyone who has it can read the calendar; a new address stops the old one.",
+      "create": "New address",
+      "off": "Turn the feed off",
+      "offDone": "The feed is off; its address no longer works.",
+      "replaceQuestion": "Make a new feed address? The old one stops working at once.",
+      "onlyOnce": "Add this address to your calendar app now. It is shown only once.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "copyByHand": "Copying is not available here: the address is selected, copy it by hand."
+    },
     "title": "Calendar",
     "returnBy": "Return by: {title}"
   },

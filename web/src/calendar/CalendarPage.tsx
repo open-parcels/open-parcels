@@ -15,6 +15,7 @@ import { pickOne, useUrlParam } from "../lib/urlState";
 import { UI_HOUR12, UI_LOCALE } from "../lib/locale";
 import { wallTime } from "../lib/zone";
 import { toCalendarEvent } from "./events";
+import { FeedCard } from "./FeedCard";
 
 /** FullCalendar matches "en-DE" to its "en" locale (12-hour); the hour cycle comes from Intl. */
 const TIME_FORMAT = {
@@ -133,6 +134,7 @@ export default function CalendarPage(): ReactNode {
           eventClick={onClick}
         />
       </div>
+      <FeedCard />
     </section>
   );
 }

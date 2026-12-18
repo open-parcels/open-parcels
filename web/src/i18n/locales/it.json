@@ -1109,6 +1109,18 @@
     "label": "Etichetta o codice QR"
   },
   "calendar": {
+    "feed": {
+      "title": "Feed per app di calendario",
+      "hint": "Un indirizzo segreto a cui si iscrivono le app di calendario (consegne previste e scadenze dei resi). Chi lo conosce può leggere il calendario; un nuovo indirizzo disattiva il vecchio.",
+      "create": "Nuovo indirizzo",
+      "off": "Disattiva il feed",
+      "offDone": "Il feed è disattivato; il suo indirizzo non funziona più.",
+      "replaceQuestion": "Creare un nuovo indirizzo del feed? Il vecchio smette subito di funzionare.",
+      "onlyOnce": "Aggiungi ora questo indirizzo alla tua app di calendario. Viene mostrato una sola volta.",
+      "copy": "Copia",
+      "copied": "Copiato.",
+      "copyByHand": "La copia non è disponibile qui: l’indirizzo è selezionato, copialo a mano."
+    },
     "title": "Calendario",
     "returnBy": "Reso entro: {title}"
   },

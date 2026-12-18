@@ -1109,6 +1109,18 @@
     "label": "Étiquette ou code QR"
   },
   "calendar": {
+    "feed": {
+      "title": "Flux pour applis de calendrier",
+      "hint": "Une adresse secrète à laquelle les applis de calendrier s’abonnent (livraisons attendues et délais de retour). Quiconque la possède peut lire le calendrier ; une nouvelle adresse désactive l’ancienne.",
+      "create": "Nouvelle adresse",
+      "off": "Désactiver le flux",
+      "offDone": "Le flux est désactivé ; son adresse ne fonctionne plus.",
+      "replaceQuestion": "Créer une nouvelle adresse de flux ? L’ancienne cesse aussitôt de fonctionner.",
+      "onlyOnce": "Ajoutez maintenant cette adresse à votre appli de calendrier. Elle n’est affichée qu’une fois.",
+      "copy": "Copier",
+      "copied": "Copié.",
+      "copyByHand": "La copie n’est pas disponible ici : l’adresse est sélectionnée, copiez-la à la main."
+    },
     "title": "Calendrier",
     "returnBy": "Retour à effectuer avant : {title}"
   },

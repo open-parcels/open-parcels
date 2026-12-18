@@ -1109,6 +1109,18 @@
     "label": "Label of QR-code"
   },
   "calendar": {
+    "feed": {
+      "title": "Feed voor agenda-apps",
+      "hint": "Een geheim adres waarop agenda-apps zich abonneren (verwachte leveringen en retourtermijnen). Wie het heeft, kan de agenda lezen; een nieuw adres maakt het oude ongeldig.",
+      "create": "Nieuw adres",
+      "off": "Feed uitzetten",
+      "offDone": "De feed staat uit; het adres werkt niet meer.",
+      "replaceQuestion": "Een nieuw feedadres maken? Het oude werkt meteen niet meer.",
+      "onlyOnce": "Voeg dit adres nu toe aan je agenda-app. Het wordt maar één keer getoond.",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd.",
+      "copyByHand": "Kopiëren is hier niet beschikbaar: het adres is geselecteerd, kopieer het handmatig."
+    },
     "title": "Agenda",
     "returnBy": "Retour vóór: {title}"
   },

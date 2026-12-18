@@ -1109,6 +1109,18 @@
     "label": "Etykieta lub kod QR"
   },
   "calendar": {
+    "feed": {
+      "title": "Kanał dla aplikacji kalendarza",
+      "hint": "Tajny adres, który subskrybują aplikacje kalendarza (spodziewane doręczenia i terminy zwrotów). Każdy, kto go zna, może czytać kalendarz; nowy adres unieważnia stary.",
+      "create": "Nowy adres",
+      "off": "Wyłącz kanał",
+      "offDone": "Kanał jest wyłączony; jego adres już nie działa.",
+      "replaceQuestion": "Utworzyć nowy adres kanału? Stary od razu przestanie działać.",
+      "onlyOnce": "Dodaj teraz ten adres do aplikacji kalendarza. Jest pokazywany tylko raz.",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano.",
+      "copyByHand": "Kopiowanie nie jest tu dostępne: adres jest zaznaczony, skopiuj go ręcznie."
+    },
     "title": "Kalendarz",
     "returnBy": "Zwrot do: {title}"
   },
