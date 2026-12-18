@@ -81,3 +81,23 @@ export function officialSetView(status: OfficialSetStatus): OfficialSetView {
     progress: status.progress,
   };
 }
+
+/** Items of the official set installed at once. */
+export const SET_CONCURRENCY = 5;
+
+/** Runs `work` over `items`, at most `limit` at a time. */
+export async function eachLimited<T>(
+  items: readonly T[],
+  limit: number,
+  work: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  const lane = async (): Promise<void> => {
+    while (next < items.length) {
+      const item = items[next] as T;
+      next += 1;
+      await work(item);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+}

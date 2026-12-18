@@ -45,16 +45,19 @@ import {
   fetchPackage,
   OFFICIAL_REPOSITORY,
   PackageError,
+  installedUnchanged,
   placePackageProvider,
   placePackageTheme,
   type PackageItem,
   type PackageManifest,
 } from "./package.js";
 import {
+  eachLimited,
   readSeeded,
   RETRY_FIRST_MS,
   RETRY_MAX_MS,
   seedKey,
+  SET_CONCURRENCY,
   writeSeeded,
   type OfficialSetStatus,
 } from "./official-set.js";
@@ -756,11 +759,10 @@ export class InstallService {
 
   /**
    * Auto-update of the official repository's installs: one read of its newest release tag and
-   * signed package for all of them, then the files of each item that changed. Never a downgrade:
-   * an install whose version is not older than the tag (say, while the newest tag lags behind a
-   * manual install of a newer commit) stays. A provider whose new version asks for more waits for the owner, as for any installed
-   * code; the shared sandbox restarts once when a provider changed. A failure to read the tag or
-   * package is one warning for the pass, not one per install.
+   * signed package, then the files of each item whose signed hashes changed (others only move to
+   * the new version, AU-1-41). Never a downgrade: an install not older than the tag stays. A
+   * provider asking for more waits for the owner; the shared sandbox restarts once when a provider
+   * changed. A failure to read the tag or package is one warning for the pass, not one per install.
    */
   private async updateOfficial(
     records: readonly InstalledRecord[],
@@ -804,6 +806,24 @@ export class InstallService {
         continue;
       }
       try {
+        const root =
+          item.kind === "provider" ? path.dirname(this.deps.official.folder(item.id)) : null;
+        if (installedUnchanged(root ?? this.deps.themes.installDir, item)) {
+          const { kind, id, name, tier, repository, folder, digest } = record;
+          await this.store({
+            kind,
+            id,
+            name,
+            tier,
+            repository,
+            folder,
+            digest,
+            version: tag.name,
+            commit: tag.commit,
+          });
+          results.push({ id: record.id, error: null });
+          continue;
+        }
         const files = await fetchItemFiles(this.deps.fetch, repo, tag.commit, item);
         if (item.kind === "provider") this.requireNoNewPermissions(item, files, tag);
         await this.placeOfficial(item, files, { version: tag.name, commit: tag.commit }, true);
@@ -970,26 +990,6 @@ export class InstallService {
       return false;
     }
   }
-}
-
-/** Items of the official set installed at once. */
-const SET_CONCURRENCY = 5;
-
-/** Runs `work` over `items`, at most `limit` at a time. */
-async function eachLimited<T>(
-  items: readonly T[],
-  limit: number,
-  work: (item: T) => Promise<void>,
-): Promise<void> {
-  let next = 0;
-  const lane = async (): Promise<void> => {
-    while (next < items.length) {
-      const item = items[next] as T;
-      next += 1;
-      await work(item);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
 }
 
 function isOfficialProvider(record: Pick<InstalledRecord, "kind" | "repository">): boolean {

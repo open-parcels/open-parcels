@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { FetchLike } from "../net/guarded-fetch.js";
@@ -107,6 +107,31 @@ function checkFiles(item: PackageItem, files: ReadonlyMap<string, Buffer>): void
     if (body === undefined || createHash("sha256").update(body).digest("hex") !== hash) {
       throw new PackageError(`${item.id}: ${name} does not match the signed package`);
     }
+  }
+}
+
+/**
+ * Whether `<root>/<id>/` already holds exactly the item's signed files, so a new release that did
+ * not change it needs no download and no trial run (AU-1-41).
+ */
+export function installedUnchanged(root: string, item: PackageItem): boolean {
+  const dir = path.join(root, item.id);
+  try {
+    const present = readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) =>
+        path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"),
+      );
+    const names = Object.keys(item.files);
+    if (present.length !== names.length) return false;
+    return names.every(
+      (name) =>
+        createHash("sha256")
+          .update(readFileSync(path.join(dir, name)))
+          .digest("hex") === item.files[name],
+    );
+  } catch {
+    return false;
   }
 }
 
