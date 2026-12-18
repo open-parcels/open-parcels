@@ -25,6 +25,8 @@ import { recordTimeline } from "./timeline.js";
  * map.
  */
 export const LIVE_FAST_MS = 30_000;
+/** The longest a carrier's Retry-After holds back its live reads. */
+const LIVE_MAX_WAIT_MS = 30 * 60_000;
 /**
  * Out for delivery this long, counted from the newest `status` timeline entry, the courier map is
  * no longer read until the status changes (owner's decision 2026-12-04); the full polls go on.
@@ -70,6 +72,8 @@ export class LiveTracker {
   readonly #sessions = new Map<string, Session>();
   readonly #positions = new Map<string, LivePosition>();
   readonly #failures = new Map<string, number>();
+  /** Per connection: no read before this time (a carrier's Retry-After), so others go on (AU-1-11). */
+  readonly #notBefore = new Map<string, number>();
   #timer: ReturnType<typeof setTimeout> | undefined;
   #stopped = true;
   /** A pass is running; a wake meanwhile only sets `#rerun`. */
@@ -253,10 +257,12 @@ export class LiveTracker {
     if (candidates.length === 0) {
       return null;
     }
-    let retryAfterMs = 0;
     const failedConnections = new Set<string>();
+    const now = this.deps.clock.now().getTime();
+    const waiting = (connectionId: string): boolean =>
+      (this.#notBefore.get(connectionId) ?? 0) > now;
     for (const [parcelId, tracked] of candidates) {
-      if (failedConnections.has(tracked.connectionId)) {
+      if (failedConnections.has(tracked.connectionId) || waiting(tracked.connectionId)) {
         continue;
       }
       try {
@@ -265,7 +271,8 @@ export class LiveTracker {
       } catch (error) {
         failedConnections.add(tracked.connectionId);
         if (error instanceof RateLimitedError && error.retryAfterSeconds !== undefined) {
-          retryAfterMs = Math.max(retryAfterMs, error.retryAfterSeconds * 1000);
+          const wait = Math.min(error.retryAfterSeconds * 1000, LIVE_MAX_WAIT_MS);
+          this.#notBefore.set(tracked.connectionId, now + wait);
         }
         this.deps.logger.warn(
           {
@@ -276,13 +283,17 @@ export class LiveTracker {
         );
       }
     }
-    for (const connectionId of new Set(candidates.map(([, tracked]) => tracked.connectionId))) {
+    const connections = new Set(candidates.map(([, tracked]) => tracked.connectionId));
+    for (const connectionId of connections) {
+      if (waiting(connectionId) && !failedConnections.has(connectionId)) continue;
       this.#failures.set(
         connectionId,
         failedConnections.has(connectionId) ? (this.#failures.get(connectionId) ?? 0) + 1 : 0,
       );
     }
-    return Math.max(LIVE_FAST_MS, retryAfterMs);
+    // Soon again while any connection may be read; else when the first wait ends.
+    const later = [...connections].map((id) => (this.#notBefore.get(id) ?? 0) - now);
+    return later.some((ms) => ms <= 0) ? LIVE_FAST_MS : Math.max(LIVE_FAST_MS, Math.min(...later));
   }
 
   async #candidates(): Promise<[string, Tracked][]> {

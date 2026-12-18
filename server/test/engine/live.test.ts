@@ -320,6 +320,10 @@ describe("live courier tracking", () => {
     await poll("out_for_delivery", true);
     shop.liveScript = [new RateLimitedError("slow", 120)];
     expect(await context.services.live.pass()).toBe(120_000);
+    // Waiting out the carrier's Retry-After: nothing is read before it ends.
+    expect(await context.services.live.pass()).toBe(120_000);
+    expect(shop.liveCalls).toHaveLength(1);
+    context.clock.advance(120_000);
     shop.liveScript = [new TransientError("x"), new TransientError("x")];
     await context.services.live.pass();
     await context.services.live.pass();
@@ -328,6 +332,37 @@ describe("live courier tracking", () => {
     await poll("out_for_delivery", true);
     shop.liveScript = [reading("en_route", 3, COURIER)];
     expect(await context.services.live.pass()).toBe(LIVE_FAST_MS);
+  });
+
+  it("lets one carrier's Retry-After hold back only its own reads (AU-1-11)", async () => {
+    const parcelId = await poll("out_for_delivery", true);
+    const other = await context.services.connections.create({
+      provider: "fakeshop",
+      kind: "shop",
+      label: "Other shop",
+      config: {},
+      secret: null,
+    });
+    const second = await context.services.parcels.create({
+      carrier: "fakeshop",
+      trackingNumber: "SHOP-2",
+      direction: "receiving",
+      label: null,
+    });
+    await context.services.parcels.update(second.id, { manualStatus: "out_for_delivery" });
+    context.services.live.setTargets(other.id, [
+      { parcelId: second.id, target: { ref: { trackingId: "made-up-2" }, mapShown: true } },
+    ]);
+    // The first connection is told to wait an hour; the other is read as usual.
+    shop.liveScript = [new RateLimitedError("slow", 3600), reading("en_route", 5, COURIER)];
+    expect(await context.services.live.pass()).toBe(LIVE_FAST_MS);
+    shop.liveScript = [reading("en_route", 4, COURIER)];
+    await context.services.live.pass();
+    // Only the connection that was not told to wait is read again.
+    expect(shop.liveCalls).toHaveLength(3);
+    expect(shop.liveCalls[2]).toEqual(shop.liveCalls[1]);
+    expect(shop.liveCalls[2]).not.toEqual(shop.liveCalls[0]);
+    expect(parcelId).not.toBe(second.id);
   });
 
   it("after a restart, lets only the connection following a session end it (OP-030)", async () => {
