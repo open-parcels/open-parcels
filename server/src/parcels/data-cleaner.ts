@@ -1,3 +1,4 @@
+import { effectivelyDelivered } from "../engine/retention.js";
 import { sql, type Kysely } from "kysely";
 import type { Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
@@ -43,13 +44,16 @@ export class DataCleaner {
       db
         .selectFrom("parcels")
         .select("id")
-        .where((eb) => eb.or([eb("delivered", "=", 1), eb("archived_at", "is not", null)]))
+        // Delivered as clients see it: a parcel set back to "in transit" by hand is kept (AU-1-26).
+        .where((eb) => eb.or([effectivelyDelivered(eb), eb("archived_at", "is not", null)]))
         .where((eb) => eb.fn.coalesce("delivered_at", "archived_at", "last_seen_at"), "<", iso),
     );
     const orders = await this.#orders((db) =>
       db
         .selectFrom("orders")
         .select("id")
+        // Tombstones of orders the owner deleted stay, or the next shop sync recreates them.
+        .where("deleted_at", "is", null)
         .where((eb) => eb.fn.coalesce("placed_at", "created_at"), "<", iso)
         .where((eb) =>
           eb.not(

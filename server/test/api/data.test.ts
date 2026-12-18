@@ -117,6 +117,45 @@ describe("data page", () => {
     expect(body.parcels).toBe(before.parcels - active.length);
   });
 
+  it("keeps a delivered parcel set back to in transit by hand, and deleted orders' tombstones (AU-1-26)", async () => {
+    const db = context.services.db;
+    const delivered = await db
+      .selectFrom("parcels")
+      .select("id")
+      .where("delivered", "=", 1)
+      .executeTakeFirst();
+    if (delivered !== undefined) {
+      await db
+        .updateTable("parcels")
+        .set({ manual_status: "in_transit" })
+        .where("id", "=", delivered.id)
+        .execute();
+    }
+    const now = context.clock.now().toISOString();
+    await db
+      .insertInto("orders")
+      .values({
+        id: "made-up-deleted-order",
+        shop: "example-shop.de",
+        order_number: "999",
+        placed_at: "2001-01-01T00:00:00Z",
+        status: null,
+        created_at: now,
+        updated_at: now,
+        deleted_at: now,
+      })
+      .execute();
+    await clear({ what: "older_than", before: "2999-01-01" });
+    if (delivered !== undefined) {
+      expect(
+        await db.selectFrom("parcels").select("id").where("id", "=", delivered.id).execute(),
+      ).toHaveLength(1);
+    }
+    expect(
+      await db.selectFrom("orders").select("id").where("id", "=", "made-up-deleted-order").execute(),
+    ).toHaveLength(1);
+  });
+
   it("deletes everything only when confirmed, after a backup", async () => {
     const refused = await clear({ what: "everything", confirm: "yes" });
     expect(refused.status).toBe(400);

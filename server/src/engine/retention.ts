@@ -36,7 +36,7 @@ export interface RetentionResult {
  * Delivered as every client sees it: a manual status wins over the carrier's (a parcel marked
  * delivered by hand counts, one the owner set back to "in transit" does not).
  */
-function effectivelyDelivered(eb: ExpressionBuilder<Database, "parcels">) {
+export function effectivelyDelivered(eb: ExpressionBuilder<Database, "parcels">) {
   return eb.or([
     eb.and([eb("manual_status", "is", null), eb("delivered", "=", 1)]),
     eb("manual_status", "=", "delivered"),
