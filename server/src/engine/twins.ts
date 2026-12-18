@@ -113,6 +113,9 @@ export async function withInferredHandoff(
   if (
     snapshot.handoff !== null ||
     connection.kind !== "shop" ||
+    // A shop that names the carrier itself says who delivers; only one that files the parcel under
+    // its own name (no tracking details) is handed off to the parcel of another carrier.
+    snapshot.carrier !== connection.provider ||
     !isCarrierCode(snapshot.trackingNumber)
   ) {
     return snapshot;

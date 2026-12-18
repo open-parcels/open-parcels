@@ -301,7 +301,14 @@ describe("shop attribution", () => {
 
     await context.services.db
       .insertInto("returns")
-      .values({ id: "made-up-return", order_id: misfiled, status: "requested", created_at: now, updated_at: now })
+      .values({
+        id: "made-up-return",
+        order_id: misfiled,
+        status: "requested",
+        drop_off: "[]",
+        created_at: now,
+        updated_at: now,
+      })
       .execute();
 
     expect(await repairOrderShops(context.services.db, context.clock)).toBe(1);

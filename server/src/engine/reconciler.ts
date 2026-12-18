@@ -500,7 +500,7 @@ export class Reconciler {
         : undefined;
     existing ??= await findParcelByNumber(trx, key.carrier, key.trackingNumber);
     let correctedCarrier: string | null = null;
-    if (connection.kind !== "tracking" && snapshot.handoff === null) {
+    if (connection.kind !== "tracking") {
       // An email, shop or account names the carrier: it may correct a guessed one.
       ({ existing, corrected: correctedCarrier } = await namedCarrier(
         trx,

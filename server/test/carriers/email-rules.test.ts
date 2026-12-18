@@ -3,7 +3,7 @@ import path from "node:path";
 import { loadRules, withEmailRules, type EmailRuleDefinition } from "open-parcels-rules";
 import { describe, expect, it } from "vitest";
 import { ALL_CARRIERS } from "../official-carriers.js";
-import { emailResults } from "../../src/mail/interpret.js";
+import { emailResults, senderDomain } from "../../src/mail/interpret.js";
 import { toMailInput } from "../../src/mail/watcher.js";
 import { hostMatches } from "../../src/provider/manifest.js";
 
@@ -102,7 +102,10 @@ describe("email rules of built-in providers", () => {
         for (const vector of vectors(definition)) {
           it(`${definition.id}: ${vector.fixture}`, async () => {
             const raw = readFileSync(path.join(FIXTURES, provider.id, vector.fixture));
-            const mail = await toMailInput(raw, null, new Date("2027-01-01T00:00:00Z"));
+            const read = await toMailInput(raw, null, new Date("2027-01-01T00:00:00Z"));
+            // The fixtures stand for genuine mail: its sender's domain signed it (AU-4-4).
+            const domain = senderDomain(read.from) ?? "";
+            const mail = { ...read, authentication: `mx.test; dmarc=pass header.from=${domain}` };
             const dated = vector.now === undefined ? mail : { ...mail, date: new Date(vector.now) };
             const results = emailResults(own, dated, vector.time_zone ?? "UTC");
             expect(results).toHaveLength(vector.expect.length);
