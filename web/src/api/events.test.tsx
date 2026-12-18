@@ -149,6 +149,7 @@ describe("useLiveUpdates (OP-163)", () => {
       live: {
         state: "en_route",
         stops_away: 5,
+        stops_more: false,
         latitude: 53,
         longitude: 9,
         accuracy: null,
@@ -169,6 +170,7 @@ describe("useLiveUpdates (OP-163)", () => {
         accuracy: 10,
         position_at: "2026-11-18T10:00:00.000Z",
         stops_away: 2,
+        stops_more: false,
         speed_kmh: 40,
         home_km: 2,
       });
@@ -178,6 +180,7 @@ describe("useLiveUpdates (OP-163)", () => {
       latitude: 52.5,
       longitude: 13.4,
       stops_away: 2,
+      stops_more: false,
     });
     expect(client.getQueryData<ParcelDetail>(keys.parcel(ID))?.courier_track).toHaveLength(1);
     expect(client.getQueryData<ParcelDetail[]>(keys.activeParcels)?.[0]?.location).toMatchObject({

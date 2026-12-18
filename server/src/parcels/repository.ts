@@ -68,13 +68,14 @@ export interface LivePosition {
 function liveOf(
   row: Pick<
     Selectable<Database["live_state"]>,
-    "state" | "stops_away" | "position_at" | "message" | "updated_at"
+    "state" | "stops_away" | "stops_more" | "position_at" | "message" | "updated_at"
   >,
   position: LivePosition | undefined,
 ): Live {
   return {
     state: row.state,
     stops_away: row.stops_away,
+    stops_more: row.stops_more === 1,
     latitude: position?.latitude ?? null,
     longitude: position?.longitude ?? null,
     accuracy: position?.accuracy ?? null,

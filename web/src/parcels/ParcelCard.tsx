@@ -13,6 +13,7 @@ import { t } from "../i18n";
 function etaText(parcel: Parcel): string | null {
   const stops = parcel.live?.stops_away;
   if (!parcel.delivered && typeof stops === "number") {
+    if (parcel.live?.stops_more === true) return t.parcels.stopsMoreAway({ stops });
     return stops === 0 ? t.parcels.nextStop : t.parcels.stopsAway({ stops });
   }
   return deliveryLine(parcel);

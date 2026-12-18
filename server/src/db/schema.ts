@@ -354,6 +354,8 @@ interface TimelineEntryTable {
   /** The parcel status, order status, live state (`en_route`, `next_stop`, …), return status or refund status. */
   value: string;
   stops_away: number | null;
+  /** `live`: 1 when `stops_away` is only a lower bound ("more than N"). See migration 0057. */
+  stops_more: ColumnType<number, number | undefined, number>;
   message: string | null;
   /** `live`: where the courier was, when the courier map said. */
   latitude: ColumnType<number | null, number | null | undefined>;
@@ -375,6 +377,8 @@ interface LiveStateTable {
   connection_id: string;
   state: "en_route" | "next_stop" | "delivered" | "ended";
   stops_away: number | null;
+  /** 1 when `stops_away` is only a lower bound ("more than N"). See migration 0057. */
+  stops_more: ColumnType<number, number | undefined, number>;
   message: string | null;
   position_at: Timestamp | null;
   updated_at: Timestamp;

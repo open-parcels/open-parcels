@@ -32,7 +32,9 @@ function PinMarker({ pin }: { readonly pin: Pin }): ReactNode {
         <span>
           {pin.parcel.raw_status ?? STATUS_LABELS[pin.parcel.status]}
           {typeof pin.parcel.live?.stops_away === "number"
-            ? t.map.stopsAway({ stops: pin.parcel.live.stops_away })
+            ? pin.parcel.live.stops_more
+              ? t.map.stopsMoreAway({ stops: pin.parcel.live.stops_away })
+              : t.map.stopsAway({ stops: pin.parcel.live.stops_away })
             : null}
           {typeof pin.parcel.live?.speed_kmh === "number"
             ? t.map.speed({ speed: formatSpeed(pin.parcel.live.speed_kmh) })

@@ -30,6 +30,7 @@ export async function recordStatus(
     kind: "status",
     value: change.after,
     stops_away: null,
+    stops_more: 0,
     message: null,
   });
 }

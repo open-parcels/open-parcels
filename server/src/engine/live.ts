@@ -38,6 +38,7 @@ const LIVE_MAX_FAILURES = 3;
 interface Session {
   readonly state: LiveState;
   readonly stopsAway: number | null;
+  readonly stopsMore?: boolean;
 }
 
 interface Tracked {
@@ -368,7 +369,11 @@ export class LiveTracker {
       }
       return;
     }
-    const session: Session = { state: reading.state, stopsAway: reading.stopsAway };
+    const session: Session = {
+      state: reading.state,
+      stopsAway: reading.stopsAway,
+      stopsMore: reading.stopsMore === true,
+    };
     this.#sessions.set(parcelId, session);
     // The courier is shown until the delivery ends, the last stops included (owner's decision).
     // Events never carry positions, only this ephemeral message does; each new place is kept for
@@ -403,13 +408,17 @@ export class LiveTracker {
             longitude: reading.longitude,
           }),
           stops_away: reading.stopsAway,
+          stops_more: reading.stopsMore === true,
         },
       });
     } else if (!onRoad(session)) {
       // On the road without a position (Amazon leaves it out at times), the last one still holds.
       this.#positions.delete(parcelId);
     }
-    const changed = previous?.state !== session.state || previous.stopsAway !== session.stopsAway;
+    const changed =
+      previous?.state !== session.state ||
+      previous.stopsAway !== session.stopsAway ||
+      (previous.stopsMore === true) !== (session.stopsMore === true);
     await this.#upsertState(parcelId, connectionId, reading);
     if (changed) {
       await this.#record(parcelId, previous, session, reading);
@@ -425,6 +434,7 @@ export class LiveTracker {
       connection_id: connectionId,
       state: reading.state,
       stops_away: reading.stopsAway,
+      stops_more: reading.stopsMore === true ? 1 : 0,
       message: reading.message,
       position_at: reading.positionAt ?? this.#positions.get(parcelId)?.positionAt ?? null,
       updated_at: now,
@@ -460,6 +470,7 @@ export class LiveTracker {
           kind: "live",
           value: next.state,
           stops_away: next.stopsAway,
+          stops_more: next.stopsMore === true ? 1 : 0,
           message: reading?.message ?? null,
           // Kept here too (owner's decision 2026-12-02): how far the
           // courier still was is what predicts the last stops best.

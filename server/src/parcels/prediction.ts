@@ -125,7 +125,8 @@ function currentStep(timeline: readonly TimelineEntry[], home: Point | null): St
     if (entry.kind === "tracking" && entry.location !== null) lastPlace = entry.location;
     const usable =
       (entry.kind === "tracking" && (entry.status !== null || entry.text !== null)) ||
-      (entry.kind === "live" && entry.stops_away !== null);
+      // A lower bound ("more than N stops") says too little to predict from.
+      (entry.kind === "live" && entry.stops_away !== null && !entry.stops_more);
     if (usable && (newest === null || entry.at >= newest.at)) {
       newest = {
         kind: entry.kind === "live" ? "live" : "tracking",
@@ -235,6 +236,7 @@ export class DeliveryPredictor {
         .innerJoin("timeline_entries", "timeline_entries.parcel_id", "parcels.id")
         .where("timeline_entries.kind", "=", "live")
         .where("timeline_entries.stops_away", "is not", null)
+        .where("timeline_entries.stops_more", "=", 0)
         .select([
           "parcels.id as parcel",
           "parcels.carrier",

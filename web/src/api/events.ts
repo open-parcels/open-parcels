@@ -141,6 +141,8 @@ export interface LivePositionMessage {
   readonly accuracy: number | null;
   readonly position_at: string | null;
   readonly stops_away: number | null;
+  /** `stops_away` is only a lower bound ("more than N stops"). */
+  readonly stops_more: boolean;
   /** km/h over the last positions; null when not known. */
   readonly speed_kmh: number | null;
   /** Kilometres from home, worked out by the server; null without a home. */
@@ -155,7 +157,8 @@ export function parseLivePosition(data: string): LivePositionMessage | null {
     // Every field is checked below; nothing is trusted from the cast (as in `subjectIdOf`).
     const payload = JSON.parse(data) as Partial<Record<keyof LivePositionMessage, unknown>> | null;
     if (typeof payload !== "object" || payload === null) return null;
-    const { parcel_id, latitude, longitude, accuracy, position_at, stops_away } = payload;
+    const { parcel_id, latitude, longitude, accuracy, position_at, stops_away, stops_more } =
+      payload;
     // Servers before 0.x send no speed: unknown, not an error.
     const speed_kmh = payload.speed_kmh ?? null;
     const home_km = payload.home_km ?? null;
@@ -165,6 +168,7 @@ export function parseLivePosition(data: string): LivePositionMessage | null {
       return null;
     }
     if (position_at !== null && typeof position_at !== "string") return null;
+    if (typeof stops_more !== "boolean") return null;
     return {
       parcel_id,
       latitude,
@@ -172,6 +176,7 @@ export function parseLivePosition(data: string): LivePositionMessage | null {
       accuracy,
       position_at,
       stops_away,
+      stops_more,
       speed_kmh,
       home_km,
     };
@@ -186,10 +191,20 @@ export function parseLivePosition(data: string): LivePositionMessage | null {
  */
 function moveCourier<T extends Parcel>(parcel: T, message: LivePositionMessage): T {
   if (parcel.live === null) return parcel;
-  const { latitude, longitude, accuracy, position_at, stops_away, speed_kmh, home_km } = message;
+  const { latitude, longitude, accuracy, position_at, stops_away, stops_more, speed_kmh, home_km } =
+    message;
   return {
     ...parcel,
-    live: { ...parcel.live, latitude, longitude, accuracy, position_at, stops_away, speed_kmh },
+    live: {
+      ...parcel.live,
+      latitude,
+      longitude,
+      accuracy,
+      position_at,
+      stops_away,
+      stops_more,
+      speed_kmh,
+    },
     location: {
       latitude,
       longitude,

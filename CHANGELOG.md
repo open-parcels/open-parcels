@@ -2,6 +2,13 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Added: "more than N stops away"
+
+Far away, some carriers give only a lower bound for the stops left (DHL: "more than 10 stops").
+Live states, live position messages and live timeline entries carry `stops_more` (migration 0057);
+the web app says "more than 10 stops away" in every language, and delivery predictions do not learn
+from such counts. Providers set `stopsMore` on a reading.
+
 ### Changed: an account's parcels are tracked without the account too
 
 A parcel a carrier account lists is now also linked to the carrier's public tracking and the

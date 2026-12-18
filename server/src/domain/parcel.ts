@@ -103,6 +103,8 @@ export type ParcelLabelMode = (typeof PARCEL_LABEL_MODES)[number];
 const liveSchema = z.object({
   state: z.enum(LIVE_STATES),
   stops_away: z.number().int().nonnegative().nullable(),
+  /** `stops_away` is only a lower bound: the carrier says "more than N stops". */
+  stops_more: z.boolean(),
   latitude: z.number().min(-90).max(90).nullable(),
   longitude: z.number().min(-180).max(180).nullable(),
   accuracy: z.number().nonnegative().nullable(),
@@ -283,6 +285,8 @@ const timelineEntrySchema = z.object({
   location: z.string().nullable(),
   /** `live`: stops before this parcel's, when the courier map says. */
   stops_away: z.number().int().nullable(),
+  /** `live`: `stops_away` is only a lower bound ("more than N stops"). */
+  stops_more: z.boolean(),
   /** `live`: where the courier was, when the courier map said. */
   latitude: z.number().min(-90).max(90).nullable(),
   longitude: z.number().min(-180).max(180).nullable(),

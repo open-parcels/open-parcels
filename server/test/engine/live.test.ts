@@ -199,6 +199,37 @@ describe("live courier tracking", () => {
     });
   });
 
+  it("says when the stop count is only a lower bound, and keeps it out of predictions", async () => {
+    const parcelId = await poll("out_for_delivery", true);
+    // DHL far away: "more than 10 stops", then an exact count closer in.
+    shop.liveScript = [
+      { ...reading("en_route", 10, COURIER), stopsMore: true },
+      reading("en_route", 10, COURIER),
+    ];
+    await context.services.live.pass();
+    expect((await context.services.parcels.repository.get(parcelId))?.live).toMatchObject({
+      stops_away: 10,
+      stops_more: true,
+    });
+    expect(positions.at(-1)?.payload).toMatchObject({ stops_away: 10, stops_more: true });
+    // The same number, now exact, is a change of its own.
+    await context.services.live.pass();
+    expect((await context.services.parcels.repository.get(parcelId))?.live).toMatchObject({
+      stops_away: 10,
+      stops_more: false,
+    });
+    const timeline = await context.services.db
+      .selectFrom("timeline_entries")
+      .select(["stops_away", "stops_more"])
+      .where("kind", "=", "live")
+      .orderBy("id")
+      .execute();
+    expect(timeline).toEqual([
+      { stops_away: 10, stops_more: 1 },
+      { stops_away: 10, stops_more: 0 },
+    ]);
+  });
+
   it("keeps coordinates out of events and the live state", async () => {
     await poll("out_for_delivery", true);
     shop.liveScript = [reading("en_route", 5, COURIER)];

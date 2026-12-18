@@ -229,6 +229,7 @@ function entryText(entry: TimelineEntry): string {
       return entry.text ?? (entry.status === "delivered" ? words.delivered : "");
     case "live":
       if (entry.stops_away !== null) {
+        if (entry.stops_more) return t.parcels.stopsMoreAway({ stops: entry.stops_away });
         return entry.stops_away === 0
           ? t.parcels.nextStop
           : t.parcels.stopsAway({ stops: entry.stops_away });

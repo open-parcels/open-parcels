@@ -156,6 +156,7 @@ export interface Messages {
     readonly deliveredAgo: (values: { relative: string }) => string;
     readonly nextStop: string;
     readonly stopsAway: (values: { stops: number }) => string;
+    readonly stopsMoreAway: (values: { stops: number }) => string;
     readonly expected: (values: { when: string }) => string;
     readonly columnParcel: string;
     readonly columnStatus: string;
@@ -1142,6 +1143,7 @@ export interface Messages {
     readonly parcelsOnMap: string;
     readonly home: string;
     readonly stopsAway: (values: { stops: number }) => string;
+    readonly stopsMoreAway: (values: { stops: number }) => string;
     readonly approximateTown: string;
     readonly recenter: string;
     readonly zoom: string;

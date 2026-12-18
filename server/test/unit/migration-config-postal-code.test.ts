@@ -28,6 +28,7 @@ it("renames every connection's postcode setting to postalCode (0051)", async () 
       "0054-ask-now",
       "0055-connection-reach",
       "0056-token-expiry-utc",
+      "0057-live-stops-more",
     ]);
     const rows = await db
       .selectFrom("connections")

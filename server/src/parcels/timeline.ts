@@ -11,6 +11,7 @@ const EMPTY = {
   provider: null,
   location: null,
   stops_away: null,
+  stops_more: false,
   latitude: null,
   longitude: null,
   distance_km: null,
@@ -92,6 +93,7 @@ export async function buildTimeline(
       value: row.value,
       text: row.message,
       stops_away: row.stops_away,
+      stops_more: row.stops_more === 1,
       location:
         latitude === null || longitude === null
           ? null

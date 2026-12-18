@@ -15,6 +15,8 @@ export interface LiveTarget {
 export interface LiveReading {
   readonly state: LiveState;
   readonly stopsAway: number | null;
+  /** `stopsAway` is only a lower bound: the carrier says "more than N stops". */
+  readonly stopsMore?: boolean;
   readonly latitude: number | null;
   readonly longitude: number | null;
   readonly accuracy: number | null;

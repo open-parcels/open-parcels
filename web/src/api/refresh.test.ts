@@ -87,6 +87,7 @@ describe("a courier position from the live stream (OP-061)", () => {
     accuracy: 20,
     position_at: "2026-11-24T10:00:00.000Z",
     stops_away: 3,
+    stops_more: false,
     speed_kmh: 42,
     home_km: 1.5,
   };
@@ -114,6 +115,7 @@ describe("a courier position from the live stream (OP-061)", () => {
       live: {
         state: "en_route" as const,
         stops_away: 5,
+        stops_more: false,
         latitude: 53,
         longitude: 9,
         accuracy: null,
@@ -128,6 +130,7 @@ describe("a courier position from the live stream (OP-061)", () => {
       latitude: 53.5,
       longitude: 10,
       stops_away: 3,
+      stops_more: false,
       speed_kmh: 42,
     });
     expect(moved.location).toMatchObject({ latitude: 53.5, longitude: 10, source: "courier" });

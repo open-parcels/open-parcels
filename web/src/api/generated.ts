@@ -2587,6 +2587,7 @@ export type GetApiV1Parcels200ItemLive = {
    * @nullable
    */
   stops_away: number | null;
+  stops_more: boolean;
   /**
    * @minimum -90
    * @maximum 90
@@ -2986,6 +2987,7 @@ export type PostApiV1Parcels201Live = {
    * @nullable
    */
   stops_away: number | null;
+  stops_more: boolean;
   /**
    * @minimum -90
    * @maximum 90
@@ -3554,6 +3556,7 @@ export type GetApiV1ParcelsId200Live = {
    * @nullable
    */
   stops_away: number | null;
+  stops_more: boolean;
   /**
    * @minimum -90
    * @maximum 90
@@ -3781,6 +3784,7 @@ export type GetApiV1ParcelsId200TimelineItem = {
    * @nullable
    */
   stops_away: number | null;
+  stops_more: boolean;
   /**
    * @minimum -90
    * @maximum 90
@@ -4191,6 +4195,7 @@ export type PatchApiV1ParcelsId200Live = {
    * @nullable
    */
   stops_away: number | null;
+  stops_more: boolean;
   /**
    * @minimum -90
    * @maximum 90
@@ -4716,6 +4721,7 @@ export type PatchApiV1ParcelsIdSourcesConnectionId200Live = {
    * @nullable
    */
   stops_away: number | null;
+  stops_more: boolean;
   /**
    * @minimum -90
    * @maximum 90
@@ -12428,6 +12434,7 @@ export type GetApiV1Sync200ParcelsItemLive = {
    * @nullable
    */
   stops_away: number | null;
+  stops_more: boolean;
   /**
    * @minimum -90
    * @maximum 90
