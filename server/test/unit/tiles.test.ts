@@ -125,6 +125,42 @@ describe("tile proxy", () => {
     await expect(proxy.get("osm", 1, 0, 0)).rejects.toMatchObject({ statusCode: 502 });
   });
 
+  it("does not ask for a missing tile again right away, and caps the queue (AU-1-52)", async () => {
+    let calls = 0;
+    let now = 1_000_000;
+    const proxy = new TileProxy({
+      cacheDir: dir,
+      userAgent: () => "t",
+      now: () => now,
+      fetchImpl: () => {
+        calls += 1;
+        return Promise.resolve(new Response("gone", { status: 404 }));
+      },
+    });
+    await expect(proxy.get("osm", 1, 0, 0)).rejects.toBeInstanceOf(TileError);
+    await expect(proxy.get("osm", 1, 0, 0)).rejects.toBeInstanceOf(TileError);
+    expect(calls).toBe(1);
+    now += 61_000;
+    await expect(proxy.get("osm", 1, 0, 0)).rejects.toBeInstanceOf(TileError);
+    expect(calls).toBe(2);
+
+    // A tile server that never answers: two requests run, 32 wait, the rest are refused at once.
+    const hanging = new TileProxy({
+      cacheDir: dir,
+      userAgent: () => "t",
+      fetchImpl: () => new Promise<Response>(() => undefined),
+    });
+    const requests = Array.from({ length: 40 }, (_, index) =>
+      hanging.get("osm", 10, index, 0).catch((error: unknown) => error),
+    );
+    const settled = await Promise.race([
+      Promise.all(requests.slice(34)),
+      new Promise((resolve) => setTimeout(resolve, 1000)),
+    ]);
+    expect(Array.isArray(settled)).toBe(true);
+    expect((settled as unknown[]).every((error) => error instanceof TileError)).toBe(true);
+  });
+
   it("serves a stale tile at once and refreshes it behind, pausing the layer after a failure (OP-028)", async () => {
     let calls = 0;
     let upstream: () => Promise<Response> = () => Promise.resolve(png());

@@ -21,6 +21,10 @@ export const TILE_MAX_ZOOM_ANY = 22;
 /** How long a tile counts as fresh when its server sent no caching headers (policy minimum). */
 export const DEFAULT_FRESH_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_UPSTREAM = 2;
+/** Requests waiting for an upstream slot at most; more are refused at once (AU-1-52). */
+const MAX_WAITING = 32;
+/** A tile that could not be had is not asked for again this soon (the tile policy asks for it). */
+const FAILURE_MEMORY_MS = 60_000;
 const MAX_TILE_BYTES = 1024 * 1024;
 const TIMEOUT_MS = 15_000;
 /** After a failed refresh of a stale tile, the layer's stale tiles are served without asking. */
@@ -74,6 +78,8 @@ export class TileProxy {
   #active = 0;
   readonly #waiting: (() => void)[] = [];
   readonly #inflight = new Map<string, Promise<Tile>>();
+  /** Tiles a cold fetch failed for lately, until when, and why. */
+  readonly #failed = new Map<string, { until: number; error: unknown }>();
   readonly #refreshing = new Set<string>();
   /** Per layer cache key: no stale tile is refreshed before this time. */
   readonly #refreshAfter = new Map<string, number>();
@@ -118,7 +124,15 @@ export class TileProxy {
     const now = this.#options.now?.() ?? Date.now();
     const cached = await readCached(file);
     if (cached === null) {
-      const fetched = await this.#fetchUpstream(layer, [z, x, y], null, now);
+      const failed = this.#failed.get(file);
+      if (failed !== undefined && failed.until > now) throw failed.error;
+      const fetched = await this.#fetchUpstream(layer, [z, x, y], null, now).catch(
+        (error: unknown) => {
+          this.#failed.set(file, { until: now + FAILURE_MEMORY_MS, error });
+          throw error;
+        },
+      );
+      this.#failed.delete(file);
       if (fetched.body === null) {
         throw new TileError(502, "The tile server answered a request it was not asked.");
       }
@@ -233,6 +247,10 @@ export class TileProxy {
     if (this.#active < MAX_UPSTREAM) {
       this.#active += 1;
       return;
+    }
+    // With the tile server down every map view would queue here without end (AU-1-52).
+    if (this.#waiting.length >= MAX_WAITING) {
+      throw new TileError(503, "The tile server is busy; try again shortly.");
     }
     await new Promise<void>((resolve) => {
       this.#waiting.push(resolve);
