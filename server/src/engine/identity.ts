@@ -56,7 +56,7 @@ export async function findParcelByNumber(
  * GS1 SSCC its 18 digits with and without DHL's leading `00` (a shop's "Paketnummer" is the bare
  * SSCC, DHL tracks it as `00` + SSCC).
  */
-export function numberSpellings(trackingNumber: string): string[] {
+function numberSpellings(trackingNumber: string): string[] {
   const number = normalizedNumber(trackingNumber);
   if (/^00\d{18}$/u.test(number)) return [number, number.slice(2)];
   if (/^\d{18}$/u.test(number)) return [number, `00${number}`];
