@@ -47,20 +47,22 @@ org profile).
       tracking. Owner asked to look
       at the app's data partition too; not done (it holds login tokens). The owner offers their
       DHL account for tests of account-bound parcels (ask through a secret card, never chat).
-- [ ] Account first, no-account always as fallback, for every provider (owner 2026-12-18): an
+- [~] Account first, no-account always as fallback, for every provider (owner 2026-12-18): an
       account connection finds which parcels belong to the account and tracks them first; every
       such parcel is also linked to its carrier's no-account tracking, so it is still tracked
       when the account path breaks (signed out, refused, changed page). Check that relinking links
       account parcels to tracking sources, that a failing account source lets the tracking
       source's answer stand, and that live tracking falls back the same way (DHL: account, else
       Home's postcode via `home_postcode`). Add a test per path.
+      Done 2026-12-18 (de47b5e, live): F1/F3/F4/F10 (account parcels get tracking links, delete
+      relinks, removals judged by listings). Open: F5 live fallback, F6/F7 providers without a
+      working no-account path, F8 stale side fields, F9 lead order
+      (/mnt/tertiary_cache/t3/audit-account-fallback/report.md).
 - [ ] Tests that pick "the first connection" row (about ten files, e.g. engine, mail, api): with
       account parcels now also linked to tracking they can pick the wrong one at random (one hit in
       geo/resolver, fixed 402e7c3). Make each select the connection it means.
-- [ ] "more than N stops" in Home Assistant and Android (owner 2026-12-18 chose the API flag):
-      read `stops_more` from the parcel's live object and `parcel.live_position`
-      (HA: merge.py, coordinator.py; Android: Repository.kt, LiveStream.kt, ParcelsScreen.kt,
-      MapScreen.kt, Names.kt) and say "more than N stops away"; server 3d150eb, providers (DHL).
+- [~] "more than N stops" in Home Assistant and Android: HA 0.15.1 released (2026-12-18), Android
+      committed (740ffb7), ships with the Android release.
 - [ ] DHL live follow-ups from the delivery watch (2026-12-18, report in the PC thread and
       ~/dhl-watch-progress.md on the PC): next release carries 3f… "delivery that removes the map
       reads as delivered" (providers, committed, unreleased). Open ideas: `distance` = remaining
