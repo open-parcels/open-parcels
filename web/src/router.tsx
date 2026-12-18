@@ -56,7 +56,10 @@ function OrderRoute(): ReactNode {
   return <OrderDetailPage orderId={orderId} />;
 }
 
-/** Former pages, now sections of a sections page; old links keep working. */
+/**
+ * Former pages, now sections of a sections page. Kept on purpose, not for compatibility: links in
+ * notifications, bookmarks and the README's screenshots still name these addresses.
+ */
 const MOVED = [
   { from: "/status", to: "/admin", hash: "status" },
   { from: "/settings", to: "/admin", hash: "settings" },

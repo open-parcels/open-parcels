@@ -180,9 +180,7 @@ export function parseLivePosition(data: string): LivePositionMessage | null {
     if (typeof payload !== "object" || payload === null) return null;
     const { parcel_id, latitude, longitude, accuracy, position_at, stops_away, stops_more } =
       payload;
-    // Servers before 0.x send no speed: unknown, not an error.
-    const speed_kmh = payload.speed_kmh ?? null;
-    const home_km = payload.home_km ?? null;
+    const { speed_kmh, home_km } = payload;
     if (typeof parcel_id !== "string" || typeof latitude !== "number") return null;
     if (typeof longitude !== "number" || !isNumberOrNull(accuracy)) return null;
     if (!isNumberOrNull(stops_away) || !isNumberOrNull(speed_kmh) || !isNumberOrNull(home_km)) {

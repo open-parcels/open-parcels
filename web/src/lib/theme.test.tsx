@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockApi } from "../test/helpers";
 import {
-  migrateStoredAppearance,
   settleAppearance,
   setMode,
   setTheme,
@@ -123,20 +122,6 @@ describe("the theme applier", () => {
   });
 });
 
-describe("the stored setting from before themes", () => {
-  it("becomes the mode, once", () => {
-    localStorage.setItem("open-parcels.theme", "dark");
-    migrateStoredAppearance();
-    expect(localStorage.getItem("open-parcels.mode")).toBe("dark");
-    expect(localStorage.getItem("open-parcels.theme")).toBeNull();
-    localStorage.setItem("open-parcels.theme", "system");
-    localStorage.removeItem("open-parcels.mode");
-    migrateStoredAppearance();
-    expect(localStorage.getItem("open-parcels.mode")).toBeNull();
-    expect(localStorage.getItem("open-parcels.theme")).toBeNull();
-  });
-});
-
 describe("appearance with browser storage blocked (AU-2-2)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -150,7 +135,6 @@ describe("appearance with browser storage blocked (AU-2-2)", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
     vi.spyOn(Storage.prototype, "removeItem").mockImplementation(blocked);
     expect(() => {
-      migrateStoredAppearance();
       setTheme("default");
       setMode("dark");
     }).not.toThrow();

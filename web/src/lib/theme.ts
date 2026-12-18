@@ -13,20 +13,7 @@ export type ResolvedMode = "light" | "dark";
 const DEFAULT_THEME = "default";
 const THEME_KEY = "open-parcels.theme-id";
 const MODE_KEY = "open-parcels.mode";
-/** Where the light/dark-only setting lived before themes; `migrateStoredAppearance` moves it. */
-const OLD_KEY = "open-parcels.theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
-
-/**
- * Moves the setting from before themes (`system`, `dark` or `light`) once: it becomes the mode,
- * with the default theme (CHANGELOG 2.0.0-dev).
- */
-export function migrateStoredAppearance(): void {
-  const old = stored(OLD_KEY);
-  if (old === null) return;
-  if (old === "dark" || old === "light") store(MODE_KEY, old);
-  store(OLD_KEY, null);
-}
 
 /**
  * Browser storage that may be blocked (site data off, some private windows): its accessors throw

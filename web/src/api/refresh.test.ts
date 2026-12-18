@@ -96,15 +96,11 @@ describe("a courier position from the live stream (OP-061)", () => {
     expect(parseLivePosition(JSON.stringify(message))).toEqual(message);
     expect(parseLivePosition(JSON.stringify({ ...message, latitude: "53" }))).toBeNull();
     expect(parseLivePosition("not json")).toBeNull();
-    // A server without speeds leaves it out: unknown.
-    const older = Object.fromEntries(
+    // Speed and distance are always sent (null when unknown): a message without them is broken.
+    const broken = Object.fromEntries(
       Object.entries(message).filter(([key]) => key !== "speed_kmh" && key !== "home_km"),
     );
-    expect(parseLivePosition(JSON.stringify(older))).toEqual({
-      ...message,
-      speed_kmh: null,
-      home_km: null,
-    });
+    expect(parseLivePosition(JSON.stringify(broken))).toBeNull();
   });
 
   it("moves the courier of a parcel on the road and leaves others alone", () => {

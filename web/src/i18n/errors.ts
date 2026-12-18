@@ -27,7 +27,7 @@ export function errorText(code: string, params: ErrorParams): string | null {
   return detail === undefined || detail === "" ? written : `${written} (${String(detail)})`;
 }
 
-/** Values a text may use but an older server does not send. */
+/** Values a text may use that an error leaves out when it has nothing to say for them. */
 const EMPTY: Values = {
   scope: "",
   provider: "",

@@ -4,11 +4,9 @@ import { createRoot } from "react-dom/client";
 import { createQueryClient } from "./api/client";
 import { App } from "./App";
 import { LANGUAGE } from "./i18n";
-import { migrateStoredAppearance } from "./lib/theme";
 import "./styles.css";
 
 document.documentElement.lang = LANGUAGE;
-migrateStoredAppearance();
 
 const queryClient = createQueryClient();
 
