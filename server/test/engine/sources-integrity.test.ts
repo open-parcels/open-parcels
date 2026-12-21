@@ -324,6 +324,7 @@ describe("parcels stored before decision record 0008", () => {
         "0056-token-expiry-utc",
         "0057-live-stops-more",
         "0058-number-index",
+        "0059-stored-times-and-raw",
       ]);
       const rows = await db
         .selectFrom("parcel_connections")

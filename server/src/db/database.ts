@@ -60,6 +60,7 @@ import * as m0055 from "./migrations/0055-connection-reach.js";
 import * as m0056 from "./migrations/0056-token-expiry-utc.js";
 import * as m0057 from "./migrations/0057-live-stops-more.js";
 import * as m0058 from "./migrations/0058-number-index.js";
+import * as m0059 from "./migrations/0059-stored-times-and-raw.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -125,6 +126,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0056-token-expiry-utc": m0056,
   "0057-live-stops-more": m0057,
   "0058-number-index": m0058,
+  "0059-stored-times-and-raw": m0059,
 };
 
 const staticProvider: MigrationProvider = {

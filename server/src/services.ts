@@ -14,7 +14,6 @@ import type { SecretBox } from "./crypto/secrets.js";
 import type { Database } from "./db/schema.js";
 import { LiveTracker } from "./engine/live.js";
 import { repairTrackingNumbers } from "./engine/tracking-number-repair.js";
-import { scrubStoredRaw } from "./engine/raw-scrub.js";
 import {
   carrierByNumber,
   makeDue,
@@ -39,7 +38,6 @@ import { repairOrderShops } from "./engine/order-repair.js";
 import { mergeDuplicateTrackingConnections } from "./engine/connection-dedup.js";
 import { ConnectionService } from "./engine/connections.js";
 import { reviveTrackingRemovals } from "./engine/tracking-removal-repair.js";
-import { rewriteOffsetTimes } from "./engine/utc-repair.js";
 import { EventBus } from "./events/bus.js";
 import { ImageProxy } from "./images/proxy.js";
 import { loadRules } from "open-parcels-rules";
@@ -225,10 +223,6 @@ export async function repairOnStart(services: Services): Promise<void> {
     await bus.notify();
     logger.info({ repaired: repairedOrders }, "Moved orders filed under the wrong shop.");
   }
-  const rewrittenTimes = await rewriteOffsetTimes(db);
-  if (rewrittenTimes > 0) {
-    logger.info({ rewritten: rewrittenTimes }, "Rewrote stored times with an offset as UTC.");
-  }
   const trackingNumbers = await repairTrackingNumbers(db, clock);
   if (trackingNumbers.respelled > 0 || trackingNumbers.folded > 0) {
     await bus.notify();
@@ -236,10 +230,6 @@ export async function repairOnStart(services: Services): Promise<void> {
       trackingNumbers,
       "Stored codes in their carrier's spelling and merged case or space twins.",
     );
-  }
-  const scrubbed = await scrubStoredRaw(db);
-  if (scrubbed > 0) {
-    logger.info({ scrubbed }, "Removed codes and personal data from stored raw payloads.");
   }
   const revived = await reviveTrackingRemovals(db, clock);
   if (revived > 0) {

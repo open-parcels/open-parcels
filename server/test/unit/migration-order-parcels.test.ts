@@ -44,6 +44,7 @@ it("links each parcel to its order and to every order with a line in it (0039)",
       "0056-token-expiry-utc",
       "0057-live-stops-more",
       "0058-number-index",
+      "0059-stored-times-and-raw",
     ]);
 
     const links = await db.selectFrom("order_parcels").selectAll().orderBy("order_id").execute();

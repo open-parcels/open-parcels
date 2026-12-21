@@ -69,6 +69,7 @@ describe("migration 0032-ha-marker-fingerprints", () => {
         "0056-token-expiry-utc",
         "0057-live-stops-more",
         "0058-number-index",
+        "0059-stored-times-and-raw",
       ]);
 
       const stored = await db.selectFrom("settings").select(["key", "value"]).execute();

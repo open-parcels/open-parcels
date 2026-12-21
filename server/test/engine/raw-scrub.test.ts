@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { scrubRaw, scrubStoredRaw } from "../../src/engine/raw-scrub.js";
+import { scrubStoredRaw } from "../../src/db/migrations/0059-stored-times-and-raw.js";
+import { scrubRaw } from "../../src/engine/raw-scrub.js";
 import { FakeWorld, fakePost, snapshot } from "../fakes/carriers.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 

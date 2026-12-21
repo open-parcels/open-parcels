@@ -1,5 +1,3 @@
-import type { Kysely } from "kysely";
-import type { Database } from "../db/schema.js";
 import { SECRET_KEYS } from "../log/redact.js";
 
 /**
@@ -111,34 +109,4 @@ export function scrubRaw(value: unknown, depth = 0): unknown {
     return result;
   }
   return value;
-}
-
-/** Scrubs raw payloads stored by older versions. Idempotent; returns how many rows changed. */
-export async function scrubStoredRaw(db: Kysely<Database>): Promise<number> {
-  return db.transaction().execute(async (trx) => {
-    const rows = await trx
-      .selectFrom("parcel_raw")
-      .select(["parcel_id", "connection_id", "payload"])
-      .execute();
-    let changed = 0;
-    for (const row of rows) {
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(row.payload);
-      } catch {
-        continue;
-      }
-      const payload = JSON.stringify(scrubRaw(parsed));
-      if (payload !== row.payload) {
-        await trx
-          .updateTable("parcel_raw")
-          .set({ payload })
-          .where("parcel_id", "=", row.parcel_id)
-          .where("connection_id", "=", row.connection_id)
-          .execute();
-        changed += 1;
-      }
-    }
-    return changed;
-  });
 }
