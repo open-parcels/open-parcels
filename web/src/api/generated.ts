@@ -6492,6 +6492,16 @@ export type DeleteApiV1OrdersId404 = {
 
 export type GetApiV1ReturnsParams = {
   view?: GetApiV1ReturnsView;
+  /**
+   * @minimum 1
+   * @maximum 1000
+   */
+  limit?: number;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   */
+  offset?: number;
 };
 
 export type GetApiV1ReturnsView = "open" | "closed" | "all";
@@ -16938,7 +16948,7 @@ export const getGetApiV1ReturnsUrl = (params?: GetApiV1ReturnsParams) => {
 };
 
 /**
- * A return is something sent back to a shop, per order. Connections (a shop account, return and refund mails) create and update it; `status` goes `requested`, `label_created`, `dropped_off`, `in_transit`, `received`, `refunded`, or ends `rejected` or `cancelled`. A return not handed in by `return_by` (the server's local day) reads `expired`. `drop_off` lists where it may be handed in (`kind`: `shop`, `parcel_locker`, `post_office`, `pickup`, or `any` point of the carrier); `cost` says whether sending it back is free. Once a tracking number is known, `parcel_id` is the outgoing parcel that tracks it. Returns hide while every connection that reported them, or their order, is disabled. Changes fire `return.created` and `return.updated`. `view`: `open` (default; still going on), `closed` (refunded, rejected, cancelled or expired), or `all`.
+ * A return is something sent back to a shop, per order. Connections (a shop account, return and refund mails) create and update it; `status` goes `requested`, `label_created`, `dropped_off`, `in_transit`, `received`, `refunded`, or ends `rejected` or `cancelled`. A return not handed in by `return_by` (the server's local day) reads `expired`. `drop_off` lists where it may be handed in (`kind`: `shop`, `parcel_locker`, `post_office`, `pickup`, or `any` point of the carrier); `cost` says whether sending it back is free. Once a tracking number is known, `parcel_id` is the outgoing parcel that tracks it. Returns hide while every connection that reported them, or their order, is disabled. Changes fire `return.created` and `return.updated`. `view`: `open` (default; still going on), `closed` (refunded, rejected, cancelled or expired), or `all`. Pages of `limit` returns (default 500), from `offset`; a full page carries the `X-Next-Offset` header with the offset of the next page, the last page has none.
  * @summary List returns, newest first.
  */
 export const getApiV1Returns = async (

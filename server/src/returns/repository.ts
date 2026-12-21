@@ -1,4 +1,4 @@
-import type { Kysely, Transaction } from "kysely";
+import type { ExpressionBuilder, Kysely, Transaction } from "kysely";
 import type { Database } from "../db/schema.js";
 import { returnVisible } from "../db/visibility.js";
 import {
@@ -17,7 +17,16 @@ export interface ReturnQuery {
   readonly orderIds?: readonly string[];
   /** Only returns whose return-by day is in this range, both ends included (`YYYY-MM-DD`). */
   readonly returnBy?: { readonly from: string; readonly to: string };
+  /** `open` or `closed` as the list shows them (`expired` is read off `today`); all without. */
+  readonly view?: "open" | "closed";
+  /** A page of the list, newest first (AU-1-27). */
+  readonly page?: { readonly limit: number; readonly offset: number };
 }
+
+/** Stored statuses that close a return; `expired` is derived (`presentedStatus`). */
+const CLOSING_STATUSES = ["refunded", "rejected", "cancelled"];
+/** Stored statuses still waiting for the drop-off (`awaitingDropOff`). */
+const AWAITING_STATUSES = ["requested", "label_created"];
 
 /** The server's local day, `YYYY-MM-DD`: what return-by dates are compared with. */
 export function localDay(now: Date, timeZone: string): string {
@@ -49,12 +58,26 @@ export async function loadReturns(db: Db, query: ReturnQuery, today: string): Pr
     .where(returnVisible);
   if (query.ids !== undefined) select = select.where("returns.id", "in", query.ids);
   if (query.orderIds !== undefined) select = select.where("returns.order_id", "in", query.orderIds);
+  if (query.view !== undefined) {
+    const closed = (eb: ExpressionBuilder<Database, "returns" | "orders">) =>
+      eb.or([
+        eb("returns.status", "in", CLOSING_STATUSES),
+        eb.and([
+          eb("returns.status", "in", AWAITING_STATUSES),
+          eb("returns.return_by", "is not", null),
+          eb("returns.return_by", "<", today),
+        ]),
+      ]);
+    select = select.where((eb) => (query.view === "closed" ? closed(eb) : eb.not(closed(eb))));
+  }
   if (query.returnBy !== undefined) {
     select = select
       .where("returns.return_by", ">=", query.returnBy.from)
       .where("returns.return_by", "<=", query.returnBy.to);
   }
-  const rows = await select.orderBy("returns.created_at", "desc").orderBy("returns.id").execute();
+  select = select.orderBy("returns.created_at", "desc").orderBy("returns.id");
+  if (query.page !== undefined) select = select.limit(query.page.limit).offset(query.page.offset);
+  const rows = await select.execute();
   if (rows.length === 0) return [];
   const items = await db
     .selectFrom("return_items")

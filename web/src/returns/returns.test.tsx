@@ -84,6 +84,34 @@ describe("returns page", () => {
   });
 });
 
+describe("returns page paging (AU-1-27)", () => {
+  it("loads the next page on demand while the server has more", async () => {
+    const page = (offset: number, count: number): Return[] =>
+      Array.from({ length: count }, (_, index) =>
+        made({
+          id: `00000000-0000-4000-8000-${String(offset + index).padStart(12, "0")}`,
+          items: [{ title: `Example item ${String(offset + index)}`, order_item_position: null }],
+        }),
+      );
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/carriers": () => ({ body: [] }),
+      "GET /api/v1/returns": (request) => ({
+        body: request.query.get("offset") === "0" ? page(0, 200) : page(200, 3),
+      }),
+    });
+    const user = userEvent.setup();
+    renderApp("/returns");
+    await user.click(await screen.findByRole("button", { name: "Show more" }));
+    expect(await screen.findByRole("region", { name: "Example item 202" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
+    const offsets = calls
+      .filter((call) => call.path === "/api/v1/returns")
+      .map((call) => call.query.get("offset"));
+    expect(offsets).toEqual(["0", "200"]);
+  });
+});
+
 describe("return deadlines in the calendar", () => {
   it("say what to return, where and at what cost, and open the order", () => {
     const entry: CalendarEntry = {

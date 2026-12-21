@@ -1,25 +1,12 @@
 import type { Kysely } from "kysely";
 import type { Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
-import type { Return, ReturnStatus } from "../domain/return.js";
+import type { Return } from "../domain/return.js";
 import { loadReturns, localDay } from "./repository.js";
 
 /** Which returns a list shows: those still going on, those finished, or all. */
 export const RETURN_VIEWS = ["open", "closed", "all"] as const;
 export type ReturnView = (typeof RETURN_VIEWS)[number];
-
-const CLOSED: ReadonlySet<ReturnStatus> = new Set(["refunded", "rejected", "cancelled", "expired"]);
-
-function inReturnView(view: ReturnView, status: ReturnStatus): boolean {
-  switch (view) {
-    case "all":
-      return true;
-    case "open":
-      return !CLOSED.has(status);
-    case "closed":
-      return CLOSED.has(status);
-  }
-}
 
 /** Returns as their own resource; read-only, since connections are what change them. */
 export class ReturnService {
@@ -34,9 +21,9 @@ export class ReturnService {
     return localDay(this.clock.now(), this.timeZone);
   }
 
-  async list(view: ReturnView): Promise<Return[]> {
-    const all = await loadReturns(this.db, {}, this.today());
-    return all.filter((entry) => inReturnView(view, entry.status));
+  /** A page of a view, newest first; the view is filtered in SQL (AU-1-27). */
+  async list(view: ReturnView, page: { limit: number; offset: number }): Promise<Return[]> {
+    return loadReturns(this.db, { ...(view === "all" ? {} : { view }), page }, this.today());
   }
 
   /** Every return whose return-by day lies in `[from, to]` (`YYYY-MM-DD`), for the calendar. */

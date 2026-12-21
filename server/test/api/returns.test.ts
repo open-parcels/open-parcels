@@ -273,4 +273,21 @@ describe("archived orders in the calendar", () => {
     await context.services.orders.update(orderId, { archived: null });
     expect((await kinds()).sort()).toEqual(["expected", "return_by"]);
   });
+
+  it("pages the list and files an overdue return under closed, in SQL (AU-1-27)", async () => {
+    const overdue = { ...requested, externalRef: "R-2", returnBy: "2026-11-01" };
+    const refunded = { ...requested, externalRef: "R-3", status: "refunded" as const };
+    await report(requested, overdue, refunded);
+    expect((await list("open")).map((entry) => entry.status)).toEqual(["requested"]);
+    expect((await list("closed")).map((entry) => entry.status).sort()).toEqual([
+      "expired",
+      "refunded",
+    ]);
+    const first = await app.inject({ url: "/api/v1/returns?view=all&limit=2", headers });
+    expect(first.json<Return[]>()).toHaveLength(2);
+    expect(first.headers["x-next-offset"]).toBe("2");
+    const last = await app.inject({ url: "/api/v1/returns?view=all&limit=2&offset=2", headers });
+    expect(last.json<Return[]>()).toHaveLength(1);
+    expect(last.headers["x-next-offset"]).toBeUndefined();
+  });
 });

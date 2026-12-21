@@ -403,10 +403,16 @@ export function useOrders(view: OrderView, sort: OrderSort, search: string) {
   });
 }
 
+/** The returns of a view, one server page at a time: `fetchNextPage` loads the next one. */
 export function useReturns(view: ReturnView) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: keys.returnList(view),
-    queryFn: ({ signal }) => getApiV1Returns({ view }, { signal }),
+    queryFn: ({ signal, pageParam }) =>
+      getApiV1Returns({ view, limit: LIST_PAGE, offset: pageParam }, { signal }),
+    initialPageParam: 0,
+    // A full page may have more after it; a short one is the last.
+    getNextPageParam: (last, _pages, offset) =>
+      last.length < LIST_PAGE ? undefined : offset + LIST_PAGE,
     placeholderData: keepPreviousData,
   });
 }

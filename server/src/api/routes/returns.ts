@@ -5,6 +5,9 @@ import type { Services } from "../../services.js";
 import type { TypedApp } from "../app.js";
 import { requireScope } from "../auth-plugin.js";
 import { errorBodySchema, notFound } from "../errors.js";
+import { markNextPage, pageQuery } from "../schemas.js";
+
+const RETURN_PAGE_DEFAULT = 500;
 
 const ABOUT =
   "A return is something sent back to a shop, per order. Connections (a shop account, return and " +
@@ -29,12 +32,21 @@ export function registerReturnRoutes(app: TypedApp, services: Services): void {
         summary: "List returns, newest first.",
         description:
           `${ABOUT} \`view\`: \`open\` (default; still going on), \`closed\` (refunded, ` +
-          "rejected, cancelled or expired), or `all`.",
-        querystring: z.object({ view: z.enum(RETURN_VIEWS).default("open") }),
+          "rejected, cancelled or expired), or `all`. Pages of `limit` returns (default 500), " +
+          "from `offset`; a full page carries the `X-Next-Offset` header with the offset of the " +
+          "next page, the last page has none.",
+        querystring: z.object({ view: z.enum(RETURN_VIEWS).default("open"), ...pageQuery(1000) }),
         response: { 200: z.array(returnSchema) },
       },
     },
-    async (request) => services.returns.list(request.query.view),
+    async (request, reply) => {
+      const limit = request.query.limit ?? RETURN_PAGE_DEFAULT;
+      const offset = request.query.offset ?? 0;
+      // One more than asked tells whether another page follows.
+      const page = await services.returns.list(request.query.view, { limit: limit + 1, offset });
+      markNextPage(reply, offset, limit, page.length > limit);
+      return page.slice(0, limit);
+    },
   );
 
   app.get(

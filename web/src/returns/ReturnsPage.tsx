@@ -20,13 +20,17 @@ export function ReturnsPage(): ReactNode {
   const [viewParam, setViewParam] = useUrlParam("view");
   const view = pickOne(viewParam, VIEWS, "open");
   const returns = useReturns(view);
+  const list = returns.data?.pages.flat();
   return (
     <section aria-labelledby="returns-title" className="stack">
       <div className="page-header glass-panel">
         <div className="page-title-row">
           <Undo2 size={22} className="page-icon" aria-hidden="true" />
           <h1 id="returns-title">{t.returns.title}</h1>
-          <span className="page-count">{returns.data?.length ?? 0}</span>
+          <span className="page-count">
+            {list?.length ?? 0}
+            {returns.hasNextPage ? "+" : ""}
+          </span>
         </div>
         <Segmented
           legend={t.returns.show}
@@ -39,22 +43,34 @@ export function ReturnsPage(): ReactNode {
         />
       </div>
       <ErrorNotice error={returns.error} />
-      {returns.data === undefined ? (
+      {list === undefined ? (
         returns.isPending ? (
           <Spinner />
         ) : null
-      ) : returns.data.length === 0 ? (
+      ) : list.length === 0 ? (
         <div className="glass-panel empty-state">
           <Undo2 size={32} aria-hidden="true" />
           <p>{t.returns.views[view].empty}</p>
         </div>
       ) : (
         <div className="order-grid">
-          {returns.data.map((entry) => (
+          {list.map((entry) => (
             <ReturnCard key={entry.id} entry={entry} showOrder />
           ))}
         </div>
       )}
+      {returns.hasNextPage ? (
+        <button
+          type="button"
+          className="button show-more"
+          disabled={returns.isFetchingNextPage}
+          onClick={() => {
+            void returns.fetchNextPage();
+          }}
+        >
+          {t.common.loadMore}
+        </button>
+      ) : null}
     </section>
   );
 }
