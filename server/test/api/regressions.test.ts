@@ -2,10 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { App } from "../../src/api/app.js";
 import { renderIcs } from "../../src/calendar/ics.js";
 import { isPlausibleOrder } from "../../src/domain/order.js";
-import { repairOrderShops } from "../../src/engine/order-repair.js";
 import { orderOf } from "../../src/mail/interpret.js";
 import { FakeWorld, fakePost } from "../fakes/carriers.js";
-import { linkOrderParcel } from "../../src/engine/order-parcels.js";
 import { createTestContext, signIn, type TestContext } from "../helpers.js";
 
 /* Regressions found by a live end-to-end run. Every code, label and order number is made up. */
@@ -39,11 +37,6 @@ async function parcel(trackingNumber: string, columns: Record<string, string | n
       .execute();
   }
   return created.id;
-}
-
-/** Puts a parcel into an order. */
-async function link(orderId: string, parcelId: string): Promise<void> {
-  await linkOrderParcel(context.services.db, orderId, parcelId);
 }
 
 interface Entry {
@@ -198,161 +191,5 @@ describe("shop attribution", () => {
       placedAt: null,
     });
     expect(orderOf("parcel-amazon", "000-0000000-0000001", "amazon.de")?.shop).toBe("amazon");
-  });
-
-  it("moves stored orders that cannot be Amazon's to the shop their parcel is named after", async () => {
-    const now = context.clock.now().toISOString();
-    const orderId = crypto.randomUUID();
-    await context.services.db
-      .insertInto("orders")
-      .values({
-        id: orderId,
-        shop: "amazon",
-        order_number: "1234567",
-        placed_at: null,
-        status: null,
-        created_at: now,
-        updated_at: now,
-      })
-      .execute();
-    await link(orderId, await parcel("00340434000000000207", { label: "example-shop.de" }));
-    expect(await repairOrderShops(context.services.db, context.clock)).toBe(1);
-    expect(await repairOrderShops(context.services.db, context.clock)).toBe(0);
-    const order = await context.services.db
-      .selectFrom("orders")
-      .select("shop")
-      .where("id", "=", orderId)
-      .executeTakeFirstOrThrow();
-    expect(order.shop).toBe("example-shop.de");
-  });
-
-  async function order(shop: string, orderNumber: string, deletedAt: string | null = null) {
-    const now = context.clock.now().toISOString();
-    const id = crypto.randomUUID();
-    await context.services.db
-      .insertInto("orders")
-      .values({
-        id,
-        shop,
-        order_number: orderNumber,
-        placed_at: null,
-        status: null,
-        created_at: now,
-        updated_at: now,
-        ...(deletedAt === null ? {} : { deleted_at: deletedAt }),
-      })
-      .execute();
-    return id;
-  }
-
-  async function item(orderId: string, position: number, title: string) {
-    await context.services.db
-      .insertInto("order_items")
-      .values({
-        order_id: orderId,
-        position,
-        title,
-        image_ref: null,
-        url: null,
-        external_id: null,
-        quantity: null,
-        price: null,
-        currency: null,
-        parcel_id: null,
-      })
-      .execute();
-  }
-
-  it("merges a misfiled order into its twin with its items and connection links (OP-122)", async () => {
-    const twin = await order("example-shop.de", "1234567");
-    await item(twin, 0, "Made-up lamp");
-    const misfiled = await order("amazon", "1234567");
-    await item(misfiled, 0, "Made-up kettle");
-    await item(misfiled, 1, "Made-up mug");
-    const parcelId = await parcel("00340434000000000208", { label: "example-shop.de" });
-    await link(misfiled, parcelId);
-    const now = context.clock.now().toISOString();
-    const connectionId = crypto.randomUUID();
-    await context.services.db
-      .insertInto("connections")
-      .values({
-        id: connectionId,
-        provider: "example-shop",
-        kind: "shop",
-        label: "Made-up shop",
-        config: "{}",
-        secret_blob: null,
-        session_blob: null,
-        state: "ok",
-        state_reason: null,
-        carrier_message: null,
-        backoff_until: null,
-        next_run_at: null,
-        last_run_at: null,
-        last_ok_at: null,
-        created_at: now,
-        updated_at: now,
-      })
-      .execute();
-    await context.services.db
-      .insertInto("order_connections")
-      .values({ order_id: misfiled, connection_id: connectionId })
-      .execute();
-
-    await context.services.db
-      .insertInto("returns")
-      .values({
-        id: "made-up-return",
-        order_id: misfiled,
-        status: "requested",
-        drop_off: "[]",
-        created_at: now,
-        updated_at: now,
-      })
-      .execute();
-
-    expect(await repairOrderShops(context.services.db, context.clock)).toBe(1);
-
-    const db = context.services.db;
-    // The misfiled order's return goes with it to the twin (AU-1-17).
-    expect(await db.selectFrom("returns").select(["id", "order_id"]).execute()).toEqual([
-      { id: "made-up-return", order_id: twin },
-    ]);
-    const items = await db
-      .selectFrom("order_items")
-      .select(["order_id", "position", "title"])
-      .orderBy("position")
-      .execute();
-    expect(items).toEqual([
-      { order_id: twin, position: 0, title: "Made-up lamp" },
-      { order_id: twin, position: 1, title: "Made-up kettle" },
-      { order_id: twin, position: 2, title: "Made-up mug" },
-    ]);
-    const links = await db.selectFrom("order_connections").select("order_id").execute();
-    expect(links).toEqual([{ order_id: twin }]);
-    const moved = await db.selectFrom("order_parcels").selectAll().execute();
-    expect(moved).toEqual([{ order_id: twin, parcel_id: parcelId }]);
-    const events = await db.selectFrom("outbox").select(["type", "payload"]).execute();
-    const deleted = events.find((event) => event.type === "order.deleted");
-    expect(JSON.parse(deleted?.payload ?? "{}")).toEqual({
-      id: misfiled,
-      parcel_ids: [parcelId],
-      merged_into: twin,
-    });
-  });
-
-  it("drops a misfiled order whose twin the user deleted, keeping its parcels (OP-122)", async () => {
-    await order("example-shop.de", "7654321", context.clock.now().toISOString());
-    const misfiled = await order("amazon", "7654321");
-    await item(misfiled, 0, "Made-up kettle");
-    const parcelId = await parcel("00340434000000000209", { label: "example-shop.de" });
-    await link(misfiled, parcelId);
-    expect(await repairOrderShops(context.services.db, context.clock)).toBe(1);
-    const { db } = context.services;
-    expect(await db.selectFrom("order_parcels").selectAll().execute()).toEqual([]);
-    const kept = await db.selectFrom("parcels").select("id").where("id", "=", parcelId).execute();
-    expect(kept).toHaveLength(1);
-    const types = await context.services.db.selectFrom("outbox").select("type").execute();
-    expect(types.map((row) => row.type)).toContain("order.deleted");
   });
 });

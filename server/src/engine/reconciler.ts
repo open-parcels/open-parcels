@@ -21,6 +21,7 @@ import { healState, mergeParcel, type Authority, type ParcelState } from "./merg
 import { deriveEvents, type EventView } from "./rules.js";
 import { recordStatus } from "./timeline.js";
 import { utcSnapshot } from "./utc.js";
+import { isPlausibleOrder } from "../domain/order.js";
 import { normaliseTrackingNumber } from "./tracking-number.js";
 import {
   adoptShopTwin,
@@ -134,9 +135,19 @@ export function contractSnapshot(snapshot: ParcelSnapshot): ParcelSnapshot {
   };
 }
 
+/**
+ * Codes in their carrier's spelling, and an order whose number cannot be its shop's (an Amazon
+ * order without an Amazon order number) filed under `unknown`, as mails already are: so no
+ * start-up repair has to move it later (AU-1-16).
+ */
 function normalisedCodes(snapshot: ParcelSnapshot): ParcelSnapshot {
+  const order = snapshot.order;
   return {
     ...snapshot,
+    order:
+      order === null || isPlausibleOrder(order.shop, order.orderNumber)
+        ? order
+        : { ...order, shop: "unknown" },
     trackingNumber: normaliseTrackingNumber(snapshot.carrier, snapshot.trackingNumber),
     handoff:
       snapshot.handoff === null

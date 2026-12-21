@@ -1,9 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { NewParcelRow } from "../../src/db/schema.js";
 import { normaliseTrackingNumber } from "../../src/engine/tracking-number.js";
-import { repairTrackingNumbers } from "../../src/engine/tracking-number-repair.js";
 import { trackEach } from "../../src/provider/api.js";
-import { FakeWorld, fakePost, scan, snapshot } from "../fakes/carriers.js";
+import { FakeWorld, fakePost, snapshot } from "../fakes/carriers.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
 /* One spelling per code. Every code here is made up. */
@@ -85,107 +83,5 @@ describe("codes in another spelling", () => {
     await context.services.runner.run(connection.id);
     const rows = await context.services.db.selectFrom("parcels").select(["id", "status"]).execute();
     expect(rows).toEqual([{ id: typed.id, status: "in_transit" }]);
-  });
-
-  it("stored twice by an older version are merged at startup into the oldest", async () => {
-    const db = context.services.db;
-    const insert = async (
-      id: string,
-      trackingNumber: string,
-      firstSeen: string,
-      label: string | null,
-    ) => {
-      await db
-        .insertInto("parcels")
-        .values({
-          id,
-          carrier: "ups",
-          tracking_number: trackingNumber,
-          direction: "receiving",
-          status: "in_transit",
-          raw_status: null,
-          delivered: 0,
-          pickup: 0,
-          label,
-          first_seen_at: firstSeen,
-          last_seen_at: firstSeen,
-          updated_at: firstSeen,
-        })
-        .execute();
-      const event = scan(firstSeen, `Scan ${id.slice(-1)}`, "in_transit");
-      await db
-        .insertInto("parcel_events")
-        .values({
-          parcel_id: id,
-          connection_id: null,
-          at: event.at,
-          status: event.status,
-          raw_status: event.rawStatus,
-          location_text: null,
-          fingerprint: `fp-${id}`,
-        })
-        .execute();
-    };
-    const older = "00000000-0000-4000-8000-0000000000a1";
-    const newer = "00000000-0000-4000-8000-0000000000a2";
-    await insert(older, UPS_TYPED, "2026-11-01T00:00:00.000Z", null);
-    await insert(newer, UPS_CODE, "2026-11-02T00:00:00.000Z", "Kettle");
-
-    expect(await repairTrackingNumbers(db, context.clock)).toEqual({ respelled: 1, folded: 1 });
-    expect(await repairTrackingNumbers(db, context.clock)).toEqual({ respelled: 0, folded: 0 });
-
-    const parcels = await db
-      .selectFrom("parcels")
-      .select(["id", "tracking_number", "label"])
-      .execute();
-    expect(parcels).toEqual([{ id: older, tracking_number: UPS_CODE, label: "Kettle" }]);
-    const events = await db.selectFrom("parcel_events").select("parcel_id").execute();
-    expect(events.map((row) => row.parcel_id)).toEqual([older, older]);
-    const deleted = await db
-      .selectFrom("outbox")
-      .select(["type", "parcel_id"])
-      .where("type", "=", "parcel.deleted")
-      .execute();
-    expect(deleted).toEqual([{ type: "parcel.deleted", parcel_id: newer }]);
-  });
-
-  it("revived by an active twin fire parcel.registered (OP-130)", async () => {
-    const db = context.services.db;
-    const row = (
-      id: string,
-      trackingNumber: string,
-      firstSeen: string,
-      removed: string | null,
-    ): NewParcelRow => ({
-      id,
-      carrier: "ups",
-      tracking_number: trackingNumber,
-      direction: "receiving",
-      status: "in_transit",
-      raw_status: null,
-      delivered: 0,
-      pickup: 0,
-      label: null,
-      first_seen_at: firstSeen,
-      last_seen_at: firstSeen,
-      updated_at: firstSeen,
-      removed_at: removed,
-    });
-    const older = "00000000-0000-4000-8000-0000000000b1";
-    const newer = "00000000-0000-4000-8000-0000000000b2";
-    await db
-      .insertInto("parcels")
-      .values([
-        row(older, UPS_CODE, "2026-11-01T00:00:00.000Z", "2026-11-03T00:00:00.000Z"),
-        row(newer, UPS_TYPED, "2026-11-02T00:00:00.000Z", null),
-      ])
-      .execute();
-    await repairTrackingNumbers(db, context.clock);
-    const registered = await db
-      .selectFrom("outbox")
-      .select("parcel_id")
-      .where("type", "=", "parcel.registered")
-      .execute();
-    expect(registered).toEqual([{ parcel_id: older }]);
   });
 });

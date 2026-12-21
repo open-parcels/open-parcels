@@ -13,7 +13,6 @@ import type { AppConfig } from "./config.js";
 import type { SecretBox } from "./crypto/secrets.js";
 import type { Database } from "./db/schema.js";
 import { LiveTracker } from "./engine/live.js";
-import { repairTrackingNumbers } from "./engine/tracking-number-repair.js";
 import {
   carrierByNumber,
   makeDue,
@@ -34,10 +33,8 @@ import type { Sandbox } from "./sandbox/host.js";
 import { builtinProviders, sandboxFilesIn, type SandboxFiles } from "./sandbox/providers.js";
 import { SignInService } from "./engine/sign-in.js";
 import { Scheduler } from "./engine/scheduler.js";
-import { repairOrderShops } from "./engine/order-repair.js";
 import { mergeDuplicateTrackingConnections } from "./engine/connection-dedup.js";
 import { ConnectionService } from "./engine/connections.js";
-import { reviveTrackingRemovals } from "./engine/tracking-removal-repair.js";
 import { EventBus } from "./events/bus.js";
 import { ImageProxy } from "./images/proxy.js";
 import { loadRules } from "open-parcels-rules";
@@ -217,24 +214,6 @@ export async function repairOnStart(services: Services): Promise<void> {
   if (mergedConnections > 0) {
     await bus.notify();
     logger.info({ merged: mergedConnections }, "Merged duplicate tracking connections.");
-  }
-  const repairedOrders = await repairOrderShops(db, clock);
-  if (repairedOrders > 0) {
-    await bus.notify();
-    logger.info({ repaired: repairedOrders }, "Moved orders filed under the wrong shop.");
-  }
-  const trackingNumbers = await repairTrackingNumbers(db, clock);
-  if (trackingNumbers.respelled > 0 || trackingNumbers.folded > 0) {
-    await bus.notify();
-    logger.info(
-      trackingNumbers,
-      "Stored codes in their carrier's spelling and merged case or space twins.",
-    );
-  }
-  const revived = await reviveTrackingRemovals(db, clock);
-  if (revived > 0) {
-    await bus.notify();
-    logger.info({ revived }, "Revived parcels removed only because a lookup did not find them.");
   }
   const ranked = await rankUnrankedLinks(db, registry, services.lookupOrder);
   if (ranked > 0) {

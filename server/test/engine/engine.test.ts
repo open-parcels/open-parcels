@@ -699,6 +699,27 @@ describe("scheduler", () => {
     expect(await reported()).toBe("https://shop.example/orders/100004");
   });
 
+  it("files a parcel's order whose number cannot be its shop's under unknown (AU-1-16)", async () => {
+    const id = await addAccount();
+    post.listing = [
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP0903",
+        status: "in_transit",
+        rawStatus: "Moving",
+        // Made up: not an Amazon order number.
+        order: { shop: "amazon", orderNumber: "1234567", placedAt: null },
+      }),
+    ];
+    await context.services.runner.run(id);
+    const stored = await context.services.db
+      .selectFrom("orders")
+      .select("shop")
+      .where("order_number", "=", "1234567")
+      .execute();
+    expect(stored).toEqual([{ shop: "unknown" }]);
+  });
+
   it("keeps an order's stored status when a report names none", async () => {
     const id = await addAccount();
     const report = (status: "shipped" | null) => ({
