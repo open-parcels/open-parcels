@@ -5,14 +5,14 @@ Items being worked on right now, with who is on it. Move them to `DONE.md` when 
 Owner, 2026-12-18 ~16:00: keep working until everything in TODO and WIP is finished, deployed,
 tested and released.
 
-- Audit fixes (`tasks/audit-2026-12-17.md`), main thread, in batches. Batches 1-22 live (server
-  `70ca633`, 2026-12-21): returns paged (HA 0.15.2 follows the pages), AU-1-16 start-up repairs
-  (times and raw scrub as frozen migration 0059; tracking-number, order-shop and revival repairs
-  removed, causes fixed; owner's rule 2026-12-21: a repair whose cause is fixed runs once by hand
-  and goes, else a migration without events). Next: the remaining start-up repairs (mail cleanup,
-  twins, connection merge, link ranking) by the same rule, AU-1-30, the open parts of
-  AU-1-19/41/42, then the other repositories' findings.
-- Providers 1.0.48 live (brand colours for GLS, Amazon, PostNL). Official updates now skip
-  unchanged items (AU-1-41).
-- Android 0.4.0: "more than N stops", the push change (AU-1-21) and today's web texts on top;
-  release after the owner's look on the tablet and a fresh signed APK.
+- Audit fixes (`tasks/audit-2026-12-17.md`), main thread, in batches. Live 2026-12-22 (server
+  `12e8f20`): every start-up repair gone (AU-1-16, twin tracking connections now refused),
+  migrations transactional (AU-1-30), history loaded lazily (AU-1-19), paused official sandbox
+  on Status (AU-1-42), partial collages cached a minute (AU-6-10, HA 0.15.3), providers 1.0.49
+  (AU-4-5), registry README (AU-8-3). Next: AU-1-41 (inspect only the requested item), AU-1-42
+  scoped kill and abort signal, AU-6-9 (HA resync through `/sync`), AU-3-6 (needs a "known, no
+  status" rules entry), AU-8-2 (hashes in registry versions). Owner to decide: AU-2-22 lookup
+  preview in "Track a parcel".
+- Android 0.4.0 (pushed `104ab53`: token expiry and always-read, paused official providers,
+  "more than N stops", push change, current web texts): release after the owner's look on the
+  tablet and a fresh signed APK.
