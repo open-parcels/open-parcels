@@ -4,6 +4,8 @@ import { z } from "zod";
 import { DAY_MS, type Clock } from "../clock.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
 import { InstallError } from "./install-error.js";
+import { createHash } from "node:crypto";
+import { parseRepositoryUrl } from "./forge.js";
 import { getBytes, RemoteError } from "./remote.js";
 import { parsePublicKey, verifySshSignature } from "./sshsig.js";
 
@@ -35,6 +37,7 @@ export const INSTALL_KINDS = ["provider", "theme", "consumer"] as const;
 export type InstallKind = (typeof INSTALL_KINDS)[number];
 
 const commit = z.string().regex(/^[0-9a-f]{40}$/);
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 
 const entrySchema = z.object({
   id: z.string().regex(/^[a-z0-9_]{2,40}$/),
@@ -43,7 +46,18 @@ const entrySchema = z.object({
   repository: z.url({ protocol: /^https$/ }),
   path: z.string().regex(/^[a-z0-9][a-z0-9_/-]{0,120}$/),
   versions: z
-    .array(z.object({ version: z.string().min(1).max(40), commit, reviewed: z.string() }).loose())
+    .array(
+      z
+        .object({
+          version: z.string().min(1).max(40),
+          commit,
+          reviewed: z.string(),
+          // What was reviewed, file by file (AU-8-2): a raw host serving other bytes for the
+          // pinned commit is refused. Code (providers, consumers) needs both.
+          sha256: z.object({ manifest: sha256, code: sha256 }).optional(),
+        })
+        .loose(),
+    )
     .min(1)
     .describe("Newest first."),
 });
@@ -238,5 +252,38 @@ export class RegistryClient {
       this.readAt = now - REFRESH_MS + RETRY_MS;
     }
     return this.withAge();
+  }
+}
+
+/** The reviewed version of a repository folder at a commit, if the registry lists one. */
+export function verifiedVersion(
+  state: RegistryState,
+  repository: string,
+  folder: string,
+  commit: string,
+): RegistryEntry["versions"][number] | undefined {
+  for (const entry of state.index?.entries ?? []) {
+    if (parseRepositoryUrl(entry.repository).url !== repository || entry.path !== folder) continue;
+    const version = entry.versions.find((candidate) => candidate.commit === commit);
+    if (version !== undefined) return version;
+  }
+  return undefined;
+}
+
+/**
+ * Refuses verified code whose files are not the reviewed ones (AU-8-2): the commit pins what
+ * was reviewed, the hashes make sure the raw host served exactly that.
+ */
+export function checkReviewed(
+  version: RegistryEntry["versions"][number],
+  manifest: Buffer,
+  code: Buffer,
+): void {
+  const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
+  if (version.sha256 === undefined) {
+    throw new InstallError("not_verified", "The registry names no file hashes for this version.");
+  }
+  if (hash(manifest) !== version.sha256.manifest || hash(code) !== version.sha256.code) {
+    throw new InstallError("not_verified", "The files differ from the reviewed ones.");
   }
 }

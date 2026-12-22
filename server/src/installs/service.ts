@@ -22,22 +22,17 @@ import {
   type InstalledCode,
 } from "./code.js";
 import { CommunitySearch } from "./community.js";
-import {
-  isUpgrade,
-  parseRepositoryUrl,
-  rawFileUrl,
-  releaseTags,
-  type Repository,
-} from "./forge.js";
+import { isUpgrade, rawFileUrl, releaseTags, type Repository } from "./forge.js";
 import { inspectRepository, type ItemKey, type Offer, type OfferedItem } from "./inspect.js";
 import {
   blocked,
+  checkReviewed,
   RegistryClient,
+  verifiedVersion,
   type InstallKind,
   type RegistryEntry,
-  type RegistryState,
 } from "./registry.js";
-import { getBytes, getJson } from "./remote.js";
+import { getBytes, getJson, parseJsonFile } from "./remote.js";
 import { SandboxFilesMissingError } from "../sandbox/installed.js";
 import type { OfficialProviders } from "./official.js";
 import {
@@ -323,16 +318,6 @@ export class InstallService {
     }
   }
 
-  /** The registry entry that lists this repository folder at this commit, if any. */
-  private verifiedEntry(state: RegistryState, repository: string, folder: string, commit: string) {
-    return state.index?.entries.find(
-      (entry) =>
-        parseRepositoryUrl(entry.repository).url === repository &&
-        entry.path === folder &&
-        entry.versions.some((version) => version.commit === commit),
-    );
-  }
-
   /** Installs (or updates) one item; returns the record. */
   async install(input: {
     url: string;
@@ -359,7 +344,7 @@ export class InstallService {
     }
     if (item.refusal !== null) throw new InstallError(item.refusal, item.detail ?? item.refusal);
     const state = await this.registry.read();
-    const verified = this.verifiedEntry(state, offer.repository, item.folder, offer.commit);
+    const verified = verifiedVersion(state, offer.repository, item.folder, offer.commit);
     if (input.source === "verified" && verified === undefined) {
       throw new InstallError("not_verified", "The registry does not list this version.");
     }
@@ -370,7 +355,7 @@ export class InstallService {
       await this.placeTheme(repositoryAt(offer.repository), offer.commit, item);
     } else {
       const found = { ...item, kind: item.kind };
-      digest = await this.placeCode(offer, found, input.unattended === true);
+      digest = await this.placeCode(offer, found, input.unattended === true, verified);
     }
     const { kind, id, name, folder } = item;
     const { repository, version, commit } = offer;
@@ -422,10 +407,12 @@ export class InstallService {
     offer: Offer,
     item: OfferedItem & { readonly kind: CodeKind },
     unattended: boolean,
+    reviewed: RegistryEntry["versions"][number] | undefined,
   ): Promise<string> {
     const repo = repositoryAt(offer.repository);
     const file = (name: string): URL => rawFileUrl(repo, offer.commit, `${item.folder}/${name}`);
-    const raw = await getJson(this.deps.fetch, file(CODE_MANIFEST[item.kind]), 64 * 1024);
+    const bytes = await getBytes(this.deps.fetch, file(CODE_MANIFEST[item.kind]), 64 * 1024);
+    const raw = parseJsonFile(bytes, file(CODE_MANIFEST[item.kind]));
     const current = this.deps.code.manifest(item.kind, item.id);
     if (unattended && current !== undefined) {
       const had = new Set(permissionsOf(item.kind, current, true));
@@ -437,6 +424,7 @@ export class InstallService {
       }
     }
     const code = await getBytes(this.deps.fetch, file(CODE_FILE[item.kind]), CODE_CAP);
+    if (reviewed !== undefined) checkReviewed(reviewed, bytes, code);
     return this.runCode(item.kind, item.id, raw, code, offer.version);
   }
 

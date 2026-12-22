@@ -66,7 +66,11 @@ export async function getBytes(fetch: FetchLike, url: URL, cap: number): Promise
 
 /** A JSON document; a body that is no JSON is a `RemoteError`. */
 export async function getJson(fetch: FetchLike, url: URL, cap = 1_000_000): Promise<unknown> {
-  const body = await get(fetch, url, "application/json", cap);
+  return parseJsonFile(await get(fetch, url, "application/json", cap), url);
+}
+
+/** Bytes read from `url` as JSON; no JSON is a `RemoteError`. */
+export function parseJsonFile(body: Buffer, url: URL): unknown {
   try {
     return JSON.parse(body.toString("utf8")) as unknown;
   } catch {

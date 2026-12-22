@@ -4,11 +4,15 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { editDistance } from "../../src/installs/community.js";
 import { isUpgrade, parseRepositoryUrl, rawFileUrl, resolveRef } from "../../src/installs/forge.js";
+import { createHash } from "node:crypto";
+import { InstallError } from "../../src/installs/install-error.js";
 import {
   blocked,
+  checkReviewed,
   REGISTRY_NAMESPACE,
   RegistryClient,
   repoKey,
+  verifiedVersion,
 } from "../../src/installs/registry.js";
 import { parsePublicKey, verifySshSignature } from "../../src/installs/sshsig.js";
 import { FakeClock } from "../helpers.js";
@@ -257,5 +261,54 @@ describe("similar names", () => {
     expect(editDistance("hermes", "hremes")).toBe(2);
     expect(editDistance("ups", "usps")).toBe(1);
     expect(editDistance("amazon", "postnl")).toBeGreaterThan(2);
+  });
+});
+
+describe("reviewed files (AU-8-2)", () => {
+  const sha = (text: string) => createHash("sha256").update(text).digest("hex");
+  const version = {
+    version: "v1.0.0",
+    commit: COMMIT,
+    reviewed: "2026-12-22",
+    sha256: { manifest: sha("{}"), code: sha("export default {};") },
+  };
+  const state = {
+    index: {
+      schema: 1,
+      generated_at: "2026-12-22T00:00:00.000Z",
+      expires: "2027-06-01T00:00:00.000Z",
+      entries: [
+        {
+          id: "made_up",
+          kind: "provider" as const,
+          name: "Made up",
+          repository: "https://github.com/example/op-made-up",
+          path: "providers/made_up",
+          versions: [version],
+        },
+      ],
+      blocklist: [],
+    },
+  };
+
+  it("finds the reviewed version of a folder at its commit only", () => {
+    const repo = "https://github.com/example/op-made-up";
+    const at = (folder: string, commit: string) =>
+      verifiedVersion(state as never, repo, folder, commit);
+    expect(at("providers/made_up", COMMIT)).toMatchObject({ version: "v1.0.0" });
+    expect(at("providers/made_up", "b".repeat(40))).toBeUndefined();
+    expect(at("providers/other", COMMIT)).toBeUndefined();
+  });
+
+  it("takes exactly the reviewed bytes, and refuses a version without hashes", () => {
+    const manifest = Buffer.from("{}");
+    expect(() => { checkReviewed(version, manifest, Buffer.from("export default {};")); }).not.toThrow();
+    expect(() => { checkReviewed(version, manifest, Buffer.from("export default 1;")); }).toThrow(
+      InstallError,
+    );
+    const bare = { version: version.version, commit: COMMIT, reviewed: version.reviewed };
+    expect(() => { checkReviewed(bare, manifest, Buffer.from("export default {};")); }).toThrow(
+      /no file hashes/,
+    );
   });
 });
