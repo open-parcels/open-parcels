@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import type { PackageItem } from "./package.js";
+import { OFFICIAL_REPOSITORY, type PackageItem } from "./package.js";
 
 /**
  * The official set (decision record 0007): the image carries no providers or themes. A server
@@ -105,4 +105,12 @@ export async function eachLimited<T>(
     }
   };
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+}
+
+/** Whether an install is a provider of the official repository. */
+export function isOfficialProvider(record: {
+  readonly kind: string;
+  readonly repository: string | null;
+}): boolean {
+  return record.kind === "provider" && record.repository === OFFICIAL_REPOSITORY;
 }

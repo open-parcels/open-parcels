@@ -5,9 +5,9 @@ import { parseRepoManifest } from "../provider/repo-manifest.js";
 import { parseThemeManifest, type ThemeManifest } from "../themes/manifest.js";
 import { rawFileUrl, resolveRef, type Repository } from "./forge.js";
 import { blocked, type BlockEntry, type InstallKind } from "./registry.js";
-import { CODE_CAP, CODE_FILE } from "./code.js";
+import { CODE_FILE } from "./code.js";
 import { OFFICIAL_REPOSITORY } from "./package.js";
-import { getBytes, getJson, RemoteError } from "./remote.js";
+import { exists, getJson, RemoteError } from "./remote.js";
 
 /**
  * Reads what a repository offers at one commit (decision record 0002 §2.8 "Resolve" and "Verify"):
@@ -114,8 +114,7 @@ async function hasCode(
 ): Promise<boolean> {
   const url = rawFileUrl(context.repo, context.commit, `${folder}/${CODE_FILE[kind]}`);
   try {
-    await getBytes(context.fetch, url, CODE_CAP);
-    return true;
+    return await exists(context.fetch, url);
   } catch (error) {
     if (error instanceof RemoteError) return false;
     throw error;
@@ -166,13 +165,29 @@ async function offerOne(
   return { ...base, ...offered, refusal, detail: null };
 }
 
-/** What `repo` offers at `ref` (a release tag or full commit; default: the newest release tag). */
+/** One item of a repository. */
+export interface ItemKey {
+  readonly kind: InstallKind;
+  readonly id: string;
+}
+
+/**
+ * What `repo` offers at `ref` (a release tag or full commit; default: the newest release tag).
+ * With `only`, just that item is looked at (an install needs no other, AU-1-41).
+ */
 export async function inspectRepository(
   fetch: FetchLike,
   repo: Repository,
   ref: string | undefined,
-  reserved: Context["reserved"],
-  blocklist: readonly BlockEntry[],
+  {
+    reserved,
+    blocklist,
+    only,
+  }: {
+    reserved: Context["reserved"];
+    blocklist: readonly BlockEntry[];
+    only?: ItemKey | undefined;
+  },
 ): Promise<Offer> {
   const { version, commit } = await resolveRef(fetch, repo, ref);
   const manifest = parseRepoManifest(
@@ -183,10 +198,16 @@ export async function inspectRepository(
   if (count > MAX_ITEMS)
     throw new Error(`the repo manifest lists more than ${String(MAX_ITEMS)} items`);
   const context: Context = { fetch, repo, commit, version, reserved, blocklist };
+  const wanted = (kind: InstallKind) => (entry: { id: string }) =>
+    only === undefined || (only.kind === kind && only.id === entry.id);
   const items = await Promise.all([
-    ...manifest.providers.map((entry) => offerOne(context, "provider", entry)),
-    ...manifest.themes.map((entry) => offerOne(context, "theme", entry)),
-    ...manifest.consumers.map((entry) => offerOne(context, "consumer", entry)),
+    ...manifest.providers
+      .filter(wanted("provider"))
+      .map((entry) => offerOne(context, "provider", entry)),
+    ...manifest.themes.filter(wanted("theme")).map((entry) => offerOne(context, "theme", entry)),
+    ...manifest.consumers
+      .filter(wanted("consumer"))
+      .map((entry) => offerOne(context, "consumer", entry)),
   ]);
   return { repository: repo.url, version, commit, items };
 }

@@ -39,6 +39,26 @@ async function get(fetch: FetchLike, url: URL, accept: string, cap: number): Pro
   return readCapped(response, cap, () => new RemoteError(`${url.host} sent too much`));
 }
 
+/**
+ * Whether a file exists, without reading it (AU-1-41): one byte is asked for and the body is
+ * dropped unread, so a large bundle costs nothing here.
+ */
+export async function exists(fetch: FetchLike, url: URL): Promise<boolean> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "GET",
+      redirect: "manual",
+      headers: { accept: "*/*", range: "bytes=0-0", "user-agent": USER_AGENT },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch (error) {
+    throw new RemoteError(`${url.host} did not answer (${(error as Error).message})`);
+  }
+  await response.body?.cancel();
+  return response.ok;
+}
+
 /** A file's bytes (theme fonts and images, signatures). */
 export async function getBytes(fetch: FetchLike, url: URL, cap: number): Promise<Buffer> {
   return get(fetch, url, "*/*", cap);

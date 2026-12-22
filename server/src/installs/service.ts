@@ -29,7 +29,7 @@ import {
   releaseTags,
   type Repository,
 } from "./forge.js";
-import { inspectRepository, type Offer, type OfferedItem } from "./inspect.js";
+import { inspectRepository, type ItemKey, type Offer, type OfferedItem } from "./inspect.js";
 import {
   blocked,
   RegistryClient,
@@ -53,6 +53,7 @@ import {
 } from "./package.js";
 import {
   eachLimited,
+  isOfficialProvider,
   readSeeded,
   RETRY_FIRST_MS,
   RETRY_MAX_MS,
@@ -302,7 +303,7 @@ export class InstallService {
   }
 
   /** What a repository offers at `ref` (default: its newest release tag). */
-  async check(url: string, ref: string | undefined): Promise<Offer> {
+  async check(url: string, ref: string | undefined, only?: ItemKey): Promise<Offer> {
     this.requireRemote();
     const repo = repositoryAt(url);
     const state = await this.registry.readBlocklist();
@@ -311,13 +312,11 @@ export class InstallService {
       throw new InstallError("blocked", block.reason);
     }
     try {
-      return await inspectRepository(
-        this.deps.fetch,
-        repo,
-        ref,
-        (kind, id) => this.deps.builtinIds(kind).has(id),
-        state.index?.blocklist ?? [],
-      );
+      return await inspectRepository(this.deps.fetch, repo, ref, {
+        reserved: (kind, id) => this.deps.builtinIds(kind).has(id),
+        blocklist: state.index?.blocklist ?? [],
+        only,
+      });
     } catch (error) {
       if (error instanceof InstallError) throw error;
       throw new InstallError("unreadable", (error as Error).message);
@@ -346,7 +345,7 @@ export class InstallService {
     /** The owner confirmed replacing the same id installed from another source (AU-1-40). */
     replace?: boolean | undefined;
   }): Promise<InstalledRecord> {
-    const offer = await this.check(input.url, input.ref);
+    const offer = await this.check(input.url, input.ref, { kind: input.kind, id: input.id });
     if (offer.repository === OFFICIAL_REPOSITORY) return this.installOfficial(offer, input);
     this.requireNotOfficial(input.kind, input.id);
     if (input.replace !== true)
@@ -993,8 +992,4 @@ export class InstallService {
       return false;
     }
   }
-}
-
-function isOfficialProvider(record: Pick<InstalledRecord, "kind" | "repository">): boolean {
-  return record.kind === "provider" && record.repository === OFFICIAL_REPOSITORY;
 }
