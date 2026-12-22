@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Kysely } from "kysely";
+import { sql, type Kysely, type SqlBool } from "kysely";
 import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import {
@@ -119,6 +119,11 @@ export async function plannedSources(
     readonly trackingNumber: string;
     readonly ownCarrier?: boolean;
     readonly linked?: ReadonlySet<string>;
+    /**
+     * The "number" is the shop's own reference for a shipment (its order number and a suffix,
+     * as Amazon lists a shipment before it has a carrier's number): no lookup service knows it.
+     */
+    readonly shopReference?: boolean;
   },
   { home, order }: SourceSettings = NO_SOURCE_SETTINGS,
 ): Promise<PlannedSource[]> {
@@ -126,6 +131,7 @@ export async function plannedSources(
   const ranked = (await acceptingProviders(registry, parcel.trackingNumber, order()))
     // A number a shop owns (Amazon Logistics) is no other carrier's, whatever its format says.
     .filter((item) => owner === undefined || item.any || item.providerId === parcel.carrier)
+    .filter((item) => parcel.shopReference !== true || !item.any)
     .map((item) => ({ providerId: item.providerId, rank: acceptanceRank(item, order()) }));
   const keep = new Set<string>();
   const detected = detectCarrier(registry, parcel.trackingNumber, null);
@@ -388,6 +394,19 @@ export async function relinkSources(
         )
         .as("followed"),
     )
+    // Its number begins with the number of an order it belongs to: the shop's own reference.
+    .select((eb) =>
+      eb
+        .exists(
+          eb
+            .selectFrom("order_parcels")
+            .innerJoin("orders", "orders.id", "order_parcels.order_id")
+            .select("order_parcels.parcel_id")
+            .whereRef("order_parcels.parcel_id", "=", "parcels.id")
+            .where(sql<SqlBool>`instr(parcels.tracking_number, orders.order_number) = 1`),
+        )
+        .as("shop_reference"),
+    )
     .where("parcels.delivered", "=", 0)
     .where("parcels.archived_at", "is", null)
     .where("parcels.removed_at", "is", null)
@@ -425,6 +444,7 @@ export async function relinkSources(
         trackingNumber: parcel.tracking_number,
         ownCarrier: Number(parcel.followed) === 0,
         linked: new Set(linked.map((row) => row.provider)),
+        shopReference: Number(parcel.shop_reference) === 1,
       },
       { home, order },
     );

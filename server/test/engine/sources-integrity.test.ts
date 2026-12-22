@@ -8,7 +8,7 @@ import { singleFlight } from "../../src/engine/locks.js";
 import { mergeParcel, type ParcelState } from "../../src/engine/merge.js";
 import type { RegisteredProvider } from "../../src/engine/registry.js";
 import { lookupStates, pickLead } from "../../src/engine/source-answers.js";
-import { MAX_SOURCES, relinkSources } from "../../src/engine/sources.js";
+import { MAX_SOURCES, plannedSources, relinkSources } from "../../src/engine/sources.js";
 import { RAW_PRESENTATION } from "../../src/parcels/repository.js";
 import { FakeWorld, fakeSource, scan, snapshot } from "../fakes/carriers.js";
 import { createTestContext, migrateBefore, signIn, type TestContext } from "../helpers.js";
@@ -681,5 +681,26 @@ describe("the cap on sources", () => {
     const linked = await links(parcel.id);
     expect(linked).toHaveLength(MAX_SOURCES);
     expect(linked.map((link) => link.provider)).toContain("zz_own");
+  });
+});
+
+describe("a shop's own reference for a shipment", () => {
+  beforeEach(async () => {
+    await setUp(standard);
+  });
+
+  it("is asked of no lookup service, while a real number is", async () => {
+    const { db, registry } = context.services;
+    const plan = async (trackingNumber: string, shopReference: boolean) =>
+      (
+        await plannedSources(db, registry, context.clock, {
+          carrier: "alpha",
+          trackingNumber,
+          ownCarrier: false,
+          shopReference,
+        })
+      ).map((source) => source.providerId);
+    expect(await plan("028-1234567-1234567-abc123", true)).toEqual([]);
+    expect(await plan("AL123456", false)).toContain("anyfree");
   });
 });

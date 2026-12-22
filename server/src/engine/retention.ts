@@ -57,6 +57,8 @@ function deliveredBefore(iso: string) {
  */
 /** `archive_reason` of a parcel retention archived because no source found it for long. */
 export const NOT_FOUND_ARCHIVE = "not_found";
+/** `archive_reason` of a parcel archived because every source stopped listing it. */
+export const REMOVED_ARCHIVE = "removed";
 
 async function archive(
   trx: Kysely<Database>,

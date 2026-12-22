@@ -1,4 +1,4 @@
-import { NOT_FOUND_ARCHIVE } from "./retention.js";
+import { NOT_FOUND_ARCHIVE, REMOVED_ARCHIVE } from "./retention.js";
 import { newParcelRow } from "../parcels/new-row.js";
 import type { ExpressionBuilder, Kysely, Transaction } from "kysely";
 import { linkOrderParcel } from "./order-parcels.js";
@@ -514,10 +514,12 @@ export class Reconciler {
         .execute();
     } else {
       const state = stateColumns(after);
-      // Archived because nobody found it, now reported on its way: it comes back (AU-1-15).
+      // Archived because nobody found it or every source dropped it, now reported on its way: it
+      // comes back (AU-1-15).
       const revived =
         existing.archived_at !== null &&
-        existing.archive_reason === NOT_FOUND_ARCHIVE &&
+        (existing.archive_reason === NOT_FOUND_ARCHIVE ||
+          existing.archive_reason === REMOVED_ARCHIVE) &&
         snapshot.empty !== true;
       // "Last change" moves only on a change: a run that sees the parcel as it was leaves it be.
       const changed =
@@ -854,7 +856,9 @@ export class Reconciler {
 
   /**
    * Fires `parcel.removed` for active parcels that every linked connection has stopped listing for
-   * the grace period. While any linked connection is failing, nothing is judged for that parcel.
+   * the grace period, and archives them (a shop's stand-in for a shipment that became another
+   * package stayed "on its way" otherwise); one listed again comes back. While any linked
+   * connection is failing, nothing is judged for that parcel.
    */
   async judgeRemovals(): Promise<number> {
     const cutoff = addMs(this.clock.now(), -REMOVAL_GRACE_MS).toISOString();
@@ -903,9 +907,10 @@ export class Reconciler {
         .execute();
       const repository = new ParcelRepository(trx, this.presentation);
       for (const { id } of candidates) {
+        const now = isoNow(this.clock);
         await trx
           .updateTable("parcels")
-          .set({ removed_at: isoNow(this.clock) })
+          .set({ removed_at: now, archived_at: now, archive_reason: REMOVED_ARCHIVE })
           .where("id", "=", id)
           .execute();
         const parcel = await repository.get(id);
@@ -914,6 +919,11 @@ export class Reconciler {
             type: "parcel.removed",
             parcelId: id,
             payload: parcelEventPayload(parcel),
+          });
+          await appendEvent(trx, this.clock, {
+            type: "parcel.archived",
+            parcelId: id,
+            payload: parcelEventPayload({ ...parcel, history: [] }),
           });
         }
       }

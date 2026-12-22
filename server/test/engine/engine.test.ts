@@ -354,6 +354,31 @@ describe("parcel.removed", () => {
     expect((await eventTypes()).filter((type) => type === "parcel.removed")).toHaveLength(1);
   });
 
+  it("archives a removed parcel and brings it back when it is listed again", async () => {
+    const id = await addAccount();
+    const listed = (trackingNumber: string) =>
+      snapshot({
+        carrier: "fakepost",
+        trackingNumber,
+        status: "in_transit",
+        rawStatus: "On its way",
+      });
+    post.listing = [listed("FP0001")];
+    await runNow(id);
+    post.listing = [listed("FP0002")];
+    await runNow(id);
+    context.clock.advance(6 * HOUR + MINUTE);
+    expect(await context.services.reconciler.judgeRemovals()).toBe(1);
+    const active = await context.services.parcels.repository.list({}, false);
+    expect(active.map((parcel) => parcel.tracking_number)).toEqual(["FP0002"]);
+    expect(await eventTypes()).toContain("parcel.archived");
+
+    post.listing = [listed("FP0001"), listed("FP0002")];
+    await runNow(id);
+    const back = await context.services.parcels.repository.list({}, false);
+    expect(back.map((parcel) => parcel.tracking_number).sort()).toEqual(["FP0001", "FP0002"]);
+  });
+
   it("takes an empty complete listing for a broken parser and marks nothing missing (AU-1-18)", async () => {
     const id = await addAccount();
     post.listing = [
