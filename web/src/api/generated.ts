@@ -32,6 +32,7 @@ export type GetApiV1Health200ChecksScheduler = "ok" | "degraded" | "unavailable"
 export type GetApiV1Health200ChecksEventStream = "ok" | "degraded" | "unavailable";
 export type GetApiV1Health200ChecksBackups = "ok" | "degraded" | "unavailable";
 export type GetApiV1Health200ChecksConsumers = "ok" | "degraded" | "unavailable";
+export type GetApiV1Health200ChecksOfficialSet = "ok" | "degraded" | "unavailable";
 export type GetApiV1Health200Checks = {
   database: GetApiV1Health200ChecksDatabase;
   connections: GetApiV1Health200ChecksConnections;
@@ -40,6 +41,7 @@ export type GetApiV1Health200Checks = {
   event_stream: GetApiV1Health200ChecksEventStream;
   backups: GetApiV1Health200ChecksBackups;
   consumers: GetApiV1Health200ChecksConsumers;
+  official_set: GetApiV1Health200ChecksOfficialSet;
 };
 
 export type GetApiV1Health200 = {
@@ -59,6 +61,7 @@ export type GetApiV1Health503ChecksScheduler = "ok" | "degraded" | "unavailable"
 export type GetApiV1Health503ChecksEventStream = "ok" | "degraded" | "unavailable";
 export type GetApiV1Health503ChecksBackups = "ok" | "degraded" | "unavailable";
 export type GetApiV1Health503ChecksConsumers = "ok" | "degraded" | "unavailable";
+export type GetApiV1Health503ChecksOfficialSet = "ok" | "degraded" | "unavailable";
 export type GetApiV1Health503Checks = {
   database: GetApiV1Health503ChecksDatabase;
   connections: GetApiV1Health503ChecksConnections;
@@ -67,6 +70,7 @@ export type GetApiV1Health503Checks = {
   event_stream: GetApiV1Health503ChecksEventStream;
   backups: GetApiV1Health503ChecksBackups;
   consumers: GetApiV1Health503ChecksConsumers;
+  official_set: GetApiV1Health503ChecksOfficialSet;
 };
 
 export type GetApiV1Health503 = {
@@ -86,6 +90,7 @@ export type GetApiV1Status200ChecksScheduler = "ok" | "degraded" | "unavailable"
 export type GetApiV1Status200ChecksEventStream = "ok" | "degraded" | "unavailable";
 export type GetApiV1Status200ChecksBackups = "ok" | "degraded" | "unavailable";
 export type GetApiV1Status200ChecksConsumers = "ok" | "degraded" | "unavailable";
+export type GetApiV1Status200ChecksOfficialSet = "ok" | "degraded" | "unavailable";
 export type GetApiV1Status200Checks = {
   database: GetApiV1Status200ChecksDatabase;
   connections: GetApiV1Status200ChecksConnections;
@@ -94,6 +99,7 @@ export type GetApiV1Status200Checks = {
   event_stream: GetApiV1Status200ChecksEventStream;
   backups: GetApiV1Status200ChecksBackups;
   consumers: GetApiV1Status200ChecksConsumers;
+  official_set: GetApiV1Status200ChecksOfficialSet;
 };
 
 /**
@@ -383,6 +389,11 @@ export type GetApiV1Status200OfficialSet = {
    * @nullable
    */
   progress: GetApiV1Status200OfficialSetProgress;
+  /**
+   * The official providers crashed too often and are paused until then; null while they run.
+   * @nullable
+   */
+  paused_until: string | null;
 };
 
 export type GetApiV1Status200 = {
@@ -13490,6 +13501,11 @@ export type GetApiV1ProvidersInstalled200OfficialSet = {
    * @nullable
    */
   progress: GetApiV1ProvidersInstalled200OfficialSetProgress;
+  /**
+   * The official providers crashed too often and are paused until then; null while they run.
+   * @nullable
+   */
+  paused_until: string | null;
 };
 
 export type GetApiV1ProvidersInstalled200 = {

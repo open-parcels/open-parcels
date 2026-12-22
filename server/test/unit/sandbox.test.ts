@@ -171,7 +171,9 @@ describe("sandbox", () => {
         await expect(box.call("crash", null, none)).rejects.toBeInstanceOf(SandboxCrashedError);
       }
     };
+    expect(box.pausedUntil).toBeNull();
     await crashThrice();
+    expect(box.pausedUntil).toBe(new Date(clock.now().getTime() + CRASH_PAUSE_MS).toISOString());
     clock.advance(CRASH_PAUSE_MS - 1);
     await expect(box.call("echo", 1, none)).rejects.toBeInstanceOf(SandboxDisabledError);
     clock.advance(1);
@@ -180,6 +182,7 @@ describe("sandbox", () => {
     await expect(box.call("echo", 2, none)).rejects.toBeInstanceOf(SandboxDisabledError);
     clock.advance(CRASH_PAUSE_MS);
     await expect(box.call("echo", 3, none)).resolves.toBe(3);
+    expect(box.pausedUntil).toBeNull();
   });
 });
 

@@ -934,6 +934,7 @@ export interface Messages {
         retry: string;
         version: string | null;
       }) => string;
+      readonly officialPaused: (values: { until: string }) => string;
       readonly consumerQueue: (values: { pending: number; failed: number }) => string;
       readonly noneYet: string;
       readonly watching: string;

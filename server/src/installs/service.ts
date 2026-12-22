@@ -864,6 +864,9 @@ export class InstallService {
     return this.deps.remote ? this.#officialSet : { ...this.#officialSet, state: "off" };
   }
 
+  /** Until when the official providers' shared sandbox is paused after crashes (AU-1-42). */
+  readonly officialPausedUntil = (): string | null => this.deps.official.pausedUntil;
+
   /**
    * Installs the official set in the background after the server started: one pass now, and
    * while the repository cannot be read, again after 1, 2, 4 … minutes (at most an hour) until

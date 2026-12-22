@@ -155,6 +155,14 @@ export class Sandbox {
     });
   }
 
+  /** Until when calls fail after too many crashes (AU-1-42), null while on. */
+  get pausedUntil(): string | null {
+    const until = this.#disabledUntil;
+    return until === null || until <= this.options.clock.now().getTime()
+      ? null
+      : new Date(until).toISOString();
+  }
+
   /** Switches a sandbox that crashed too often back on. */
   enable(): void {
     this.#disabledUntil = null;

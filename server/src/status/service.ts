@@ -25,6 +25,7 @@ export const CHECK_NAMES = [
   "event_stream",
   "backups",
   "consumers",
+  "official_set",
 ] as const;
 export type CheckName = (typeof CHECK_NAMES)[number];
 
@@ -193,7 +194,10 @@ export async function collectStatus(services: Services): Promise<StatusReport> {
       },
       backups: { enabled: false, last_ok: null, last_at: null, last_error: null, next_at: null },
       consumers: [],
-      official_set: officialSetView(services.installs.officialSet),
+      official_set: officialSetView(
+        services.installs.officialSet,
+        services.installs.officialPausedUntil(),
+      ),
     };
   }
 
@@ -250,6 +254,7 @@ export async function collectStatus(services: Services): Promise<StatusReport> {
     consumers: consumers.some((line) => line.enabled && line.last_error !== null)
       ? "degraded"
       : "ok",
+    official_set: services.installs.officialPausedUntil() === null ? "ok" : "degraded",
   };
   return {
     ...base,
@@ -279,6 +284,9 @@ export async function collectStatus(services: Services): Promise<StatusReport> {
       next_at: backups.next_at,
     },
     consumers,
-    official_set: officialSetView(services.installs.officialSet),
+    official_set: officialSetView(
+      services.installs.officialSet,
+      services.installs.officialPausedUntil(),
+    ),
   };
 }

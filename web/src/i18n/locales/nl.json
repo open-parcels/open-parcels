@@ -902,6 +902,7 @@
       "backupsNone": ", nog geen",
       "backupsLast": ", laatste {when} ({ok, select, true {gelukt} other {mislukt}})",
       "officialSet": "{state, select, off {ophalen staat uit (OPENPARCELS_PROVIDERS_REMOTE)} checking {officiële repository wordt gecontroleerd…} installing {officiële providers en thema's worden geïnstalleerd…} unreachable {repository niet bereikbaar, volgende poging {retry}} other {bijgewerkt{version, select, none {} other { tot {version}}}}}",
+      "officialPaused": "De officiële providers zijn te vaak gecrasht en staan gepauzeerd tot {until}.",
       "consumerQueue": "{pending, plural, =0 {} other {, # wachtend}}{failed, plural, =0 {} other {, # opgegeven}}",
       "noneYet": "Nog geen.",
       "watching": "let op nieuwe e-mail",

@@ -154,6 +154,7 @@ function Background({ status }: { readonly status: GetApiV1Status200 }): ReactNo
           )}
         </li>
         <li>
+          <CheckBadge state={status.checks.official_set} />{" "}
           <strong>{t.admin.status.checks.official_set}</strong>{" "}
           <span className="muted">
             <Timed
@@ -164,6 +165,15 @@ function Background({ status }: { readonly status: GetApiV1Status200 }): ReactNo
               })}
             />
           </span>
+          {status.official_set.paused_until === null ? null : (
+            <div className="muted">
+              <Timed
+                text={t.admin.status.officialPaused({
+                  until: timeMark(status.official_set.paused_until),
+                })}
+              />
+            </div>
+          )}
           {status.official_set.error === null ? null : (
             <div className="muted">{status.official_set.error}</div>
           )}

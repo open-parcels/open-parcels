@@ -340,7 +340,7 @@ export function registerInstallRoutes(app: TypedApp, services: Services): void {
         registry: { checked_at: state.checkedAt, stale_days: state.staleDays, error: state.error },
         remote: installs.remote,
         community: installs.community,
-        official_set: officialSetView(installs.officialSet),
+        official_set: officialSetView(installs.officialSet, installs.officialPausedUntil()),
       };
     },
   );

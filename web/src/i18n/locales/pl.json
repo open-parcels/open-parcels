@@ -902,6 +902,7 @@
       "backupsNone": ", jeszcze żadnej",
       "backupsLast": ", ostatnia {when} ({ok, select, true {udana} other {nieudana}})",
       "officialSet": "{state, select, off {pobieranie jest wyłączone (OPENPARCELS_PROVIDERS_REMOTE)} checking {sprawdzanie oficjalnego repozytorium…} installing {instalowanie oficjalnych dostawców i motywów…} unreachable {repozytorium niedostępne, następna próba {retry}} other {aktualne{version, select, none {} other { ({version})}}}}",
+      "officialPaused": "Oficjalne Providery zbyt często się zawieszały i są wstrzymane do {until}.",
       "consumerQueue": "{pending, plural, =0 {} one {, oczekuje: #} few {, oczekuje: #} many {, oczekuje: #} other {, oczekuje: #}}{failed, plural, =0 {} one {, porzucono: #} few {, porzucono: #} many {, porzucono: #} other {, porzucono: #}}",
       "noneYet": "Jeszcze brak.",
       "watching": "czeka na nowe e-maile",

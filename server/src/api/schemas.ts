@@ -19,6 +19,12 @@ export const officialSetSchema = z
       .object({ done: z.number().int(), total: z.number().int() })
       .nullable()
       .describe("While installing: items done of those to install."),
+    paused_until: z
+      .string()
+      .nullable()
+      .describe(
+        "The official providers crashed too often and are paused until then; null while they run.",
+      ),
   })
   .describe("Installing the official providers and themes from their repository.");
 

@@ -69,9 +69,13 @@ export interface OfficialSetView {
   readonly retry_at: string | null;
   readonly version: string | null;
   readonly progress: { readonly done: number; readonly total: number } | null;
+  readonly paused_until: string | null;
 }
 
-export function officialSetView(status: OfficialSetStatus): OfficialSetView {
+export function officialSetView(
+  status: OfficialSetStatus,
+  pausedUntil: string | null,
+): OfficialSetView {
   return {
     state: status.state,
     error: status.error,
@@ -79,6 +83,7 @@ export function officialSetView(status: OfficialSetStatus): OfficialSetView {
     retry_at: status.retryAt,
     version: status.version,
     progress: status.progress,
+    paused_until: pausedUntil,
   };
 }
 

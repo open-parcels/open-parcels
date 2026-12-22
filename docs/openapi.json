@@ -195,6 +195,14 @@
                             "degraded",
                             "unavailable"
                           ]
+                        },
+                        "official_set": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "degraded",
+                            "unavailable"
+                          ]
                         }
                       },
                       "required": [
@@ -204,7 +212,8 @@
                         "scheduler",
                         "event_stream",
                         "backups",
-                        "consumers"
+                        "consumers",
+                        "official_set"
                       ],
                       "additionalProperties": false
                     }
@@ -292,6 +301,14 @@
                             "degraded",
                             "unavailable"
                           ]
+                        },
+                        "official_set": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "degraded",
+                            "unavailable"
+                          ]
                         }
                       },
                       "required": [
@@ -301,7 +318,8 @@
                         "scheduler",
                         "event_stream",
                         "backups",
-                        "consumers"
+                        "consumers",
+                        "official_set"
                       ],
                       "additionalProperties": false
                     }
@@ -399,6 +417,14 @@
                             "degraded",
                             "unavailable"
                           ]
+                        },
+                        "official_set": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "degraded",
+                            "unavailable"
+                          ]
                         }
                       },
                       "required": [
@@ -408,7 +434,8 @@
                         "scheduler",
                         "event_stream",
                         "backups",
-                        "consumers"
+                        "consumers",
+                        "official_set"
                       ],
                       "additionalProperties": false
                     },
@@ -892,6 +919,11 @@
                             "total"
                           ],
                           "additionalProperties": false
+                        },
+                        "paused_until": {
+                          "nullable": true,
+                          "description": "The official providers crashed too often and are paused until then; null while they run.",
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -900,7 +932,8 @@
                         "checked_at",
                         "retry_at",
                         "version",
-                        "progress"
+                        "progress",
+                        "paused_until"
                       ],
                       "additionalProperties": false,
                       "description": "Installing the official providers and themes from their repository."
@@ -26002,6 +26035,11 @@
                             "total"
                           ],
                           "additionalProperties": false
+                        },
+                        "paused_until": {
+                          "nullable": true,
+                          "description": "The official providers crashed too often and are paused until then; null while they run.",
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -26010,7 +26048,8 @@
                         "checked_at",
                         "retry_at",
                         "version",
-                        "progress"
+                        "progress",
+                        "paused_until"
                       ],
                       "additionalProperties": false,
                       "description": "Installing the official providers and themes from their repository."

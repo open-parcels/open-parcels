@@ -17,6 +17,7 @@ const STATUS = {
     event_stream: "ok",
     backups: "degraded",
     consumers: "degraded",
+    official_set: "degraded",
   },
   checked_at: "2026-11-25T10:00:00.000Z",
   version: "2.0.0-dev.20261125",
@@ -93,6 +94,7 @@ const STATUS = {
     retry_at: "2026-11-25T10:02:00.000Z",
     version: null,
     progress: null,
+    paused_until: "2026-11-25T10:10:00.000Z",
   },
 };
 
@@ -127,6 +129,10 @@ describe("status page", () => {
       within(background).getByText(/couldn't reach the repository, next try/),
     ).toBeInTheDocument();
     expect(within(background).getByText("api.github.com answered HTTP 503")).toBeInTheDocument();
+    // Crashed too often: paused, and says until when (AU-1-42).
+    expect(
+      within(background).getByText(/crashed too often and are paused until/),
+    ).toBeInTheDocument();
     const consumers = screen.getByRole("region", { name: "Consumers" });
     expect(
       within(consumers).getByText(

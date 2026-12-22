@@ -108,6 +108,7 @@ const INSTALLED = {
     retry_at: null,
     version: "v1.0.28",
     progress: null,
+    paused_until: null,
   },
 };
 

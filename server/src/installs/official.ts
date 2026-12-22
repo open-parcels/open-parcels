@@ -68,6 +68,11 @@ export class OfficialProviders {
     return path.join(this.deps.dir, id);
   }
 
+  /** Until when the shared sandbox is paused after crashing too often; null while it runs. */
+  get pausedUntil(): string | null {
+    return this.#sandbox?.pausedUntil ?? null;
+  }
+
   /** The ids served now. */
   get running(): readonly string[] {
     return this.#running;

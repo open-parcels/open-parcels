@@ -71,6 +71,7 @@ describe("health and status", () => {
           event_stream: "ok",
           backups: "ok",
           consumers: "ok",
+          official_set: "ok",
         },
       },
     });

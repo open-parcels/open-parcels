@@ -902,6 +902,7 @@
       "backupsNone": ", noch keine",
       "backupsLast": ", letzte {when} ({ok, select, true {erfolgreich} other {fehlgeschlagen}})",
       "officialSet": "{state, select, off {Abrufen ist aus (OPENPARCELS_PROVIDERS_REMOTE)} checking {offizielles Repository wird geprüft …} installing {offizielle Anbieter und Themes werden installiert …} unreachable {Repository nicht erreichbar, nächster Versuch {retry}} other {aktuell{version, select, none {} other { mit {version}}}}}",
+      "officialPaused": "Die offiziellen Provider sind zu oft abgestürzt und pausieren bis {until}.",
       "consumerQueue": "{pending, plural, =0 {} other {, # wartend}}{failed, plural, =0 {} other {, # aufgegeben}}",
       "noneYet": "Noch keine.",
       "watching": "wartet auf neue E-Mails",
