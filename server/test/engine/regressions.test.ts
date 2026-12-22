@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mergeDuplicateTrackingConnections } from "../../src/engine/connection-dedup.js";
 import { SignInRejectedError, TransientError } from "../../src/provider/api.js";
 import { FakeWorld, fakePost, fakeShop, scan, snapshot } from "../fakes/carriers.js";
 import { createTestContext, type TestContext } from "../helpers.js";
@@ -219,39 +218,6 @@ describe("one code, one parcel across a shop and its carrier", () => {
       ["fakepost", "FPX12345678"],
     ]);
   });
-
-  it("repairs a stored duplicate on start, idempotently, keeping the shop's history", async () => {
-    const shopId = await addConnection("fakeshop", "shop");
-    shop.listing = [delivered];
-    await runNow(shopId);
-    // A duplicate as an earlier version stored it: the carrier's own row, not found.
-    const now = context.clock.now().toISOString();
-    await context.services.db
-      .insertInto("parcels")
-      .values({
-        id: crypto.randomUUID(),
-        carrier: "fakepost",
-        tracking_number: "FPX12345678",
-        direction: "receiving",
-        status: "unknown",
-        raw_status: null,
-        delivered: 0,
-        pickup: 0,
-        label: null,
-        first_seen_at: now,
-        last_seen_at: now,
-        updated_at: now,
-      })
-      .execute();
-    expect(await context.services.parcels.repository.list({}, false)).toHaveLength(2);
-
-    await context.services.reconciler.repair();
-    await context.services.reconciler.repair();
-    const parcels = await context.services.parcels.repository.list({}, true);
-    expect(parcels).toHaveLength(1);
-    expect(parcels[0]).toMatchObject({ carrier: "fakepost", status: "delivered", delivered: true });
-    expect(await outbox("parcel.deleted")).toHaveLength(1);
-  });
 });
 
 describe("connection states", () => {
@@ -285,33 +251,15 @@ describe("connection states", () => {
     expect(await outbox("connection.run_finished")).toHaveLength(2);
   });
 
-  it("merges duplicate keyless tracking connections into the oldest, moving the parcel links", async () => {
-    const older = await context.services.connections.ensureTrackingConnection("fakepost");
-    context.clock.advance(1000);
-    const newer = await addConnection("fakepost", "tracking");
-    const parcel = await context.services.parcels.create({
-      carrier: "fakepost",
-      trackingNumber: "FP7003",
-      direction: "receiving",
-      label: null,
+  it("refuses a second keyless tracking connection with the same settings", async () => {
+    await context.services.connections.ensureTrackingConnection("fakepost");
+    await expect(addConnection("fakepost", "tracking")).rejects.toMatchObject({
+      reason: "duplicate_tracking",
     });
-    await context.services.db
-      .updateTable("parcel_connections")
-      .set({ connection_id: newer })
-      .where("parcel_id", "=", parcel.id)
-      .execute();
-
-    expect(await mergeDuplicateTrackingConnections(context.services.db, context.clock)).toBe(1);
-    expect(await mergeDuplicateTrackingConnections(context.services.db, context.clock)).toBe(0);
-    const connections = await context.services.connections.list();
-    expect(
-      connections.filter((connection) => connection.kind === "tracking").map((s) => s.id),
-    ).toEqual([older]);
-    const after = await context.services.parcels.repository.get(parcel.id);
-    expect(after?.connections.map((connection) => connection.connection_id)).toEqual([older]);
-    expect(await outbox("connection.removed")).toEqual([
-      expect.objectContaining({ merged_into: older }),
-    ]);
+    const tracking = (await context.services.connections.list()).filter(
+      (connection) => connection.kind === "tracking",
+    );
+    expect(tracking).toHaveLength(1);
   });
 
   it("names each connection of a parcel and counts a carrier account listing it as found", async () => {

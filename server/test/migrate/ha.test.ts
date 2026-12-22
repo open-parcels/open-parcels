@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mergeDuplicateTrackingConnections } from "../../src/engine/connection-dedup.js";
 import { secretAad, sessionAad } from "../../src/engine/connections.js";
 import { importHaEntries, markerKey } from "../../src/migrate/ha/import.js";
 import { ProviderRegistry } from "../../src/engine/registry.js";
@@ -463,27 +462,6 @@ describe("tracking connections with other settings", () => {
       country: "NL",
       postalCode: "1234 AB",
     });
-  });
-
-  it("are merged at startup only when provider and settings match exactly", async () => {
-    const first = await insertTrackingConnection(
-      "gls",
-      '{"country":"NL","postalCode":"1234 AB"}',
-      "a",
-    );
-    context.clock.advance(1000);
-    await insertTrackingConnection("gls", '{"postalCode":"1234 AB","country":"NL"}', "b");
-    context.clock.advance(1000);
-    await insertTrackingConnection("gls", '{"country":"DE","postalCode":"10115"}', "c");
-    expect(await mergeDuplicateTrackingConnections(context.services.db, context.clock)).toBe(1);
-    const left = (await connections()).map((connection) => [
-      connection.label,
-      connection.id === first,
-    ]);
-    expect(left).toEqual([
-      ["a", true],
-      ["c", false],
-    ]);
   });
 });
 

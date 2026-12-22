@@ -62,12 +62,16 @@ async function menuHasTheme(id = THEME): Promise<boolean> {
   return themes.some((theme) => theme.id === id);
 }
 
-async function addConnection(label: string): Promise<string> {
+/** A tracking connection, or with `account` a sign-in one (a second keyless tracking one is refused). */
+async function addConnection(label: string, account = false): Promise<string> {
+  const secret = { username: "user@example.invalid", password: ["x", "y"].join("-") };
   const response = await app.inject({
     method: "POST",
     url: "/api/v1/connections",
     headers,
-    payload: { provider: "fakepost", kind: "tracking", label },
+    payload: account
+      ? { provider: "fakepost", kind: "account", label, secret }
+      : { provider: "fakepost", kind: "tracking", label },
   });
   expect(response.statusCode).toBe(201);
   return response.json<{ id: string }>().id;
@@ -120,7 +124,7 @@ describe("a carrier's Enable theme switch", () => {
     expect(await menuHasTheme()).toBe(true);
     // The admin's choice stands while connections remain.
     expect(await setTheme(false)).toBe(204);
-    const second = await addConnection("Two");
+    const second = await addConnection("Two", true);
     expect(await carrierTheme()).toBe(true);
     await removeConnection(first);
     expect(await carrierTheme()).toBe(true);
@@ -174,7 +178,7 @@ describe("a provider with two carrier themes", () => {
     expect(await menuHasTheme(SECOND)).toBe(false);
     expect(await menuHasTheme()).toBe(true);
     // A new connection switches every theme of the provider on again.
-    const other = await addConnection("Two");
+    const other = await addConnection("Two", true);
     expect(await menuHasTheme(SECOND)).toBe(true);
     await removeConnection(id);
     await removeConnection(other);

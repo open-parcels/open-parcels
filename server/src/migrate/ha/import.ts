@@ -8,7 +8,7 @@ import type { Database } from "../../db/schema.js";
 import { normaliseTrackingNumber } from "../../engine/tracking-number.js";
 import { trackingConnectionIn } from "../../engine/linking.js";
 import { InvalidConnectionConfigError, type ProviderRegistry } from "../../engine/registry.js";
-import { configKey } from "../../engine/connection-dedup.js";
+import { configKey } from "../../engine/config-key.js";
 import { secretAad, sessionAad } from "../../engine/connections.js";
 import { appendEvent } from "../../events/bus.js";
 import { parseConfigEntries, planEntry, type ConnectionPlan } from "./entries.js";

@@ -4,6 +4,7 @@ import type { SecretBox } from "../crypto/secrets.js";
 import type { Database, ConnectionRow } from "../db/schema.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
 import { MAIL_PROVIDER, mailConfigSchema, mailSecretSchema } from "../mail/types.js";
+import { configKey } from "./config-key.js";
 import { trackingConnectionIn } from "./linking.js";
 import { InvalidConnectionConfigError, type ProviderRegistry } from "./registry.js";
 import { cause, NO_CAUSE, type StateCause, type StateReason } from "./state-reason.js";
@@ -15,7 +16,7 @@ export type ConnectionState = ConnectionRow["state"];
  * Writes `connection.removed` inside the caller's transaction. `mergedInto` names the connection that
  * took over the removed one's parcels, when it was merged rather than deleted.
  */
-export async function appendConnectionRemoved(
+async function appendConnectionRemoved(
   trx: Kysely<Database>,
   clock: Clock,
   connection: { id: string; provider: string; label: string; kind: ConnectionKind },
@@ -166,6 +167,7 @@ export class ConnectionService {
 
   async create(input: NewConnection): Promise<ConnectionView> {
     const config = this.#validate(input);
+    await this.#refuseTwin(input, config);
     const id = crypto.randomUUID();
     const now = isoNow(this.clock);
     await this.db
@@ -199,6 +201,30 @@ export class ConnectionService {
   }
 
   /** Validates a new connection and returns its configuration with defaults applied. */
+  /**
+   * A keyless tracking connection holds nothing of its own beyond its settings, so a second one of
+   * the same provider with the same settings would only split the parcels and the polling. One
+   * with other settings (GLS for NL and for DE) or with a key (its own quota) is its own lookup.
+   */
+  async #refuseTwin(input: NewConnection, config: unknown): Promise<void> {
+    if (input.kind !== "tracking" || input.secret !== null) return;
+    const wanted = configKey(config);
+    const rows = await this.db
+      .selectFrom("connections")
+      .select("config")
+      .where("provider", "=", input.provider)
+      .where("kind", "=", "tracking")
+      .where("secret_blob", "is", null)
+      .execute();
+    if (rows.some((row) => configKey(row.config) === wanted)) {
+      throw new InvalidConnectionConfigError(
+        `${input.provider} already has a tracking connection with these settings.`,
+        "duplicate_tracking",
+        { provider: input.provider },
+      );
+    }
+  }
+
   #validate(input: NewConnection): unknown {
     if (input.kind === "mail" || input.provider === MAIL_PROVIDER) {
       if (input.kind !== "mail" || input.provider !== MAIL_PROVIDER) {

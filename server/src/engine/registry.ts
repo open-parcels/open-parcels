@@ -52,6 +52,7 @@ export type InvalidConnectionReason =
   | "invalid_fields"
   | "no_such_sign_in"
   | "no_tracking_provider"
+  | "duplicate_tracking"
   | "provider";
 
 /** Everything a connection needs to call a provider, before config and secret are validated. */

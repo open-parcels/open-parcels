@@ -1232,6 +1232,7 @@
         "invalid_fields": "Check these fields: {fields}.",
         "no_such_sign_in": "{provider} has no such sign-in.",
         "no_tracking_provider": "There is no provider that tracks {provider}.",
+        "duplicate_tracking": "{provider} already has a tracking connection with these settings.",
         "provider": "The connection's settings cannot work."
       },
       "invalid_setting": {

@@ -85,7 +85,7 @@ interface SettingTable {
   updated_at: Timestamp;
 }
 
-export interface ConnectionTable {
+interface ConnectionTable {
   id: string;
   provider: string;
   kind: "account" | "tracking" | "shop" | "mail";

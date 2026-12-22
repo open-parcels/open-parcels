@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createServices, repairOnStart } from "../../src/services.js";
+import { createServices, startSources } from "../../src/services.js";
 import { applyRetention } from "../../src/engine/retention.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 import { FakeWorld, fakePost, snapshot } from "../fakes/carriers.js";
@@ -269,7 +269,7 @@ describe("startup repair", () => {
       .execute();
 
     const restart = async () =>
-      repairOnStart(
+      startSources(
         await createServices({
           config: context.services.config,
           db: context.services.db,

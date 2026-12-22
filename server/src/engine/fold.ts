@@ -17,7 +17,7 @@ import { ParcelRepository, type Presentation } from "../parcels/repository.js";
 type Trx = Transaction<Database>;
 
 /** Every column of a parcel's link, for copying links onto another parcel or connection. */
-export const LINK_COLUMNS = [
+const LINK_COLUMNS = [
   "parcel_id",
   "connection_id",
   "external_ref",
@@ -35,7 +35,7 @@ export const LINK_COLUMNS = [
 ] as const;
 
 /** The links' columns in {@link LINK_COLUMNS} order, `values` in place of the stored ones. */
-export function copiedLinks(
+function copiedLinks(
   eb: ExpressionBuilder<Database, "parcel_connections">,
   values: Partial<Record<(typeof LINK_COLUMNS)[number], string>>,
 ): AliasedExpression<unknown, (typeof LINK_COLUMNS)[number]>[] {
@@ -46,7 +46,7 @@ export function copiedLinks(
 }
 
 /** A link copied onto one that is already there: a source unticked on either stays unticked. */
-export function keepUnticked(
+function keepUnticked(
   oc: OnConflictBuilder<Database, "parcel_connections">,
 ): OnConflictUpdateBuilder<
   OnConflictDatabase<Database, "parcel_connections">,

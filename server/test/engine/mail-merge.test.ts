@@ -1,7 +1,7 @@
 import { loadRules, withEmailRules } from "open-parcels-rules";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { HERMES_EMAIL_RULES } from "../../src/carriers/hermes/email-rules.js";
-import { healState, mergeParcel, type ParcelState } from "../../src/engine/merge.js";
+import { mergeParcel, type ParcelState } from "../../src/engine/merge.js";
 import { maskIdentifiers } from "../../src/engine/vocab.js";
 import { createMailInterpreter } from "../../src/mail/interpret.js";
 import type { MailInput } from "../../src/mail/types.js";
@@ -117,18 +117,6 @@ describe("merging a statusless mail into a delivered parcel", () => {
       delivered: true,
     });
   });
-
-  it("repairs a parcel stored the old way, once", () => {
-    const broken: ParcelState = {
-      ...mergeParcel(null, statuslessMail("2026-11-18T14:28:16.000Z"), "secondary"),
-      rawStatus: SUBJECT,
-    };
-    const history = [OUT_FOR_DELIVERY, CARRIER_DELIVERED, mailEntry("2026-11-18T14:28:16.000Z")];
-    const healed = healState(broken, history);
-    expect(healed).toMatchObject({ status: "delivered", delivered: true });
-    expect(healed?.deliveredAt).toBe(CARRIER_DELIVERED.at);
-    expect(healed === null ? "unhealed" : healState(healed, history)).toBeNull();
-  });
 });
 
 describe("the Hermes delivery mail", () => {
@@ -225,29 +213,6 @@ describe("the reconciler with a carrier and a mail connection", () => {
     expect(events.filter((event) => event.raw_status === SUBJECT)).toHaveLength(1);
     const vocab = await db.selectFrom("unknown_vocab").selectAll().execute();
     expect(vocab).toMatchObject([{ provider: "hermes", kind: "mail_subject", key: SUBJECT }]);
-  });
-
-  it("repairs a parcel already stored as unknown, idempotently", async () => {
-    await addConnection("carrier", "tracking");
-    await addConnection("mailbox", "mail");
-    const { reconciler, db } = context.services;
-    await reconciler.ingest("carrier", { snapshots: [hermesSnapshot()], complete: false });
-    const stored = await parcelRow();
-    // Put the parcel back the way the old merge left it.
-    await db
-      .updateTable("parcels")
-      .set({ status: "unknown", raw_status: SUBJECT, delivered: 0, delivered_at: null })
-      .where("id", "=", stored.id)
-      .execute();
-
-    expect(await reconciler.repair()).toBe(1);
-    const healed = await parcelRow();
-    expect(healed).toMatchObject({
-      status: "delivered",
-      delivered: 1,
-      delivered_at: CARRIER_DELIVERED.at,
-    });
-    expect(await reconciler.repair()).toBe(0);
   });
 
   it("heals an unknown parcel on its next reconcile", async () => {

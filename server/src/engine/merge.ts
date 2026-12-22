@@ -174,34 +174,6 @@ function decideStatus(
 }
 
 /**
- * Repairs a state stored before the merge rules above: an `unknown` status takes the newest
- * history entry that maps, and a delivered status always counts as delivered. Returns null when
- * nothing needs repairing, so running it again changes nothing.
- */
-export function healState(
-  state: ParcelState,
-  history: readonly SnapshotEvent[],
-): ParcelState | null {
-  const fallback = state.status === "unknown" ? newestMapped(history) : undefined;
-  const status = fallback?.status ?? state.status;
-  if (fallback === undefined && (status !== "delivered" || state.delivered)) {
-    return null;
-  }
-  const delivered = state.delivered || status === "delivered";
-  const statusAt = fallback?.at ?? state.statusAt;
-  return {
-    ...state,
-    status,
-    rawStatus: fallback?.rawStatus ?? state.rawStatus,
-    statusAt,
-    delivered,
-    deliveredAt: delivered ? (state.deliveredAt ?? statusAt) : null,
-    expectedFrom: delivered ? null : state.expectedFrom,
-    expectedTo: delivered ? null : state.expectedTo,
-  };
-}
-
-/**
  * Merges one snapshot into the stored state. Pure: no I/O, no clock. `storedHistory` is the
  * parcel's stored history from every connection, used only when nothing else maps.
  */

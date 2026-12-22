@@ -2,7 +2,6 @@ import { sql } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { App } from "../../src/api/app.js";
 import { migrateToLatest, openDatabase } from "../../src/db/database.js";
-import { mergeDuplicateTrackingConnections } from "../../src/engine/connection-dedup.js";
 import { foldParcel } from "../../src/engine/fold.js";
 import { trackingConnectionIn } from "../../src/engine/linking.js";
 import { singleFlight } from "../../src/engine/locks.js";
@@ -11,13 +10,10 @@ import type { RegisteredProvider } from "../../src/engine/registry.js";
 import { lookupStates, pickLead } from "../../src/engine/source-answers.js";
 import { MAX_SOURCES, relinkSources } from "../../src/engine/sources.js";
 import { RAW_PRESENTATION } from "../../src/parcels/repository.js";
-import { repairOnStart } from "../../src/services.js";
 import { FakeWorld, fakeSource, scan, snapshot } from "../fakes/carriers.js";
 import { createTestContext, migrateBefore, signIn, type TestContext } from "../helpers.js";
 
 /* Audit of decision record 0008: one parcel per number, status never backwards. Codes are made up. */
-
-const HOUR = 60 * 60 * 1000;
 
 let context: TestContext;
 let app: App;
@@ -363,24 +359,6 @@ describe("parcels stored before decision record 0008", () => {
     }
   });
 
-  it("ranks every unranked link at startup, however many parcels wait", async () => {
-    await setUp(standard);
-    const ids: string[] = [];
-    for (let n = 0; n < 60; n += 1) {
-      ids.push((await add(`AL${String(100000 + n * 2)}`)).json<{ id: string }>().id);
-    }
-    await context.services.db.updateTable("parcel_connections").set({ rank: null }).execute();
-    await repairOnStart(context.services);
-    const unranked = await context.services.db
-      .selectFrom("parcel_connections")
-      .select("parcel_id")
-      .where("rank", "is", null)
-      .execute();
-    expect(unranked).toEqual([]);
-    expect((await linkOf(ids[59] ?? "", "anyfree")).rank).toBe(3);
-    expect((await linkOf(ids[59] ?? "", "alpha")).rank).toBe(0);
-  });
-
   it("keeps a found parcel found while a ticked source has not answered yet", () => {
     const link = (connection_id: string, answer: "found" | "not_found" | null) => ({
       parcel_id: "p",
@@ -459,76 +437,6 @@ describe("concurrent passes", () => {
     release();
     expect(await Promise.all([first, second, third])).toEqual([1, 2, 2]);
     expect(runs).toBe(2);
-  });
-
-  it("keeps a link's tick, answer and rank when its connection merges into a twin", async () => {
-    const { db } = context.services;
-    const parcel = (await add("AL123456")).json<{ id: string }>();
-    const other = (await add("AL123458")).json<{ id: string }>();
-    const beta = await linkOf(parcel.id, "beta");
-    const now = context.clock.now();
-    const later = new Date(now.getTime() + HOUR).toISOString();
-    await db
-      .insertInto("connections")
-      .values({
-        id: "beta-twin",
-        provider: "beta",
-        kind: "tracking",
-        label: "Beta again",
-        config: "{}",
-        secret_blob: null,
-        session_blob: null,
-        state: "ok",
-        state_reason: null,
-        carrier_message: null,
-        next_run_at: null,
-        auto_created: 1,
-        created_at: later,
-        updated_at: later,
-      })
-      .execute();
-    const linked = {
-      connection_id: "beta-twin",
-      external_ref: null,
-      role: "primary" as const,
-      last_seen_at: later,
-      ignored: 1,
-      answer: "not_found" as const,
-      answered_at: later,
-      misses: 3,
-      next_ask_at: later,
-      rank: 1,
-    };
-    await db
-      .insertInto("parcel_connections")
-      .values([
-        { ...linked, parcel_id: parcel.id },
-        { ...linked, parcel_id: other.id },
-      ])
-      .execute();
-    await db
-      .deleteFrom("parcel_connections")
-      .where("parcel_id", "=", other.id)
-      .where("connection_id", "=", beta.id)
-      .execute();
-
-    expect(await mergeDuplicateTrackingConnections(db, context.clock)).toBe(1);
-    // Unticked on either side stays unticked.
-    expect(await linkOf(parcel.id, "beta")).toMatchObject({ id: beta.id, ignored: 1 });
-    const moved = await db
-      .selectFrom("parcel_connections")
-      .selectAll()
-      .where("parcel_id", "=", other.id)
-      .where("connection_id", "=", beta.id)
-      .executeTakeFirst();
-    expect(moved).toMatchObject({
-      ignored: 1,
-      answer: "not_found",
-      answered_at: later,
-      misses: 3,
-      next_ask_at: later,
-      rank: 1,
-    });
   });
 
   it("keeps a link's tick, answer and rank when its parcel folds into another", async () => {

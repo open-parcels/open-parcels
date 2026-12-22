@@ -1264,6 +1264,7 @@ export interface Messages {
         readonly invalid_fields: (values: { fields: string }) => string;
         readonly no_such_sign_in: (values: { provider: string }) => string;
         readonly no_tracking_provider: (values: { provider: string }) => string;
+        readonly duplicate_tracking: (values: { provider: string }) => string;
         readonly provider: string;
       };
       readonly invalid_setting: {

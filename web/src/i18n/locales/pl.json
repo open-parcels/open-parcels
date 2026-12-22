@@ -1232,6 +1232,7 @@
         "invalid_fields": "Sprawdź te pola: {fields}.",
         "no_such_sign_in": "{provider} nie ma takiego logowania.",
         "no_tracking_provider": "Nie ma Providera, który śledzi: {provider}.",
+        "duplicate_tracking": "{provider} ma już śledzenie z tymi ustawieniami.",
         "provider": "Ustawienia połączenia nie mogą działać."
       },
       "invalid_setting": {

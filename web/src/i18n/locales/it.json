@@ -1232,6 +1232,7 @@
         "invalid_fields": "Controlla questi campi: {fields}.",
         "no_such_sign_in": "{provider} non ha un accesso di questo tipo.",
         "no_tracking_provider": "Non esiste un provider che traccia {provider}.",
+        "duplicate_tracking": "{provider} ha già un tracciamento con queste impostazioni.",
         "provider": "Le impostazioni della connessione non possono funzionare."
       },
       "invalid_setting": {

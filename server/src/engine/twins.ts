@@ -3,7 +3,7 @@ import type { Logger } from "pino";
 import type { Clock } from "../clock.js";
 import type { Database, ConnectionRow, ParcelRow } from "../db/schema.js";
 import type { Presentation } from "../parcels/repository.js";
-import { snapshot, type ParcelSnapshot } from "../provider/snapshot.js";
+import type { ParcelSnapshot } from "../provider/snapshot.js";
 import { foldParcel } from "./fold.js";
 import { findParcelByNumber } from "./identity.js";
 
@@ -162,62 +162,6 @@ export async function adoptShopTwin(
     },
     target,
   );
-}
-
-/**
- * Repairs codes stored twice, once by a shop and once by the carrier that delivers it, from
- * before hand-offs were inferred. Each pair becomes one parcel under the carrier. Idempotent.
- */
-export async function foldStoredTwins(trx: Trx, env: TwinEnv): Promise<number> {
-  const shopProviders = await trx
-    .selectFrom("connections")
-    .select("provider")
-    .where("kind", "=", "shop")
-    .distinct()
-    .execute();
-  if (shopProviders.length === 0) {
-    return 0;
-  }
-  const rows = await trx
-    .selectFrom("parcels")
-    .select(["carrier", "tracking_number"])
-    .where(
-      "carrier",
-      "in",
-      shopProviders.map((row) => row.provider),
-    )
-    .execute();
-  let folded = 0;
-  for (const shop of rows) {
-    if (!isCarrierCode(shop.tracking_number)) {
-      continue;
-    }
-    const others = await trx
-      .selectFrom("parcels")
-      .selectAll()
-      .where("tracking_number", "=", shop.tracking_number)
-      .where("carrier", "!=", shop.carrier)
-      .where(notUnderAShop)
-      .execute();
-    const [target] = others;
-    if (others.length !== 1 || target === undefined) {
-      continue;
-    }
-    await foldShopDuplicate(
-      trx,
-      env,
-      snapshot({
-        carrier: shop.carrier,
-        trackingNumber: shop.tracking_number,
-        status: null,
-        rawStatus: null,
-        handoff: { carrier: target.carrier, trackingNumber: target.tracking_number },
-      }),
-      target,
-    );
-    folded += 1;
-  }
-  return folded;
 }
 
 /**

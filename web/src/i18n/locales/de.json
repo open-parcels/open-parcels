@@ -1232,6 +1232,7 @@
         "invalid_fields": "Bitte diese Felder prüfen: {fields}.",
         "no_such_sign_in": "{provider} hat keine solche Anmeldung.",
         "no_tracking_provider": "Es gibt keinen Provider, der {provider} verfolgt.",
+        "duplicate_tracking": "{provider} hat schon eine Sendungsverfolgung mit diesen Einstellungen.",
         "provider": "Mit diesen Einstellungen kann die Verbindung nicht funktionieren."
       },
       "invalid_setting": {

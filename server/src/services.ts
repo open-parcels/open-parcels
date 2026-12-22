@@ -17,7 +17,6 @@ import {
   carrierByNumber,
   makeDue,
   plannedSources,
-  rankUnrankedLinks,
   relinkSources,
   type LookupOrderOf,
   type SourceSettings,
@@ -33,7 +32,6 @@ import type { Sandbox } from "./sandbox/host.js";
 import { builtinProviders, sandboxFilesIn, type SandboxFiles } from "./sandbox/providers.js";
 import { SignInService } from "./engine/sign-in.js";
 import { Scheduler } from "./engine/scheduler.js";
-import { mergeDuplicateTrackingConnections } from "./engine/connection-dedup.js";
 import { ConnectionService } from "./engine/connections.js";
 import { EventBus } from "./events/bus.js";
 import { ImageProxy } from "./images/proxy.js";
@@ -203,22 +201,12 @@ function mailInterpreters(timeZone: string, interpret: MailInterpreter | undefin
 }
 
 /**
- * Repairs of stored data, run by `main` on every start before the server listens (not by tools
- * such as the OpenAPI export). Duplicate keyless tracking connections are merged first, so parcels
- * imported or added before they could be linked are then followed by the surviving one.
+ * Start-up work run by `main` before the server listens (not by tools such as the OpenAPI
+ * export): installs are loaded, then parcels are linked to the sources that accept their numbers.
  */
-export async function repairOnStart(services: Services): Promise<void> {
-  const { db, clock, logger, bus, registry, relink } = services;
+export async function startSources(services: Services): Promise<void> {
+  const { logger, registry, relink } = services;
   await services.installs.start();
-  const mergedConnections = await mergeDuplicateTrackingConnections(db, clock);
-  if (mergedConnections > 0) {
-    await bus.notify();
-    logger.info({ merged: mergedConnections }, "Merged duplicate tracking connections.");
-  }
-  const ranked = await rankUnrankedLinks(db, registry, services.lookupOrder);
-  if (ranked > 0) {
-    logger.info({ ranked }, "Ranked the tracking sources of parcels stored before.");
-  }
   if ((await relink()).size > 0) {
     logger.info("Linked parcels to the sources that accept their numbers.");
   }

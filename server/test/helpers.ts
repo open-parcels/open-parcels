@@ -16,7 +16,7 @@ import type { RegisteredProvider } from "../src/engine/registry.js";
 import type { MailboxClientFactory, MailInterpreter } from "../src/mail/types.js";
 import type { FetchLike } from "../src/net/guarded-fetch.js";
 import type { SandboxFiles } from "../src/sandbox/providers.js";
-import { createServices, repairOnStart, type Services } from "../src/services.js";
+import { createServices, startSources, type Services } from "../src/services.js";
 
 /**
  * Migrates a fresh database up to, not including, the first migration whose name sorts at or after
@@ -107,7 +107,7 @@ export async function createTestContext(options: TestOptions = {}): Promise<Test
     ...(options.tailscaleEnv === undefined ? {} : { tailscaleEnv: options.tailscaleEnv }),
   });
   // As `main` does before it listens.
-  await repairOnStart(services);
+  await startSources(services);
   const apps: App[] = [];
   return {
     services,

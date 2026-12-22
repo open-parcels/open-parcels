@@ -1232,6 +1232,7 @@
         "invalid_fields": "Vérifiez ces champs : {fields}.",
         "no_such_sign_in": "{provider} n’a pas une telle méthode de connexion.",
         "no_tracking_provider": "Aucun Provider ne suit {provider}.",
+        "duplicate_tracking": "{provider} a déjà un suivi avec ces paramètres.",
         "provider": "Les réglages de la connexion ne peuvent pas fonctionner."
       },
       "invalid_setting": {

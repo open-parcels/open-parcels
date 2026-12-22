@@ -1232,6 +1232,7 @@
         "invalid_fields": "Controleer deze velden: {fields}.",
         "no_such_sign_in": "{provider} heeft zo’n login niet.",
         "no_tracking_provider": "Er is geen provider die {provider} volgt.",
+        "duplicate_tracking": "{provider} heeft al een trackingverbinding met deze instellingen.",
         "provider": "De instellingen van de verbinding kunnen niet werken."
       },
       "invalid_setting": {

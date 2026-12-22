@@ -11,8 +11,6 @@ import { loadSecretKey, SecretBox } from "./crypto/secrets.js";
 import { migrateToLatest, openDatabase, pendingMigrations } from "./db/database.js";
 import type { Database } from "./db/schema.js";
 import { backupFileName } from "./data/backup.js";
-import { cleanupMailFalsePositives } from "./engine/mail-cleanup.js";
-import { loadRules } from "open-parcels-rules";
 import {
   announceToHomeAssistant,
   appOptionKeys,
@@ -21,7 +19,7 @@ import {
   supervisedEnvironment,
 } from "./ha/supervisor.js";
 import { createLogger, type Logger } from "./log/logger.js";
-import { createServices, repairOnStart, type Services } from "./services.js";
+import { createServices, startSources, type Services } from "./services.js";
 import { tailscaleEnv } from "./tailscale/env.js";
 
 const MAINTENANCE_INTERVAL_MS = 60 * 60 * 1000;
@@ -153,16 +151,8 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
     );
   }
 
-  // Before listening, so no client loads the state it is about to change.
-  await repairOnStart(services);
-  const cleanup = await cleanupMailFalsePositives(db, systemClock, loadRules());
-  if (cleanup.ran) {
-    logger.info(
-      { archived: cleanup.archived, boilerplateItemsRemoved: cleanup.boilerplateItemsRemoved },
-      "Mail false-positive cleanup finished.",
-    );
-    await services.bus.notify();
-  }
+  // Before listening, so no client loads the links it is about to change.
+  await startSources(services);
 
   // server/dist/server.js → web/dist at the repository (or image) root.
   const webDir = config.webDir ?? fileURLToPath(new URL("../../web/dist", import.meta.url));
@@ -177,7 +167,6 @@ export async function startServer(processEnv: NodeJS.ProcessEnv): Promise<Runnin
     servers.push(ingress);
   }
 
-  await services.reconciler.repair();
   await services.backups.secure().catch((error: unknown) => {
     logger.error({ err: error }, "Restricting the backup files' permissions failed.");
   });

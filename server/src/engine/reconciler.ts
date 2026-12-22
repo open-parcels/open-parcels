@@ -17,7 +17,7 @@ import { parcelEventPayload } from "../events/payload.js";
 import { ParcelRepository, RAW_PRESENTATION, type Presentation } from "../parcels/repository.js";
 import type { FetchResult, LiveTarget } from "../provider/api.js";
 import type { ParcelSnapshot, SnapshotEvent } from "../provider/snapshot.js";
-import { healState, mergeParcel, type Authority, type ParcelState } from "./merge.js";
+import { mergeParcel, type Authority, type ParcelState } from "./merge.js";
 import { deriveEvents, type EventView } from "./rules.js";
 import { recordStatus } from "./timeline.js";
 import { utcSnapshot } from "./utc.js";
@@ -28,7 +28,6 @@ import {
   findListedParcel,
   foldShippedLines,
   foldShopDuplicate,
-  foldStoredTwins,
   withInferredHandoff,
   type TwinEnv,
 } from "./twins.js";
@@ -403,81 +402,6 @@ export class Reconciler {
     }
     summary.events += await this.judgeRemovals();
     return summary;
-  }
-
-  /**
-   * Repairs parcels stored under the old merge rules (`unknown` while a stored entry maps, or
-   * delivered in status only), from their stored history. Idempotent; run at startup.
-   */
-  async repair(): Promise<number> {
-    const twins = await this.db
-      .transaction()
-      .execute((trx) => foldStoredTwins(trx, this.#twinEnv()));
-    if (twins > 0) {
-      await this.bus.notify();
-      this.logger.info({ folded: twins }, "Folded shop parcels into their carriers' parcels.");
-    }
-    const candidates = await this.db
-      .selectFrom("parcels")
-      .select("id")
-      .where((eb) =>
-        eb.or([
-          eb("status", "=", "unknown"),
-          eb.and([eb("status", "=", "delivered"), eb("delivered", "=", 0)]),
-        ]),
-      )
-      .execute();
-    let repaired = 0;
-    await this.db.transaction().execute(async (trx) => {
-      for (const { id } of candidates) {
-        repaired += (await this.#repairOne(trx, id)) ? 1 : 0;
-      }
-    });
-    if (repaired > 0) {
-      await this.bus.notify();
-      this.logger.info({ repaired }, "Repaired parcel statuses from their stored history.");
-    }
-    return repaired;
-  }
-
-  async #repairOne(trx: Trx, parcelId: string): Promise<boolean> {
-    const row = await trx
-      .selectFrom("parcels")
-      .selectAll()
-      .where("id", "=", parcelId)
-      .executeTakeFirstOrThrow();
-    const before = rowToState(row);
-    const after = healState(before, await storedHistory(trx, parcelId));
-    if (after === null) {
-      return false;
-    }
-    await trx
-      .updateTable("parcels")
-      .set({ ...stateColumns(after), updated_at: isoNow(this.clock) })
-      .where("id", "=", parcelId)
-      .execute();
-    const manual = parseStatus(row.manual_status);
-    const derived = deriveEvents(eventView(before, manual), eventView(after, manual));
-    await recordStatus(trx, this.clock, {
-      parcelId,
-      before: eventView(before, manual).status,
-      after: eventView(after, manual).status,
-    });
-    const parcel =
-      derived.length === 0
-        ? undefined
-        : await new ParcelRepository(trx, this.presentation).get(parcelId);
-    if (parcel === undefined) {
-      return true;
-    }
-    for (const event of derived) {
-      await appendEvent(trx, this.clock, {
-        type: event.type,
-        parcelId,
-        payload: parcelEventPayload(parcel, event.changes),
-      });
-    }
-    return true;
   }
 
   async #applySnapshot(

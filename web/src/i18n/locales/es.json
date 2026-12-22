@@ -1232,6 +1232,7 @@
         "invalid_fields": "Comprueba estos campos: {fields}.",
         "no_such_sign_in": "{provider} no tiene ese inicio de sesión.",
         "no_tracking_provider": "No hay ningún Provider que siga {provider}.",
+        "duplicate_tracking": "{provider} ya tiene un seguimiento con estos ajustes.",
         "provider": "Los ajustes de la conexión no pueden funcionar."
       },
       "invalid_setting": {
