@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
-import { sql } from "kysely";
+import { sql, type Kysely } from "kysely";
 import { afterEach, describe, expect, it } from "vitest";
 import { hashPassword, humanCode, verifyPassword } from "../../src/auth/crypto.js";
 import { clientKey, LoginThrottle } from "../../src/auth/throttle.js";
@@ -14,7 +14,8 @@ import {
   SecretKeyError,
 } from "../../src/crypto/secrets.js";
 import { inTransaction } from "../../src/db/atomic.js";
-import { migrateToLatest, openDatabase } from "../../src/db/database.js";
+import { MIGRATIONS, migrateToLatest, openDatabase } from "../../src/db/database.js";
+import { runMigrations } from "../../src/db/migrate.js";
 import { redactText, redactValue } from "../../src/log/redact.js";
 import { FakeClock, OWNER_PASSWORD } from "../helpers.js";
 
@@ -283,5 +284,62 @@ describe("inTransaction", () => {
       await db.destroy();
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("runMigrations (AU-1-30)", () => {
+  const withDb = async (work: (db: Kysely<unknown>) => Promise<void>) => {
+    const dir = mkdtempSync(path.join(tmpdir(), "op-migrate-"));
+    const { db } = openDatabase(path.join(dir, "test.db"));
+    try {
+      await work(db as Kysely<unknown>);
+    } finally {
+      await db.destroy();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const names = async (db: Kysely<unknown>) =>
+    (await sql<{ name: string }>`select name from kysely_migration`.execute(db)).rows.map(
+      (row) => row.name,
+    );
+
+  const create = (table: string) => async (d: Kysely<unknown>) => {
+    await sql.raw(`create table ${table} (id integer)`).execute(d);
+  };
+
+  it("records a migration together with its work, and neither when it fails", async () => {
+    await withDb(async (db) => {
+      const migrations: Record<string, { up: (d: Kysely<unknown>) => Promise<void> }> = {
+        "0001-a": { up: create("a") },
+        "0002-b": {
+          up: async (d) => {
+            await create("b")(d);
+            throw new Error("killed");
+          },
+        },
+      };
+      await expect(runMigrations(db, migrations)).rejects.toThrow("0002-b failed");
+      expect(await names(db)).toEqual(["0001-a"]);
+      const tables = await sql`select name from sqlite_master where name = 'b'`.execute(db);
+      expect(tables.rows).toEqual([]);
+      // The next start repeats it cleanly.
+      migrations["0002-b"] = { up: create("b") };
+      expect(await runMigrations(db, migrations)).toEqual(["0002-b"]);
+      expect(await runMigrations(db, migrations)).toEqual([]);
+    });
+  });
+
+  it("refuses a database a newer version migrated", async () => {
+    await withDb(async (db) => {
+      const up = () => Promise.resolve();
+      await runMigrations(db, { "0001-a": { up }, "0002-b": { up } });
+      await expect(runMigrations(db, { "0001-a": { up } })).rejects.toThrow("0002-b");
+    });
+  });
+
+  it("migrates a fresh database to the latest schema", async () => {
+    await withDb(async (db) => {
+      expect((await runMigrations(db, MIGRATIONS)).length).toBe(Object.keys(MIGRATIONS).length);
+    });
   });
 });

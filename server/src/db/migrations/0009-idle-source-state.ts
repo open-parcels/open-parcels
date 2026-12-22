@@ -28,28 +28,13 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     .replace(OLD_CHECK, NEW_CHECK)
     .replace(/^create table "?sources"?/i, 'create table "sources_rebuild"');
 
-  await sql`pragma foreign_keys = off`.execute(db);
-  try {
-    await sql`begin`.execute(db);
-    try {
-      await sql.raw(rebuilt).execute(db);
-      await sql`insert into sources_rebuild select * from sources`.execute(db);
-      await sql`drop table sources`.execute(db);
-      await sql`alter table sources_rebuild rename to sources`.execute(db);
-      await sql`
-        update sources set state = 'idle'
-        where state = 'ok' and state_detail is not null and state_detail != 'Not run yet.'
-      `.execute(db);
-      const broken = await sql`pragma foreign_key_check`.execute(db);
-      if (broken.rows.length > 0) {
-        throw new Error("sources rebuild left dangling foreign keys");
-      }
-      await sql`commit`.execute(db);
-    } catch (error) {
-      await sql`rollback`.execute(db);
-      throw error;
-    }
-  } finally {
-    await sql`pragma foreign_keys = on`.execute(db);
-  }
+  // The runner switches foreign keys off around this migration and checks them (`migrate.ts`).
+  await sql.raw(rebuilt).execute(db);
+  await sql`insert into sources_rebuild select * from sources`.execute(db);
+  await sql`drop table sources`.execute(db);
+  await sql`alter table sources_rebuild rename to sources`.execute(db);
+  await sql`
+    update sources set state = 'idle'
+    where state = 'ok' and state_detail is not null and state_detail != 'Not run yet.'
+  `.execute(db);
 }

@@ -42,50 +42,42 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     .map((name) => `"${name}"`)
     .join(", ");
 
-  await sql`pragma foreign_keys = off`.execute(db);
-  try {
-    await inTransaction(db, async () => {
-      await sql`
+  // The runner switches foreign keys off around this migration and checks them (`migrate.ts`).
+  await inTransaction(db, async () => {
+    await sql`
         create table order_parcels (
           order_id text not null references orders (id) on delete cascade,
           parcel_id text not null references parcels (id) on delete cascade,
           primary key (order_id, parcel_id)
         ) without rowid
       `.execute(db);
-      await sql`create index order_parcels_parcel on order_parcels (parcel_id)`.execute(db);
-      await sql`
+    await sql`create index order_parcels_parcel on order_parcels (parcel_id)`.execute(db);
+    await sql`
         insert into order_parcels (order_id, parcel_id)
         select order_id, id from parcels where order_id is not null
         union
         select order_id, parcel_id from order_items where parcel_id is not null
       `.execute(db);
-      await sql`
+    await sql`
         alter table items add column order_id text references orders (id) on delete set null
       `.execute(db);
-      await sql`
+    await sql`
         update items set order_id = (select order_id from parcels where parcels.id = items.parcel_id)
       `.execute(db);
 
-      await sql.raw(rebuilt).execute(db);
-      await sql
-        .raw(`insert into parcels_rebuild (${columns}) select ${columns} from parcels`)
-        .execute(db);
-      await sql`drop table parcels`.execute(db);
-      await sql`alter table parcels_rebuild rename to parcels`.execute(db);
-      for (const index of indexes) await sql.raw(index).execute(db);
-      await createSyncTriggers(db);
-      // Every parcel reads differently now (`orders` instead of `order`): clients fetch them again.
-      await sql`delete from sync_changes where entity = 'parcel' and deleted = 0`.execute(db);
-      await sql`
+    await sql.raw(rebuilt).execute(db);
+    await sql
+      .raw(`insert into parcels_rebuild (${columns}) select ${columns} from parcels`)
+      .execute(db);
+    await sql`drop table parcels`.execute(db);
+    await sql`alter table parcels_rebuild rename to parcels`.execute(db);
+    for (const index of indexes) await sql.raw(index).execute(db);
+    await createSyncTriggers(db);
+    // Every parcel reads differently now (`orders` instead of `order`): clients fetch them again.
+    await sql`delete from sync_changes where entity = 'parcel' and deleted = 0`.execute(db);
+    await sql`
         insert into sync_changes (entity, entity_id, deleted, changed_at)
         select 'parcel', id, 0, strftime('%Y-%m-%dT%H:%M:%fZ', 'now') from parcels
       `.execute(db);
-      const broken = await sql`pragma foreign_key_check`.execute(db);
-      if (broken.rows.length > 0) {
-        throw new Error("rebuilding parcels left dangling foreign keys");
-      }
-    });
-  } finally {
-    await sql`pragma foreign_keys = on`.execute(db);
-  }
+  });
 }

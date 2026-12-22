@@ -48,24 +48,9 @@ const INDEX_RENAMES = [
  * indexes are created again. Everything runs in one transaction.
  */
 export async function up(db: Kysely<unknown>): Promise<void> {
-  await sql`pragma foreign_keys = off`.execute(db);
-  try {
-    await sql`begin`.execute(db);
-    try {
-      await renameEverything(db);
-      await rebuildParcels(db);
-      const broken = await sql`pragma foreign_key_check`.execute(db);
-      if (broken.rows.length > 0) {
-        throw new Error("renaming to the glossary terms left dangling foreign keys");
-      }
-      await sql`commit`.execute(db);
-    } catch (error) {
-      await sql`rollback`.execute(db);
-      throw error;
-    }
-  } finally {
-    await sql`pragma foreign_keys = on`.execute(db);
-  }
+  // The runner switches foreign keys off around this migration and checks them (`migrate.ts`).
+  await renameEverything(db);
+  await rebuildParcels(db);
 }
 
 async function renameEverything(db: Kysely<unknown>): Promise<void> {

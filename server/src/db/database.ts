@@ -1,7 +1,8 @@
 import { chmodSync, existsSync } from "node:fs";
 import SQLite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
-import { Migrator, type Migration, type MigrationProvider } from "kysely/migration";
+import type { Migration } from "kysely/migration";
+import { migrationState, runMigrations } from "./migrate.js";
 import * as m0001 from "./migrations/0001-initial.js";
 import * as m0002 from "./migrations/0002-reconciler.js";
 import * as m0003 from "./migrations/0003-sign-in-attempts.js";
@@ -129,14 +130,6 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0059-stored-times-and-raw": m0059,
 };
 
-const staticProvider: MigrationProvider = {
-  getMigrations: () => Promise.resolve(MIGRATIONS),
-};
-
-class MigrationError extends Error {
-  override readonly name = "MigrationError";
-}
-
 export interface OpenedDatabase {
   readonly db: Kysely<Database>;
   readonly sqlite: SQLite.Database;
@@ -160,25 +153,15 @@ export function openDatabase(file: string): OpenedDatabase {
   return { db, sqlite };
 }
 
-/** Applies every pending migration; returns the names that ran. */
 /** The migrations not applied yet; empty on a fresh database's first run as well. */
 export async function pendingMigrations(db: Kysely<Database>): Promise<{
   readonly pending: number;
   readonly applied: number;
 }> {
-  const all = await new Migrator({ db, provider: staticProvider }).getMigrations();
-  const applied = all.filter((migration) => migration.executedAt !== undefined).length;
-  return { pending: all.length - applied, applied };
+  return migrationState(db, MIGRATIONS);
 }
 
+/** Applies every pending migration, each in one transaction; returns the names that ran. */
 export async function migrateToLatest(db: Kysely<Database>): Promise<string[]> {
-  const migrator = new Migrator({ db, provider: staticProvider });
-  const { error, results } = await migrator.migrateToLatest();
-  if (error !== undefined) {
-    const failed = results?.find((result) => result.status === "Error")?.migrationName ?? "unknown";
-    throw new MigrationError(`Database migration ${failed} failed.`, { cause: error });
-  }
-  return (results ?? [])
-    .filter((result) => result.status === "Success")
-    .map((result) => result.migrationName);
+  return runMigrations(db, MIGRATIONS);
 }

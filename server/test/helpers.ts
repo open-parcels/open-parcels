@@ -8,9 +8,9 @@ import { buildApp, type App, type BuildAppOptions } from "../src/api/app.js";
 import type { Clock } from "../src/clock.js";
 import { loadConfig } from "../src/config.js";
 import { SecretBox } from "../src/crypto/secrets.js";
-import { Migrator } from "kysely/migration";
 import type { Kysely } from "kysely";
 import { MIGRATIONS, migrateToLatest, openDatabase } from "../src/db/database.js";
+import { runMigrations } from "../src/db/migrate.js";
 import type { Database } from "../src/db/schema.js";
 import type { RegisteredProvider } from "../src/engine/registry.js";
 import type { MailboxClientFactory, MailInterpreter } from "../src/mail/types.js";
@@ -26,12 +26,9 @@ export async function migrateBefore(db: Kysely<Database>, before: string): Promi
   const migrations = Object.fromEntries(
     Object.entries(MIGRATIONS).filter(([name]) => name < before),
   );
-  const migrator = new Migrator({
-    db,
-    provider: { getMigrations: () => Promise.resolve(migrations) },
-  });
-  const { error } = await migrator.migrateToLatest();
-  if (error !== undefined) {
+  try {
+    await runMigrations(db, migrations);
+  } catch (error) {
     throw new Error(`Migrating to before ${before} failed.`, { cause: error });
   }
 }
