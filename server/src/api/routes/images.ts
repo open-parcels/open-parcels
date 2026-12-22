@@ -13,9 +13,12 @@ function picturesOf(items: readonly { readonly image_url: string | null }[]): st
   return items.map((item) => item.image_url).filter((url): url is string => url !== null);
 }
 
+/** Seconds a collage missing a picture may be kept. */
+const PARTIAL_MAX_AGE = 60;
+
 export function registerImageRoutes(app: TypedApp, services: Services): void {
   /** The items' pictures as one PNG, drawn from the proxied pictures; null when none loads. */
-  const collage = (pictures: readonly string[]): Promise<Buffer | null> =>
+  const collage = (pictures: readonly string[]) =>
     services.collages.make(pictures, async (picture) => {
       const match = PROXY_PATH.exec(picture);
       if (match?.[1] === undefined || match[2] === undefined) return null;
@@ -25,10 +28,11 @@ export function registerImageRoutes(app: TypedApp, services: Services): void {
         return null;
       }
     });
-  const send = (reply: FastifyReply, png: Buffer) =>
+  // A collage missing a picture that failed to load is fetched again soon (AU-6-10).
+  const send = (reply: FastifyReply, { png, complete }: { png: Buffer; complete: boolean }) =>
     reply
       .header("content-type", "image/png")
-      .header("cache-control", "private, max-age=3600")
+      .header("cache-control", `private, max-age=${complete ? 3600 : PARTIAL_MAX_AGE}`)
       .header("x-content-type-options", "nosniff")
       .send(png);
 

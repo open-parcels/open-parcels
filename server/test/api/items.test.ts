@@ -198,10 +198,12 @@ describe("CollageMaker", () => {
       let failing = true;
       const load = (name: string) => Promise.resolve(failing && name === "b" ? null : picture);
       // One picture failed: the collage is drawn but not kept, so the next call tries again.
-      expect(await maker.make(["a", "b"], load)).not.toBeNull();
+      // It says so, for a short cache (AU-6-10).
+      expect(await maker.make(["a", "b"], load)).toMatchObject({ complete: false });
       expect(await readdir(dir)).toEqual([]);
       failing = false;
-      await maker.make(["a", "b"], load);
+      expect(await maker.make(["a", "b"], load)).toMatchObject({ complete: true });
+      expect(await maker.make(["a", "b"], load)).toMatchObject({ complete: true });
       const files = await readdir(dir);
       expect(files).toHaveLength(1);
 

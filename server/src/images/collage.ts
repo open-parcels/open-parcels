@@ -95,10 +95,14 @@ export class CollageMaker {
     private readonly now: () => number = Date.now,
   ) {}
 
+  /**
+   * The collage, and whether every picture made it in (a partial one is not kept, and clients
+   * should fetch it again soon, AU-6-10).
+   */
   async make(
     pictures: readonly string[],
     load: (picture: string) => Promise<Buffer | null>,
-  ): Promise<Buffer | null> {
+  ): Promise<{ readonly png: Buffer; readonly complete: boolean } | null> {
     if (pictures.length === 0) return null;
     const key = createHash("sha256")
       .update([LAYOUT_VERSION, ...pictures].join("\n"))
@@ -106,7 +110,7 @@ export class CollageMaker {
       .slice(0, 32);
     const file = path.join(this.cacheDir, `${key}.png`);
     const cached = await readFile(file).catch(() => null);
-    if (cached !== null) return cached;
+    if (cached !== null) return { png: cached, complete: true };
 
     const overflow = pictures.length > MAX_TILES;
     // With more pictures than tiles, the last tile counts the rest.
@@ -151,7 +155,7 @@ export class CollageMaker {
       await mkdir(this.cacheDir, { recursive: true });
       await writeFile(file, png);
     }
-    return png;
+    return { png, complete };
   }
 
   /** Deletes collages older than 30 days. Returns how many were removed. */
