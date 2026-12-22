@@ -36,9 +36,11 @@ interface WireResponse {
 
 /** The core's side: the `http` capability for one call, answered by `transport`. */
 export function httpCapability(transport: HopTransport): Capability {
-  return async (args) => {
+  return async (args, signal) => {
     const hop = wireHop.parse(args);
     const response = await transport({
+      // The call ended (timed out): the hop is dropped with it (AU-1-42).
+      signal,
       url: new URL(hop.url),
       method: hop.method,
       headers: hop.headers,

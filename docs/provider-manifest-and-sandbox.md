@@ -150,8 +150,10 @@ Providers are its first user; consumers its second.
   check, host token buckets, pauses, User-Agent, body cap; always in the core). In the sandbox the
   client sends each hop over IPC, so the allow-list is checked by the core for every hop and the
   child never holds a socket.
-- **Limits:** a timeout per call (kill and restart the child, the call fails as transient), and
-  three crashes in ten minutes disable the sandbox until it is started again.
+- **Limits:** a timeout per call. The call fails as transient, the HTTP hops it started are
+  aborted and its later capability requests refused; the child is killed (failing the other calls
+  in it) only when it does not answer a ping within two seconds, a stuck loop. Three crashes in ten
+  minutes pause the sandbox, ten minutes doubling up to six hours, shown on Status.
 - **Idle:** a child that ran no call for ten minutes is stopped to give its memory back; the next
   call starts it again. A call in flight, however long, keeps it up, and live tracking's 30-second
   polls keep it running.
@@ -180,7 +182,8 @@ Providers are its first user; consumers its second.
   holds it back. It stays `off` because built-in providers are reviewed code shipped in the same
   image as the core, so isolating them guards against a bug, not against a stranger; `pool` costs
   a second Node process (about 60 MB), which counts on the HA app's Raspberry Pi; and a 10-minute
-  run or 2-minute turn timeout now kills the one child for every provider at once. The sandbox's
+  run or 2-minute turn timeout kills the one child for every provider at once when the child is
+  stuck. The sandbox's
   real job is installed providers (P3): those always run in it, whatever the switch says. Owners
   who want the defence in depth for the built-ins turn on `pool`.
 - **Consumers (0005) reuse it unchanged:** a consumer module exports `deliver`/`test`, its manifest

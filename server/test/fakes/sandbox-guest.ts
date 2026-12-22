@@ -50,6 +50,13 @@ const methods: GuestMethods = {
 
   hang: () => new Promise(() => undefined),
 
+  // A stuck event loop: only a kill ends it.
+  spin: () => {
+    for (;;) {
+      // Busy on purpose.
+    }
+  },
+
   crash: () => {
     process.exit(3);
   },

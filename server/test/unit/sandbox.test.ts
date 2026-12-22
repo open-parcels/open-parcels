@@ -136,11 +136,34 @@ describe("sandbox", () => {
     });
   });
 
-  it("stops a call that runs too long and starts a fresh child for the next", async () => {
+  it("fails only the call that runs too long while the child still answers (AU-1-42)", async () => {
     const box = sandbox();
+    let signal: AbortSignal | undefined;
+    const held: Capability = (_args, ended) => {
+      signal = ended;
+      return new Promise(() => undefined);
+    };
+    const other = box.call("wait", 1_000, none);
     await expect(
-      box.call("hang", null, { capabilities: {}, timeoutMs: 300 }),
+      box.call(
+        "ask",
+        { capability: "held", payload: null },
+        { capabilities: { held }, timeoutMs: 300 },
+      ),
     ).rejects.toBeInstanceOf(SandboxTimeoutError);
+    // The capability work it started is told to stop; the other call goes on.
+    expect(signal?.aborted).toBe(true);
+    await expect(other).resolves.toBeUndefined();
+    await expect(box.call("echo", 1, none)).resolves.toBe(1);
+  });
+
+  it("kills a child whose loop is stuck and starts a fresh one for the next call", async () => {
+    const box = sandbox();
+    const other = box.call("wait", 60_000, { capabilities: {}, timeoutMs: 60_000 });
+    await expect(
+      box.call("spin", null, { capabilities: {}, timeoutMs: 300 }),
+    ).rejects.toBeInstanceOf(SandboxTimeoutError);
+    await expect(other).rejects.toBeInstanceOf(SandboxCrashedError);
     await expect(box.call("echo", 1, none)).resolves.toBe(1);
   });
 
@@ -262,7 +285,7 @@ describe("HTTP across the sandbox boundary", () => {
     const http = new ProviderHttp(
       brokeredTransport({
         request: async (_capability, args) =>
-          structuredClone(await capability(structuredClone(args))),
+          structuredClone(await capability(structuredClone(args), new AbortController().signal)),
       }),
     );
     const jar = new CookieJar();

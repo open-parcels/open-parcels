@@ -112,8 +112,8 @@ async function startProviderPool(
 /** The `http` capability: one hop through the core's transport, answered with the core's time. */
 function hops(http: ProviderHttp, clock: Clock): Capability {
   const send = httpCapability(http.transport);
-  return async (args) => {
-    const response = (await send(args)) as object;
+  return async (args, signal) => {
+    const response = (await send(args, signal)) as object;
     return { ...response, now: clock.now().getTime() };
   };
 }

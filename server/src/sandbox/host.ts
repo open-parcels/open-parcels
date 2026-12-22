@@ -11,13 +11,19 @@ import { wireExtras, type ChildMessage, type HostMessage, type WireError } from 
  * errors are rebuilt.
  */
 
-/** A capability's handler on the host, for the duration of one call. */
-export type Capability = (args: unknown) => Promise<unknown>;
+/**
+ * A capability's handler on the host, for the duration of one call. `signal` aborts when the call
+ * ends (a timeout, say), so work it started (an HTTP request) stops with it (AU-1-42).
+ */
+export type Capability = (args: unknown, signal: AbortSignal) => Promise<unknown>;
 
 export interface CallOptions {
   /** What the call may ask the host for, by name. Nothing else is answered. */
   readonly capabilities: Readonly<Record<string, Capability>>;
-  /** After this long the child is killed and the call fails with `SandboxTimeoutError`. */
+  /**
+   * After this long the call fails with `SandboxTimeoutError`. Only that call: the child is
+   * killed (failing the others) only when it does not answer a ping either (a stuck loop).
+   */
   readonly timeoutMs: number;
 }
 
@@ -72,6 +78,8 @@ export const CRASH_PAUSE_MS = 10 * 60_000;
 const CRASH_PAUSE_MAX_MS = 6 * 60 * 60_000;
 /** How long a new child may take to load its guest and say it is ready. */
 const START_TIMEOUT_MS = 10_000;
+/** After a call timed out, how long the child has to answer a ping before it is killed. */
+const PING_TIMEOUT_MS = 2000;
 
 /** True when this Node's permission model also governs the network (`--allow-net` exists). */
 function permissionModelConfinesNetwork(): boolean {
@@ -80,6 +88,8 @@ function permissionModelConfinesNetwork(): boolean {
 
 interface Pending {
   readonly capabilities: Readonly<Record<string, Capability>>;
+  /** Aborted when the call ends, for the capability work it started. */
+  readonly ended: AbortController;
   readonly resolve: (value: unknown) => void;
   readonly reject: (error: Error) => void;
   readonly timer: NodeJS.Timeout;
@@ -98,6 +108,8 @@ export class Sandbox {
   /** Calls not finished yet, those still waiting for the child to start included. */
   #active = 0;
   #idle: NodeJS.Timeout | undefined;
+  /** The ping sent after a timeout, while its answer is awaited. */
+  #ping: NodeJS.Timeout | undefined;
 
   constructor(private readonly options: SandboxOptions) {}
 
@@ -146,10 +158,12 @@ export class Sandbox {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.#settle(id, new SandboxTimeoutError(`The sandbox did not finish ${method} in time.`));
-        // Whatever it was doing is abandoned with it; the next call starts a fresh child.
-        this.#kill();
+        // The call is abandoned (its requests are refused from now on); the child stays for the
+        // other calls unless it is stuck.
+        this.#checkAlive(child);
       }, options.timeoutMs);
-      this.#pending.set(id, { capabilities: options.capabilities, resolve, reject, timer });
+      const ended = new AbortController();
+      this.#pending.set(id, { capabilities: options.capabilities, ended, resolve, reject, timer });
       const message: HostMessage = { type: "call", id, method, args };
       child.send(message);
     });
@@ -247,10 +261,25 @@ export class Sandbox {
     });
   }
 
+  /** Pings the child; one that does not answer in time is stuck and is killed. */
+  #checkAlive(child: ChildProcess): void {
+    if (this.#ping !== undefined || child !== this.#child || !child.connected) return;
+    this.#ping = setTimeout(() => {
+      this.#ping = undefined;
+      if (child === this.#child) this.#kill();
+    }, PING_TIMEOUT_MS);
+    child.send({ type: "ping" } satisfies HostMessage);
+  }
+
   #onMessage(
     child: ChildProcess,
     message: Exclude<ChildMessage, { type: "ready" } | { type: "failed" }>,
   ): void {
+    if (message.type === "pong") {
+      clearTimeout(this.#ping);
+      this.#ping = undefined;
+      return;
+    }
     if (message.type === "result") {
       this.#settle(
         message.id,
@@ -260,16 +289,17 @@ export class Sandbox {
       return;
     }
     // Only the call's own capabilities: a name such as `toString` must not reach the prototype.
-    const capabilities = this.#pending.get(message.call)?.capabilities;
+    const call = this.#pending.get(message.call);
+    const capabilities = call?.capabilities;
     const capability =
       capabilities !== undefined && Object.hasOwn(capabilities, message.capability)
         ? capabilities[message.capability]
         : undefined;
     // A capability that throws instead of rejecting must not take the server down either.
     const answer =
-      capability === undefined
+      capability === undefined || call === undefined
         ? Promise.reject(new Error(`This call may not use ${message.capability}.`))
-        : Promise.resolve().then(() => capability(message.args));
+        : Promise.resolve().then(() => capability(message.args, call.ended.signal));
     void answer.then(
       (value) => {
         this.#reply(child, { type: "reply", id: message.id, ok: true, value });
@@ -307,6 +337,7 @@ export class Sandbox {
     if (pending === undefined) return;
     this.#pending.delete(id);
     clearTimeout(pending.timer);
+    pending.ended.abort();
     if (error === undefined) {
       pending.resolve(value);
     } else {
@@ -320,6 +351,8 @@ export class Sandbox {
    */
   #kill(): void {
     this.#clearIdle();
+    clearTimeout(this.#ping);
+    this.#ping = undefined;
     const child = this.#child;
     if (child === undefined) return;
     this.#child = undefined;

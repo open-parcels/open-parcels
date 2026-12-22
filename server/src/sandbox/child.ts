@@ -47,6 +47,8 @@ type Outcome =
 /** Host → child: run a method; or the answer to a capability request. */
 export type HostMessage =
   | { readonly type: "call"; readonly id: number; readonly method: string; readonly args: unknown }
+  /** Is the event loop free? Sent after a call timed out (AU-1-42). */
+  | { readonly type: "ping" }
   | ({ readonly type: "reply"; readonly id: number } & Outcome);
 
 /**
@@ -55,6 +57,7 @@ export type HostMessage =
  */
 export type ChildMessage =
   | { readonly type: "ready" }
+  | { readonly type: "pong" }
   | { readonly type: "failed"; readonly error: WireError }
   | ({ readonly type: "result"; readonly id: number } & Outcome)
   | {
@@ -120,6 +123,10 @@ async function main(guestPath: string): Promise<void> {
   process.on("message", (message: HostMessage) => {
     if (message.type === "call") {
       void run(message.id, message.method, message.args);
+      return;
+    }
+    if (message.type === "ping") {
+      send({ type: "pong" });
       return;
     }
     const pending = waiting.get(message.id);
