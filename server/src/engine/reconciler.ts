@@ -469,7 +469,10 @@ export class Reconciler {
       before,
       { ...snapshot, carrier: key.carrier, trackingNumber: key.trackingNumber },
       authority,
-      existing === undefined ? [] : await storedHistory(trx, existing.id),
+      // Only a parcel with no mapped status falls back to its stored history (AU-1-19).
+      before?.status === "unknown" && existing !== undefined
+        ? await storedHistory(trx, existing.id)
+        : [],
     );
     // A delivery nobody gave a time for is dated when it was first seen, so retention (which
     // counts from delivered_at) archives it like any other.
