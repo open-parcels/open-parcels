@@ -205,7 +205,7 @@ export interface Render {
 
 function link(data: NotificationData, render: Render): string | null {
   if (render.publicUrl !== undefined && data.parcel_id !== null) {
-    return new URL(`parcels/${data.parcel_id}`, render.publicUrl.href.replace(/\/?$/, "/")).href;
+    return new URL(`parcels/${data.parcel_id}`, render.publicUrl).href;
   }
   return data.url;
 }

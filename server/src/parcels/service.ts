@@ -161,7 +161,7 @@ export class ParcelService {
       return undefined;
     }
     const now = isoNow(this.clock);
-    const changes: ParcelUpdate = { updated_at: now };
+    const changes: ParcelUpdate = {};
     if (patch.label !== undefined) {
       changes.label = patch.label;
     }
@@ -169,9 +169,13 @@ export class ParcelService {
       changes.manual_status = patch.manualStatus;
       changes.manual_at = patch.manualStatus === null ? null : now;
     }
-    if (patch.archived !== undefined) {
+    // Archiving an archived parcel keeps its date (the delete countdown runs from it, AU-1-80).
+    if (patch.archived !== undefined && patch.archived !== (before.archived_at !== null)) {
       changes.archived_at = patch.archived ? now : null;
     }
+    // A PATCH that changes nothing leaves the parcel as it was, `updated_at` included.
+    if (Object.keys(changes).length === 0) return before;
+    changes.updated_at = now;
     await this.db.transaction().execute(async (trx) => {
       await trx.updateTable("parcels").set(changes).where("id", "=", id).execute();
       const after = await new ParcelRepository(trx, this.presentation).get(id);

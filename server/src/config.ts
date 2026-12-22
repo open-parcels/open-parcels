@@ -685,7 +685,7 @@ export function toConfig(values: Readonly<SettingValues>, env: ParsedEnv): AppCo
     publicUrl:
       values.OPENPARCELS_PUBLIC_URL === undefined
         ? undefined
-        : new URL(values.OPENPARCELS_PUBLIC_URL),
+        : directoryUrl(values.OPENPARCELS_PUBLIC_URL),
     ingressPort: values.OPENPARCELS_INGRESS_PORT,
     secureCookies: values.OPENPARCELS_SECURE_COOKIES,
     adminPassword: values.OPENPARCELS_ADMIN_PASSWORD,
@@ -751,4 +751,14 @@ export function loadConfig(
 ): AppConfig {
   const parsed = parseEnv(env, appOptions);
   return toConfig(parsed.values, parsed);
+}
+
+/**
+ * The public address as a directory: `https://example.org/parcels` and `…/parcels/` both end in a
+ * slash, so addresses resolved against it keep the path prefix (AU-1-82).
+ */
+function directoryUrl(text: string): URL {
+  const url = new URL(text);
+  if (!url.pathname.endsWith("/")) url.pathname = `${url.pathname}/`;
+  return url;
 }

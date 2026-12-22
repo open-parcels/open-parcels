@@ -302,13 +302,15 @@ describe("reviewed files (AU-8-2)", () => {
 
   it("takes exactly the reviewed bytes, and refuses a version without hashes", () => {
     const manifest = Buffer.from("{}");
-    expect(() => { checkReviewed(version, manifest, Buffer.from("export default {};")); }).not.toThrow();
-    expect(() => { checkReviewed(version, manifest, Buffer.from("export default 1;")); }).toThrow(
-      InstallError,
-    );
+    expect(() => {
+      checkReviewed(version, manifest, Buffer.from("export default {};"));
+    }).not.toThrow();
+    expect(() => {
+      checkReviewed(version, manifest, Buffer.from("export default 1;"));
+    }).toThrow(InstallError);
     const bare = { version: version.version, commit: COMMIT, reviewed: version.reviewed };
-    expect(() => { checkReviewed(bare, manifest, Buffer.from("export default {};")); }).toThrow(
-      /no file hashes/,
-    );
+    expect(() => {
+      checkReviewed(bare, manifest, Buffer.from("export default {};"));
+    }).toThrow(/no file hashes/);
   });
 });

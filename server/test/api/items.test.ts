@@ -189,6 +189,28 @@ describe("rowsFor", () => {
 });
 
 describe("CollageMaker", () => {
+  it("builds the same items once when asked twice at once (AU-1-102)", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "op-collages-"));
+    try {
+      const maker = new CollageMaker(dir);
+      const picture = await png();
+      let loads = 0;
+      const load = () => {
+        loads += 1;
+        return Promise.resolve(picture);
+      };
+      const [first, second] = await Promise.all([
+        maker.make(["a", "b"], load),
+        maker.make(["a", "b"], load),
+      ]);
+      expect(first).toBe(second);
+      expect(loads).toBe(2);
+      expect((await readdir(dir)).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("keeps only complete collages and prunes old ones (OP-029)", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "op-collages-"));
     try {

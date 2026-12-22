@@ -89,7 +89,12 @@ describe("database backups", () => {
     const test = await start({ OPENPARCELS_BACKUP_DIR: elsewhere });
     const result = await test.services.backups.run("manual");
     expect(mode(path.join(elsewhere, result.file ?? ""))).toBe(0o600);
-    expect(mode(elsewhere)).toBe(0o700);
+    // A folder the owner chose (maybe shared) keeps its mode; one the server makes is private.
+    expect(mode(elsewhere)).toBe(0o755);
+    const made = path.join(elsewhere, "made");
+    const second = await start({ OPENPARCELS_BACKUP_DIR: made });
+    await second.services.backups.run("manual");
+    expect(mode(made)).toBe(0o700);
   });
 
   it.skipIf(!posix)("restricts backups written before, leaving other files alone", async () => {
@@ -102,7 +107,7 @@ describe("database backups", () => {
     for (const file of [backup, partial, other]) writeFileSync(file, "x", { mode: 0o644 });
     await secureBackups(dir);
     expect([mode(dir), mode(backup), mode(partial), mode(other)]).toEqual([
-      0o700, 0o600, 0o600, 0o644,
+      0o755, 0o600, 0o600, 0o644,
     ]);
     await expect(secureBackups(path.join(dir, "missing"))).resolves.toBeUndefined();
   });

@@ -157,8 +157,9 @@ export async function listBackups(directory: string): Promise<BackupFile[]> {
 }
 
 /**
- * Makes the backup folder and every backup (and leftover `.partial`) in it private to the server's
- * user, for backups written before modes were set. A missing folder is fine.
+ * Makes every backup (and leftover `.partial`) in the folder private to the server's user, for
+ * backups written before modes were set. The folder keeps its own mode: it may be a shared one
+ * the owner chose, and others' access to it is theirs (AU-1-86). A missing folder is fine.
  */
 export async function secureBackups(directory: string): Promise<void> {
   let names: string[];
@@ -168,7 +169,6 @@ export async function secureBackups(directory: string): Promise<void> {
     if (isMissing(error)) return;
     throw error;
   }
-  await chmod(directory, DIRECTORY_MODE);
   for (const name of names) {
     if (takenAt(name.replace(/\.partial$/, "")) === undefined) continue;
     await chmod(path.join(directory, name), FILE_MODE);
@@ -258,8 +258,9 @@ export class BackupService {
     const partial = `${target}.partial`;
     let result: BackupResult;
     try {
-      await mkdir(directory, { recursive: true, mode: DIRECTORY_MODE });
-      await chmod(directory, DIRECTORY_MODE);
+      // Private only when the server makes it; an existing folder keeps its mode (AU-1-86).
+      const made = await mkdir(directory, { recursive: true, mode: DIRECTORY_MODE });
+      if (made !== undefined) await chmod(directory, DIRECTORY_MODE);
       await rm(partial, { force: true });
       // The copy goes into an empty file made first, so it is never readable by others.
       await writeFile(partial, "", { mode: FILE_MODE, flag: "wx" });

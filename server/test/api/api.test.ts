@@ -463,4 +463,27 @@ describe("parcels", () => {
       >(),
     ).toHaveLength(1);
   });
+
+  it("keeps the archive date when archived again, and a PATCH without change leaves it be (AU-1-80)", async () => {
+    const session = await signIn(context, app);
+    const headers = { cookie: session.cookie, "x-csrf-token": session.csrf };
+    const id = (
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/parcels",
+        headers,
+        payload: { carrier: "dpd", tracking_number: "00000000000002" },
+      })
+    ).json<{ id: string }>().id;
+    const patch = async (payload: object) =>
+      (await app.inject({ method: "PATCH", url: `/api/v1/parcels/${id}`, headers, payload })).json<{
+        archived_at: string | null;
+        updated_at: string;
+      }>();
+    const first = await patch({ archived: true });
+    context.clock.advance(60_000);
+    const again = await patch({ archived: true });
+    expect(again.archived_at).toBe(first.archived_at);
+    expect(again.updated_at).toBe(first.updated_at);
+  });
 });

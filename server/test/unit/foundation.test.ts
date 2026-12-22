@@ -32,6 +32,13 @@ afterEach(() => {
 });
 
 describe("config", () => {
+  it("keeps a public address's path prefix, with or without the trailing slash (AU-1-82)", () => {
+    for (const value of ["https://example.org/parcels", "https://example.org/parcels/"]) {
+      const { publicUrl } = loadConfig({ OPENPARCELS_PUBLIC_URL: value });
+      expect(new URL("parcels/p1", publicUrl).href).toBe("https://example.org/parcels/parcels/p1");
+    }
+  });
+
   it("applies defaults", () => {
     const config = loadConfig({});
     expect(config.port).toBe(3000);

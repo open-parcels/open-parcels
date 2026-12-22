@@ -1,4 +1,5 @@
 import type { Kysely } from "kysely";
+import type { Logger } from "pino";
 import { z } from "zod";
 import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
@@ -60,6 +61,7 @@ export class SettingsStore {
     private readonly db: Kysely<Database>,
     private readonly clock: Clock,
     private readonly bus: EventBus,
+    private readonly logger: Logger,
   ) {}
 
   async load(): Promise<void> {
@@ -68,8 +70,14 @@ export class SettingsStore {
     const read = <T>(key: string, schema: z.ZodType<T>): T | undefined => {
       const raw = values.get(key);
       if (raw === undefined) return undefined;
-      const parsed = schema.safeParse(JSON.parse(raw));
-      return parsed.success ? parsed.data : undefined;
+      const parsed = schema.safeParse(parseStored(raw));
+      if (parsed.success) return parsed.data;
+      // Said, so a choice that reverts to its default (Tailscale exposure) does not go unnoticed.
+      this.logger.warn(
+        { key },
+        "Ignoring a saved setting that is no longer valid; the default applies.",
+      );
+      return undefined;
     };
     this.#home = read(HOME, homeSchema) ?? null;
     this.#labelMode = read(PARCEL_LABEL, labelSchema) ?? "tracking_number";
@@ -173,5 +181,14 @@ export class SettingsStore {
       .values({ key, value: json, updated_at: now })
       .onConflict((oc) => oc.column("key").doUpdateSet({ value: json, updated_at: now }))
       .execute();
+  }
+}
+
+/** A stored JSON value; unreadable text reads as nothing, never stops the start (AU-1-88). */
+export function parseStored(raw: string): unknown {
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return undefined;
   }
 }

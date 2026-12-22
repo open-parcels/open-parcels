@@ -426,7 +426,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
   const uses = announceUses(db, clock, bus);
   const auth = new AuthStore(db, clock, uses);
   const logins = new LoginStore(db, clock, uses);
-  const settings = new SettingsStore(db, clock, bus);
+  const settings = new SettingsStore(db, clock, bus, logger);
   await settings.load();
   const installId = await settings.installId();
   const { providers: builtins, pool: providerPool } = await builtinProviders(

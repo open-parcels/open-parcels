@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -14,6 +14,9 @@ const COLLAGE_SIZE = 256;
 const MAX_TILES = 9;
 /** Collages not rebuilt for this long are deleted by `prune()`; a parcel still shown builds anew. */
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Largest picture decoded, in pixels (a 24-megapixel photo fits; a decompression bomb not). */
+const MAX_INPUT_PIXELS = 24_000_000;
 
 /** Bump when the layout changes, so collages drawn the old way are not served again. */
 const LAYOUT_VERSION = "rows-1";
@@ -76,12 +79,18 @@ function moreTile(cell: Cell, more: number): Buffer {
 
 /** One picture fitted whole into its cell on white, never cropped. */
 function fitted(bytes: Buffer, cell: Cell): Promise<Buffer | null> {
-  return sharp(bytes)
+  return sharp(bytes, { limitInputPixels: MAX_INPUT_PIXELS })
     .flatten({ background: TILE })
     .resize(cell.width, cell.height, { fit: "contain", background: TILE })
     .png()
     .toBuffer()
     .catch(() => null);
+}
+
+/** A built collage, and whether every picture made it in. */
+export interface Collage {
+  readonly png: Buffer;
+  readonly complete: boolean;
 }
 
 /**
@@ -90,6 +99,9 @@ function fitted(bytes: Buffer, cell: Cell): Promise<Buffer | null> {
  * or null when it cannot be had (it is then left out).
  */
 export class CollageMaker {
+  /** Collages being built, so the same items asked for twice at once are built once (AU-1-102). */
+  readonly #building = new Map<string, Promise<Collage | null>>();
+
   constructor(
     private readonly cacheDir: string,
     private readonly now: () => number = Date.now,
@@ -102,12 +114,24 @@ export class CollageMaker {
   async make(
     pictures: readonly string[],
     load: (picture: string) => Promise<Buffer | null>,
-  ): Promise<{ readonly png: Buffer; readonly complete: boolean } | null> {
+  ): Promise<Collage | null> {
     if (pictures.length === 0) return null;
     const key = createHash("sha256")
       .update([LAYOUT_VERSION, ...pictures].join("\n"))
       .digest("hex")
       .slice(0, 32);
+    const running = this.#building.get(key);
+    if (running !== undefined) return running;
+    const build = this.#build(key, pictures, load).finally(() => this.#building.delete(key));
+    this.#building.set(key, build);
+    return build;
+  }
+
+  async #build(
+    key: string,
+    pictures: readonly string[],
+    load: (picture: string) => Promise<Buffer | null>,
+  ): Promise<Collage | null> {
     const file = path.join(this.cacheDir, `${key}.png`);
     const cached = await readFile(file).catch(() => null);
     if (cached !== null) return { png: cached, complete: true };
@@ -120,12 +144,12 @@ export class CollageMaker {
     );
     if (loaded.length === 0) return null;
     const layout = cells(overflow ? MAX_TILES : loaded.length);
-    const tiles = await Promise.all(
-      loaded.map((bytes, index) => {
-        const cell = layout[index];
-        return cell === undefined ? Promise.resolve(null) : fitted(bytes, cell);
-      }),
-    );
+    // One decode at a time: nine large photos at once could hold their pixels together.
+    const tiles: (Buffer | null)[] = [];
+    for (const [index, bytes] of loaded.entries()) {
+      const cell = layout[index];
+      tiles.push(cell === undefined ? null : await fitted(bytes, cell));
+    }
     const layers: { input: Buffer; left: number; top: number }[] = [];
     tiles.forEach((input, index) => {
       const cell = layout[index];
@@ -153,7 +177,10 @@ export class CollageMaker {
     const complete = loaded.length === wanted.length && tiles.every((bytes) => bytes !== null);
     if (complete) {
       await mkdir(this.cacheDir, { recursive: true });
-      await writeFile(file, png);
+      // Written aside and renamed, so a crash midway never leaves a truncated picture cached.
+      const temporary = `${file}.${String(process.pid)}.tmp`;
+      await writeFile(temporary, png);
+      await rename(temporary, file);
     }
     return { png, complete };
   }
@@ -167,7 +194,7 @@ export class CollageMaker {
       return 0;
     }
     let removed = 0;
-    for (const name of names.filter((entry) => entry.endsWith(".png"))) {
+    for (const name of names.filter((entry) => entry.endsWith(".png") || entry.endsWith(".tmp"))) {
       const file = path.join(this.cacheDir, name);
       if (this.now() - (await stat(file)).mtimeMs > MAX_AGE_MS) {
         await rm(file, { force: true });

@@ -20,6 +20,7 @@ import {
   type SettingValues,
 } from "../config.js";
 import type { Database } from "../db/schema.js";
+import { parseStored } from "./store.js";
 
 /** `ha_app`: an option of the Home Assistant app; `override`: saved on the Settings page. */
 type SettingSource = "env" | "default" | "ha_app" | "override";
@@ -89,7 +90,7 @@ export class ConfigSettings {
     const rows = await this.db.selectFrom("setting_overrides").select(["key", "value"]).execute();
     for (const row of rows) {
       if (!isSettingKey(row.key) || SETTINGS[row.key].apply === "env") continue;
-      const parsed = parseSetting(row.key, JSON.parse(row.value));
+      const parsed = parseSetting(row.key, parseStored(row.value));
       if (parsed.ok && parsed.value !== undefined) {
         this.#overrides.set(row.key, parsed.value);
       } else {
