@@ -80,6 +80,29 @@ export class ConsumerStore {
     return rows.map(viewOf);
   }
 
+  /**
+   * The enabled consumers for delivering, and the ids of rows that cannot be read: one broken row
+   * must not stop every other consumer's deliveries (AU-1-99).
+   */
+  async deliverable(): Promise<{ views: ConsumerView[]; unreadable: string[] }> {
+    const rows = await this.db
+      .selectFrom("consumers")
+      .selectAll()
+      .where("enabled", "=", 1)
+      .orderBy("created_at")
+      .execute();
+    const views: ConsumerView[] = [];
+    const unreadable: string[] = [];
+    for (const row of rows) {
+      try {
+        views.push(viewOf(row));
+      } catch {
+        unreadable.push(row.id);
+      }
+    }
+    return { views, unreadable };
+  }
+
   async get(id: string): Promise<ConsumerView | undefined> {
     const row = await this.db
       .selectFrom("consumers")

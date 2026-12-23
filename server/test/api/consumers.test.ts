@@ -312,6 +312,51 @@ describe("delivery from the outbox", () => {
     expect(ntfy.requests).toHaveLength(2);
   });
 
+  it("fails an unreadable row alone, skips a broken target and expires a disabled one's (AU-1-99)", async () => {
+    const ntfy = await http();
+    const good = await add({ consumer: "ntfy", label: "Phone", config: { server: ntfy.url, topic: "t" } });
+    const paused = await add({ consumer: "ntfy", label: "Paused", config: { server: ntfy.url, topic: "p" } });
+    const broken = await add({ consumer: "ntfy", label: "Broken", config: { server: ntfy.url, topic: "b" } });
+    const { db, notifications } = context.services;
+    await db.updateTable("consumers").set({ enabled: 0 }).where("id", "=", paused.id).execute();
+    await db.updateTable("consumers").set({ rules: "{" }).where("id", "=", broken.id).execute();
+    await parcelEvent("parcel.status_changed", "out_for_delivery");
+    await notifications.ingest();
+    // Stored by an older version in a shape that no longer reads.
+    await db.updateTable("notifications").set({ data: '{"nope":1}' }).execute();
+    await parcelEvent("parcel.delivered", "delivered");
+    await notifications.runOnce();
+    expect(ntfy.requests).toHaveLength(1);
+    const states = await db
+      .selectFrom("notification_deliveries")
+      .select("state")
+      .where("consumer_id", "=", good.id)
+      .orderBy("notification_id")
+      .execute();
+    expect(states.map((row) => row.state)).toEqual(["failed", "sent"]);
+
+    // A delivery queued for a target that is then turned off expires all the same.
+    await db.updateTable("consumers").set({ enabled: 0 }).where("id", "=", good.id).execute();
+    await parcelEvent("parcel.registered", "registered");
+    await db.updateTable("consumers").set({ enabled: 1 }).where("id", "=", paused.id).execute();
+    await notifications.ingest();
+    await db.updateTable("consumers").set({ enabled: 0 }).where("id", "=", paused.id).execute();
+    const queued = await db
+      .selectFrom("notification_deliveries")
+      .select("consumer_id")
+      .where("state", "=", "pending")
+      .execute();
+    expect(queued).toEqual([{ consumer_id: paused.id }]);
+    context.clock.advance(4 * 24 * 60 * 60 * 1000);
+    await notifications.runOnce();
+    const pending = await db
+      .selectFrom("notification_deliveries")
+      .select("consumer_id")
+      .where("state", "=", "pending")
+      .execute();
+    expect(pending).toEqual([]);
+  });
+
   it("gives up on each digest row after its own attempts, not the batch's oldest (AU-1-46)", async () => {
     const dead = await add({
       consumer: "ntfy",

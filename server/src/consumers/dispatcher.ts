@@ -74,6 +74,16 @@ function thrownOutcome(error: unknown): DeliveryOutcome {
     : { kind: "retry", message };
 }
 
+/** A stored notification's data, or undefined when it no longer reads. */
+function readData(text: string): StoredNotification["data"] | undefined {
+  try {
+    const parsed = notificationDataSchema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export class ConsumerDispatcher {
   #cursor = 0;
   /** When the next look for returns that are due soon is (`reminders.ts`). */
@@ -81,6 +91,9 @@ export class ConsumerDispatcher {
   #timer: NodeJS.Timeout | undefined;
   #unsubscribe: (() => void) | undefined;
   #ingesting: Promise<void> | undefined;
+  /** The delivery round running now, and whether another was asked for meanwhile. */
+  #round: Promise<void> | undefined;
+  #again = false;
   #requested = 0;
   readonly #busy = new Map<string, Promise<void>>();
 
@@ -98,7 +111,7 @@ export class ConsumerDispatcher {
       return;
     }
     this.#cursor = this.deps.bus.lastSeq;
-    await this.#saveCursor(this.deps.db);
+    await this.#saveCursor(this.deps.db, this.#cursor);
   }
 
   start(): void {
@@ -119,15 +132,40 @@ export class ConsumerDispatcher {
 
   /** Reads new live events and delivers what is due; resolves when every consumer is done. */
   async runOnce(): Promise<void> {
+    await this.#expire();
     await this.ingest();
     await this.#remind();
     await Promise.all(await this.#launch());
   }
 
+  /**
+   * One round at a time: events arriving meanwhile ask for one more round after it, not one each
+   * (AU-1-98).
+   */
   #tick(): void {
-    this.runOnce().catch((error: unknown) => {
-      this.deps.logger.error({ err: error }, "Delivering notifications failed.");
+    if (this.#round !== undefined) {
+      this.#again = true;
+      return;
+    }
+    this.#round = (async () => {
+      do {
+        this.#again = false;
+        await this.runOnce().catch((error: unknown) => {
+          this.deps.logger.error({ err: error }, "Delivering notifications failed.");
+        });
+      } while (this.#again);
+    })().finally(() => {
+      this.#round = undefined;
     });
+  }
+
+  /** The enabled consumers; rows that cannot be read are logged and left out. */
+  async #consumers(): Promise<readonly ConsumerView[]> {
+    const { views, unreadable } = await this.deps.store.deliverable();
+    if (unreadable.length > 0) {
+      this.deps.logger.warn({ consumers: unreadable }, "A notification target cannot be read.");
+    }
+    return views;
   }
 
   /** Turns live events after the cursor into notifications. Safe to call concurrently. */
@@ -158,7 +196,8 @@ export class ConsumerDispatcher {
       .limit(BATCH)
       .execute();
     if (rows.length === 0) return false;
-    const consumers = (await this.deps.store.list()).filter((consumer) => consumer.enabled);
+    const consumers = await this.#consumers();
+    const cursor = rows.at(-1)?.seq ?? this.#cursor;
     await this.deps.db.transaction().execute(async (trx) => {
       for (const row of rows) {
         if (!EVENT_TYPES.includes(row.type as EventType)) continue;
@@ -172,10 +211,25 @@ export class ConsumerDispatcher {
         const candidate = toNotification(event);
         if (candidate !== undefined) await this.#store(trx, candidate, consumers, row.created_at);
       }
-      this.#cursor = rows.at(-1)?.seq ?? this.#cursor;
-      await this.#saveCursor(trx);
+      await this.#saveCursor(trx, cursor);
     });
+    // Moved only once stored: a failed commit reads these events again.
+    this.#cursor = cursor;
     return rows.length === BATCH;
+  }
+
+  /**
+   * Gives up deliveries pending too long, whatever their consumer: one disabled or unreadable
+   * would otherwise keep its rows pending, and their notifications, for ever (AU-1-99).
+   */
+  async #expire(): Promise<void> {
+    const now = this.deps.clock.now();
+    await this.deps.db
+      .updateTable("notification_deliveries")
+      .set({ state: "expired", finished_at: now.toISOString() })
+      .where("state", "=", "pending")
+      .where("created_at", "<", addMs(now, -EXPIRE_MS).toISOString())
+      .execute();
   }
 
   async #remind(): Promise<void> {
@@ -184,7 +238,7 @@ export class ConsumerDispatcher {
     this.#remindAt = now.getTime() + REMIND_EVERY_MS;
     const candidates = await dueReturns(this.deps.db, now, this.deps.timeZone);
     if (candidates.length === 0) return;
-    const consumers = (await this.deps.store.list()).filter((consumer) => consumer.enabled);
+    const consumers = await this.#consumers();
     await this.deps.db.transaction().execute(async (trx) => {
       for (const candidate of candidates) {
         await this.#store(trx, candidate, consumers, now.toISOString());
@@ -224,8 +278,8 @@ export class ConsumerDispatcher {
     if (rows.length > 0) await trx.insertInto("notification_deliveries").values(rows).execute();
   }
 
-  async #saveCursor(db: Kysely<Database>): Promise<void> {
-    const value = JSON.stringify(this.#cursor);
+  async #saveCursor(db: Kysely<Database>, cursor: number): Promise<void> {
+    const value = JSON.stringify(cursor);
     const now = isoNow(this.deps.clock);
     await db
       .insertInto("settings")
@@ -236,7 +290,7 @@ export class ConsumerDispatcher {
 
   /** Starts a delivery round for every enabled consumer that is not in one already. */
   async #launch(): Promise<Promise<void>[]> {
-    const consumers = (await this.deps.store.list()).filter((consumer) => consumer.enabled);
+    const consumers = await this.#consumers();
     const started: Promise<void>[] = [];
     for (const consumer of consumers) {
       if (this.#busy.has(consumer.id)) continue;
@@ -253,14 +307,6 @@ export class ConsumerDispatcher {
 
   async #deliverDue(consumer: ConsumerView): Promise<void> {
     const { db } = this.deps;
-    const now = this.deps.clock.now();
-    await db
-      .updateTable("notification_deliveries")
-      .set({ state: "expired", finished_at: now.toISOString() })
-      .where("consumer_id", "=", consumer.id)
-      .where("state", "=", "pending")
-      .where("created_at", "<", addMs(now, -EXPIRE_MS).toISOString())
-      .execute();
     for (;;) {
       const due = await db
         .selectFrom("notification_deliveries")
@@ -301,13 +347,30 @@ export class ConsumerDispatcher {
       await this.#reschedule(consumer.id, ids, quiet, false);
       return false;
     }
-    const stored = rows.map((row): StoredNotification => ({
-      event: NOTIFICATION_EVENTS.includes(row.event as NotificationEvent)
-        ? (row.event as NotificationEvent)
-        : "registered",
-      data: notificationDataSchema.parse(JSON.parse(row.data)),
-      createdAt: row.created_at,
-    }));
+    const stored: StoredNotification[] = [];
+    const unreadable: number[] = [];
+    for (const row of rows) {
+      const data = readData(row.data);
+      if (data === undefined) {
+        unreadable.push(row.id);
+        continue;
+      }
+      stored.push({
+        event: NOTIFICATION_EVENTS.includes(row.event as NotificationEvent)
+          ? (row.event as NotificationEvent)
+          : "registered",
+        data,
+        createdAt: row.created_at,
+      });
+    }
+    // A stored row that no longer reads fails alone instead of stopping every round (AU-1-99).
+    if (unreadable.length > 0) {
+      this.deps.logger.warn({ consumer: consumer.id, unreadable }, "A notification cannot be read.");
+      await this.#reschedule(consumer.id, unreadable, this.deps.clock.now(), false, true);
+      if (stored.length === 0) return true;
+    }
+    const readable = rows.filter((row) => !unreadable.includes(row.id));
+    const sent = readable.map((row) => row.id);
     const implementation = this.deps.consumers.get(consumer.consumer);
     const outcome: DeliveryOutcome =
       implementation === undefined
@@ -332,15 +395,17 @@ export class ConsumerDispatcher {
           finished_at: now.toISOString(),
         }))
         .where("consumer_id", "=", consumer.id)
-        .where("notification_id", "in", ids)
+        .where("notification_id", "in", sent)
         .execute();
       return outcome.kind === "ok";
     }
     // Each row gives up after its own attempts (AU-1-46): a digest's oldest row reaching the
     // limit must not fail rows that were tried once or never. The wait follows the most-tried one.
-    const attempt = Math.max(...rows.map((row) => row.attempts)) + 1;
-    const exhausted = rows.filter((row) => row.attempts + 1 >= MAX_ATTEMPTS).map((row) => row.id);
-    const retried = ids.filter((id) => !exhausted.includes(id));
+    const attempt = Math.max(...readable.map((row) => row.attempts)) + 1;
+    const exhausted = readable
+      .filter((row) => row.attempts + 1 >= MAX_ATTEMPTS)
+      .map((row) => row.id);
+    const retried = sent.filter((id) => !exhausted.includes(id));
     if (exhausted.length > 0) {
       this.deps.logger.warn(
         { consumer: consumer.id, notifications: exhausted.length },
