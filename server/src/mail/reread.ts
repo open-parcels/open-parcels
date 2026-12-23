@@ -16,7 +16,7 @@ import {
   type MailConfig,
 } from "./types.js";
 import type { EmailReader } from "./routing.js";
-import { toMailInput, type MailWatcher } from "./watcher.js";
+import type { MailWatcher } from "./watcher.js";
 
 /**
  * The inbox's "Read old emails again" (`docs/connection-actions-and-jobs.md` §8): a job that reads
@@ -193,12 +193,7 @@ class Reread {
   async #readBatch(uids: readonly number[], at: Checkpoint): Promise<Checkpoint> {
     let next = at;
     for await (const message of this.client.fetchUids(uids)) {
-      const mail = await toMailInput(
-        message.source,
-        message.receivedAt ?? null,
-        this.deps.clock.now(),
-      );
-      const read = await this.deps.watcher.read(this.inbox.id, mail, {
+      const read = await this.deps.watcher.readFetched(this.inbox.id, message, {
         ...this.inbox.config,
         only: this.inbox.only?.id,
       });

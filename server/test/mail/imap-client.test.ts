@@ -131,7 +131,7 @@ describe("the IMAP client (OP-070)", () => {
     expect(flow.calls[0]).toEqual([
       "fetch",
       "6:*",
-      { uid: true, source: true, internalDate: true },
+      { uid: true, source: { maxLength: 2 * 1024 * 1024 }, internalDate: true },
       { uid: true },
     ]);
     await collect(client.fetchUids([9, 11]));

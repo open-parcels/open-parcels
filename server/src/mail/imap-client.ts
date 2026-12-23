@@ -9,6 +9,8 @@ import type {
 
 /** How long one IDLE runs before it is restarted, so the connection never goes quiet for long. */
 const IDLE_RESTART_MS = 4 * 60 * 1000;
+/** How much of one mail is fetched; a mail is rarely bigger than this without its attachments. */
+const MAX_MAIL_BYTES = 2 * 1024 * 1024;
 
 /** The connection options for a mailbox. */
 export function imapOptions(config: MailConfig, secret: MailSecret): ImapFlowOptions {
@@ -32,7 +34,8 @@ export function imapOptions(config: MailConfig, secret: MailSecret): ImapFlowOpt
 export const imapClientFactory: MailboxClientFactory = (config, secret) => {
   const client = new ImapFlow(imapOptions(config, secret));
   async function* toMessages(range: string): AsyncIterable<FetchedMessage> {
-    const query = { uid: true, source: true, internalDate: true };
+    // Only the start of a big mail: the text parts come before the attachments.
+    const query = { uid: true, source: { maxLength: MAX_MAIL_BYTES }, internalDate: true };
     for await (const message of client.fetch(range, query, { uid: true })) {
       if (message.source !== undefined) {
         const received = message.internalDate;

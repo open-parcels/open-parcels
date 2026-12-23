@@ -247,6 +247,22 @@ describe("mail watcher", () => {
     ).toEqual(["FP0009"]);
   });
 
+  it("skips a mail that cannot be parsed instead of stopping at it every sync (AU-1-95)", async () => {
+    mailbox.add(1, "2026-11-17T10:00:00Z", "Fine FP0008");
+    const unreadable = { uid: 2, date: new Date("2026-11-17T11:00:00Z") };
+    // Not a message at all: the parser throws on it.
+    (mailbox.folders.get("INBOX")?.messages ?? []).push({
+      ...unreadable,
+      source: 42 as unknown as Buffer,
+    });
+    mailbox.add(3, "2026-11-17T12:00:00Z", "Fine FP0010");
+    await addMailbox();
+    const numbers = (await context.services.parcels.repository.list({}, false)).map(
+      (parcel) => parcel.tracking_number,
+    );
+    expect(numbers.sort()).toEqual(["FP0008", "FP0010"]);
+  });
+
   it("asks for a new password when the server rejects the sign-in, and reconnects after a drop", async () => {
     mailbox.connectError = Object.assign(new Error("auth"), { authenticationFailed: true });
     const id = await addMailbox();

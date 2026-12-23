@@ -407,12 +407,7 @@ export class MailWatcher {
         // highest UID, so the range turns around); it was read already.
         if (message.uid <= readUpTo) continue;
         lastUid = Math.max(lastUid, message.uid);
-        const mail = await toMailInput(
-          message.source,
-          message.receivedAt ?? null,
-          this.deps.clock.now(),
-        );
-        const read = await this.read(connectionId, mail, connection.config);
+        const read = await this.readFetched(connectionId, message, connection.config);
         snapshots.push(...read.snapshots);
         returns.push(...read.returns);
         orders.push(...read.orders);
@@ -468,6 +463,28 @@ export class MailWatcher {
       returns: this.#interpret(connectionId, mail, this.deps.interpretReturns),
       orders: this.#interpret(connectionId, mail, this.deps.interpretOrders),
     };
+  }
+
+  /**
+   * `read` of a fetched message. One that cannot be parsed is skipped with a warning, so it
+   * never blocks the inbox at the same point every sync; the content is never logged.
+   */
+  async readFetched(
+    connectionId: string,
+    message: FetchedMessage,
+    options: RouteOptions,
+  ): Promise<MailReading> {
+    let mail: MailInput;
+    try {
+      mail = await toMailInput(message.source, message.receivedAt ?? null, this.deps.clock.now());
+    } catch (error) {
+      this.deps.logger.warn(
+        { connection: connectionId, error: error instanceof Error ? error.name : "unknown" },
+        "A mail could not be parsed.",
+      );
+      return { snapshots: [], returns: [], orders: [] };
+    }
+    return this.read(connectionId, mail, options);
   }
 
   /** Files parcels without a known carrier under the best source for their number; drops the rest. */
