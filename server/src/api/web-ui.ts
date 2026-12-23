@@ -4,11 +4,16 @@ import path from "node:path";
 import fastifyStatic from "@fastify/static";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { routeNotFound } from "./errors.js";
+import { linkPreview, previewTags, type LinkPreviewSources } from "./link-preview.js";
 
 /** Paths the web UI never answers, so an unknown API route stays a JSON 404. */
 const SERVER_PREFIXES = ["/api/", "/ical/", "/img/", "/tiles/"] as const;
 const BASE_PLACEHOLDER = "%OPENPARCELS_BASE%";
 const TIME_ZONE_PLACEHOLDER = "%OPENPARCELS_TIMEZONE%";
+const PREVIEW_PLACEHOLDER = "%OPENPARCELS_PREVIEW%";
+/** Chat apps fetching a link preview, which do not all ask for HTML by name. */
+const PREVIEW_BOTS =
+  /Discordbot|TelegramBot|Slackbot|Twitterbot|facebookexternalhit|WhatsApp|Mastodon|Matrix|Synapse/i;
 /** Home Assistant ingress prefixes look like `/api/hassio_ingress/<token>`. */
 const INGRESS_PATH = /^\/api\/hassio_ingress\/[\w-]{1,128}$/;
 /**
@@ -63,6 +68,10 @@ export interface WebUiOptions {
   readonly trustIngressPath: boolean;
   /** The zone the UI shows times in. */
   readonly timeZone: string;
+  /** Where link previews read parcels and orders. */
+  readonly preview: LinkPreviewSources;
+  /** OPENPARCELS_PUBLIC_URL: makes preview pictures absolute; else the request's own address. */
+  readonly publicUrl: URL | undefined;
 }
 
 export function isServerPath(url: string): boolean {
@@ -91,7 +100,16 @@ function basePath(request: FastifyRequest, trustIngressPath: boolean): string {
   return "/";
 }
 
-function sendIndex(reply: FastifyReply, template: string, base: string): FastifyReply {
+async function sendIndex(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  template: string,
+  options: WebUiOptions,
+): Promise<FastifyReply> {
+  const base = basePath(request, options.trustIngressPath);
+  const page = request.url.split("?", 1)[0] ?? "/";
+  const preview = await linkPreview(page, options.preview);
+  const root = options.publicUrl?.href ?? `${request.protocol}://${request.host}${base}`;
   return (
     reply
       .code(200)
@@ -99,7 +117,11 @@ function sendIndex(reply: FastifyReply, template: string, base: string): Fastify
       .headers(PAGE_HEADERS)
       // The page differs by this header: no cache in between may hand one variant to everyone.
       .header("vary", PROXY_BASE_HEADER)
-      .send(template.replaceAll(BASE_PLACEHOLDER, escapeHtml(base)))
+      .send(
+        template
+          .replaceAll(BASE_PLACEHOLDER, escapeHtml(base))
+          .replace(PREVIEW_PLACEHOLDER, previewTags(preview, root)),
+      )
   );
 }
 
@@ -133,9 +155,11 @@ export async function registerWebUi(app: FastifyInstance, options: WebUiOptions)
     },
   });
   app.setNotFoundHandler((request, reply) => {
-    const acceptsHtml = request.headers.accept?.includes("text/html") ?? false;
+    const acceptsHtml =
+      (request.headers.accept?.includes("text/html") ?? false) ||
+      PREVIEW_BOTS.test(request.headers["user-agent"] ?? "");
     if (request.method === "GET" && !isServerPath(request.url) && acceptsHtml) {
-      return sendIndex(reply, template, basePath(request, options.trustIngressPath));
+      return sendIndex(request, reply, template, options);
     }
     return reply.code(404).send(routeNotFound(request.method, request.url));
   });

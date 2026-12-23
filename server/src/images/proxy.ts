@@ -109,6 +109,21 @@ export class ImageProxy {
     return createHmac("sha256", this.#key).update(token).digest("base64url").slice(0, 32);
   }
 
+  /**
+   * The public path of a parcel's or order's picture for link previews (chat apps fetch it without
+   * a login). Signed, so only a page this server rendered can name one.
+   */
+  previewPath(kind: "parcels" | "orders", id: string): string {
+    return `/img/preview/${kind}/${id}.${this.#sign(`preview:${kind}:${id}`)}.png`;
+  }
+
+  /** Whether `signature` is the one `previewPath` gives for this picture. */
+  isPreview(kind: "parcels" | "orders", id: string, signature: string): boolean {
+    const expected = Buffer.from(this.#sign(`preview:${kind}:${id}`));
+    const given = Buffer.from(signature);
+    return expected.length === given.length && timingSafeEqual(expected, given);
+  }
+
   /** The proxied path for a remote image, or null when the URL is not an https URL. */
   pathFor(remote: string | null): string | null {
     if (remote === null) {

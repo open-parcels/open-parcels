@@ -117,6 +117,38 @@ export function registerImageRoutes(app: TypedApp, services: Services): void {
   );
 
   app.get(
+    "/img/preview/:kind/:file",
+    {
+      schema: {
+        hide: true,
+        security: [],
+        params: z.object({
+          kind: z.enum(["parcels", "orders"]),
+          file: z.string().regex(/^[0-9a-f-]{36}\.[A-Za-z0-9_-]{32}\.png$/),
+        }),
+      },
+    },
+    async (request, reply) => {
+      // Public on purpose: chat apps fetch a link preview's picture without a login. Only the
+      // pages this server renders name one (signed), so ids cannot be tried out.
+      const { kind } = request.params;
+      const [id = "", signature = ""] = request.params.file.split(".");
+      if (!services.images.isPreview(kind, id, signature)) throw notFound("pictures");
+      const items =
+        kind === "parcels"
+          ? (await services.parcels.repository.getVisible(id))?.items
+          : (await services.orders.get(id))?.items;
+      const png = await collage(picturesOf(items ?? []));
+      if (png === null) throw notFound("pictures");
+      return reply
+        .header("content-type", "image/png")
+        .header("cache-control", `public, max-age=${png.complete ? 3600 : PARTIAL_MAX_AGE}`)
+        .header("x-content-type-options", "nosniff")
+        .send(png.png);
+    },
+  );
+
+  app.get(
     "/img/:file",
     {
       preHandler: requireScope("read"),

@@ -268,6 +268,13 @@ export async function buildApp(services: Services, options: BuildAppOptions = {}
       root: options.webDir,
       trustIngressPath: options.trustedIngressAddress !== undefined,
       timeZone: services.config.timeZone,
+      publicUrl: services.config.publicUrl,
+      preview: {
+        parcel: (id) => services.parcels.repository.getVisible(id),
+        order: (id) => services.orders.get(id),
+        picture: (kind, id) => services.images.previewPath(kind, id),
+        timeZone: services.config.timeZone,
+      },
     }));
   if (!servesWebUi) {
     app.setNotFoundHandler((request, reply) =>
