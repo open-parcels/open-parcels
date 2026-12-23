@@ -82,6 +82,24 @@ describe("redaction", () => {
     });
   });
 
+  it("masks codes mixing capitals and digits, and other properties of errors (AU-1-84)", async () => {
+    expect(redactText("shipment 1Z999AA10123456784 left")).toBe("shipment 1Z99… left");
+    expect(redactText("version 2026-12-23 build 42")).toBe("version 2026-12-23 build 42");
+    const lines: string[] = [];
+    const { pino } = await import("pino");
+    const { loggerOptions } = await import("../../src/log/logger.js");
+    const logger = pino(loggerOptions("info"), {
+      write: (line: string) => {
+        lines.push(line);
+      },
+    });
+    const error = Object.assign(new Error("failed"), { body: "mail a@example.invalid" });
+    const deep = { a: { b: { c: { password: OWNER_PASSWORD, note: "b@example.invalid" } } } };
+    logger.warn({ err: error, deep }, "x");
+    expect(lines.join("")).not.toContain("example.invalid");
+    expect(lines.join("")).not.toContain(OWNER_PASSWORD);
+  });
+
   it("leaves setup codes alone, because they contain no digits", () => {
     const code = humanCode();
     expect(code).toMatch(/^[A-Z]{4}-[A-Z]{4}-[A-Z]{4}$/);

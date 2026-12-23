@@ -9,6 +9,8 @@ const EMAIL = /[\w.%+-]+@[\w-]+(?:\.[\w-]+)+/g;
 const COORDINATE = /-?\b\d{1,3}\.\d{4,}\b/g;
 /** Long runs of digits or letter-prefixed codes typical for tracking and order numbers. */
 const LONG_CODE = /\b(?:[A-Z]{1,4})?\d{8,}[A-Z]{0,3}\b/g;
+/** Codes mixing capitals and digits, such as `1Z999AA10123456784`: ten or more, four digits. */
+const MIXED_CODE = /\b(?=(?:[A-Z]*\d){4})[A-Z\d]{10,}\b/g;
 const AMAZON_ORDER = /\b\d{3}-\d{7}-\d{7}\b/g;
 const BEARER = /\b(Bearer|Basic)\s+[\w.~+/=-]+/gi;
 
@@ -23,7 +25,8 @@ export function redactText(text: string): string {
     .replace(EMAIL, "[email]")
     .replace(AMAZON_ORDER, (match) => maskCode(match))
     .replace(COORDINATE, "[coord]")
-    .replace(LONG_CODE, (match) => maskCode(match));
+    .replace(LONG_CODE, (match) => maskCode(match))
+    .replace(MIXED_CODE, (match) => (match.includes("…") ? match : maskCode(match)));
 }
 
 /** Keys whose values are never written anywhere, wherever they appear in an object. */
@@ -53,6 +56,17 @@ const SECRET_KEY_SET = new Set<string>(SECRET_KEYS.map((key) => key.toLowerCase(
 const MAX_DEPTH = 8;
 
 /** Deep copy with secret keys removed and free text redacted. Used for diagnostics output. */
+/** Objects built from literals or JSON; others (errors, requests, dates) are left as they are. */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object") return false;
+  const prototype = Object.getPrototypeOf(value) as unknown;
+  return prototype === Object.prototype || prototype === null;
+}
+
+/**
+ * A copy with secret keys redacted at any depth and free text scrubbed. Only arrays and plain
+ * objects are walked; anything else is returned as it is.
+ */
 export function redactValue(value: unknown, depth = 0): unknown {
   if (depth > MAX_DEPTH) {
     return "[depth]";
@@ -63,7 +77,7 @@ export function redactValue(value: unknown, depth = 0): unknown {
   if (Array.isArray(value)) {
     return value.map((item) => redactValue(item, depth + 1));
   }
-  if (value !== null && typeof value === "object") {
+  if (isPlainObject(value)) {
     const result: Record<string, unknown> = {};
     for (const [key, inner] of Object.entries(value)) {
       result[key] = SECRET_KEY_SET.has(key.toLowerCase())

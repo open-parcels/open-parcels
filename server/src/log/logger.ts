@@ -1,6 +1,6 @@
 import { pino, type Logger, type LoggerOptions } from "pino";
 import type { LogLevel } from "../config.js";
-import { redactText, SECRET_KEYS } from "./redact.js";
+import { redactText, redactValue, SECRET_KEYS } from "./redact.js";
 
 /** pino redact paths: every secret key at the top level and up to two levels deep. */
 function secretPaths(): string[] {
@@ -54,20 +54,13 @@ function serializeRequest(req: LoggedRequest): Record<string, unknown> {
   };
 }
 
-/** Error messages and stacks can quote a URL, a code or an address; scrub both. */
+/** Error messages, stacks and other properties can quote a URL, a code or an address. */
 function serializeError(err: unknown): unknown {
   const serialized = pino.stdSerializers.err(err as Error) as unknown;
-  if (serialized === null || typeof serialized !== "object") {
-    return serialized;
-  }
-  const result: Record<string, unknown> = { ...(serialized as Record<string, unknown>) };
-  for (const key of ["message", "stack"] as const) {
-    const value = result[key];
-    if (typeof value === "string") {
-      result[key] = redactText(value);
-    }
-  }
-  return result;
+  // Copied into a plain object first: the serializer's result has a prototype of its own.
+  return serialized !== null && typeof serialized === "object"
+    ? redactValue({ ...serialized })
+    : serialized;
 }
 
 export function loggerOptions(level: LogLevel): LoggerOptions {
@@ -77,12 +70,9 @@ export function loggerOptions(level: LogLevel): LoggerOptions {
     redact: { paths: secretPaths(), censor: "[redacted]" },
     formatters: {
       // Free text can carry emails, tracking numbers or coordinates; scrub it before it is written.
+      // Every level of plain data; errors and requests go through their serializers (AU-1-84).
       log(object: Record<string, unknown>): Record<string, unknown> {
-        const scrubbed: Record<string, unknown> = {};
-        for (const [key, value] of Object.entries(object)) {
-          scrubbed[key] = typeof value === "string" ? redactText(value) : value;
-        }
-        return scrubbed;
+        return redactValue(object) as Record<string, unknown>;
       },
     },
     hooks: {
