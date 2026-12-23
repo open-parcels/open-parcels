@@ -236,7 +236,7 @@ export class TileProxy {
     const now = this.#options.now?.() ?? Date.now();
     const maxAge = this.#options.maxAgeMs ?? DEFAULT_MAX_AGE_MS;
     const budget = this.#options.maxCacheBytes ?? DEFAULT_CACHE_BYTES;
-    const files = await listTiles(this.#options.cacheDir);
+    const files = await listTiles(this.#options.cacheDir, now);
     return pruneFiles(files, { maxAge: { ms: maxAge, now }, maxBytes: budget }, async (file) => {
       await rm(file.path, { force: true });
       await rm(metaFile(file.path), { force: true });
@@ -354,23 +354,43 @@ async function readMeta(file: string): Promise<TileMeta | null> {
   }
 }
 
-async function listTiles(root: string): Promise<CachedFile[]> {
+/** Temporary files older than this are left over from a crash. */
+const STALE_TEMP_MS = 60 * 60 * 1000;
+
+/**
+ * The cached tiles, each counted with its headers record, for pruning. Leftover temporary files
+ * are deleted on the way, and a file that vanishes during the walk is skipped (AU-1-104).
+ */
+async function listTiles(root: string, now: number): Promise<CachedFile[]> {
   let entries: string[];
   try {
     entries = await readdir(root, { recursive: true });
   } catch {
     return [];
   }
+  const sizeOf = async (file: string): Promise<{ size: number; mtimeMs: number } | null> => {
+    try {
+      return await stat(file);
+    } catch {
+      return null;
+    }
+  };
   const tiles = await Promise.all(
-    entries
-      .filter((entry) => entry.endsWith(".png") || entry.endsWith(".jpg"))
-      .map(async (entry) => {
-        const file = path.join(root, entry);
-        const info = await stat(file);
-        return { path: file, size: info.size, mtimeMs: info.mtimeMs };
-      }),
+    entries.map(async (entry): Promise<CachedFile | null> => {
+      const file = path.join(root, entry);
+      if (entry.endsWith(".tmp")) {
+        const info = await sizeOf(file);
+        if (info !== null && now - info.mtimeMs > STALE_TEMP_MS) await rm(file, { force: true });
+        return null;
+      }
+      if (!entry.endsWith(".png") && !entry.endsWith(".jpg")) return null;
+      const info = await sizeOf(file);
+      if (info === null) return null;
+      const meta = await sizeOf(metaFile(file));
+      return { path: file, size: info.size + (meta?.size ?? 0), mtimeMs: info.mtimeMs };
+    }),
   );
-  return tiles;
+  return tiles.filter((tile): tile is CachedFile => tile !== null);
 }
 
 async function readCached(

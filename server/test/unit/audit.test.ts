@@ -183,6 +183,42 @@ describe("tile cache pruning", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("counts headers records, and sweeps temporary files left by a crash (AU-1-104)", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "op-tiles-"));
+    try {
+      const now = Date.parse("2026-11-19T00:00:00Z");
+      const write = (name: string, bytes: number, ageHours: number): string => {
+        const file = path.join(dir, "5", "1", name);
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, Buffer.alloc(bytes));
+        const at = (now - ageHours * 3_600_000) / 1000;
+        utimesSync(file, at, at);
+        return file;
+      };
+      const older = write("1.png", 40, 3);
+      write("1.png.meta.json", 30, 3);
+      const newer = write("2.png", 40, 2);
+      const leftover = write("3.png.77.tmp", 5, 2);
+      const writing = write("4.png.77.tmp", 5, 0);
+      const proxy = new TileProxy({
+        cacheDir: dir,
+        userAgent: () => "test",
+        now: () => now,
+        maxCacheBytes: 100,
+      });
+      // 70 + 40 bytes are over the budget only with the record counted.
+      expect(await proxy.prune()).toBe(1);
+      expect([older, newer, leftover, writing].map((file) => existsSync(file))).toEqual([
+        false,
+        true,
+        false,
+        true,
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("configuration", () => {

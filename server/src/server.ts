@@ -53,33 +53,29 @@ export interface RunningServer {
 }
 
 async function runMaintenance(services: Services): Promise<void> {
-  const sessions = await services.auth.pruneExpiredSessions();
-  const logins = await services.logins.pruneExpired();
-  const tombstones = await services.sync.pruneTombstones();
-  const events = await services.bus.pruneExpired();
-  const images = await services.images.prune();
-  const deliveryPhotos = await services.deliveryPhotos.prune();
-  const tiles = await services.tiles.prune();
-  const collages = await services.collages.prune();
-  const courierPlaces = await services.courierAddresses.prune();
-  const retention = await services.parcels.applyRetention(services.config.retention);
-  const notifications = await services.notifications.prune();
-  services.logger.debug(
-    {
-      sessions,
-      logins,
-      tombstones,
-      events,
-      images,
-      deliveryPhotos,
-      tiles,
-      collages,
-      courierPlaces,
-      notifications,
-      ...retention,
-    },
-    "Maintenance finished.",
-  );
+  // Each step on its own: one that fails is logged, and the others still run (AU-1-104).
+  const steps: Record<string, () => Promise<unknown>> = {
+    sessions: () => services.auth.pruneExpiredSessions(),
+    logins: () => services.logins.pruneExpired(),
+    tombstones: () => services.sync.pruneTombstones(),
+    events: () => services.bus.pruneExpired(),
+    images: () => services.images.prune(),
+    deliveryPhotos: () => services.deliveryPhotos.prune(),
+    tiles: () => services.tiles.prune(),
+    collages: () => services.collages.prune(),
+    courierPlaces: () => services.courierAddresses.prune(),
+    retention: () => services.parcels.applyRetention(services.config.retention),
+    notifications: () => services.notifications.prune(),
+  };
+  const done: Record<string, unknown> = {};
+  for (const [name, step] of Object.entries(steps)) {
+    try {
+      done[name] = await step();
+    } catch (error) {
+      services.logger.warn({ err: error, step: name }, "A maintenance step failed.");
+    }
+  }
+  services.logger.debug(done, "Maintenance finished.");
 }
 
 /**

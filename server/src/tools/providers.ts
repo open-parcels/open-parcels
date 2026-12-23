@@ -61,8 +61,6 @@ function clean(serverDir: string): void {
   }
   rmSync(path.join(serverDir, "test", "fixtures"), { recursive: true, force: true });
   rmSync(path.join(serverDir, RELEASE), { recursive: true, force: true });
-  // Left by servers before decision record 0007, which carried a starter copy.
-  rmSync(path.join(serverDir, "starter"), { recursive: true, force: true });
 }
 
 /** The signed package manifest's items: the folder and the files each takes. */
