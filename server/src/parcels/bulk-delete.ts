@@ -34,7 +34,10 @@ export async function deleteParcels(
     for (const parcel of parcels.values()) {
       for (const link of parcel.connections) linked.add(link.connection_id);
     }
-    await trx.deleteFrom("parcels").where("id", "in", [...parcels.keys()]).execute();
+    await trx
+      .deleteFrom("parcels")
+      .where("id", "in", [...parcels.keys()])
+      .execute();
     for (const id of chunk) {
       const parcel = parcels.get(id);
       if (parcel === undefined) continue;

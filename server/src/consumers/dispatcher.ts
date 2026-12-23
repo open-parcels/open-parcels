@@ -370,7 +370,10 @@ export class ConsumerDispatcher {
     }
     // A stored row that no longer reads fails alone instead of stopping every round (AU-1-99).
     if (unreadable.length > 0) {
-      this.deps.logger.warn({ consumer: consumer.id, unreadable }, "A notification cannot be read.");
+      this.deps.logger.warn(
+        { consumer: consumer.id, unreadable },
+        "A notification cannot be read.",
+      );
       await this.#reschedule(consumer.id, unreadable, this.deps.clock.now(), false, true);
       if (stored.length === 0) return true;
     }

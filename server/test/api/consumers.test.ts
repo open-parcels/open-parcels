@@ -314,9 +314,21 @@ describe("delivery from the outbox", () => {
 
   it("fails an unreadable row alone, skips a broken target and expires a disabled one's (AU-1-99)", async () => {
     const ntfy = await http();
-    const good = await add({ consumer: "ntfy", label: "Phone", config: { server: ntfy.url, topic: "t" } });
-    const paused = await add({ consumer: "ntfy", label: "Paused", config: { server: ntfy.url, topic: "p" } });
-    const broken = await add({ consumer: "ntfy", label: "Broken", config: { server: ntfy.url, topic: "b" } });
+    const good = await add({
+      consumer: "ntfy",
+      label: "Phone",
+      config: { server: ntfy.url, topic: "t" },
+    });
+    const paused = await add({
+      consumer: "ntfy",
+      label: "Paused",
+      config: { server: ntfy.url, topic: "p" },
+    });
+    const broken = await add({
+      consumer: "ntfy",
+      label: "Broken",
+      config: { server: ntfy.url, topic: "b" },
+    });
     const { db, notifications } = context.services;
     await db.updateTable("consumers").set({ enabled: 0 }).where("id", "=", paused.id).execute();
     await db.updateTable("consumers").set({ rules: "{" }).where("id", "=", broken.id).execute();
