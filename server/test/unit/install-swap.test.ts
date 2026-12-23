@@ -46,6 +46,8 @@ describe("swapping an install folder (AU-1-89)", () => {
     expect(readFileSync(path.join(dir, "other", "file"), "utf8")).toBe("new");
     expect(existsSync(path.join(dir, ".staging-c"))).toBe(false);
     expect(existsSync(path.join(dir, ".replaced-ba9876543210-other"))).toBe(false);
-    expect(() => recoverSwaps(path.join(dir, "missing"))).not.toThrow();
+    expect(() => {
+      recoverSwaps(path.join(dir, "missing"));
+    }).not.toThrow();
   });
 });

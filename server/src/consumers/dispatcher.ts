@@ -153,10 +153,15 @@ export class ConsumerDispatcher {
         await this.runOnce().catch((error: unknown) => {
           this.deps.logger.error({ err: error }, "Delivering notifications failed.");
         });
-      } while (this.#again);
+      } while (this.#askedAgain());
     })().finally(() => {
       this.#round = undefined;
     });
+  }
+
+  /** Read through a call: the round's own awaits may have set it meanwhile. */
+  #askedAgain(): boolean {
+    return this.#again;
   }
 
   /** The enabled consumers; rows that cannot be read are logged and left out. */
