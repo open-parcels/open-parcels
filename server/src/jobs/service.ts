@@ -442,10 +442,15 @@ export class JobService {
     if (why !== "cancel" || running.grace !== undefined) return;
     running.grace = setTimeout(() => {
       running.closed = true;
+      // A job that ignores the stop gives up its slot now, not when its promise settles (AU-1-97).
+      if (this.#running.get(id) === running) this.#running.delete(id);
       void this.store
         .update(id, { state: "cancelled", finished_at: isoNow(this.deps.clock) }, "job.finished")
         .catch((error: unknown) => {
           this.deps.logger.error({ err: error }, "Recording a cancelled job failed.");
+        })
+        .finally(() => {
+          this.wake();
         });
     }, CANCEL_GRACE_MS);
     running.grace.unref();
@@ -520,7 +525,7 @@ export class JobService {
       .finally(() => {
         clearTimeout(ceiling);
         clearTimeout(running.grace);
-        this.#running.delete(job.id);
+        if (this.#running.get(job.id) === running) this.#running.delete(job.id);
         finish();
         // A heavy job's end lets the next one start.
         this.wake();

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { App } from "../../src/api/app.js";
 import {
   PageChangedError,
@@ -203,6 +203,24 @@ describe("jobs", () => {
     expect(resumed.json<JobBody>().state).toBe("queued");
     expect((await job(started.id)).state).toBe("done");
     expect(world.pages).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it("frees the slot of a job that ignores the stop once the grace runs out (AU-1-97)", async () => {
+    const id = await connection();
+    const held = world.hold();
+    const started = await start(id, "walk", { pages: 5 });
+    await held;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      expect((await post(`/api/v1/jobs/${started.id}/cancel`)).statusCode).toBe(200);
+      await vi.advanceTimersByTimeAsync(31_000);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect((await job(started.id)).state).toBe("cancelled");
+    // Still held, yet nothing waits for it any more.
+    await context.services.jobs.settled();
+    world.release();
   });
 
   it("drops a request in flight on cancel and refuses the next one at once", async () => {

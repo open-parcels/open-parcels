@@ -246,12 +246,20 @@ export function inboxActions(deps: RereadDeps): CoreActions {
       const inbox = { id: row.id, config: parsedConfig.data, only };
       // A connection of its own: the watcher's stays in IDLE meanwhile.
       const client = deps.clientFactory(parsedConfig.data, secret);
+      const close = (): void => {
+        void client.close().catch((error: unknown) => {
+          log.debug({ err: error }, "Closing the mail connection failed.");
+        });
+      };
+      // A stopped job must not wait for a slow fetch: closing the connection ends it (AU-1-97).
+      call.signal.addEventListener("abort", close, { once: true });
       try {
         await client.connect();
         return await new Reread(deps, inbox, client, call).run(days);
       } catch (error) {
         throw asJobError(error);
       } finally {
+        call.signal.removeEventListener("abort", close);
         await client.close().catch((error: unknown) => {
           log.debug({ err: error }, "Closing the mail connection failed.");
         });
