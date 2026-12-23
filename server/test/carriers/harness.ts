@@ -11,6 +11,7 @@ import { networkAllowList, type NetworkAllowList } from "../../src/provider/mani
 import { builtinManifest, registerBuiltin } from "../manifests.js";
 import type { FetchLike } from "../../src/net/guarded-fetch.js";
 import { FakeClock } from "../helpers.js";
+import { fetchResultSchema, guestAnswer } from "../../src/sandbox/answers.js";
 
 /** One recorded request. `key` is `METHOD host/path` (hostname, no port, no query). */
 export interface Call {
@@ -334,12 +335,16 @@ export class World<Config = unknown, Secret = unknown> {
       );
     }
     assertFiledAsTracked(this.carrier.id, codes, result);
+    // What the sandbox checks an installed provider's answer against (AU-1-92).
+    guestAnswer(fetchResultSchema, result, "track");
     return result;
   }
 
-  fetchAccount(config: unknown = {}, secret: unknown = null): Promise<FetchResult> {
+  async fetchAccount(config: unknown = {}, secret: unknown = null): Promise<FetchResult> {
     this.#context.useConfig(config);
-    return this.provider.fetchAccount(this.base(), config, secret);
+    const result = await this.provider.fetchAccount(this.base(), config, secret);
+    guestAnswer(fetchResultSchema, result, "fetchAccount");
+    return result;
   }
 
   /** "METHOD host/path" of every request, in order. */

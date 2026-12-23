@@ -5,7 +5,7 @@ import { z } from "zod";
  * order's items, and once the shop or carrier gives a tracking number it is tracked like any
  * parcel (an outgoing one).
  */
-const RETURN_STATUSES = [
+export const RETURN_STATUSES = [
   "requested",
   "label_created",
   "dropped_off",
@@ -23,7 +23,7 @@ const DROP_OFF_KINDS = ["shop", "parcel_locker", "post_office", "pickup", "any"]
 /** @public Part of the provider API (re-exported by provider/api.ts). */
 export type DropOffKind = (typeof DROP_OFF_KINDS)[number];
 
-const REFUND_STATUSES = ["pending", "issued"] as const;
+export const REFUND_STATUSES = ["pending", "issued"] as const;
 export type RefundStatus = (typeof REFUND_STATUSES)[number];
 
 export interface DropOffOption {

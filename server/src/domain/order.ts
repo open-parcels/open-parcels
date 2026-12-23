@@ -90,7 +90,7 @@ export function isDigitalShop(shop: string): boolean {
  * What an email says about an order, in the order's status words. `ordered` covers placed and
  * confirmed; `refunded` means the money came back without a return.
  */
-const REPORTED_ORDER_STATUSES = [
+export const REPORTED_ORDER_STATUSES = [
   "ordered",
   "shipped",
   "delivered",

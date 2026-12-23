@@ -26,12 +26,25 @@ import {
   type JobAnswer,
   type CheckNumberCall,
   type LiveCall,
-  type LogRequest,
   type SignInFlowsCall,
   type SignInTurnCall,
   type TrackCall,
-  type UnknownRequest,
 } from "./provider-wire.js";
+import {
+  actionBatchSchema,
+  emailResultSchema,
+  fetchResultSchema,
+  guestAnswer,
+  liveReadingSchema,
+  logRequestSchema,
+  unknownRequestSchema,
+} from "./answers.js";
+import { ProviderError } from "../provider/errors.js";
+
+/** What one call may log and report, and the largest session it may keep (AU-1-92). */
+const MAX_LOGS_PER_CALL = 200;
+const MAX_REPORTS_PER_CALL = 200;
+const MAX_SESSION_CHARS = 1024 * 1024;
 
 /** A connection run may page through a large account at the carriers' pace. */
 const RUN_TIMEOUT_MS = 10 * 60_000;
@@ -122,15 +135,24 @@ function hops(http: ProviderHttp, clock: Clock): Capability {
 function reporting(
   base: Pick<EmailContext, "logger" | "reportUnknown">,
 ): Record<string, Capability> {
+  // Per call: a guest gets this many log lines and reports, then is ignored (AU-1-92).
+  let logs = 0;
+  let reports = 0;
   return {
     [CAPABILITY.log]: (args) => {
-      const { level, context, message } = args as LogRequest;
-      base.logger[level](context, message);
+      logs += 1;
+      if (logs <= MAX_LOGS_PER_CALL) {
+        const { level, context, message } = guestAnswer(logRequestSchema, args, "log");
+        base.logger[level](context, message);
+      }
       return Promise.resolve(null);
     },
     [CAPABILITY.reportUnknown]: (args) => {
-      const { kind, key } = args as UnknownRequest;
-      base.reportUnknown(kind, key);
+      reports += 1;
+      if (reports <= MAX_REPORTS_PER_CALL) {
+        const { kind, key } = guestAnswer(unknownRequestSchema, args, "reportUnknown");
+        base.reportUnknown(kind, key);
+      }
       return Promise.resolve(null);
     },
   };
@@ -148,6 +170,9 @@ function connectionCapabilities(
   };
   if (provider.manifest.permissions.session) {
     capabilities[CAPABILITY.sessionSave] = async (value) => {
+      if (JSON.stringify(value ?? null).length > MAX_SESSION_CHARS) {
+        throw new ProviderError("The provider's session is too large to keep.");
+      }
       await base.session.save(value);
       return null;
     };
@@ -207,7 +232,8 @@ export function isolated(
     async fetchAccount(base, rawConfig, rawSecret) {
       const call = connectionCall(provider, base, rawConfig, rawSecret);
       const options = connectionCapabilities(provider, base, RUN_TIMEOUT_MS);
-      return (await sandbox.call("fetchAccount", call, options)) as FetchResult;
+      const answer = await sandbox.call("fetchAccount", call, options);
+      return guestAnswer(fetchResultSchema, answer, "fetchAccount") as FetchResult;
     },
     async track(base, rawConfig, rawSecret, trackingNumbers) {
       const call: TrackCall = {
@@ -216,7 +242,8 @@ export function isolated(
         forced: base.forced ?? [],
       };
       const options = connectionCapabilities(provider, base, RUN_TIMEOUT_MS);
-      return (await sandbox.call("track", call, options)) as FetchResult;
+      const answer = await sandbox.call("track", call, options);
+      return guestAnswer(fetchResultSchema, answer, "track") as FetchResult;
     },
     async checkTrackingNumber(trackingNumber) {
       if (!provider.canCheckNumber) return null;
@@ -227,7 +254,8 @@ export function isolated(
     async readLive(base, rawConfig, rawSecret, target) {
       const call: LiveCall = { ...connectionCall(provider, base, rawConfig, rawSecret), target };
       const options = connectionCapabilities(provider, base, TURN_TIMEOUT_MS);
-      return (await sandbox.call("readLive", call, options)) as LiveReading | null;
+      const answer = await sandbox.call("readLive", call, options);
+      return guestAnswer(liveReadingSchema, answer, "readLive") as LiveReading | null;
     },
     async parseEmail(context, email) {
       const call: EmailCall = {
@@ -240,7 +268,8 @@ export function isolated(
         capabilities: reporting(context),
         timeoutMs: EMAIL_TIMEOUT_MS,
       };
-      return (await sandbox.call("parseEmail", call, options)) as EmailResult;
+      const answer = await sandbox.call("parseEmail", call, options);
+      return guestAnswer(emailResultSchema, answer, "parseEmail") as EmailResult;
     },
     async runAction(base, rawConfig, rawSecret, job) {
       const call: ActionWireCall = {
@@ -258,7 +287,7 @@ export function isolated(
           return Promise.resolve(answer());
         },
         [CAPABILITY.jobEmit]: async (args) => {
-          await job.emit(args as ActionBatch);
+          await job.emit(guestAnswer(actionBatchSchema, args, "emit") as ActionBatch);
           return answer();
         },
         [CAPABILITY.jobCheckpoint]: async (args) => {

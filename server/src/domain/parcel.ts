@@ -35,7 +35,7 @@ export const DIRECTIONS = ["receiving", "sending"] as const;
 export type Direction = (typeof DIRECTIONS)[number];
 
 /** States of a courier map session (parcel-live/1). */
-const LIVE_STATES = ["en_route", "next_stop", "delivered", "ended"] as const;
+export const LIVE_STATES = ["en_route", "next_stop", "delivered", "ended"] as const;
 export type LiveState = (typeof LIVE_STATES)[number];
 
 const LOCATION_SOURCES = ["courier", "event"] as const;
