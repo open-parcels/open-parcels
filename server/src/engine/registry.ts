@@ -24,7 +24,7 @@ import type { HttpPolicy, ProviderHttp } from "../provider/http.js";
 import {
   hostMatches,
   networkAllowList,
-  type HostAllowList,
+  type NetworkAllowList,
   type ProviderManifest,
   type SecretKind,
 } from "../provider/manifest.js";
@@ -133,7 +133,7 @@ export interface RegisteredProvider {
   readonly manifest: ProviderManifest;
   readonly http: HttpPolicy;
   /** The hosts a connection with this (stored, unvalidated) config may reach. */
-  hostsFor(rawConfig: unknown): HostAllowList;
+  hostsFor(rawConfig: unknown): NetworkAllowList;
   readonly canFetchAccount: boolean;
   readonly canTrack: boolean;
   readonly canReadLive: boolean;

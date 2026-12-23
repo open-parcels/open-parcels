@@ -7,7 +7,7 @@ import type { BaseContext, RegisteredProvider } from "../../src/engine/registry.
 import { NOT_FILED_AS_TRACKED } from "../../src/engine/tracked.js";
 import type { CarrierProvider, FetchResult, ProviderContext } from "../../src/provider/api.js";
 import { coreHttp, HostLimiter, type HttpPolicy } from "../../src/provider/http.js";
-import { networkAllowList, type HostAllowList } from "../../src/provider/manifest.js";
+import { networkAllowList, type NetworkAllowList } from "../../src/provider/manifest.js";
 import { builtinManifest, registerBuiltin } from "../manifests.js";
 import type { FetchLike } from "../../src/net/guarded-fetch.js";
 import { FakeClock } from "../helpers.js";
@@ -184,7 +184,7 @@ export function fakeContext(
   options: ContextOptions = {},
 ): FakeContext {
   const manifest = builtinManifest(carrier.id);
-  let hosts: HostAllowList = networkAllowList(manifest, options.config);
+  let hosts: NetworkAllowList = networkAllowList(manifest, options.config);
   const clock = options.clock ?? new FakeClock();
   const limiter = new HostLimiter(clock, (ms) => {
     clock.advance(ms);
@@ -200,7 +200,7 @@ export function fakeContext(
     connectionId: "connection-1",
     http: coreHttp(
       carrier.http,
-      { allows: (hostname) => hosts.allows(hostname) },
+      { admit: (url) => hosts.admit(url), allowsPrivate: (url) => hosts.allowsPrivate(url) },
       limiter,
       clock,
       fetchImpl,

@@ -103,6 +103,7 @@ export function registerThemeRoutes(app: TypedApp, services: Services): void {
         .header("content-type", file.contentType)
         .header("cache-control", immutable ? "public, max-age=31536000, immutable" : "no-cache")
         .header("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'")
+        .header("x-content-type-options", "nosniff")
         .send(file.body);
     },
   );

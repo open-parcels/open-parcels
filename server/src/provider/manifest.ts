@@ -309,7 +309,7 @@ export function linkUrl(
   if (missing.length > 0 || !URL.canParse(filled)) return undefined;
   const url = new URL(filled);
   if (url.protocol !== "https:" || url.username !== "" || url.password !== "") return undefined;
-  return networkAllowList(manifest, config).allows(url.hostname) ? url.toString() : undefined;
+  return networkAllowList(manifest, config).admit(url) === undefined ? undefined : url.toString();
 }
 
 /** Parses a manifest; the error names the provider and every field that is wrong. */
@@ -336,20 +336,31 @@ export function hostMatches(pattern: string, hostname: string): boolean {
     : host === pattern;
 }
 
-/** The hosts a provider may reach: the manifest's patterns plus those its config names. */
+/** The hosts a consumer may reach. */
 export interface HostAllowList {
   allows(hostname: string): boolean;
-  /** Whether this host may be a non-public address (the user opted in); false when unset. */
-  allowsPrivate?(hostname: string): boolean;
+}
+
+/** The addresses a provider connection may reach: the manifest's hosts plus its config's. */
+export interface NetworkAllowList {
+  /**
+   * The key a request to `url` is paced and paused by, or undefined when it is not allowed. A
+   * manifest host takes https on the default port and keys by its pattern, so the subdomains
+   * under a `.example.com` share one budget; a config URL admits its own origin only.
+   */
+  admit(url: URL): string | undefined;
+  /** Whether `url` may be a non-public address (the user opted in for that origin). */
+  allowsPrivate(url: URL): boolean;
 }
 
 /**
- * The allow-list for one connection. A `config` entry adds the host of that config field's URL;
- * a field that is not a URL adds nothing.
+ * The allow-list for one connection. A `config` entry adds the origin of that config field's
+ * URL; a field that is not a URL adds nothing.
  */
-export function networkAllowList(manifest: ProviderManifest, config: unknown): HostAllowList {
+export function networkAllowList(manifest: ProviderManifest, config: unknown): NetworkAllowList {
   const patterns: string[] = [];
-  const privateHosts = new Set<string>();
+  const origins = new Set<string>();
+  const privateOrigins = new Set<string>();
   const field = (name: string): unknown =>
     config !== null && typeof config === "object"
       ? (config as Record<string, unknown>)[name]
@@ -361,14 +372,18 @@ export function networkAllowList(manifest: ProviderManifest, config: unknown): H
     }
     const value = field(entry.config);
     if (typeof value === "string" && URL.canParse(value)) {
-      const hostname = new URL(value).hostname;
-      patterns.push(hostname);
+      const origin = new URL(value).origin;
+      origins.add(origin);
       const optIn = entry.private_network_opt_in;
-      if (optIn !== undefined && field(optIn) === true) privateHosts.add(hostname);
+      if (optIn !== undefined && field(optIn) === true) privateOrigins.add(origin);
     }
   }
   return {
-    allows: (hostname) => patterns.some((pattern) => hostMatches(pattern, hostname)),
-    allowsPrivate: (hostname) => privateHosts.has(hostname),
+    admit: (url) => {
+      if (origins.has(url.origin)) return url.origin;
+      if (url.protocol !== "https:" || url.port !== "") return undefined;
+      return patterns.find((pattern) => hostMatches(pattern, url.hostname));
+    },
+    allowsPrivate: (url) => privateOrigins.has(url.origin),
   };
 }

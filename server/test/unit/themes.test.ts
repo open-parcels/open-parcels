@@ -168,6 +168,13 @@ describe("theme checks", () => {
     expect(css(".topbar { background: url(logo.svg); .brand { color: red; } }")).toBeNull();
     expect(css('@import "https://example.com/x.css";')).toMatch(/not a safe/);
     expect(css("body { background: url(https://example.com/x.png); }")).toMatch(/not a safe/);
+    // Escapes are read as the browser reads them; a plain escaped character stays fine.
+    expect(css('a::after { content: "\\2192"; }')).toBeNull();
+    expect(css("body { background: \\75rl(https://example.com/x.png); }")).toMatch(/not a safe/);
+    expect(css('@\\69mport "https://example.com/x.css";')).toMatch(/not a safe/);
+    expect(css('body { background: image-set("https://example.com/x.png" 1x); }')).toMatch(
+      /not a safe/,
+    );
   });
 
   it("loads a standalone theme folder the same way", () => {

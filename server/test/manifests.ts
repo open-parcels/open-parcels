@@ -12,7 +12,7 @@ import { Sandbox } from "../src/sandbox/host.js";
 import { rebuildProviderError } from "../src/sandbox/provider-wire.js";
 import { isolated } from "../src/sandbox/providers.js";
 import type { CarrierProvider } from "../src/provider/api.js";
-import type { HostAllowList, ProviderManifest } from "../src/provider/manifest.js";
+import type { NetworkAllowList, ProviderManifest } from "../src/provider/manifest.js";
 
 /** The manifest of the built-in provider `id`. */
 export function builtinManifest(id: string): ProviderManifest {
@@ -89,4 +89,7 @@ export function testManifest(
 }
 
 /** Every host: for tests of the HTTP client itself, which are not about a provider's manifest. */
-export const ANY_HOST: HostAllowList = { allows: () => true };
+export const ANY_HOST: NetworkAllowList = {
+  admit: (url) => url.hostname,
+  allowsPrivate: () => false,
+};

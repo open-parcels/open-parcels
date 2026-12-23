@@ -76,6 +76,11 @@ describe("provider HTTP client", () => {
       "https://www.partner.example/",
       "https://notcarrier.example/",
       "https://carrier.example.evil.example/",
+      // A manifest host takes https on the default port; a config URL its own origin only.
+      "http://carrier.example/",
+      "https://carrier.example:8443/",
+      "http://lookup.home.example/api/parcel/1",
+      "https://lookup.home.example:444/api/parcel/1",
     ]) {
       await expect(http.request(new URL(refused))).rejects.toBeInstanceOf(HostNotAllowedError);
     }
@@ -121,6 +126,36 @@ describe("provider HTTP client", () => {
         new URL("http://192.168.2.21/"),
       ),
     ).rejects.toThrow();
+    // Nor another port of the same host.
+    await expect(
+      http({ url: "http://192.168.2.20:8080/api", allow_private_network: true }).request(
+        new URL("http://192.168.2.20:22/"),
+      ),
+    ).rejects.toBeInstanceOf(HostNotAllowedError);
+  });
+
+  it("paces and pauses the subdomains of one manifest pattern together", async () => {
+    const manifest = testManifest("shared", {
+      permissions: { network: [{ host: ".carrier.example", reason: "Tracking data." }] },
+    });
+    let status = 429;
+    const answer: FetchLike = () => Promise.resolve(new Response("{}", { status }));
+    const clock = new FakeClock();
+    const http = coreHttp(
+      { limits: {} },
+      networkAllowList(manifest, {}),
+      new HostLimiter(clock, () => Promise.resolve()),
+      clock,
+      answer,
+    );
+    await expect(http.request(new URL("https://a.carrier.example/"))).rejects.toBeInstanceOf(
+      RateLimitedError,
+    );
+    status = 200;
+    // Another subdomain, or the same host with a trailing dot, waits out the same pause.
+    for (const url of ["https://b.carrier.example/", "https://a.carrier.example./"]) {
+      await expect(http.request(new URL(url))).rejects.toThrow("waiting");
+    }
   });
 
   it("lets a burst through, then paces requests per host", async () => {

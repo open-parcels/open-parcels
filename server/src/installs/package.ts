@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { FetchLike } from "../net/guarded-fetch.js";
@@ -11,6 +11,7 @@ import { REGISTRY_KEYS, INSTALL_KINDS } from "./registry.js";
 import { getBytes } from "./remote.js";
 import { parsePublicKey, verifySshSignature } from "./sshsig.js";
 import type { ThemeCatalog } from "./themes.js";
+import { swapIn } from "./swap.js";
 
 /**
  * Packages (decision record 0006): a repository's `open-parcels-package.json` lists its items
@@ -190,8 +191,7 @@ export async function placePackageProvider(
   try {
     await check?.(item.id, staging);
     const target = path.join(root, item.id);
-    rmSync(target, { recursive: true, force: true });
-    renameSync(staging, target);
+    swapIn(staging, target);
   } finally {
     rmSync(staging, { recursive: true, force: true });
   }
@@ -215,8 +215,7 @@ export function placePackageTheme(
     const theme = loadTheme(staging, themes.defaultTheme);
     if (theme.id !== item.id) throw new PackageError(`${item.folder} is theme ${theme.id}`);
     const target = path.join(root, item.id);
-    rmSync(target, { recursive: true, force: true });
-    renameSync(staging, target);
+    swapIn(staging, target);
     return theme;
   } finally {
     rmSync(staging, { recursive: true, force: true });

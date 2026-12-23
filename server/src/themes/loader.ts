@@ -71,7 +71,7 @@ const KINDS: Readonly<
   css: {
     type: "text/css; charset=utf-8",
     max: 128 * KIB,
-    valid: (body) => !UNSAFE_CSS.test(body.toString("utf8")),
+    valid: (body) => !UNSAFE_CSS.test(unescapeCss(body.toString("utf8"))),
   },
   png: {
     type: "image/png",
@@ -92,8 +92,22 @@ const KINDS: Readonly<
   },
 };
 
-/** No imports, and `url()` only of a file beside it: a theme never depends on another site. */
-const UNSAFE_CSS = /@import|<\/|url\(\s*["']?(?![a-z0-9][a-z0-9_-]*\.(?:svg|png|woff2)["']?\s*\))/i;
+/**
+ * No imports or `image-set()`, and `url()` only of a file beside it: a theme never depends on
+ * another site. Checked on the text with CSS escapes resolved, so `\75rl(` is `url(` too.
+ */
+const UNSAFE_CSS = /@import|<\/|image-set\(|url\(\s*["']?(?![a-z0-9][a-z0-9_-]*\.(?:svg|png|woff2)["']?\s*\))/i;
+
+/** Resolves CSS escapes (`\75 ` or `\u`) to the characters a browser reads. */
+function unescapeCss(text: string): string {
+  return text.replace(/\\(?:([0-9a-f]{1,6})\s?|([^\n0-9a-f]))/gi, (_, hex?: string, char?: string) => {
+    if (hex === undefined) {
+      return char ?? "";
+    }
+    const code = Number.parseInt(hex, 16);
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "\ufffd";
+  });
+}
 
 /**
  * An SVG that cannot run code or reach anything: no scripts, event handlers, foreign content,

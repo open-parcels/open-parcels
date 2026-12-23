@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Logger } from "pino";
 import type { Clock } from "../clock.js";
@@ -10,6 +10,7 @@ import { isDeclarative, parseManifest } from "../provider/manifest.js";
 import type { Sandbox } from "../sandbox/host.js";
 import { startConsumer, startProvider } from "../sandbox/installed.js";
 import type { SandboxFiles } from "../sandbox/providers.js";
+import { swapIn } from "./swap.js";
 
 /**
  * The installed providers and consumers (`docs/registry-and-installs.md`): their files under
@@ -148,8 +149,7 @@ export class InstalledCode {
       writeFileSync(path.join(staging, CODE_FILE[kind]), code);
       const { sandbox } = await this.#start(kind, staging);
       sandbox.stop();
-      rmSync(target, { recursive: true, force: true });
-      renameSync(staging, target);
+      swapIn(staging, target);
     } finally {
       rmSync(staging, { recursive: true, force: true });
     }

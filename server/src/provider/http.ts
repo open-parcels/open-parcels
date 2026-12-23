@@ -11,7 +11,7 @@ import {
   RequestTimeoutError,
   TransientError,
 } from "./errors.js";
-import type { HostAllowList } from "./manifest.js";
+import type { NetworkAllowList } from "./manifest.js";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_MAX_BYTES = 8 * 1024 * 1024;
@@ -26,6 +26,10 @@ export interface HostLimit {
 const HOST_PAUSE_DEFAULT_S = 60;
 /** The longest pause a host's Retry-After imposes, as the scheduler honours it. */
 const HOST_PAUSE_MAX_S = 24 * 60 * 60;
+
+/** Buckets kept before idle ones are dropped, and how long idle means. */
+const EVICT_ABOVE = 64;
+const IDLE_BUCKET_MS = 60 * 60 * 1000;
 
 /**
  * Token bucket per host, shared by every connection of the same carrier, plus the pause a host
@@ -69,6 +73,7 @@ export class HostLimiter {
 
   /** Resolves when a request to `host` may be sent. Calls for one host are served in order. */
   acquire(host: string, limit: HostLimit): Promise<void> {
+    this.#evictIdle();
     const bucket = this.#buckets.get(host) ?? {
       tokens: limit.burst,
       updatedAt: this.clock.now().getTime(),
@@ -92,6 +97,15 @@ export class HostLimiter {
     });
     bucket.queue = turn;
     return turn;
+  }
+
+  /** Forgets buckets idle long enough to be full again, so they do not pile up. */
+  #evictIdle(): void {
+    if (this.#buckets.size < EVICT_ABOVE) return;
+    const now = this.clock.now().getTime();
+    for (const [host, bucket] of this.#buckets) {
+      if (now - bucket.updatedAt > IDLE_BUCKET_MS) this.#buckets.delete(host);
+    }
   }
 }
 
@@ -301,7 +315,7 @@ async function readBody(response: Response, maxBytes: number, url: URL): Promise
 export function coreTransport(
   policy: HttpPolicy,
   /** The hosts the provider's manifest allows. */
-  hosts: HostAllowList,
+  hosts: NetworkAllowList,
   limiter: HostLimiter,
   clock: Clock,
   fetchImpl: FetchLike = guardedFetch,
@@ -310,26 +324,28 @@ export function coreTransport(
   const privateFetchImpl = fetchImpl === guardedFetch ? privateNetworkFetch : fetchImpl;
   return async (hop) => {
     const url = hop.url;
-    if (!hosts.allows(url.hostname)) {
-      throw new HostNotAllowedError(`${url.hostname} is not in the provider's manifest.`);
+    const admitted = hosts.admit(url);
+    if (admitted === undefined) {
+      throw new HostNotAllowedError(`${url.origin} is not in the provider's manifest.`);
     }
     // Providers build some URLs from carrier data (links, redirects); none may point inward,
-    // except the host the user allowed on their own network.
-    const inward = hosts.allowsPrivate?.(url.hostname) === true;
+    // except the origin the user allowed on their own network.
+    const inward = hosts.allowsPrivate(url);
     if (!inward && isNonPublicHostLiteral(url.hostname)) {
       throw new TransientError("Refusing a request to a non-public address.");
     }
-    const paused = limiter.pausedFor(url.hostname);
+    // A host with a limit of its own is paced alone; others share the budget of their pattern.
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
+    const ownLimit = policy.limits[host];
+    const key = ownLimit === undefined ? admitted : host;
+    const paused = limiter.pausedFor(key);
     if (paused !== undefined) {
       throw new RateLimitedError(
         `${url.hostname} asked us to slow down; waiting ${String(paused)} s more before asking again.`,
         paused,
       );
     }
-    await limiter.acquire(
-      url.hostname,
-      policy.limits[url.hostname] ?? policy.limits["*"] ?? DEFAULT_LIMIT,
-    );
+    await limiter.acquire(key, ownLimit ?? policy.limits["*"] ?? DEFAULT_LIMIT);
     if (stopped(hop.signal)) {
       throw new HopAbortedError("The job was stopped; the request was refused.");
     }
@@ -366,7 +382,7 @@ export function coreTransport(
     const retryAfter = parseRetryAfter(response.headers.get("retry-after"), clock.now());
     if (response.status === 429 || (response.status === 503 && retryAfter !== undefined)) {
       await response.body?.cancel();
-      limiter.pause(url.hostname, retryAfter);
+      limiter.pause(key, retryAfter);
       throw new RateLimitedError(
         `${url.hostname} asked us to slow down (HTTP ${response.status}).`,
         retryAfter,
@@ -459,7 +475,7 @@ export class ProviderHttp {
 /** A provider's HTTP client in the core: `ProviderHttp` over `coreTransport`. */
 export function coreHttp(
   policy: HttpPolicy,
-  hosts: HostAllowList,
+  hosts: NetworkAllowList,
   limiter: HostLimiter,
   clock: Clock,
   fetchImpl: FetchLike = guardedFetch,

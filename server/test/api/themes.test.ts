@@ -45,6 +45,7 @@ describe("themes", () => {
     expect(response.headers["content-type"]).toBe("image/svg+xml");
     expect(response.headers["cache-control"]).toContain("immutable");
     expect(response.headers["content-security-policy"]).toContain("default-src 'none'");
+    expect(response.headers["x-content-type-options"]).toBe("nosniff");
     for (const url of [
       "/api/v1/themes/paper/files/open-parcels-theme.json",
       "/api/v1/themes/paper/files/..%2F..%2Fpackage.json",

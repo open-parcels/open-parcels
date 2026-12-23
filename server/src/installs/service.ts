@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { InstallError } from "./install-error.js";
 import { otherSource, repositoryAt } from "./same-source.js";
@@ -59,6 +59,7 @@ import {
 } from "./official-set.js";
 import { keepRetiredUninstalled } from "./retired.js";
 import type { ThemeCatalog } from "./themes.js";
+import { recoverSwaps, swapIn } from "./swap.js";
 
 /**
  * Installing providers, themes and consumers from git repositories (decision record 0002 §2.8):
@@ -201,6 +202,9 @@ export class InstallService {
    * network: the official set is installed later, by `beginOfficialSet`.
    */
   async start(): Promise<void> {
+    for (const kind of ["providers", "consumers", "themes"]) {
+      recoverSwaps(path.join(this.installsDir, kind));
+    }
     this.#officialKeys = readSeeded(this.installsDir);
     const records = await this.list();
     this.sweepProviderFolders(records);
@@ -568,8 +572,7 @@ export class InstallService {
         throw new InstallError("invalid", (error as Error).message);
       }
       const target = path.join(root, item.id);
-      rmSync(target, { recursive: true, force: true });
-      renameSync(staging, target);
+      swapIn(staging, target);
     } finally {
       rmSync(staging, { recursive: true, force: true });
     }
