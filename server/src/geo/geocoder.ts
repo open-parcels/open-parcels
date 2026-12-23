@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { realSleep } from "../clock.js";
 import type { FetchLike } from "../net/guarded-fetch.js";
+import { readCapped } from "../net/body.js";
 
 /** One place a search found. */
 export interface Place {
@@ -55,6 +56,10 @@ export const NOMINATIM_SEARCH = "https://nominatim.openstreetmap.org/search";
 const MIN_INTERVAL_MS = 1_000;
 const TIMEOUT_MS = 10_000;
 const CACHE_SIZE = 200;
+/** Requests that may wait for their turn; more are refused rather than queued without end. */
+const MAX_WAITING = 20;
+/** The largest answer read. */
+const MAX_BODY_BYTES = 1024 * 1024;
 /** Enough to reach the right one of several places sharing a name (see route-choice.ts). */
 const RESULTS = 8;
 
@@ -100,9 +105,14 @@ function blankToNull(value: string | undefined): string | null {
   return text === "" ? null : text;
 }
 
+class TooMuchError extends Error {}
+
 export class Geocoder {
   readonly #cache = new Map<string, readonly Place[]>();
+  /** Searches under way, so the same search asked twice at once is sent once. */
+  readonly #pending = new Map<string, Promise<readonly Place[]>>();
   #queue: Promise<unknown> = Promise.resolve();
+  #waiting = 0;
   #last = 0;
 
   constructor(private readonly options: GeocoderOptions) {}
@@ -118,7 +128,14 @@ export class Geocoder {
     if (cached !== undefined) {
       return cached;
     }
-    const places = await this.#queued(() => this.#search(endpoint, text, language));
+    let pending = this.#pending.get(key);
+    if (pending === undefined) {
+      pending = this.#queued(() => this.#search(endpoint, text, language)).finally(() => {
+        this.#pending.delete(key);
+      });
+      this.#pending.set(key, pending);
+    }
+    const places = await pending;
     this.#cache.set(key, places);
     if (this.#cache.size > CACHE_SIZE) {
       const oldest = this.#cache.keys().next().value;
@@ -133,7 +150,10 @@ export class Geocoder {
     readonly longitude: number;
   }): Promise<string | null> {
     // Nominatim's reverse lookup is beside its search.
-    const url = new URL("reverse", this.options.endpoint?.() ?? NOMINATIM_SEARCH);
+    const endpoint = new URL(this.options.endpoint?.() ?? NOMINATIM_SEARCH);
+    const url = new URL("reverse", endpoint);
+    // A keyed service takes its key in the query: keep the endpoint's own parameters.
+    for (const [name, value] of endpoint.searchParams) url.searchParams.set(name, value);
     url.searchParams.set("lat", String(point.latitude));
     url.searchParams.set("lon", String(point.longitude));
     url.searchParams.set("format", "jsonv2");
@@ -153,7 +173,13 @@ export class Geocoder {
   }
 
   #queued<T>(request: () => Promise<T>): Promise<T> {
-    const run = this.#queue.then(request);
+    if (this.#waiting >= MAX_WAITING) {
+      return Promise.reject(new GeocodeError("The place search is busy; try again shortly."));
+    }
+    this.#waiting += 1;
+    const run = this.#queue.then(request).finally(() => {
+      this.#waiting -= 1;
+    });
     this.#queue = run.catch(() => undefined);
     return run;
   }
@@ -184,7 +210,22 @@ export class Geocoder {
     if (!response.ok) {
       throw new GeocodeError(`The place search answered HTTP ${String(response.status)}.`);
     }
-    return response.json().catch(() => null);
+    let text: string;
+    try {
+      const body = await readCapped(response, MAX_BODY_BYTES, () => new TooMuchError());
+      text = body.toString("utf8");
+    } catch (error) {
+      throw new GeocodeError(
+        error instanceof TooMuchError
+          ? "The place search answered too much."
+          : "The place search's answer could not be read.",
+      );
+    }
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      return null;
+    }
   }
 
   async #search(

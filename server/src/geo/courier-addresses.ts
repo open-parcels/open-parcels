@@ -132,13 +132,18 @@ export class CourierAddresses {
       latitude === null || longitude === null ? [] : [{ parcel, latitude, longitude }],
     );
     const known = await knownAddresses(db, positions);
-    const open = new Map<string, (typeof positions)[number]>();
+    // One lookup per place, announced to every parcel that was there.
+    const open = new Map<string, { latitude: number; longitude: number; parcels: Set<string> }>();
     for (const position of positions) {
-      if (known(position) === undefined) open.set(positionKey(position), position);
+      if (known(position) !== undefined) continue;
+      const key = positionKey(position);
+      const entry = open.get(key) ?? { ...position, parcels: new Set<string>() };
+      entry.parcels.add(position.parcel);
+      open.set(key, entry);
     }
     const touched = new Set<string>();
     let looked = 0;
-    for (const [key, { parcel, latitude, longitude }] of [...open].slice(0, LOOKUPS_PER_RUN)) {
+    for (const [key, { parcels, latitude, longitude }] of [...open].slice(0, LOOKUPS_PER_RUN)) {
       let label: string | null;
       try {
         label = await geocoder.addressAt({ latitude, longitude });
@@ -154,7 +159,7 @@ export class CourierAddresses {
         .onConflict((oc) => oc.doNothing())
         .execute();
       looked += 1;
-      if (label !== null) touched.add(parcel);
+      if (label !== null) for (const parcel of parcels) touched.add(parcel);
     }
     await this.#announce(touched);
     return looked;

@@ -145,3 +145,44 @@ it("asks the reverse endpoint beside the search and writes the address short", a
   expect(await geocoder.addressAt(PLACE)).toBeNull();
   expect(asked[0]).toMatch(/^https:\/\/geo\.example\.test\/reverse\?lat=10\.5&lon=20\.25&/u);
 });
+
+it("tells every parcel at a looked-up place, not only the first (AU-1-101)", async () => {
+  const { services, clock } = context;
+  const ids: string[] = [];
+  for (const number of ["TEST0000000010", "TEST0000000011"]) {
+    const parcel = await services.parcels.create({
+      carrier: "dhl_deutsche_post",
+      trackingNumber: number,
+      direction: "receiving",
+      label: null,
+    });
+    ids.push(parcel.id);
+    await services.db
+      .insertInto("timeline_entries")
+      .values({
+        parcel_id: parcel.id,
+        kind: "live",
+        value: "en_route",
+        ...PLACE,
+        at: clock.now().toISOString(),
+        stops_away: 3,
+      })
+      .execute();
+  }
+  const addressAt = vi.fn(() => Promise.resolve<string | null>("Teststraße 1, Testtown, DE"));
+  const addresses = new CourierAddresses({
+    db: services.db,
+    geocoder: { addressAt },
+    bus: services.bus,
+    clock,
+    logger: services.logger,
+    presentation: RAW_PRESENTATION,
+  });
+  expect(await addresses.runOnce()).toBe(1);
+  const told = await services.db
+    .selectFrom("outbox")
+    .select("parcel_id")
+    .where("type", "=", "parcel.location_changed")
+    .execute();
+  expect(told.map((row) => row.parcel_id).sort()).toEqual([...ids].sort());
+});
