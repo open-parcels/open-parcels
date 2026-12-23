@@ -91,10 +91,18 @@ export class DataCleaner {
    * from scratch. Connections, sign-ins, settings and tokens stay. The caller backs up first.
    */
   async everything(): Promise<Cleared> {
-    const parcels = await this.#parcels((db) => db.selectFrom("parcels").select("id"));
-    const orders = await this.#orders((db) => db.selectFrom("orders").select("id"));
-    await sql`delete from parcel_raw`.execute(this.deps.db);
-    return { parcels: parcels.parcels, orders: orders.orders, rows: 0 };
+    const { db, clock, presentation, bus } = this.deps;
+    // One transaction (AU-1-78): a crash halfway must not leave orders without their parcels.
+    const cleared = await db.transaction().execute(async (trx) => {
+      const parcelIds = (await trx.selectFrom("parcels").select("id").execute()).map((r) => r.id);
+      const parcels = await deleteParcels(trx, clock, presentation, parcelIds);
+      const orderIds = (await trx.selectFrom("orders").select("id").execute()).map((r) => r.id);
+      const orders = await deleteOrders(trx, clock, orderIds);
+      await sql`delete from parcel_raw`.execute(trx);
+      return { parcels, orders, rows: 0 };
+    });
+    await bus.notify();
+    return cleared;
   }
 
   async #parcels(
