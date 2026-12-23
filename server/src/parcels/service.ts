@@ -154,9 +154,9 @@ export class ParcelService {
     return this.#mustGet(id);
   }
 
-  /** Applies a user edit. Returns undefined when the parcel does not exist. */
+  /** Applies a user edit. Returns undefined when the parcel does not exist or is hidden. */
   async update(id: string, patch: ParcelPatch): Promise<Parcel | undefined> {
-    const before = await this.repository.get(id);
+    const before = await this.repository.getVisible(id);
     if (before === undefined) {
       return undefined;
     }
@@ -240,7 +240,7 @@ export class ParcelService {
    */
   async delete(id: string): Promise<boolean> {
     const deleted = await this.db.transaction().execute(async (trx) => {
-      const parcel = await new ParcelRepository(trx, this.presentation).get(id);
+      const parcel = await new ParcelRepository(trx, this.presentation).getVisible(id);
       if (parcel === undefined) {
         return false;
       }

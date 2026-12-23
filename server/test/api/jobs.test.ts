@@ -176,6 +176,17 @@ describe("jobs", () => {
     expect((await start(id)).state).toBe("queued");
   });
 
+  it("starts one job when two requests for one connection arrive at once", async () => {
+    const id = await connection();
+    const answers = await Promise.all([
+      post(`/api/v1/connections/${id}/actions/rest`),
+      post(`/api/v1/connections/${id}/actions/rest`),
+    ]);
+    expect(answers.map((answer) => answer.statusCode).sort()).toEqual([202, 409]);
+    world.release();
+    await context.services.jobs.settled();
+  });
+
   it("cancels a running job at its next page and keeps what it emitted", async () => {
     const id = await connection();
     const held = world.hold();

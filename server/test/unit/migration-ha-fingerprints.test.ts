@@ -70,6 +70,7 @@ describe("migration 0032-ha-marker-fingerprints", () => {
         "0057-live-stops-more",
         "0058-number-index",
         "0059-stored-times-and-raw",
+        "0060-foreign-key-indexes",
       ]);
 
       const stored = await db.selectFrom("settings").select(["key", "value"]).execute();

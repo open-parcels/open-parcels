@@ -70,6 +70,12 @@ describe("disabled connections", () => {
       expect(visible).not.toContain(id);
       const one = await app.inject({ url: `/api/v1/parcels/${id}`, headers });
       expect(one.statusCode).toBe(404);
+      // Nor can a hidden parcel be changed or deleted.
+      const url = `/api/v1/parcels/${id}`;
+      const patched = await app.inject({ method: "PATCH", url, headers, payload: { label: "x" } });
+      expect(patched.statusCode).toBe(404);
+      const deleted = await app.inject({ method: "DELETE", url, headers });
+      expect(deleted.statusCode).toBe(404);
     }
     const hiddenOrder = await app.inject({ url: `/api/v1/orders/${order.id}`, headers });
     expect(hiddenOrder.statusCode).toBe(404);

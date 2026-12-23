@@ -6,6 +6,7 @@ import type { ConnectionRow, Database, JobRow } from "../db/schema.js";
 import type { Kysely } from "kysely";
 import type { z } from "zod";
 import type { EventBus } from "../events/bus.js";
+import type { EventType } from "../events/types.js";
 import {
   CaptchaError,
   PageChangedError,
@@ -313,7 +314,7 @@ export class JobService {
     await this.#checkCooldown(row, action);
     const input = this.#validInput(source, action.id, rawInput);
     const now = isoNow(this.deps.clock);
-    const job = await this.store.insert(
+    const job = await this.#insertJob(
       {
         id: randomUUID(),
         connection_id: row.id,
@@ -336,6 +337,18 @@ export class JobService {
     );
     this.wake();
     return { job };
+  }
+
+  /** Inserts a queued job; the database refuses a second active one (two requests at once). */
+  async #insertJob(row: JobRow, event: EventType): Promise<JobRow> {
+    try {
+      return await this.store.insert(row, event);
+    } catch (error) {
+      if ((error as { code?: unknown }).code === "SQLITE_CONSTRAINT_UNIQUE") {
+        throw new JobError("job_running", "This connection has a job already.");
+      }
+      throw error;
+    }
   }
 
   async #checkCooldown(row: ConnectionRow, action: DeclaredAction): Promise<void> {

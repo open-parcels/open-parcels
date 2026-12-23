@@ -263,6 +263,7 @@ describe("migrations", () => {
         "0057-live-stops-more",
         "0058-number-index",
         "0059-stored-times-and-raw",
+        "0060-foreign-key-indexes",
       ]);
       expect(await migrateToLatest(db)).toEqual([]);
       // Every table rebuild kept its references whole (OP-025).
