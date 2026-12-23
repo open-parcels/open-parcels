@@ -1,3 +1,4 @@
+import { BlockList, isIPv6 } from "node:net";
 import { VERSION } from "../version.js";
 import cookie from "@fastify/cookie";
 import swagger from "@fastify/swagger";
@@ -138,9 +139,26 @@ function acceptEmptyBodies(app: FastifyInstance): void {
   });
 }
 
-/** Fastify's form of `OPENPARCELS_TRUST_PROXY`: false, or the trusted addresses. */
-function trustProxySetting(value: TrustProxy): false | string[] {
-  return value === false ? false : [...value];
+/**
+ * Which proxies' X-Forwarded-For is believed: those of `OPENPARCELS_TRUST_PROXY`, plus this
+ * machine while the built-in Tailscale proxies tailnet visitors over HTTP (`forwardsClients`).
+ */
+function trustProxySetting(
+  value: TrustProxy,
+  forwardsClients: () => boolean,
+): (address: string) => boolean {
+  const trusted = new BlockList();
+  for (const entry of value === false ? [] : value) {
+    const [address = "", bits] = entry.split("/");
+    const type = isIPv6(address) ? "ipv6" : "ipv4";
+    if (bits === undefined) trusted.addAddress(address, type);
+    else trusted.addSubnet(address, Number(bits), type);
+  }
+  return (raw) => {
+    const address = raw.startsWith("::ffff:") ? raw.slice("::ffff:".length) : raw;
+    const type = isIPv6(address) ? "ipv6" : "ipv4";
+    return trusted.check(address, type) || (address === "127.0.0.1" && forwardsClients());
+  };
 }
 
 export async function buildApp(services: Services, options: BuildAppOptions = {}): Promise<App> {
@@ -156,9 +174,10 @@ export async function buildApp(services: Services, options: BuildAppOptions = {}
   >({
     loggerInstance: services.logger,
     // The ingress listener only ever talks to Home Assistant directly and trusts no proxy.
-    trustProxy: trustProxySetting(
-      options.trustedIngressAddress === undefined ? services.config.trustProxy : false,
-    ),
+    trustProxy:
+      options.trustedIngressAddress === undefined
+        ? trustProxySetting(services.config.trustProxy, () => services.tailscale.forwardsClients)
+        : false,
     bodyLimit: 1024 * 1024,
     // Image-proxy paths carry the (encoded) picture address; shops such as Amazon use long ones.
     routerOptions: { maxParamLength: 2048 },

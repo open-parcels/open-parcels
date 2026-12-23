@@ -68,8 +68,8 @@ it logs every session out. Changing the reader password logs readers out. Home A
 counts as the admin. The Home Assistant integration's optional sidebar item (for set-ups without
 the HA app) signs Home Assistant admins in with the integration's API token; other Home Assistant
 users see the login page. The sidebar passes each browser's address on in `X-Forwarded-For`; add
-Home Assistant's address to `OPENPARCELS_TRUST_PROXY` (with Tailscale, keep `127.0.0.1` in the list,
-for example `127.0.0.1,192.168.1.4`) so the login throttle sees each visitor, not Home Assistant.
+Home Assistant's address to `OPENPARCELS_TRUST_PROXY` (for example `192.168.1.4`) so the login
+throttle sees each visitor, not Home Assistant.
 API tokens keep their scopes: `read` reads, `write` or `admin` may change
 things, and only `admin` manages tokens and server settings.
 
@@ -182,9 +182,10 @@ the image pins from `pkgs.tailscale.com`, checks its SHA-256 against the pinned 
 `tailscale/<version>/` in the data folder; later starts reuse it. Without internet access, put the
 archive (`tailscale_<version>_amd64.tgz` or `_arm64.tgz`, the version named in the log) into
 `tailscale/` in the data folder yourself; it is checked the same way.
-Tailnet visitors reach the server through `tailscale serve` on 127.0.0.1, so the image then sets
-`OPENPARCELS_TRUST_PROXY=127.0.0.1` itself (unless you set it), and the login throttle sees each
-visitor's own address.
+Tailnet visitors reach the server through `tailscale serve` on 127.0.0.1, so while it publishes
+over HTTPS or HTTP the server believes the visitor address `tailscale serve` adds, and the login
+throttle sees each visitor's own address. Published as raw TCP nothing is added, so nothing from
+127.0.0.1 is believed then.
 Set `OPENPARCELS_PUBLIC_URL` to the tailnet address so links point there.
 
 ## Backups and restore

@@ -98,9 +98,7 @@ if ! install_tailscale; then
   exec "$@"
 fi
 
-# `tailscale serve` proxies every tailnet visitor from 127.0.0.1 and names the real address in
-# X-Forwarded-For: trust it, unless the user chose otherwise, so the sign-in throttle tells
-# tailnet visitors apart.
-export OPENPARCELS_TRUST_PROXY="${OPENPARCELS_TRUST_PROXY:-127.0.0.1}"
+# `tailscale serve` proxies tailnet visitors from 127.0.0.1 and names them in X-Forwarded-For;
+# the server believes that while it publishes over HTTP, never over raw TCP (AU-1-103).
 export OPENPARCELS_TAILSCALE_DIR="$ts_bin"
 exec "$@"

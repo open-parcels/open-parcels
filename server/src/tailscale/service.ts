@@ -102,6 +102,16 @@ function prefArgs(wanted: ResolvedSettings): string[] {
   ];
 }
 
+function funnelRefused(): TailscaleError {
+  return new TailscaleError(
+    "failed",
+    'Funnel is not allowed for this machine: add the node attribute "funnel" to the tailnet policy (ACL) first.',
+  );
+}
+
+/** How often tailscaled is checked for having died. */
+const WATCH_MS = 60_000;
+
 /**
  * The container's built-in Tailscale, changed live from the admin panel: on/off, sign-in and
  * sign-out, the machine name, routing and SSH options, how the server is published
@@ -109,9 +119,6 @@ function prefArgs(wanted: ResolvedSettings): string[] {
  * Choices are saved in the database and win over the TS_* variables, which stay the defaults.
  * tailscaled runs only when TS_STATE_DIR is set.
  */
-/** How often tailscaled is checked for having died. */
-const WATCH_MS = 60_000;
-
 export class TailscaleService {
   #queue: Promise<unknown> = Promise.resolve();
   #login: CliProcess | null = null;
@@ -124,6 +131,16 @@ export class TailscaleService {
 
   get settings(): ResolvedSettings {
     return resolveSettings(this.deps.env.defaults, this.deps.settings.tailscale);
+  }
+
+  /**
+   * Whether tailnet visitors reach the server through `tailscale serve` as an HTTP proxy on this
+   * machine, which names them in X-Forwarded-For: then 127.0.0.1 is believed. Published as raw
+   * TCP it adds nothing, and a header from 127.0.0.1 is the client's own (AU-1-103).
+   */
+  get forwardsClients(): boolean {
+    const { enabled, publish, serve_protocol: protocol } = this.settings;
+    return this.deps.env.cli !== null && enabled && publish !== "off" && protocol !== "tcp";
   }
 
   async view(): Promise<TailscaleView> {
@@ -256,7 +273,15 @@ export class TailscaleService {
       const problem = combinationProblem(wanted);
       if (problem !== null) throw new TailscaleError("invalid", problem);
       await this.#restartIfNeeded(wanted.tailscaled_args);
-      await this.#apply(wanted, previous);
+      try {
+        await this.#apply(wanted, previous);
+      } catch (error) {
+        // Refused halfway (a name already changed): put the saved settings back (AU-1-103).
+        await this.#apply(previous, null).catch((again: unknown) => {
+          this.deps.logger.warn({ err: again }, "Tailscale: the previous settings did not apply.");
+        });
+        throw error;
+      }
       await this.deps.settings.setTailscale(next);
       this.deps.logger.info({ fields: Object.keys(next) }, "Tailscale settings changed in the UI.");
     });
@@ -399,6 +424,8 @@ export class TailscaleService {
       return;
     }
     if (LOGGED_OUT.has(status.backendState)) return;
+    // Checked before anything changes, so a refused change leaves the machine as it was.
+    if (wanted.publish === "public" && !status.funnelAllowed) throw funnelRefused();
     const renaming = status.hostname?.toLowerCase() !== wanted.hostname;
     if (status.backendState === "Stopped") {
       await this.#run(["up", "--reset", ...prefArgs(wanted), `--timeout=${UP_TIMEOUT}`], UP_MS);
@@ -423,12 +450,7 @@ export class TailscaleService {
     const stale = current.hosts.some((host) => host !== status.dnsName);
     if (!changed && !stale && current.mode === wanted.publish) return;
     // Checked first: without the attribute `tailscale funnel` waits for it to be granted.
-    if (wanted.publish === "public" && !status.funnelAllowed) {
-      throw new TailscaleError(
-        "failed",
-        'Funnel is not allowed for this machine: add the node attribute "funnel" to the tailnet policy (ACL) first.',
-      );
-    }
+    if (wanted.publish === "public" && !status.funnelAllowed) throw funnelRefused();
     try {
       await this.#serveAs(wanted);
     } catch (error) {

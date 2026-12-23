@@ -145,6 +145,23 @@ describe("the Tailscale service", () => {
     await expect(service.update({ publish: "public" })).rejects.toThrow(/node attribute "funnel"/);
     expect(service.settings.publish).toBe("tailnet");
     expect(fake.serve.get("443")).toBe("https");
+    // Refused with a new name too: the machine keeps its name (AU-1-103).
+    const before = fake.hostname;
+    await expect(service.update({ publish: "public", hostname: "renamed" })).rejects.toThrow(
+      /node attribute "funnel"/,
+    );
+    expect(fake.hostname).toBe(before);
+  });
+
+  it("believes 127.0.0.1 only while tailscale serve proxies over HTTP (AU-1-103)", async () => {
+    const fake = new FakeTailscale();
+    const service = await setUp(fake);
+    await service.start();
+    expect(service.forwardsClients).toBe(true);
+    await service.update({ serve_protocol: "tcp" });
+    expect(service.forwardsClients).toBe(false);
+    await service.update({ serve_protocol: "https", publish: "off" });
+    expect(service.forwardsClients).toBe(false);
   });
 
   it("puts the publishing back when tailscale refuses Funnel", async () => {
