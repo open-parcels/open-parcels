@@ -44,6 +44,7 @@ it("keeps the timeline and starts the 8 hours of parcels out for delivery now (0
       "0059-stored-times-and-raw",
       "0060-foreign-key-indexes",
       "0061-inbox-labels",
+      "0062-ha-adopted-markers",
     ]);
 
     const rows = await db

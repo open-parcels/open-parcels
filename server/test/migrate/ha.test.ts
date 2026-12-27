@@ -441,7 +441,7 @@ describe("tracking connections with other settings", () => {
     expect(await linkedCodes(nl)).toEqual([]);
   });
 
-  it("drop an adoption an older version made across settings", async () => {
+  it("keep a connection the entry was mapped onto, also once its settings changed", async () => {
     const nl = await insertTrackingConnection(
       "gls",
       '{"country":"NL","postalCode":"1234 AB"}',
@@ -456,8 +456,12 @@ describe("tracking connections with other settings", () => {
       })
       .execute();
     await run(fixture());
-    const de = await connectionByLabel("GLS DE (10115)");
-    expect(de.id).not.toBe(nl);
+    const gls = await context.services.db
+      .selectFrom("connections")
+      .select(["id", "label"])
+      .where("provider", "=", "gls")
+      .execute();
+    expect(gls).toEqual([{ id: nl, label: "GLS NL" }]);
     expect(JSON.parse((await connectionByLabel("GLS NL")).config)).toEqual({
       country: "NL",
       postalCode: "1234 AB",

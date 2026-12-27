@@ -7,10 +7,11 @@ import { sql, type Kysely } from "kysely";
  * label is the owner's and stays.
  */
 export async function up(db: Kysely<unknown>): Promise<void> {
+  // `case` guards the extraction: json_extract fails on damaged JSON.
+  const host = sql`case when json_valid(config) then json_extract(config, '$.host') end`;
   await sql`update connections
-    set label = 'Inbox (' || json_extract(config, '$.host') || ')'
+    set label = 'Inbox (' || (${host}) || ')'
     where kind = 'mail'
-      and json_valid(config)
-      and json_extract(config, '$.host') is not null
-      and (label = 'Mailbox' or label = 'Mailbox ' || json_extract(config, '$.host'))`.execute(db);
+      and (${host}) is not null
+      and (label = 'Mailbox' or label = 'Mailbox ' || (${host}))`.execute(db);
 }

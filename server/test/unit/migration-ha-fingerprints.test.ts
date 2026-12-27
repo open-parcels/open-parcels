@@ -72,6 +72,7 @@ describe("migration 0032-ha-marker-fingerprints", () => {
         "0059-stored-times-and-raw",
         "0060-foreign-key-indexes",
         "0061-inbox-labels",
+        "0062-ha-adopted-markers",
       ]);
 
       const stored = await db.selectFrom("settings").select(["key", "value"]).execute();

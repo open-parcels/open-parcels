@@ -125,7 +125,7 @@ export async function recordAnswers(
  * The parcel's lookup state from all its sources: found while any ticked source found it, else
  * not found once one answered. Parcels none of whose ticked sources answered keep theirs, and so
  * does a parcel found before while one of its ticked sources has not answered yet (a source linked
- * since, or a link from before decision record 0008): it may well find it.
+ * since, or one never asked): it may well find it.
  */
 export function lookupStates(
   links: readonly (LeadCandidate & { readonly parcel_id: string })[],
@@ -133,12 +133,15 @@ export function lookupStates(
 ): { found: string[]; notFound: string[] } {
   const found: string[] = [];
   const notFound: string[] = [];
+  const byParcel = new Map<string, LeadCandidate["answer"][]>();
+  for (const link of links) {
+    if (link.kind !== "tracking" || link.ignored !== 0) continue;
+    const known = byParcel.get(link.parcel_id);
+    if (known === undefined) byParcel.set(link.parcel_id, [link.answer]);
+    else known.push(link.answer);
+  }
   for (const parcel of parcels) {
-    const answers = links
-      .filter(
-        (link) => link.parcel_id === parcel.id && link.kind === "tracking" && link.ignored === 0,
-      )
-      .map((link) => link.answer);
+    const answers = byParcel.get(parcel.id) ?? [];
     if (answers.includes("found")) found.push(parcel.id);
     else if (parcel.lookup_state === "found" && answers.includes(null)) continue;
     else if (answers.some((answer) => answer !== null)) notFound.push(parcel.id);

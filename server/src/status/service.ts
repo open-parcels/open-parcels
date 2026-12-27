@@ -129,7 +129,25 @@ const worst = (states: readonly CheckState[]): CheckState =>
 const troubled = (rows: readonly { readonly state: ConnectionRow["state"] }[]): CheckState =>
   rows.some((row) => TROUBLE.includes(row.state)) ? "degraded" : "ok";
 
-function connectionStatus(row: ConnectionRow): ConnectionStatus {
+/** What a status line shows: never the encrypted blobs, as this is read every 30 s (AU-1-76). */
+const STATUS_COLUMNS = [
+  "id",
+  "provider",
+  "label",
+  "kind",
+  "state",
+  "state_reason",
+  "carrier_message",
+  "consecutive_failures",
+  "last_run_at",
+  "last_ok_at",
+  "next_run_at",
+  "backoff_until",
+] as const satisfies readonly (keyof ConnectionRow)[];
+
+function connectionStatus(
+  row: Pick<ConnectionRow, (typeof STATUS_COLUMNS)[number]>,
+): ConnectionStatus {
   return {
     id: row.id,
     provider: row.provider,
@@ -203,7 +221,7 @@ export async function collectStatus(services: Services): Promise<StatusReport> {
 
   const rows = await services.db
     .selectFrom("connections")
-    .selectAll()
+    .select(STATUS_COLUMNS)
     .where("state", "!=", "disabled")
     .orderBy("created_at")
     .execute();

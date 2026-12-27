@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DeliveryPredictor } from "../../src/parcels/prediction.js";
 import { buildTimeline } from "../../src/parcels/timeline.js";
 import { createTestContext, type TestContext } from "../helpers.js";
@@ -271,5 +271,24 @@ describe("the learned arrival", () => {
       step: { kind: "live", stops_away: 2 },
     });
     expect(prediction?.step.distance_km).toBeCloseTo(10, 0);
+  });
+});
+
+describe("the learned model", () => {
+  it("is built once for requests at the same time, and again when Home moves (AU-1-83)", async () => {
+    const id = await parcel("FPTLSHARE");
+    await scan(id, context.clock.now().getTime() - HOUR, "Out for delivery", "out_for_delivery");
+    const { shown, timeline } = await detail(id);
+    let home = { latitude: 52.5, longitude: 13.4 };
+    const predictor = new DeliveryPredictor(context.services.db, context.clock, () => home);
+    const selectFrom = vi.spyOn(context.services.db, "selectFrom");
+    await Promise.all([predictor.predict(shown, timeline), predictor.predict(shown, timeline)]);
+    const once = selectFrom.mock.calls.length;
+    expect(once).toBeGreaterThan(0);
+    await predictor.predict(shown, timeline);
+    expect(selectFrom.mock.calls.length).toBe(once);
+    home = { latitude: 48.1, longitude: 11.6 };
+    await predictor.predict(shown, timeline);
+    expect(selectFrom.mock.calls.length).toBe(once * 2);
   });
 });

@@ -15,6 +15,26 @@ import type { RunOutcome, ConnectionRunner } from "./runner.js";
 import type { ConnectionService } from "./connections.js";
 import { cause, NO_CAUSE } from "./state-reason.js";
 
+/** What a run needs of its connection; not the encrypted blobs, which the runner reads itself. */
+const DUE_COLUMNS = [
+  "id",
+  "provider",
+  "kind",
+  "state",
+  "state_reason",
+  "carrier_message",
+  "consecutive_failures",
+  "next_run_at",
+] as const satisfies readonly (keyof ConnectionRow)[];
+type DueConnection = Pick<ConnectionRow, (typeof DUE_COLUMNS)[number]>;
+
+/** A claimed connection waiting for a free worker, and how to say it is done. */
+interface Claim {
+  readonly connection: DueConnection;
+  readonly resolve: () => void;
+  readonly reject: (error: unknown) => void;
+}
+
 /** Upper bound on the timer, so removals are judged and clock changes picked up regularly. */
 const MAX_SLEEP_MS = 5 * 60_000;
 const DEFAULT_CONCURRENCY = 3;
@@ -83,6 +103,9 @@ export class Scheduler {
   readonly #running = new Set<string>();
   /** Connections whose run has started and not ended. */
   readonly #inFlight = new Set<string>();
+  /** Claimed connections no worker has taken yet, in the order they came due. */
+  readonly #queue: Claim[] = [];
+  #workers = 0;
   #shutDown = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #stopped = true;
@@ -152,7 +175,11 @@ export class Scheduler {
   }
 
   async #cycle(): Promise<void> {
-    await this.runDue();
+    const { done } = await this.#claimDue();
+    // Looks on while these runs go: one slow carrier must not keep connections that come due
+    // meanwhile waiting for it (AU-1-76).
+    if (!this.#stopped) this.#arm(await this.#sleepUntilNext());
+    await done;
     await this.deps.reconciler.judgeRemovals();
     this.#lastCycleAt = isoNow(this.deps.clock);
     this.#lastError = null;
@@ -168,6 +195,8 @@ export class Scheduler {
       .where("state", "in", RUNNABLE_STATES)
       .where("kind", "!=", "mail")
       .where("next_run_at", "is not", null)
+      // Claimed ones are due already; their run sets their next time.
+      .$if(this.#running.size > 0, (qb) => qb.where("id", "not in", [...this.#running]))
       .executeTakeFirst();
     if (next?.next === undefined || next.next === null) {
       return MAX_SLEEP_MS;
@@ -178,11 +207,18 @@ export class Scheduler {
     );
   }
 
-  /** Runs every connection that is due now. Returns how many ran. */
+  /** Runs every connection that is due now. Returns how many it queued, once they have run. */
   async runDue(): Promise<number> {
+    const { count, done } = await this.#claimDue();
+    await done;
+    return count;
+  }
+
+  /** Queues every connection that is due and not claimed yet; `done` settles once they have run. */
+  async #claimDue(): Promise<{ readonly count: number; readonly done: Promise<unknown> }> {
     const due = await this.deps.db
       .selectFrom("connections")
-      .selectAll()
+      .select(DUE_COLUMNS)
       .where("state", "in", RUNNABLE_STATES)
       .where("kind", "!=", "mail")
       .where("next_run_at", "<=", isoNow(this.deps.clock))
@@ -190,29 +226,39 @@ export class Scheduler {
       .execute();
     // Claimed when queued, not when started: a cycle woken while this one runs must not queue the
     // same connections again (AU-1-3).
-    const queue = due.filter((connection) => !this.#running.has(connection.id));
-    for (const connection of queue) this.#running.add(connection.id);
-    const count = queue.length;
-    const workers = Array.from(
-      { length: Math.min(this.deps.concurrency ?? DEFAULT_CONCURRENCY, queue.length) },
-      async () => {
-        for (let connection = queue.shift(); connection !== undefined; connection = queue.shift()) {
-          // After stop() nothing new starts; the claims left in the queue are released below.
-          if (this.#shutDown) {
-            this.#running.delete(connection.id);
-            continue;
-          }
-          await this.#runOne(connection);
-        }
-      },
-    );
-    try {
-      await Promise.all(workers);
-    } finally {
-      // A worker that threw leaves its queue behind: release those claims too.
-      for (const connection of queue) this.#running.delete(connection.id);
+    const claimed = due.filter((connection) => !this.#running.has(connection.id));
+    const runs = claimed.map((connection) => {
+      this.#running.add(connection.id);
+      return new Promise<void>((resolve, reject) => {
+        this.#queue.push({ connection, resolve, reject });
+      });
+    });
+    const done = Promise.all(runs);
+    // The caller may look at `done` only later; its failure is still the caller's to handle.
+    done.catch(() => undefined);
+    const limit = this.deps.concurrency ?? DEFAULT_CONCURRENCY;
+    while (this.#workers < limit && this.#workers < this.#queue.length + this.#inFlight.size) {
+      this.#workers += 1;
+      void this.#work();
     }
-    return count;
+    return { count: claimed.length, done };
+  }
+
+  /** Runs queued connections one after the other until none is left. */
+  async #work(): Promise<void> {
+    for (let claim = this.#queue.shift(); claim !== undefined; claim = this.#queue.shift()) {
+      const { connection, resolve, reject } = claim;
+      try {
+        // After stop() nothing new starts.
+        if (!this.#shutDown) await this.#runOne(connection);
+        resolve();
+      } catch (error) {
+        reject(error);
+      } finally {
+        this.#running.delete(connection.id);
+      }
+    }
+    this.#workers -= 1;
   }
 
   /** Whether a queued connection is still due: a run that ended meanwhile may have moved it. */
@@ -230,7 +276,7 @@ export class Scheduler {
     );
   }
 
-  async #runOne(connection: ConnectionRow): Promise<void> {
+  async #runOne(connection: DueConnection): Promise<void> {
     this.#inFlight.add(connection.id);
     try {
       if (!(await this.#stillDue(connection.id))) return;
@@ -241,7 +287,6 @@ export class Scheduler {
       await this.deps.connections.announceRun(connection.id, outcome.ok);
     } finally {
       this.#inFlight.delete(connection.id);
-      this.#running.delete(connection.id);
     }
   }
 
@@ -268,7 +313,7 @@ export class Scheduler {
     return planned === null || requested < planned ? requested : planned;
   }
 
-  async #record(connection: ConnectionRow, outcome: RunOutcome): Promise<void> {
+  async #record(connection: DueConnection, outcome: RunOutcome): Promise<void> {
     const now = this.deps.clock.now();
     const current = await this.#current(connection.id);
     if (current === undefined) return;

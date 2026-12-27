@@ -380,6 +380,53 @@ describe("the scheduler", () => {
     await Promise.all([context.services.scheduler.runDue(), context.services.scheduler.runDue()]);
     expect(run.mock.calls.map(([id]) => id).sort()).toEqual([...ids].sort());
   });
+
+  it("runs a connection that comes due while a slow one still runs (AU-1-76)", async () => {
+    const { connections, runner, scheduler } = context.services;
+    const slow = await addConnection("fakepost", "account");
+    const later = await addConnection("fakeshop", "shop");
+    await context.services.db
+      .updateTable("connections")
+      .set({ next_run_at: null })
+      .where("id", "=", later)
+      .execute();
+    await connections.requestRun(slow);
+    const started: string[] = [];
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.spyOn(runner, "run").mockImplementation(async (id) => {
+      started.push(id);
+      if (id === slow) await held;
+      return { ok: true, created: 0, updated: 0, events: 0, liveTargets: [] };
+    });
+    scheduler.start();
+    try {
+      await vi.waitFor(() => {
+        expect(started).toEqual([slow]);
+      });
+      // Due by its time alone: nothing asks for a run or wakes the scheduler.
+      const soon = new Date(context.clock.now().getTime() + 50).toISOString();
+      await context.services.db
+        .updateTable("connections")
+        .set({ next_run_at: soon })
+        .where("id", "=", later)
+        .execute();
+      scheduler.wake();
+      await vi.waitFor(() => {
+        expect(scheduler.status().inFlight).toBe(1);
+      });
+      context.clock.advance(100);
+      await vi.waitFor(() => {
+        expect(started).toEqual([slow, later]);
+      });
+    } finally {
+      release();
+      scheduler.stop();
+      await scheduler.settled(2_000);
+    }
+  });
 });
 
 describe("how a parcel travels", () => {

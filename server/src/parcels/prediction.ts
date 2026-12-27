@@ -157,7 +157,10 @@ function differs(parcel: Parcel, at: number, now: number): boolean {
  * predicts when a parcel arrives from its newest step.
  */
 export class DeliveryPredictor {
-  #model: { readonly builtAt: number; readonly model: Model } | null = null;
+  /** The newest model, for the home its courier distances were measured from. */
+  #model: { readonly builtAt: number; readonly home: string; readonly model: Model } | null = null;
+  /** The build running now, shared by every request that needs it (AU-1-83). */
+  #building: { readonly home: string; readonly model: Promise<Model> } | null = null;
 
   /** `home` gives the owner's home (settings), from which couriers' distances are measured. */
   constructor(
@@ -204,10 +207,20 @@ export class DeliveryPredictor {
 
   async #learned(): Promise<Model> {
     const now = this.clock.now().getTime();
-    if (this.#model !== null && now - this.#model.builtAt < MODEL_TTL) return this.#model.model;
-    const model = await this.#learn(now);
-    this.#model = { builtAt: now, model };
-    return model;
+    const home = JSON.stringify(this.home());
+    const known = this.#model;
+    if (known?.home === home && now - known.builtAt < MODEL_TTL) return known.model;
+    if (this.#building?.home === home) return this.#building.model;
+    const model = this.#learn(now);
+    const building = { home, model };
+    this.#building = building;
+    try {
+      const learned = await model;
+      if (this.#building === building) this.#model = { builtAt: now, home, model: learned };
+      return learned;
+    } finally {
+      if (this.#building === building) this.#building = null;
+    }
   }
 
   async #learn(now: number): Promise<Model> {

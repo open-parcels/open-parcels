@@ -348,24 +348,37 @@ export class LiveTracker {
   /** Parcels whose newest status entry is `out_for_delivery` and at least `LIVE_CAP_MS` old. */
   async #capped(parcelIds: readonly string[]): Promise<Set<string>> {
     if (parcelIds.length === 0) return new Set();
-    const entries = await this.deps.db
+    const newest = await this.deps.db
       .selectFrom("timeline_entries")
       .select(["parcel_id", "value", "at"])
-      .where("kind", "=", "status")
-      .where("parcel_id", "in", parcelIds)
-      .orderBy("at")
-      .orderBy("id")
+      .where(
+        "id",
+        "in",
+        this.deps.db
+          .selectFrom("parcels")
+          .select((eb) =>
+            eb
+              .selectFrom("timeline_entries as entry")
+              .select("entry.id")
+              .whereRef("entry.parcel_id", "=", "parcels.id")
+              .where("entry.kind", "=", "status")
+              .orderBy("entry.at", "desc")
+              .orderBy("entry.id", "desc")
+              .limit(1)
+              .as("newest"),
+          )
+          .where("parcels.id", "in", parcelIds),
+      )
       .execute();
-    const newest = new Map(entries.map((entry) => [entry.parcel_id, entry]));
     const since = this.deps.clock.now().getTime() - LIVE_CAP_MS;
     const capped = new Set<string>();
-    for (const [parcelId, entry] of newest) {
+    for (const entry of newest) {
       if (
-        parcelId !== null &&
+        entry.parcel_id !== null &&
         entry.value === "out_for_delivery" &&
         Date.parse(entry.at) <= since
       ) {
-        capped.add(parcelId);
+        capped.add(entry.parcel_id);
       }
     }
     return capped;

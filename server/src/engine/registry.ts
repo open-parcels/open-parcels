@@ -569,7 +569,7 @@ export class ProviderRegistry {
   }
 
   /**
-   * The id of the provider a user or an older API client names: its id, else the one whose id,
+   * The id of the provider a user or an API client names: its id, else the one whose id,
    * name or an alias matches ignoring case, spaces and punctuation ("dhl" and "Deutsche Post"
    * name `dhl_deutsche_post`). The input itself when none does, so an unknown carrier stays
    * as given.

@@ -1,4 +1,4 @@
-import type { Kysely, Transaction } from "kysely";
+import { sql, type Kysely, type Transaction } from "kysely";
 import type { Database } from "../db/schema.js";
 
 class DryRunRollback extends Error {
@@ -6,7 +6,9 @@ class DryRunRollback extends Error {
 }
 
 /**
- * Runs an import in one transaction. A dry run does all of it and then rolls back, so it
+ * Runs an import in one transaction, which holds the write lock from its start: the tools run next
+ * to a live server (README), and one that read first and wrote later would fail as soon as the
+ * server wrote in between (AU-1-85). A dry run does all of it and then rolls back, so it
  * validates everything and changes nothing.
  */
 export async function inImportTransaction(
@@ -16,6 +18,8 @@ export async function inImportTransaction(
 ): Promise<void> {
   try {
     await db.transaction().execute(async (trx) => {
+      // Changes nothing, but as a write statement it takes the lock before anything is read.
+      await sql`update settings set value = value where false`.execute(trx);
       await work(trx);
       if (dryRun) {
         throw new DryRunRollback("Dry run: rolling back.");

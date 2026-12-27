@@ -149,7 +149,7 @@ async function writeConnection(ctx: Context, plan: ConnectionPlan): Promise<Writ
   const fingerprint = credentialsFingerprint(ctx.secrets, plan);
   const marker = await readMarker(ctx.trx, plan.entryId);
   const wanted = configKey(plan.config);
-  const found =
+  const existing =
     marker === null
       ? undefined
       : await ctx.trx
@@ -157,12 +157,6 @@ async function writeConnection(ctx: Context, plan: ConnectionPlan): Promise<Writ
           .select(["id", "provider", "config"])
           .where("id", "=", marker.connectionId)
           .executeTakeFirst();
-  // An adoption by an older version may have matched on the provider alone; one whose settings
-  // differ from the entry's is dropped, so the entry gets a connection of its own.
-  const existing =
-    marker?.adopted === true && found !== undefined && configKey(found.config) !== wanted
-      ? undefined
-      : found;
   if (marker?.adopted === true && existing?.provider === plan.provider) {
     return { id: existing.id, action: "updated", credentialsWritten: false };
   }

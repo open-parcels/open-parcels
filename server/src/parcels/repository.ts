@@ -456,14 +456,29 @@ export class ParcelRepository {
               .execute()
           : Promise.resolve([]),
         withHistory ? Promise.resolve([]) : this.#scanTexts(ids),
-        // Only the scans with a position: the parcel's place, also when the history is not loaded.
+        // Each parcel's newest scan with a position: its place, also when the history is not loaded.
         this.db
           .selectFrom("parcel_events")
           .select(["parcel_id", "at", "location_text", "latitude", "longitude", "geocoded"])
-          .where("parcel_id", "in", ids)
-          .where("latitude", "is not", null)
-          .where("longitude", "is not", null)
-          .orderBy("at")
+          .where(
+            "id",
+            "in",
+            this.db
+              .selectFrom("parcels")
+              .select((eb) =>
+                eb
+                  .selectFrom("parcel_events as scan")
+                  .select("scan.id")
+                  .whereRef("scan.parcel_id", "=", "parcels.id")
+                  .where("scan.latitude", "is not", null)
+                  .where("scan.longitude", "is not", null)
+                  .orderBy("scan.at", "desc")
+                  .orderBy("scan.id", "desc")
+                  .limit(1)
+                  .as("newest"),
+              )
+              .where("parcels.id", "in", ids),
+          )
           .execute(),
         this.db
           .selectFrom("items")
@@ -549,7 +564,6 @@ export class ParcelRepository {
     }
     const places = new Map<string, Parcel["location"]>();
     for (const event of placed) {
-      // Ordered by time, so the last one written per parcel is its latest.
       const { latitude, longitude } = event;
       if (latitude !== null && longitude !== null) {
         places.set(event.parcel_id, {
