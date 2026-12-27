@@ -72,14 +72,14 @@ org profile).
 - [ ] PayPal provider (owner 2026-12-18, later): today `paypal` is email rules only (no
       connection); PayPal's own order/shipment tracking as an account provider.
 
-- [ ] Timing regression tracker (owner 2026-12-17): every gate appends its timings (gate steps,
-      per-test-file durations, a seeded ~5,000-parcel server response/start-up/mail-parse bench,
-      and the rules, Android and providers builds) to `tasks/perf/history.jsonl` in the repo;
-      compared with the median of the last 5 comparable runs (same machine, similar load), a
-      warning (not a failure) above +20 % and +2 s; an accepted slowdown is recorded with a reason
-      and becomes the baseline. Builds on hyperfine JSON, vitest's JSON reporter, autocannon.
-      When every gate records timings and each has run at least once: report all numbers to the
-      owner with outliers marked (owner 2026-12-17).
+- [ ] Timing regression tracker (owner 2026-12-17): every gate appends its timings to its
+      repository's `tasks/perf/history.jsonl`, compared with the median of the last 5 comparable
+      runs (same machine, similar load); above +20 % and +2 s is a warning, never a failure; an
+      accepted slowdown goes into `tasks/perf/accepted.json` with its reason. Done 2026-12-27 for
+      open-parcels and the rules (`~/scripts/op-timings.py`: steps and test files). Open: the
+      seeded ~5,000-parcel bench (responses, start-up, mail parsing; `tools/seed-scale`,
+      `tools/bench-scale`), the Android, Home Assistant and providers gates; then report all
+      numbers to the owner with outliers marked.
 - [ ] Duplicate-code warning (owner 2026-12-17): done for open-parcels (2026-12-27, jscpd,
       `npm run duplicates`, 42 recorded); the other repositories' gates still lack it.
 - [ ] More gate checks (owner 2026-12-17, "all"), each warn-only with a baseline first, failing
