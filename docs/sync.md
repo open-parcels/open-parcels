@@ -14,6 +14,11 @@ only what changed, deletions included (decision record 0004 §5, §6).
    (`{type, id}`, `type` one of `parcel`, `event`, `order`, `return`, `connection`).
 5. On `410 sync_expired` drop the copy and start again at step 1.
 
+A client that keeps only part of the data (the Home Assistant integration: what is open) need not
+page through everything: it reads `GET /api/v1/sync/cursor`, then loads the lists it wants, and
+follows from that cursor with steps 2 to 4. The cursor comes first, so a change made while the
+lists load is reported again instead of missed.
+
 `limit` is 1–1000 (default 500); it counts changed entities, not objects in the answer.
 
 ## What the cursor means

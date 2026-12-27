@@ -33,6 +33,22 @@ const syncPageSchema = z.object({
 
 export function registerSyncRoutes(app: TypedApp, services: Services): void {
   app.get(
+    "/api/v1/sync/cursor",
+    {
+      preHandler: requireScope("read"),
+      schema: {
+        tags: ["sync"],
+        summary: "The current cursor of the delta sync, without any data.",
+        description:
+          "For a client that loads its lists another way: read this first, then the lists, then " +
+          "follow `GET /api/v1/sync?since=<cursor>` for what changed since.",
+        response: { 200: syncPageSchema.pick({ cursor: true }) },
+      },
+    },
+    async () => ({ cursor: await services.sync.cursor() }),
+  );
+
+  app.get(
     "/api/v1/sync",
     {
       preHandler: requireScope("read"),

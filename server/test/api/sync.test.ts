@@ -174,6 +174,24 @@ describe("GET /api/v1/sync", () => {
     expect(shown.pages.flatMap((page) => page.events).length).toBeGreaterThan(0);
   });
 
+  it("gives the current cursor alone, from which only later changes follow", async () => {
+    const current = async () =>
+      (await app.inject({ url: "/api/v1/sync/cursor", headers })).json<{ cursor: string }>().cursor;
+    const before = await current();
+    expect(before).toBe((await syncAll()).cursor);
+    const parcel = (await sync()).parcels[0];
+    if (parcel === undefined) throw new Error("no parcel");
+    expect((await sync(before)).parcels).toEqual([]);
+    await app.inject({ method: "DELETE", url: `/api/v1/parcels/${parcel.id}`, headers });
+    expect((await sync(before)).deleted).toContainEqual({ type: "parcel", id: parcel.id });
+    // The newest change was a deletion that is dropped since: its cursor still holds.
+    const after = await current();
+    context.clock.advance(Date.now() - context.clock.now().getTime() + 91 * 24 * 60 * 60 * 1000);
+    expect(await context.services.sync.pruneTombstones()).toBeGreaterThan(0);
+    expect(await current()).toBe(after);
+    expect((await sync(after)).deleted).toEqual([]);
+  });
+
   it("refuses a cursor older than the kept tombstones or newer than the data", async () => {
     const { cursor } = await syncAll();
     const tooNew = await app.inject({

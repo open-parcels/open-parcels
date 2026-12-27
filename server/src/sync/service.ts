@@ -55,9 +55,14 @@ export class SyncService {
     private readonly sources: SyncSources,
   ) {}
 
+  /** Where the change list stands now: following from here gives only later changes. */
+  async cursor(): Promise<string> {
+    return String(await this.#head());
+  }
+
   /** The page after `since` (0: from the start); `expired` when the cursor cannot be continued. */
   async changes(since: number, limit: number): Promise<SyncPage | "expired"> {
-    if (since > 0 && (since < (await this.#floor()) || since > (await this.#newest()))) {
+    if (since > 0 && (since < (await this.#floor()) || since > (await this.#head()))) {
       return "expired";
     }
     const rows = await this.db
@@ -138,12 +143,13 @@ export class SyncService {
     return row === undefined ? 0 : Number(JSON.parse(row.value));
   }
 
-  async #newest(): Promise<number> {
+  /** The newest `seq` given out; the floor when that one was a tombstone dropped since. */
+  async #head(): Promise<number> {
     const row = await this.db
       .selectFrom("sync_changes")
       .select((eb) => eb.fn.max("seq").as("seq"))
       .executeTakeFirst();
-    return row?.seq ?? 0;
+    return Math.max(row?.seq ?? 0, await this.#floor());
   }
 
   async #events(ids: readonly string[]): Promise<SyncEvent[]> {
