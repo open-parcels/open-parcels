@@ -61,7 +61,7 @@ export class SandboxCrashedError extends Error {
   override readonly name = "SandboxCrashedError";
 }
 
-/** The child crashed too often; calls fail until the pause ends or `enable()`. */
+/** The child crashed too often; calls fail until the pause ends. */
 export class SandboxDisabledError extends Error {
   override readonly name = "SandboxDisabledError";
 }
@@ -175,13 +175,6 @@ export class Sandbox {
     return until === null || until <= this.options.clock.now().getTime()
       ? null
       : new Date(until).toISOString();
-  }
-
-  /** Switches a sandbox that crashed too often back on. */
-  enable(): void {
-    this.#disabledUntil = null;
-    this.#pauses = 0;
-    this.#crashes = [];
   }
 
   /** Stops the child; the next call starts a new one. */

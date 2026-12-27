@@ -46,6 +46,7 @@ it("links each parcel to its order and to every order with a line in it (0039)",
       "0058-number-index",
       "0059-stored-times-and-raw",
       "0060-foreign-key-indexes",
+      "0061-inbox-labels",
     ]);
 
     const links = await db.selectFrom("order_parcels").selectAll().orderBy("order_id").execute();

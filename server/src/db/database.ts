@@ -63,6 +63,7 @@ import * as m0057 from "./migrations/0057-live-stops-more.js";
 import * as m0058 from "./migrations/0058-number-index.js";
 import * as m0059 from "./migrations/0059-stored-times-and-raw.js";
 import * as m0060 from "./migrations/0060-foreign-key-indexes.js";
+import * as m0061 from "./migrations/0061-inbox-labels.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -130,6 +131,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0058-number-index": m0058,
   "0059-stored-times-and-raw": m0059,
   "0060-foreign-key-indexes": m0060,
+  "0061-inbox-labels": m0061,
 };
 
 export interface OpenedDatabase {

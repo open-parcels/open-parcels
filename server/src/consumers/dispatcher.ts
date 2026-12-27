@@ -17,7 +17,7 @@ import {
   type StoredNotification,
 } from "./notify.js";
 import { dueReturns } from "./reminders.js";
-import { dueAt, NOTIFICATION_EVENTS, quietUntil, wants, type NotificationEvent } from "./rules.js";
+import { dueAt, NOTIFICATION_EVENTS, quietUntil, wants } from "./rules.js";
 import { smtpSender } from "./smtp.js";
 import type { ConsumerStore, ConsumerView } from "./store.js";
 import { consumerHttp, type ConsumerFetch } from "./transport.js";
@@ -356,14 +356,13 @@ export class ConsumerDispatcher {
     const unreadable: number[] = [];
     for (const row of rows) {
       const data = readData(row.data);
-      if (data === undefined) {
+      const event = NOTIFICATION_EVENTS.find((known) => known === row.event);
+      if (data === undefined || event === undefined) {
         unreadable.push(row.id);
         continue;
       }
       stored.push({
-        event: NOTIFICATION_EVENTS.includes(row.event as NotificationEvent)
-          ? (row.event as NotificationEvent)
-          : "registered",
+        event,
         data,
         createdAt: row.created_at,
       });

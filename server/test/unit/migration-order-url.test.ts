@@ -58,6 +58,7 @@ it("gives Amazon orders the order page of their connection's storefront (0048)",
       "0058-number-index",
       "0059-stored-times-and-raw",
       "0060-foreign-key-indexes",
+      "0061-inbox-labels",
     ]);
     const rows = await db.selectFrom("orders").select(["id", "url"]).orderBy("id").execute();
     expect(rows).toEqual([

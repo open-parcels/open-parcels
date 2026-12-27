@@ -56,7 +56,7 @@ export function jobBody(row: JobRow): JobBody {
     action: row.action,
     state: row.state,
     reason: row.reason,
-    progress: { ...NO_PROGRESS, ...(JSON.parse(row.progress) as Partial<JobProgressBody>) },
+    progress: JSON.parse(row.progress) as JobProgressBody,
     summary: row.summary,
     created_at: row.created_at,
     started_at: row.started_at,

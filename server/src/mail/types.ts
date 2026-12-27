@@ -78,11 +78,6 @@ export function inboxLabel(username: string, host: string): string {
   return username.includes("@") ? `Inbox ${username} (${host})` : `Inbox ${username}@${host}`;
 }
 
-/** True for the names older versions gave inboxes by default, which hid the account. */
-export function isGenericInboxLabel(label: string, host: string): boolean {
-  return label === "Mailbox" || label === `Mailbox ${host}`;
-}
-
 /** Progress per folder, kept in the encrypted session store. */
 export const mailProgressSchema = z.record(
   z.string(),

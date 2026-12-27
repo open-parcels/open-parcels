@@ -32,6 +32,7 @@ it("renames every connection's postcode setting to postalCode (0051)", async () 
       "0058-number-index",
       "0059-stored-times-and-raw",
       "0060-foreign-key-indexes",
+      "0061-inbox-labels",
     ]);
     const rows = await db
       .selectFrom("connections")

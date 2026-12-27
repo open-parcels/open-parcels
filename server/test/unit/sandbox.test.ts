@@ -176,14 +176,12 @@ describe("sandbox", () => {
     );
   });
 
-  it("switches itself off after three crashes, until enabled again", async () => {
+  it("switches itself off after three crashes", async () => {
     const box = sandbox();
     for (let crash = 0; crash < 3; crash += 1) {
       await expect(box.call("crash", null, none)).rejects.toBeInstanceOf(SandboxCrashedError);
     }
     await expect(box.call("echo", 1, none)).rejects.toBeInstanceOf(SandboxDisabledError);
-    box.enable();
-    await expect(box.call("echo", 2, none)).resolves.toBe(2);
   });
 
   it("comes back on its own after the pause, which doubles when it crashes again (AU-1-42)", async () => {

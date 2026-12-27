@@ -472,8 +472,9 @@ export class InstallService {
       throw new InstallError("invalid", "The file holds no built provider or consumer.");
     }
     let manifest: { id: string; name: string };
-    const raw = JSON.parse(files.get(CODE_MANIFEST[kind])?.toString("utf8") ?? "null") as unknown;
+    let raw: unknown;
     try {
+      raw = JSON.parse(files.get(CODE_MANIFEST[kind])?.toString("utf8") ?? "null");
       manifest =
         kind === "provider" ? parseManifest(raw, "upload") : parseConsumerManifest(raw, "upload");
     } catch (error) {

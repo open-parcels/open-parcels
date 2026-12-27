@@ -229,7 +229,7 @@ async function catchUp(
 ): Promise<number> {
   const { write, drained, isClosed } = stream;
   const { bus } = services;
-  const head = bus.head;
+  const head = bus.lastSeq;
   if (since === undefined) {
     write(controlMessage("ready", head, { seq: head }));
     return head;

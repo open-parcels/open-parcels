@@ -75,6 +75,7 @@ it("moves everything of dhl and deutsche_post to dhl_deutsche_post (0049)", asyn
       "0058-number-index",
       "0059-stored-times-and-raw",
       "0060-foreign-key-indexes",
+      "0061-inbox-labels",
     ]);
 
     const connections = await sql<{
@@ -198,6 +199,7 @@ it("merges parcels of the old ids that share a tracking number into the first on
       "0058-number-index",
       "0059-stored-times-and-raw",
       "0060-foreign-key-indexes",
+      "0061-inbox-labels",
     ]);
 
     const parcels = await sql`select id, carrier, label from parcels`.execute(db);

@@ -27,6 +27,7 @@ it("adds ask_now: links stored before start without it, new links start with it 
       "0058-number-index",
       "0059-stored-times-and-raw",
       "0060-foreign-key-indexes",
+      "0061-inbox-labels",
     ]);
     await sql`insert into parcel_connections (parcel_id, connection_id, role, last_seen_at)
       values ('p-new', 'c-track', 'primary', ${at})`.execute(db);

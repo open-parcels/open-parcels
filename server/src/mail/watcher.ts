@@ -26,8 +26,6 @@ import {
   type MailProgress,
   type MailSecret,
   CARRIER_BY_NUMBER,
-  isGenericInboxLabel,
-  inboxLabel,
 } from "./types.js";
 
 const RESYNC_MS = 15 * 60_000;
@@ -237,13 +235,6 @@ export class MailWatcher {
       return;
     }
     const { config, secret, progress } = opened;
-    if (isGenericInboxLabel(row.label, config.host)) {
-      await this.deps.db
-        .updateTable("connections")
-        .set({ label: inboxLabel(secret.username, config.host) })
-        .where("id", "=", row.id)
-        .execute();
-    }
     const client = this.deps.clientFactory(config, secret);
     const connection: Connection = {
       client,

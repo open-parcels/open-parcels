@@ -117,7 +117,7 @@ export class EventBus {
     return this.#listeners.size;
   }
 
-  /** The sequence number of the newest event delivered to subscribers. */
+  /** The sequence number of the newest event delivered to subscribers; replays never go past it. */
   get lastSeq(): number {
     return this.#lastSeq;
   }
@@ -159,11 +159,6 @@ export class EventBus {
         this.logger.error({ err: error, eventType: event.type }, "Event listener failed.");
       }
     }
-  }
-
-  /** The newest seq delivered to subscribers; replays never go past it. */
-  get head(): number {
-    return this.#lastSeq;
   }
 
   /** The oldest seq still stored, or undefined when the outbox is empty. */

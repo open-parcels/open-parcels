@@ -282,6 +282,7 @@ describe("migrations", () => {
         "0058-number-index",
         "0059-stored-times-and-raw",
         "0060-foreign-key-indexes",
+        "0061-inbox-labels",
       ]);
       expect(await migrateToLatest(db)).toEqual([]);
       // Every table rebuild kept its references whole (OP-025).
