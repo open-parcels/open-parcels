@@ -12291,6 +12291,11 @@ export type GetApiV1Events200 = {
   data: unknown;
 };
 
+export type GetApiV1SyncCursor200 = {
+  /** Pass as `since` on the next call. Opaque: never compute with it. */
+  cursor: string;
+};
+
 export type GetApiV1SyncParams = {
   /** @pattern ^\d{1,15}$ */
   since?: string;
@@ -17893,6 +17898,23 @@ export const getApiV1Events = async (
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<GetApiV1Events200> => {
   return apiFetch<GetApiV1Events200>(getGetApiV1EventsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetApiV1SyncCursorUrl = () => {
+  return `/api/v1/sync/cursor`;
+};
+
+/**
+ * For a client that loads its lists another way: read this first, then the lists, then follow `GET /api/v1/sync?since=<cursor>` for what changed since.
+ * @summary The current cursor of the delta sync, without any data.
+ */
+export const getApiV1SyncCursor = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<GetApiV1SyncCursor200> => {
+  return apiFetch<GetApiV1SyncCursor200>(getGetApiV1SyncCursorUrl(), {
     ...options,
     method: "GET",
   });

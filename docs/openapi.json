@@ -23371,6 +23371,37 @@
         }
       }
     },
+    "/api/v1/sync/cursor": {
+      "get": {
+        "summary": "The current cursor of the delta sync, without any data.",
+        "tags": [
+          "sync"
+        ],
+        "description": "For a client that loads its lists another way: read this first, then the lists, then follow `GET /api/v1/sync?since=<cursor>` for what changed since.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cursor": {
+                      "type": "string",
+                      "description": "Pass as `since` on the next call. Opaque: never compute with it."
+                    }
+                  },
+                  "required": [
+                    "cursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sync": {
       "get": {
         "summary": "Everything that changed after a cursor, deletions included (docs/sync.md).",

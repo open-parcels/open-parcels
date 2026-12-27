@@ -2,6 +2,33 @@
 
 ## Unreleased (2.0.1-dev)
 
+### Added: link previews in chat apps
+
+A link to a parcel or an order pasted into Discord, Telegram, Slack and the like shows its name,
+status, carrier, expected or actual delivery day, shop, the last scan's town, up to three item
+names and the item pictures. **Anyone who has such a link, and the chat app itself, sees these
+without signing in**, on a server the internet can reach. The receiver, account names, email
+addresses and street addresses are never part of it. The pictures are served at signed addresses
+that cannot be guessed.
+
+### Added: the delta sync's current cursor
+
+`GET /api/v1/sync/cursor` gives the current cursor without data, for clients that load their own
+lists and then follow only what changes (`docs/sync.md`). The Home Assistant integration 0.16.0
+needs it.
+
+### Changed
+
+- A slow carrier no longer holds up connections that come due while it is asked.
+- Raw carrier answers lose personal data under key names the carrier made up as well (such as
+  `versender`); stored ones are cleaned once (migration 0063).
+- What a sandboxed provider answers is checked before it is stored, and bounded in size.
+- La Poste: a parcel left in the letterbox (`DESBAL`) reads as delivered (shared rules
+  2.0.0-dev.29).
+- The import tools hold the database's write lock from their start, so an import next to a running
+  server no longer fails halfway.
+- Inboxes that still have the old default name ("Mailbox") are renamed once (migration 0061).
+
 ### Added: "more than N stops away"
 
 Far away, some carriers give only a lower bound for the stops left (DHL: "more than 10 stops").
