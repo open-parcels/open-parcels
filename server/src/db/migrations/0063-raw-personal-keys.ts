@@ -16,8 +16,7 @@ function scrub(value: unknown): unknown {
     Object.entries(value)
       .filter(
         ([key, inner]) =>
-          typeof inner === "boolean" ||
-          !PERSONAL_KEY.test(key.toLowerCase().replace(/[_-]/g, "")),
+          typeof inner === "boolean" || !PERSONAL_KEY.test(key.toLowerCase().replace(/[_-]/g, "")),
       )
       .map(([key, inner]) => [key, scrub(inner)]),
   );
