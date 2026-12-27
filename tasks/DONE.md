@@ -2,6 +2,16 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2026-12-27
+
+- Audit, the rest (deployed `e478de7`): legacy code out of mail, consumers, jobs, installs and the
+  HA import (AU-1-77, 87, 94, 100; migrations 0061, 0062); the scheduler looks on while runs go
+  (AU-1-76); shared predictor build (AU-1-83); imports hold the write lock (AU-1-85); raw payloads
+  scrubbed by key words (AU-3-11, 0063); `GET /sync/cursor` (AU-6-9)
+- Link previews for chat apps on parcel and order pages (`ad2f38d`)
+- La Poste DESBAL reads as delivered (rules 2.0.0-dev.29, contributor PR #6)
+- Android 0.4.0 released on GitHub and in the owner's F-Droid repository; the website lists the app
+
 ## 2026-12-17
 
 - Audit fixes, batch 1 (deployed `ba64f36`): secrets saved in the UI are logged as set/unset only

@@ -98,13 +98,7 @@ org profile).
       - ha-apps: hadolint, shellcheck, yamllint + config.yaml schema
       - android: detekt, ktlint/ktfmt, OWASP dependency-check, dependency analysis plugin
       - registry + website: schema check before signing (AU-8-4), html-validate, lychee
-- [ ] AU-6-9 (owner 2026-12-18): a cheap "current sync cursor" endpoint on the server; the Home
-      Assistant integration then loads once at start and follows `/api/v1/sync` changes only,
-      instead of a full reload every 30 minutes
-- [ ] Rest of the audit findings in `tasks/audit-2026-12-17.md` (batch 1 and the "fix first"
-      list shipped; see `WIP.md` for what is being fixed now). Owner decisions so far: AU-3-1 /
-      AU-9-1 skip a number's own odd answer, stop on sign-in, rate limit, captcha, network; AU-9-2
-      providers-nc stays unpublished
+- [ ] AU-2-22, the last audit finding: lookup preview in "Track a parcel" (owner decides).
 
 - [ ] Decision record 0008, the open rest (matching, asking, ticks, backoff and the lead shipped
       2026-12-12/13): the per-provider queue with the manifest's `limits` (record §7)
@@ -137,8 +131,6 @@ org profile).
 - [ ] Android app parity gaps (`open-parcels-android/docs/parity.md`, the ❌ rows that are not a
       deliberate phone decision): overlay map layers (borders & labels), the animated route and
       vehicle icons of the web's maps, which providers read the inbox
-- [ ] Android app: first signed GitHub release (APK + Obtainium), so the README's install
-      section is true; then the store listings (see §2)
 - [ ] OP-093: record one real answer per carrier (BRT history with `eventDateAndTimeZoneId`,
       GOFO's European routes, CTT, CTT Express, GLS DE/NA, Better Trucks, Poste Italiane, Pošta
       Slovenije, Posten Bring, Nova Post), decide the zone and write the evidence into the comment
