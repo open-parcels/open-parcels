@@ -428,6 +428,33 @@ export class ParcelRepository {
       .execute();
   }
 
+  /** Each parcel's newest scan with a position: its place, also when the history is not loaded. */
+  #newestPlaces(ids: readonly string[]) {
+    return this.db
+      .selectFrom("parcel_events")
+      .select(["parcel_id", "at", "location_text", "latitude", "longitude", "geocoded"])
+      .where(
+        "id",
+        "in",
+        this.db
+          .selectFrom("parcels")
+          .select((eb) =>
+            eb
+              .selectFrom("parcel_events as scan")
+              .select("scan.id")
+              .whereRef("scan.parcel_id", "=", "parcels.id")
+              .where("scan.latitude", "is not", null)
+              .where("scan.longitude", "is not", null)
+              .orderBy("scan.at", "desc")
+              .orderBy("scan.id", "desc")
+              .limit(1)
+              .as("newest"),
+          )
+          .where("parcels.id", "in", ids),
+      )
+      .execute();
+  }
+
   async #loadRelated(rows: readonly ParcelRow[], withHistory: boolean): Promise<Related> {
     const ids = rows.map((row) => row.id);
     if (ids.length === 0) {
@@ -456,30 +483,7 @@ export class ParcelRepository {
               .execute()
           : Promise.resolve([]),
         withHistory ? Promise.resolve([]) : this.#scanTexts(ids),
-        // Each parcel's newest scan with a position: its place, also when the history is not loaded.
-        this.db
-          .selectFrom("parcel_events")
-          .select(["parcel_id", "at", "location_text", "latitude", "longitude", "geocoded"])
-          .where(
-            "id",
-            "in",
-            this.db
-              .selectFrom("parcels")
-              .select((eb) =>
-                eb
-                  .selectFrom("parcel_events as scan")
-                  .select("scan.id")
-                  .whereRef("scan.parcel_id", "=", "parcels.id")
-                  .where("scan.latitude", "is not", null)
-                  .where("scan.longitude", "is not", null)
-                  .orderBy("scan.at", "desc")
-                  .orderBy("scan.id", "desc")
-                  .limit(1)
-                  .as("newest"),
-              )
-              .where("parcels.id", "in", ids),
-          )
-          .execute(),
+        this.#newestPlaces(ids),
         this.db
           .selectFrom("items")
           .selectAll()
