@@ -60,6 +60,7 @@ it("gives Amazon orders the order page of their connection's storefront (0048)",
       "0060-foreign-key-indexes",
       "0061-inbox-labels",
       "0062-ha-adopted-markers",
+      "0063-raw-personal-keys",
     ]);
     const rows = await db.selectFrom("orders").select(["id", "url"]).orderBy("id").execute();
     expect(rows).toEqual([

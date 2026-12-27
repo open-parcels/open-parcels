@@ -23,7 +23,10 @@ it("forgets mappings onto keyless tracking connections only (0062)", async () =>
       .insertInto("settings")
       .values(Object.entries(values).map(([key, value]) => ({ key, value, updated_at: at })))
       .execute();
-    expect(await migrateToLatest(db)).toEqual(["0062-ha-adopted-markers"]);
+    expect(await migrateToLatest(db)).toEqual([
+      "0062-ha-adopted-markers",
+      "0063-raw-personal-keys",
+    ]);
     const left = await db
       .selectFrom("settings")
       .select("key")

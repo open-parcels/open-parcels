@@ -9,12 +9,9 @@ import { OFFICIAL_REPOSITORY, type PackageItem } from "./package.js";
  * verified installs, and from then on they update like any verified install.
  * `<data>/installs/official-set.json` records every id offered so far, so an item the user
  * uninstalled never comes back, and an id that is new in a later release is installed once.
- * Servers that had the starter copy (decision record 0006) keep their `starter.json`, renamed.
  */
 
 export const OFFICIAL_SET_RECORD = "official-set.json";
-/** The record's name before 0007, when the image's starter copy filled it. */
-const LEGACY_RECORD = "starter.json";
 
 const recordSchema = z.strictObject({
   schema: z.literal(1),
@@ -24,8 +21,6 @@ const recordSchema = z.strictObject({
 /** The ids already offered (`kind/id`); empty on a server that never reached the repository. */
 export function readSeeded(installsDir: string): Set<string> {
   const file = path.join(installsDir, OFFICIAL_SET_RECORD);
-  const legacy = path.join(installsDir, LEGACY_RECORD);
-  if (!existsSync(file) && existsSync(legacy)) renameSync(legacy, file);
   if (!existsSync(file)) return new Set();
   return new Set(recordSchema.parse(JSON.parse(readFileSync(file, "utf8"))).seeded);
 }

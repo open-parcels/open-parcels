@@ -140,8 +140,7 @@ describe("the official set", () => {
   });
 
   it("keeps an upgraded server's installs and installs only ids new in the release", async () => {
-    // A server from the starter-copy days (decision record 0006): its record is `starter.json`,
-    // it lists every id but the DHL theme, which is not installed either.
+    // Its record lists every id but the DHL theme, which is not installed either.
     const dataDir = mkdtempSync(path.join(tmpdir(), "open-parcels-upgrade-"));
     const installsDir = path.join(dataDir, "installs");
     mkdirSync(installsDir, { recursive: true });
@@ -149,7 +148,7 @@ describe("the official set", () => {
       .items.map(seedKey)
       .filter((key) => key !== "theme/carrier_dhl");
     writeFileSync(
-      path.join(installsDir, "starter.json"),
+      path.join(installsDir, OFFICIAL_SET_RECORD),
       JSON.stringify({ schema: 1, seeded }, null, 2),
     );
     const remote = new FakeRemote();
@@ -158,7 +157,6 @@ describe("the official set", () => {
     context = await createTestContext({ dataDir, fetchImpl: remote.fetch });
     expect(await context.services.installs.syncOfficialSet()).toBe(1);
     expect(await installedThemes()).toEqual(["carrier_dhl"]);
-    expect(existsSync(path.join(installsDir, "starter.json"))).toBe(false);
     expect(readRecord(dataDir)).toContain("theme/carrier_dhl");
   });
 

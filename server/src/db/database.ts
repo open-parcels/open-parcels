@@ -65,6 +65,7 @@ import * as m0059 from "./migrations/0059-stored-times-and-raw.js";
 import * as m0060 from "./migrations/0060-foreign-key-indexes.js";
 import * as m0061 from "./migrations/0061-inbox-labels.js";
 import * as m0062 from "./migrations/0062-ha-adopted-markers.js";
+import * as m0063 from "./migrations/0063-raw-personal-keys.js";
 import type { Database } from "./schema.js";
 
 /**
@@ -134,6 +135,7 @@ export const MIGRATIONS: Readonly<Record<string, Migration>> = {
   "0060-foreign-key-indexes": m0060,
   "0061-inbox-labels": m0061,
   "0062-ha-adopted-markers": m0062,
+  "0063-raw-personal-keys": m0063,
 };
 
 export interface OpenedDatabase {

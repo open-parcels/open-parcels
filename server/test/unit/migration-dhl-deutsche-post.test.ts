@@ -77,6 +77,7 @@ it("moves everything of dhl and deutsche_post to dhl_deutsche_post (0049)", asyn
       "0060-foreign-key-indexes",
       "0061-inbox-labels",
       "0062-ha-adopted-markers",
+      "0063-raw-personal-keys",
     ]);
 
     const connections = await sql<{
@@ -142,9 +143,11 @@ it("moves everything of dhl and deutsche_post to dhl_deutsche_post (0049)", asyn
     expect(themes.rows.map((row) => row.provider)).toEqual(["dhl_deutsche_post", "hermes", "imap"]);
     const installs = await sql<{ id: string }>`select id from installs order by id`.execute(db);
     expect(installs.rows.map((row) => row.id)).toEqual(["carrier_dhl"]);
-    const setting =
-      await sql`select key, value from settings where key like 'migration_0049%'`.execute(db);
-    expect(setting.rows).toEqual([{ key: "migration_0049_dhl_installed", value: "true" }]);
+    // 0049's note for the install service of its time is gone again (0063).
+    const setting = await sql`select key from settings where key like 'migration_0049%'`.execute(
+      db,
+    );
+    expect(setting.rows).toEqual([]);
 
     // The recreated triggers clear a provider's theme overrides with its connections.
     await sql`insert into carrier_theme_overrides (provider, theme, enabled)
@@ -202,6 +205,7 @@ it("merges parcels of the old ids that share a tracking number into the first on
       "0060-foreign-key-indexes",
       "0061-inbox-labels",
       "0062-ha-adopted-markers",
+      "0063-raw-personal-keys",
     ]);
 
     const parcels = await sql`select id, carrier, label from parcels`.execute(db);
@@ -214,7 +218,6 @@ it("merges parcels of the old ids that share a tracking number into the first on
     expect(events.rows).toEqual([{ parcel_id: "p-old" }]);
     const orders = await sql`select order_id, parcel_id from order_parcels`.execute(db);
     expect(orders.rows).toEqual([{ order_id: "o-1", parcel_id: "p-old" }]);
-    // dhl was not installed here, so no successor is marked as taking its place.
     const setting = await sql`select key from settings where key like 'migration_0049%'`.execute(
       db,
     );

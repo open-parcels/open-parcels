@@ -57,7 +57,6 @@ import {
   writeSeeded,
   type OfficialSetStatus,
 } from "./official-set.js";
-import { keepRetiredUninstalled } from "./retired.js";
 import type { ThemeCatalog } from "./themes.js";
 import { recoverSwaps, swapIn } from "./swap.js";
 
@@ -924,7 +923,6 @@ export class InstallService {
     const dir = this.installsDir;
     mkdirSync(dir, { recursive: true });
     const seeded = readSeeded(dir);
-    await keepRetiredUninstalled(this.deps.db, seeded);
     const installed = new Set((await this.list()).map(seedKey));
     // Consumers stay built in (owner, decision record 0006).
     const due = manifest.items.filter(

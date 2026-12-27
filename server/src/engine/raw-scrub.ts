@@ -89,6 +89,21 @@ function normaliseKey(key: string): string {
   return key.toLowerCase().replace(/[_-]/g, "");
 }
 
+/**
+ * Words that mark personal data anywhere in a key, for the names carriers make up themselves
+ * (`receiverCommonName`, `versender`), in English, German, French and Dutch (AU-3-11).
+ */
+const PERSONAL_KEY =
+  /receiver|recipient|consignee|addressee|sender|consignor|shipper|customer|firstname|lastname|surname|fullname|address|street|housenumber|postalcode|postcode|zipcode|phone|mobile|email|signature|signatory|signedby|empf(?:ae|ä)nger|absender|versender|kunde|vorname|nachname|adresse|stra(?:ss|ß)e|hausnummer|plz|telefon|unterschrift|destinataire|expediteur|expéditeur|ontvanger|afzender|straat|huisnummer/;
+
+/** Whether a key's value is dropped; a yes or no (`isShipperPlz`) is never personal data. */
+function dropped(key: string, value: unknown): boolean {
+  const normalised = normaliseKey(key);
+  return (
+    DROPPED_KEYS.has(normalised) || (typeof value !== "boolean" && PERSONAL_KEY.test(normalised))
+  );
+}
+
 const MAX_DEPTH = 12;
 
 /** A deep copy of a raw payload without the dropped keys, wherever they are nested. */
@@ -102,7 +117,7 @@ export function scrubRaw(value: unknown, depth = 0): unknown {
   if (value !== null && typeof value === "object") {
     const result: Record<string, unknown> = {};
     for (const [key, inner] of Object.entries(value)) {
-      if (!DROPPED_KEYS.has(normaliseKey(key))) {
+      if (!dropped(key, inner)) {
         result[key] = scrubRaw(inner, depth + 1);
       }
     }

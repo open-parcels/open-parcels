@@ -90,3 +90,19 @@ describe("a stored raw payload", () => {
     });
   });
 });
+
+it("drops personal data under a carrier's own key names, but keeps yes and no (AU-3-11)", () => {
+  const answer = {
+    status: "in_transit",
+    receiverCommonName: "Jane Example",
+    versender: { ort: "Example Town" },
+    "Empfänger-PLZ": 10115,
+    isShipperPlz: true,
+    events: [{ code: "A1", deliveryStreetLine: "Example Street 1" }],
+  };
+  expect(scrubRaw(answer)).toEqual({
+    status: "in_transit",
+    isShipperPlz: true,
+    events: [{ code: "A1" }],
+  });
+});

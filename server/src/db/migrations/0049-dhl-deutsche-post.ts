@@ -1,6 +1,8 @@
 import { sql, type Kysely } from "kysely";
 import { inTransaction } from "../atomic.js";
-import { DHL_INSTALLED_SETTING } from "../../installs/retired.js";
+
+/** Told the install service whether `dhl` was installed; migration 0063 removes it again. */
+const DHL_INSTALLED_SETTING = "migration_0049_dhl_installed";
 
 /** The provider that DHL and Deutsche Post became (TODO §0c, owner 2026-12-09). */
 const MERGED = "dhl_deutsche_post";
@@ -47,8 +49,8 @@ export async function up(db: Kysely<unknown>): Promise<void> {
       select ${MERGED} from carrier_themes where provider in (${from})
     `.execute(db);
     await sql`delete from carrier_themes where provider in (${from})`.execute(db);
-    // Whether dhl was installed: if not (the user uninstalled it), the install service marks the
-    // new provider and its new theme seeded without installing them (`installs/retired.ts`).
+    // Whether dhl was installed: if not (the user uninstalled it), the install service of that
+    // time marked the new provider and its new theme seeded without installing them.
     await sql`
       insert into settings (key, value, updated_at)
       select ${DHL_INSTALLED_SETTING}, 'true', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')

@@ -122,7 +122,7 @@ it, and the server migrates its data.
   connections (their sign-in data is bound to the connection's id, so a signed-in account stays
   signed in), jobs, unknown status texts, inboxes' muted providers and the theme switch to the new
   id, and deletes the old provider's install row. The official set's pass installs the new id (it
-  is new to `official-set.json`, formerly `starter.json`), and the install service removes provider folders that no
+  is new to `official-set.json`), and the install service removes provider folders that no
   install row names (the old `providers/dhl/`). Names and ids users or older API clients send
   ("DHL", "Deutsche Post", "dhl") resolve to the new id through the provider's aliases
   (`POST /api/v1/parcels`, the `carrier` filter of `GET /api/v1/parcels`,
