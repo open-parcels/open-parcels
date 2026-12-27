@@ -7,7 +7,9 @@ import { snapshot } from "../../src/provider/snapshot.js";
 import { registerBuiltin } from "../manifests.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
-const DISCORD = { "user-agent": "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)" };
+const DISCORD = {
+  "user-agent": "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+};
 
 describe("link previews for chat apps", () => {
   let ctx: TestContext;
@@ -62,7 +64,9 @@ describe("link previews for chat apps", () => {
     const app = await ctx.app({ webDir });
     const page = await app.inject({ url: `/parcels/${parcel?.id ?? ""}`, headers: DISCORD });
     expect(page.statusCode).toBe(200);
-    expect(page.body).toContain('property="og:description" content="In transit · demo · from Example Shop · Example kettle"');
+    expect(page.body).toContain(
+      'property="og:description" content="In transit · demo · from Example Shop · Example kettle"',
+    );
     expect(page.body).not.toContain("Jane");
     const image = /property="og:image" content="([^"]+)"/.exec(page.body)?.[1] ?? "";
     expect(image).toMatch(/\/img\/preview\/parcels\/[0-9a-f-]{36}\.[\w-]{32}\.png$/);

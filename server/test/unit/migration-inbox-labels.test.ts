@@ -19,10 +19,7 @@ it("renames only inboxes with an old default name (0061)", async () => {
       await sql`insert into connections (id, provider, kind, label, config, state, created_at, updated_at)
         values (${id}, 'alpha', ${kind}, ${label}, ${config}, 'ok', ${at}, ${at})`.execute(db);
     }
-    expect(await migrateToLatest(db)).toEqual([
-      "0061-inbox-labels",
-      "0062-ha-adopted-markers",
-    ]);
+    expect(await migrateToLatest(db)).toEqual(["0061-inbox-labels", "0062-ha-adopted-markers"]);
     const labels = await db.selectFrom("connections").select(["id", "label"]).execute();
     expect(Object.fromEntries(labels.map((row) => [row.id, row.label]))).toEqual({
       bare: "Inbox (imap.example.invalid)",

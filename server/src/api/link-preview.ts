@@ -25,7 +25,8 @@ export interface LinkPreviewSources {
 
 const SITE = "Open Parcels";
 const MAX_DESCRIPTION = 300;
-const DETAIL = /^\/(parcels|orders)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const DETAIL =
+  /^\/(parcels|orders)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 const PAGES: Readonly<Record<string, string>> = {
   "/": "Parcels",
   "/orders": "Orders",
