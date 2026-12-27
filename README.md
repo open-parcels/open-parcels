@@ -278,7 +278,7 @@ after a 429 (or a captcha) a source waits as long as the carrier asked (`waiting
 npm install
 # the providers' tests need a checkout of open-parcels-providers next to this one
 OPENPARCELS_PROVIDERS_DIR=../open-parcels-providers npm run providers
-npm run gate   # format check, lint, knip, type check, tests, build
+npm run gate   # format check, lint, knip, duplicate check, type check, tests, build
 ```
 
 API reference: [`docs/openapi.json`](docs/openapi.json) (see [API](#api)). Branding assets: [`docs/branding`](docs/branding).

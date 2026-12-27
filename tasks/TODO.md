@@ -80,9 +80,8 @@ org profile).
       and becomes the baseline. Builds on hyperfine JSON, vitest's JSON reporter, autocannon.
       When every gate records timings and each has run at least once: report all numbers to the
       owner with outliers marked (owner 2026-12-17).
-- [ ] Duplicate-code warning in every gate (owner 2026-12-17): jscpd, 5 lines / 50 tokens,
-      warn-only; each duplicated block listed with both places and "could this be a shared
-      function?"; existing duplicates recorded once as a baseline so only new ones warn.
+- [ ] Duplicate-code warning (owner 2026-12-17): done for open-parcels (2026-12-27, jscpd,
+      `npm run duplicates`, 42 recorded); the other repositories' gates still lack it.
 - [ ] More gate checks (owner 2026-12-17, "all"), each warn-only with a baseline first, failing
       once the baseline is cleaned:
       - every repo: gitleaks, typos, lychee, editorconfig-checker, jscpd

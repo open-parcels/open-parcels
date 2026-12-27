@@ -26,9 +26,12 @@ The TypeScript implementation from before the rewrite is on branch `legacy-ts` (
 Run it before every commit; it must pass with zero warnings:
 
 ```sh
-npm run gate   # prettier check, eslint (strict type-checked + size limits), knip, tsc, vitest, build
+npm run gate   # prettier check, eslint (strict type-checked + size limits), knip, duplicates (warns), tsc, vitest, build
 ```
 
+- **duplicates** (`npm run duplicates`, jscpd) only warns: each copied block that is new since
+  `tools/duplicates-baseline.json` is listed with both places. Share the code, or record it with
+  `npm run duplicates -- --accept`.
 - **knip** (`knip.json`) fails on unused files, dependencies and exports. Carrier providers'
   internals and the provider API (`server/src/provider/api.ts`, `kit/`) are left out until the
   provider rewrite; migrations are loaded as namespaces.
