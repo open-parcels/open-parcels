@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FakeWorld, fakeShop, snapshot } from "../fakes/carriers.js";
+import { FakeWorld, fakePost, fakeShop, snapshot } from "../fakes/carriers.js";
 import { createTestContext, type TestContext } from "../helpers.js";
 
 /* A shop that names a shipment by its own id first and by a new number later. Codes are made up. */
@@ -9,7 +9,7 @@ let shop: FakeWorld;
 
 beforeEach(async () => {
   shop = new FakeWorld();
-  context = await createTestContext({ providers: [fakeShop(shop)] });
+  context = await createTestContext({ providers: [fakeShop(shop), fakePost(new FakeWorld())] });
 });
 afterEach(async () => {
   await context.close();
@@ -25,7 +25,11 @@ const listed = (trackingNumber: string, externalRef: string) =>
   });
 
 async function run(): Promise<{ id: string; tracking_number: string }[]> {
-  const [connection] = await context.services.db.selectFrom("connections").select("id").execute();
+  const [connection] = await context.services.db
+    .selectFrom("connections")
+    .select("id")
+    .where("kind", "=", "shop")
+    .execute();
   const id =
     connection?.id ??
     (
@@ -108,6 +112,33 @@ describe("an order's lines that ship", () => {
       .where("title", "in", ["Siren", "Bulbs"])
       .execute();
     expect(lines.map((row) => row.parcel_id)).toEqual([parcels[1]?.id, parcels[1]?.id]);
+  });
+
+  it.each([
+    { kind: "tracking" as const, left: ["SHIP0000001"] },
+    { kind: "account" as const, left: ["ORDER-2-aaaa", "SHIP0000001"] },
+  ])("fold although a lookup asked about them, not when an account has them ($kind)", async (row) => {
+    shop.listing = [line("ORDER-2-aaaa", "ORDER-2/ORDER-2-aaaa", ["Siren"])];
+    const [waiting] = await run();
+    const other = await context.services.connections.create({
+      provider: "fakepost",
+      kind: row.kind,
+      label: "Other source",
+      config: {},
+      secret: null,
+    });
+    await context.services.db
+      .insertInto("parcel_connections")
+      .values({
+        parcel_id: waiting?.id ?? "",
+        connection_id: other.id,
+        role: "primary",
+        last_seen_at: context.clock.now().toISOString(),
+      })
+      .onConflict((oc) => oc.doNothing())
+      .execute();
+    shop.listing = [line("SHIP0000001", "ORDER-2/SHIP0000001", ["Siren"])];
+    expect((await run()).map((parcel) => parcel.tracking_number)).toEqual(row.left);
   });
 
   it("never folds a real shipment that dropped out, only a line (AU-1-70)", async () => {

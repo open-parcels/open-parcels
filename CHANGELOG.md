@@ -19,6 +19,8 @@ needs it.
 
 ### Changed
 
+- An order line that ships is folded into its shipment also when lookup services were asked about
+  it; it used to stay beside the shipment as a second parcel.
 - A slow carrier no longer holds up connections that come due while it is asked.
 - Raw carrier answers lose personal data under key names the carrier made up as well (such as
   `versender`); stored ones are cleaned once (migration 0063).

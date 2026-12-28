@@ -228,7 +228,8 @@ async function titlesOf(trx: Trx, ids: readonly string[]): Promise<Map<string, S
  * a complete listing no longer has such a parcel and exactly one parcel of the same order it does
  * list carries all of its items, the line has shipped: it is folded into that shipment at once
  * (history, timeline and links move over), instead of standing beside it as a duplicate until the
- * removal grace period ends. Parcels another connection also follows are left alone.
+ * removal grace period ends. Parcels another shop, account or inbox also reports are left alone;
+ * lookup services do not count, as they are asked about every parcel and a line has no scan of theirs.
  */
 export async function foldShippedLines(
   trx: Trx,
@@ -302,9 +303,11 @@ export async function foldShippedLines(
     if (own === undefined || own.size === 0) continue;
     const others = await trx
       .selectFrom("parcel_connections")
-      .select("connection_id")
-      .where("parcel_id", "=", line.id)
-      .where("connection_id", "!=", connectionId)
+      .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+      .select("connections.id")
+      .where("parcel_connections.parcel_id", "=", line.id)
+      .where("connections.id", "!=", connectionId)
+      .where("connections.kind", "!=", "tracking")
       .executeTakeFirst();
     if (others !== undefined) continue;
     const shipments = listed.filter(
