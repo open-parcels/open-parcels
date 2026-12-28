@@ -2,6 +2,13 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2026-12-28
+
+- Link previews are a setting, off by default (`6e43ad5`, owner 2026-12-28); on for the owner's server
+- Shipped order lines fold into their shipment although lookup services were asked about them
+  (`43359ab`)
+- Public release of `192c88c`: Docker Hub and GHCR, HA app 2.0.0.12, HA integration 0.16.0
+
 ## 2026-12-27
 
 - Audit, the rest (deployed `e478de7`): legacy code out of mail, consumers, jobs, installs and the
