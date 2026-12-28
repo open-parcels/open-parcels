@@ -117,29 +117,32 @@ describe("an order's lines that ship", () => {
   it.each([
     { kind: "tracking" as const, left: ["SHIP0000001"] },
     { kind: "account" as const, left: ["ORDER-2-aaaa", "SHIP0000001"] },
-  ])("fold although a lookup asked about them, not when an account has them ($kind)", async (row) => {
-    shop.listing = [line("ORDER-2-aaaa", "ORDER-2/ORDER-2-aaaa", ["Siren"])];
-    const [waiting] = await run();
-    const other = await context.services.connections.create({
-      provider: "fakepost",
-      kind: row.kind,
-      label: "Other source",
-      config: {},
-      secret: null,
-    });
-    await context.services.db
-      .insertInto("parcel_connections")
-      .values({
-        parcel_id: waiting?.id ?? "",
-        connection_id: other.id,
-        role: "primary",
-        last_seen_at: context.clock.now().toISOString(),
-      })
-      .onConflict((oc) => oc.doNothing())
-      .execute();
-    shop.listing = [line("SHIP0000001", "ORDER-2/SHIP0000001", ["Siren"])];
-    expect((await run()).map((parcel) => parcel.tracking_number)).toEqual(row.left);
-  });
+  ])(
+    "fold although a lookup asked about them, not when an account has them ($kind)",
+    async (row) => {
+      shop.listing = [line("ORDER-2-aaaa", "ORDER-2/ORDER-2-aaaa", ["Siren"])];
+      const [waiting] = await run();
+      const other = await context.services.connections.create({
+        provider: "fakepost",
+        kind: row.kind,
+        label: "Other source",
+        config: {},
+        secret: null,
+      });
+      await context.services.db
+        .insertInto("parcel_connections")
+        .values({
+          parcel_id: waiting?.id ?? "",
+          connection_id: other.id,
+          role: "primary",
+          last_seen_at: context.clock.now().toISOString(),
+        })
+        .onConflict((oc) => oc.doNothing())
+        .execute();
+      shop.listing = [line("SHIP0000001", "ORDER-2/SHIP0000001", ["Siren"])];
+      expect((await run()).map((parcel) => parcel.tracking_number)).toEqual(row.left);
+    },
+  );
 
   it("never folds a real shipment that dropped out, only a line (AU-1-70)", async () => {
     // A shipment with carrier scans, then a second one with the same item title.
