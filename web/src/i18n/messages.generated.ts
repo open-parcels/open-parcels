@@ -855,6 +855,7 @@ export interface Messages {
       readonly OPENPARCELS_TRUST_PROXY: string;
       readonly OPENPARCELS_CORS_ORIGINS: string;
       readonly OPENPARCELS_SECURE_COOKIES: string;
+      readonly OPENPARCELS_LINK_PREVIEWS: string;
       readonly OPENPARCELS_ADMIN_PASSWORD: string;
       readonly OPENPARCELS_PASSWORD: string;
       readonly OPENPARCELS_PUBLIC_URL: string;

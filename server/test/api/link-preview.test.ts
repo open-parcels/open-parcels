@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { demoCarrier } from "../../src/carriers/demo/index.js";
+import { loadConfig } from "../../src/config.js";
 import { snapshot } from "../../src/provider/snapshot.js";
 import { registerBuiltin } from "../manifests.js";
 import { createTestContext, type TestContext } from "../helpers.js";
@@ -16,7 +17,10 @@ describe("link previews for chat apps", () => {
   let webDir: string;
 
   beforeEach(async () => {
-    ctx = await createTestContext({ providers: [registerBuiltin(demoCarrier)] });
+    ctx = await createTestContext({
+      providers: [registerBuiltin(demoCarrier)],
+      env: { OPENPARCELS_LINK_PREVIEWS: "true" },
+    });
     webDir = mkdtempSync(path.join(tmpdir(), "open-parcels-web-"));
     writeFileSync(
       path.join(webDir, "index.html"),
@@ -73,6 +77,19 @@ describe("link previews for chat apps", () => {
     // Public, yet only with the signature: a made-up one is a plain 404.
     const forged = new URL(image).pathname.replace(/\.[\w-]{32}\.png$/, `.${"a".repeat(32)}.png`);
     expect((await app.inject({ url: forged })).statusCode).toBe(404);
+
+    // Switched off (the default): links say nothing, and pictures already handed out are gone.
+    await ctx.services.configSettings.patch({ OPENPARCELS_LINK_PREVIEWS: false });
+    const off = await app.inject({ url: `/parcels/${parcel?.id ?? ""}`, headers: DISCORD });
+    expect(off.body).toContain('property="og:title" content="Open Parcels"');
+    expect(off.body).not.toContain("kettle");
+    expect(off.body).not.toContain("/img/preview/");
+    const { statusCode } = await app.inject({ url: new URL(image).pathname });
+    expect(statusCode).toBe(404);
+  });
+
+  it("are off until switched on", () => {
+    expect(loadConfig({}).linkPreviews).toBe(false);
   });
 
   it("gives an unknown parcel and other pages the generic preview", async () => {

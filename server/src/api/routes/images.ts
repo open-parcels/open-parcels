@@ -129,6 +129,7 @@ export function registerImageRoutes(app: TypedApp, services: Services): void {
       },
     },
     async (request, reply) => {
+      if (!services.config.linkPreviews) throw notFound("pictures");
       // Public on purpose: chat apps fetch a link preview's picture without a login. Only the
       // pages this server renders name one (signed), so ids cannot be tried out.
       const { kind } = request.params;

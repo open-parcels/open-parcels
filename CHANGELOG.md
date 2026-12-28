@@ -4,7 +4,8 @@
 
 ### Added: link previews in chat apps
 
-A link to a parcel or an order pasted into Discord, Telegram, Slack and the like shows its name,
+Off by default; switch it on under Settings, Security (`OPENPARCELS_LINK_PREVIEWS`), at once and
+without a restart. A link to a parcel or an order pasted into Discord, Telegram, Slack and the like shows its name,
 status, carrier, expected or actual delivery day, shop, the last scan's town, up to three item
 names and the item pictures. **Anyone who has such a link, and the chat app itself, sees these
 without signing in**, on a server the internet can reach. The receiver, account names, email

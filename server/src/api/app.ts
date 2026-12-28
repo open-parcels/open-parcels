@@ -270,6 +270,7 @@ export async function buildApp(services: Services, options: BuildAppOptions = {}
       timeZone: services.config.timeZone,
       publicUrl: services.config.publicUrl,
       preview: {
+        enabled: () => services.config.linkPreviews,
         parcel: (id) => services.parcels.repository.getVisible(id),
         order: (id) => services.orders.get(id),
         picture: (kind, id) => services.images.previewPath(kind, id),

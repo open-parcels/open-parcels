@@ -191,6 +191,15 @@ export const SETTINGS = {
     apply: "env",
     kind: "boolean",
   }),
+  OPENPARCELS_LINK_PREVIEWS: setting({
+    group: "security",
+    description:
+      "Link previews in chat apps: a link to a parcel or order pasted into Discord, Telegram and the like shows its name, status, shop, items, pictures and the last scan's town. Anyone who has the link sees these without signing in. Never shown: the receiver, accounts, email addresses and street addresses. Off: such links only say Open Parcels.",
+    schema: booleanFlag,
+    default: false,
+    apply: "live",
+    kind: "boolean",
+  }),
   OPENPARCELS_ADMIN_PASSWORD: setting({
     group: "security",
     description:
@@ -613,6 +622,8 @@ export interface AppConfig {
   readonly publicUrl: URL | undefined;
   readonly ingressPort: number | undefined;
   readonly secureCookies: boolean;
+  /** Pages of parcels and orders tell chat apps what they show, without a login. */
+  readonly linkPreviews: boolean;
   /** From the environment; a password saved in the UI (hashed, in `owner`) wins over it. */
   readonly adminPassword: string | undefined;
   /** Empty: reading needs no sign-in. */
@@ -688,6 +699,7 @@ export function toConfig(values: Readonly<SettingValues>, env: ParsedEnv): AppCo
         : directoryUrl(values.OPENPARCELS_PUBLIC_URL),
     ingressPort: values.OPENPARCELS_INGRESS_PORT,
     secureCookies: values.OPENPARCELS_SECURE_COOKIES,
+    linkPreviews: values.OPENPARCELS_LINK_PREVIEWS,
     adminPassword: values.OPENPARCELS_ADMIN_PASSWORD,
     readerPassword: values.OPENPARCELS_PASSWORD,
     timeZone: values.OPENPARCELS_TIMEZONE ?? Intl.DateTimeFormat().resolvedOptions().timeZone,

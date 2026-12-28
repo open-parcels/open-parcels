@@ -4,9 +4,10 @@ import type { Parcel } from "../domain/parcel.js";
 
 /**
  * Link previews: the Open Graph tags chat apps (Discord, Telegram, Slack, ...) read from a page
- * they are sent a link to. They fetch it without a login, so a preview carries only what the owner
- * chose to show anyone holding a link (2026-12-23): what is coming, from which shop, how far it got
- * and its pictures, never an account name, an email address or the home address. So the receiver,
+ * they are sent a link to. They fetch it without a login, so previews are off until switched on
+ * (owner 2026-12-28), and then carry only what the owner chose to show anyone holding a link
+ * (2026-12-23): what is coming, from which shop, how far it got and its pictures, never an account
+ * name, an email address or the home address. So the receiver,
  * the connections, the address of a location and an outgoing parcel's sender stay out.
  */
 export interface LinkPreview {
@@ -17,6 +18,8 @@ export interface LinkPreview {
 }
 
 export interface LinkPreviewSources {
+  /** OPENPARCELS_LINK_PREVIEWS, read on every request: off, a page tells only the app's name. */
+  readonly enabled: () => boolean;
   readonly parcel: (id: string) => Promise<Parcel | undefined>;
   readonly order: (id: string) => Promise<Order | undefined>;
   readonly picture: (kind: "parcels" | "orders", id: string) => string;
@@ -116,6 +119,7 @@ export async function linkPreview(
   page: string,
   sources: LinkPreviewSources,
 ): Promise<LinkPreview | null> {
+  if (!sources.enabled()) return null;
   const match = DETAIL.exec(page);
   if (match?.[2] !== undefined) {
     if (match[1] === "parcels") {
