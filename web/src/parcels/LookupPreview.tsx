@@ -44,7 +44,10 @@ function quietText(answer: Answer): string {
     case "not_asked":
     case "no_connection":
       return t.parcels.lookupNotAsked;
-    default:
+    // `found` without a snapshot that can be read says as little as an empty answer.
+    case "found":
+    case "empty":
+    case "not_found":
       return t.parcels.lookupNoNews;
   }
 }
