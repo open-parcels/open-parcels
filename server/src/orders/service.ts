@@ -1,7 +1,7 @@
 import type { Kysely, Selectable } from "kysely";
 import { isoNow, type Clock } from "../clock.js";
 import type { Database, OrderTable } from "../db/schema.js";
-import { orderVisible } from "../db/visibility.js";
+import { orderVisible, parcelVisible } from "../db/visibility.js";
 import { parcelsOfOrder } from "../engine/order-parcels.js";
 import {
   orderArchivedAt,
@@ -12,7 +12,14 @@ import {
   type ParcelState as OrderParcelState,
 } from "../domain/order-lifecycle.js";
 import { asReportedOrderStatus, isDigitalShop } from "../domain/order.js";
-import type { OrderItem, Parcel } from "../domain/parcel.js";
+import {
+  effectiveDelivered,
+  effectiveStatus,
+  parseStatus,
+  statusOrUnknown,
+  type OrderItem,
+  type Parcel,
+} from "../domain/parcel.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
 import {
   groupBy,
@@ -184,6 +191,56 @@ export class OrderService {
       .where(orderVisible)
       .execute();
     return this.#build(rows);
+  }
+
+  /**
+   * Of these orders, the archived ones, as `get` would show them. Reads the parcels' states only:
+   * the calendar asks for every order it touches, and building them whole doubled its time.
+   */
+  async archivedAmong(ids: readonly string[]): Promise<Set<string>> {
+    if (ids.length === 0) return new Set();
+    const [rows, states] = await Promise.all([
+      this.db
+        .selectFrom("orders")
+        .selectAll()
+        .where("id", "in", ids)
+        .where("deleted_at", "is", null)
+        .where(orderVisible)
+        .execute(),
+      this.db
+        .selectFrom("order_parcels")
+        .innerJoin("parcels", "parcels.id", "order_parcels.parcel_id")
+        .select([
+          "order_parcels.order_id",
+          "parcels.status",
+          "parcels.manual_status",
+          "parcels.delivered",
+          "parcels.archived_at",
+        ])
+        .where("order_parcels.order_id", "in", ids)
+        .where(parcelVisible)
+        .execute(),
+    ]);
+    const now = this.clock.now();
+    const statesOf = groupBy(states, (state) => state.order_id);
+    return new Set(
+      rows
+        .filter((row) => {
+          const parcels = (statesOf.get(row.id) ?? []).map((state) => {
+            const manual = parseStatus(state.manual_status);
+            return {
+              status: effectiveStatus({
+                status: statusOrUnknown(state.status),
+                manual_status: manual,
+              }),
+              delivered: effectiveDelivered(state.delivered === 1, manual),
+              archived_at: state.archived_at,
+            };
+          });
+          return orderState(row, parcels, now).archivedAt !== null;
+        })
+        .map((row) => row.id),
+    );
   }
 
   async update(id: string, patch: OrderPatch): Promise<Order | undefined> {

@@ -123,6 +123,18 @@ describe("parcel counts at scale", () => {
   }, 60_000);
 });
 
+describe("archived orders at scale", () => {
+  it("are the ones the full orders say, for the calendar's quick check", async () => {
+    const rows = await context.services.db.selectFrom("orders").select("id").limit(2000).execute();
+    const ids = rows.map((row) => row.id);
+    const full = await context.services.orders.byIds(ids);
+    const archived = full.filter((order) => order.archived_at !== null).map((order) => order.id);
+    expect(archived.length).toBeGreaterThan(0);
+    expect(archived.length).toBeLessThan(ids.length);
+    expect(await context.services.orders.archivedAmong(ids)).toEqual(new Set(archived));
+  });
+});
+
 describe("query plans at scale", () => {
   async function plan(query: { compile(): { sql: string; parameters: readonly unknown[] } }) {
     const { sql: text, parameters } = query.compile();

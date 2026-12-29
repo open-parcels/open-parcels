@@ -78,8 +78,7 @@ org profile).
       accepted slowdown goes into `tasks/perf/accepted.json` with its reason. Done 2026-12-27 for
       open-parcels and the rules (`~/scripts/op-timings.py`: steps and test files), 2026-12-29 for
       the Home Assistant integration. Bench at 5,000
-      and 10,000 parcels run 2026-12-29 (`docs/performance.md`): all under 200 ms p95; the
-      calendar takes twice as long as in November, find out why. Open: mail parsing in the bench,
+      and 10,000 parcels run 2026-12-29 (`docs/performance.md`): all under 200 ms p95. Open: mail parsing in the bench,
       the Android and providers gates.
 - [ ] Duplicate-code warning (owner 2026-12-17): done for open-parcels (2026-12-27, jscpd,
       `npm run duplicates`, 42 recorded); the other repositories' gates still lack it.

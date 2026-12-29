@@ -114,7 +114,7 @@ interface CalendarSources {
   /** Adds each return's "return by" day; without it the calendar shows parcels only. */
   readonly returns?: ReturnService;
   /** Leaves out parcels and returns of archived orders; without it only archived parcels go. */
-  readonly orders?: Pick<OrderService, "byIds">;
+  readonly orders?: Pick<OrderService, "archivedAmong">;
 }
 
 export class CalendarService {
@@ -131,7 +131,7 @@ export class CalendarService {
     return this.related.returns;
   }
 
-  private get orders(): Pick<OrderService, "byIds"> | undefined {
+  private get orders(): Pick<OrderService, "archivedAmong"> | undefined {
     return this.related.orders;
   }
 
@@ -167,8 +167,7 @@ export class CalendarService {
   async #archivedOrders(ids: readonly (string | null)[]): Promise<Set<string>> {
     const wanted = [...new Set(ids.filter((id): id is string => id !== null))];
     if (this.orders === undefined || wanted.length === 0) return new Set();
-    const found = await this.orders.byIds(wanted);
-    return new Set(found.filter((order) => order.archived_at !== null).map((order) => order.id));
+    return this.orders.archivedAmong(wanted);
   }
 
   async entries(from: Date, to: Date): Promise<CalendarEntry[]> {

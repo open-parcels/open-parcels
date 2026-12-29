@@ -104,8 +104,9 @@ Server memory: 247 MB after start, 245 MB after all runs (peak 263 MB).
 
 `seed-scale --parcels 5000 --orders 2500` and the usual 10,000 / 5,000, 40 runs, load 6–7. The
 server code is that of `192c88c`. Every endpoint stays under 200 ms p95. Against 2026-11-26 the
-outlier is the calendar: p50 83 ms instead of 44 ms, p95 128 ms instead of 57 ms, cause not looked
-into yet. The rest is close to the earlier numbers or moves within the usual noise.
+outlier was the calendar: p50 83 ms instead of 44 ms. Since 2026-12-10 it built every linked order
+whole, only to see whether it is archived. Reading just the parcels' states instead: p50 38–39 ms
+(before: 82–95 ms), p95 50–59 ms (before: 126–161 ms), two runs each, back to back. The rest is close to the earlier numbers or moves within the usual noise.
 
 | Endpoint | 5,000: p50 / p95 / max ms | 10,000: p50 / p95 / max ms |
 | --- | --- | --- |
