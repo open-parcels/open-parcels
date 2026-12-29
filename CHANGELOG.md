@@ -12,6 +12,11 @@ without signing in**, on a server the internet can reach. The receiver, account 
 addresses and street addresses are never part of it. The pictures are served at signed addresses
 that cannot be guessed.
 
+### Added: check a number before tracking it
+
+"Track a parcel" has a "Check first" button for admins: it shows what each service knows about the
+number before the parcel is saved.
+
 ### Added: the delta sync's current cursor
 
 `GET /api/v1/sync/cursor` gives the current cursor without data, for clients that load their own
