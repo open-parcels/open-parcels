@@ -146,6 +146,16 @@ export interface Messages {
     readonly includeArchived: string;
     readonly track: string;
     readonly trackButton: string;
+    readonly checkFirst: string;
+    readonly checking: string;
+    readonly lookupFound: (values: { count: number }) => string;
+    readonly lookupNothing: string;
+    readonly lookupNoTaker: string;
+    readonly lookupNoNews: string;
+    readonly lookupNotAsked: string;
+    readonly lookupPaused: string;
+    readonly lookupFailed: string;
+    readonly lookupItems: (values: { items: string }) => string;
     readonly adding: string;
     readonly trackingNumber: string;
     readonly carrier: string;

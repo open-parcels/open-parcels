@@ -52,6 +52,7 @@ import {
   postApiV1ParcelsIdSourcesConnectionIdAsk,
   patchApiV1ConnectionsId,
   postApiV1DataClear,
+  postApiV1Lookups,
   postApiV1Parcels,
   postApiV1Connections,
   postApiV1ConnectionsIdClear,
@@ -306,6 +307,13 @@ export function useAddParcel() {
   return useMutation({
     mutationFn: (body: PostApiV1ParcelsBody) => postApiV1Parcels(body),
     onSuccess: () => invalidateParcelViews(client),
+  });
+}
+
+/** Asks the providers that take a number about it now; nothing is stored. Admins only. */
+export function useLookup() {
+  return useMutation({
+    mutationFn: (trackingNumber: string) => postApiV1Lookups({ tracking_number: trackingNumber }),
   });
 }
 

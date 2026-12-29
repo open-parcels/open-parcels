@@ -189,6 +189,49 @@ describe("parcel list", () => {
     expect(post?.body).toEqual({ tracking_number: "TEST0000000009", label: null });
     expect(post?.headers.get("x-csrf-token")).toBe("csrf-test-value");
   });
+
+  it("shows what services know about a number first, without adding it", async () => {
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/parcels": () => ({ body: [] }),
+      "GET /api/v1/carriers": () => ({ body: [] }),
+      "POST /api/v1/lookups": () => ({
+        body: {
+          tracking_number: "TEST0000000009",
+          answers: [
+            { provider: "slow", connection_id: "c1", outcome: "waiting" },
+            {
+              provider: "demo",
+              connection_id: "c2",
+              outcome: "found",
+              snapshots: [
+                { status: "in_transit", rawStatus: "Sorted in Berlin", items: [{ title: "Lamp" }] },
+              ],
+            },
+          ],
+        },
+      }),
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(await screen.findByRole("button", { name: "Track a parcel" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("button", { name: "Check first" })).toBeDisabled();
+    await user.type(dialog.getByLabelText("Tracking number"), "TEST0000000009");
+    await user.click(dialog.getByRole("button", { name: "Check first" }));
+
+    expect(await dialog.findByText("Found by 1 service.")).toBeInTheDocument();
+    const [first, second] = dialog.getAllByRole("listitem");
+    expect(first).toHaveTextContent("Sorted in Berlin");
+    expect(first).toHaveTextContent("Items: Lamp");
+    expect(second).toHaveTextContent("Paused, not asked");
+    expect(calls.some((call) => call.method === "POST" && call.path === "/api/v1/parcels")).toBe(
+      false,
+    );
+    // Another number: the old answer goes.
+    await user.type(dialog.getByLabelText("Tracking number"), "1");
+    expect(dialog.queryByText("Found by 1 service.")).toBeNull();
+  });
 });
 
 const ARCHIVED = parcel({
