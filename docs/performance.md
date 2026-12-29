@@ -100,6 +100,37 @@ Same seed and runs, load 4–5. The web UI's parcel page is now 200 parcels on t
 
 Server memory: 247 MB after start, 245 MB after all runs (peak 263 MB).
 
+### 5,000 and 10,000 parcels, with the start-up (NAS, 384 MB, 2 CPUs, 2026-12-29)
+
+`seed-scale --parcels 5000 --orders 2500` and the usual 10,000 / 5,000, 40 runs, load 6–7. The
+server code is that of `192c88c`. Every endpoint stays under 200 ms p95. Against 2026-11-26 the
+outlier is the calendar: p50 83 ms instead of 44 ms, p95 128 ms instead of 57 ms, cause not looked
+into yet. The rest is close to the earlier numbers or moves within the usual noise.
+
+| Endpoint | 5,000: p50 / p95 / max ms | 10,000: p50 / p95 / max ms |
+| --- | --- | --- |
+| parcels, first page (100) | 22 / 35 / 77 | 27 / 51 / 53 |
+| parcels, web UI page (200) | 11 / 18 / 19 | 14 / 18 / 20 |
+| parcels + archived, search and sort by name | 51 / 82 / 94 | 46 / 54 / 66 |
+| parcels + archived, sort by expected, page at 4000 | 43 / 69 / 84 | 60 / 101 / 133 |
+| parcel counts | 14 / 18 / 19 | 32 / 46 / 56 |
+| parcels + archived, page at 5000 | 2 / 4 / 4 | 21 / 22 / 26 |
+| parcels, status filter | 6 / 7 / 9 | 5 / 6 / 6 |
+| parcels + archived, carrier filter | 24 / 59 / 88 | 23 / 30 / 35 |
+| parcels, active (map) | 10 / 14 / 22 | 13 / 16 / 19 |
+| orders, open (100) | 27 / 31 / 33 | 56 / 70 / 73 |
+| orders, web UI page (500) | 26 / 29 / 33 | 52 / 69 / 101 |
+| orders, all, page at 2000 | 43 / 55 / 85 | 55 / 64 / 90 |
+| returns, open | 4 / 9 / 10 | 6 / 9 / 12 |
+| calendar, six weeks | 40 / 46 / 71 | 83 / 128 / 140 |
+| status | 2 / 3 / 4 | 2 / 3 / 3 |
+| sync from the start | 30 / 45 / 51 | 39 / 57 / 70 |
+| sync since a cursor | 27 / 36 / 52 | 37 / 46 / 52 |
+
+Start-up until ready, three starts each: 1.5–1.6 s with 5,000 parcels (30 MB database), 1.7–2.4 s
+with 10,000 (59 MB). Server memory: 155 and 157 MB after start, 217 and 211 MB after all runs
+(November: 247 and 245 MB).
+
 ### Measured on the Pi (Raspberry Pi 4 Model B, 4 GB, 2 CPUs, 2026-11-28)
 
 Same seed and runs, commit `fbd6d6b` (the `sha-fbd6d6b-arm64` image with the tools built from the

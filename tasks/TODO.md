@@ -77,10 +77,10 @@ org profile).
       runs (same machine, similar load); above +20 % and +2 s is a warning, never a failure; an
       accepted slowdown goes into `tasks/perf/accepted.json` with its reason. Done 2026-12-27 for
       open-parcels and the rules (`~/scripts/op-timings.py`: steps and test files), 2026-12-29 for
-      the Home Assistant integration. Open: the
-      seeded ~5,000-parcel bench (responses, start-up, mail parsing; `tools/seed-scale`,
-      `tools/bench-scale`), the Android and providers gates; then report all
-      numbers to the owner with outliers marked.
+      the Home Assistant integration. Bench at 5,000
+      and 10,000 parcels run 2026-12-29 (`docs/performance.md`): all under 200 ms p95; the
+      calendar takes twice as long as in November, find out why. Open: mail parsing in the bench,
+      the Android and providers gates.
 - [ ] Duplicate-code warning (owner 2026-12-17): done for open-parcels (2026-12-27, jscpd,
       `npm run duplicates`, 42 recorded); the other repositories' gates still lack it.
 - [ ] More gate checks (owner 2026-12-17, "all"), each warn-only with a baseline first, failing
