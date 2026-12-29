@@ -2,6 +2,13 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2026-12-29
+
+- Lookup preview: "Check first" in "Track a parcel" (`5a7d316`, AU-2-22, the last audit finding);
+  deployed `65afdbf`
+- The calendar reads only the parcels' states to leave out archived orders (`eab3eaf`); deployed
+  `65afdbf`
+
 ## 2026-12-28
 
 - Link previews are a setting, off by default (`6e43ad5`, owner 2026-12-28); on for the owner's server

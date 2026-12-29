@@ -97,7 +97,6 @@ org profile).
       - ha-apps: hadolint, shellcheck, yamllint + config.yaml schema
       - android: detekt, ktlint/ktfmt, OWASP dependency-check, dependency analysis plugin
       - registry + website: schema check before signing (AU-8-4), html-validate, lychee
-- [ ] AU-2-22, the last audit finding: lookup preview in "Track a parcel" (owner decides).
 
 - [ ] Decision record 0008, the open rest (matching, asking, ticks, backoff and the lead shipped
       2026-12-12/13): the per-provider queue with the manifest's `limits` (record §7)
