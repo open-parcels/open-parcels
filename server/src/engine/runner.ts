@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { Logger } from "pino";
 import { isoNow, type Clock } from "../clock.js";
 import { DecryptionError, type SecretBox } from "../crypto/secrets.js";
@@ -407,6 +407,12 @@ export class ConnectionRunner {
           ]),
         )
         .where("parcels.archived_at", "is", null)
+        // A provider that cannot ask about all of them on one run starts at the top: just added or
+        // asked by hand, then the courier's round of today, then the longest due (0008 §7).
+        .orderBy("parcel_connections.ask_now", "desc")
+        .orderBy(sql`parcels.status = 'out_for_delivery'`, "desc")
+        .orderBy("parcel_connections.next_ask_at")
+        .orderBy("parcels.first_seen_at", "desc")
         .execute()
     );
   }

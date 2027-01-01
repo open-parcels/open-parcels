@@ -570,6 +570,37 @@ describe("forcing a lookup", () => {
     expect(Date.parse(row.next_run_at ?? "")).toBe(context.clock.now().getTime() + 5 * 60_000);
   });
 
+  it("asks just-added numbers first, then those out for delivery, then the longest due (§7)", async () => {
+    const numbers = ["AL000002", "AL000004", "AL000006", "AL000008"];
+    for (const number of numbers) await add(number);
+    await runAll();
+    const { db } = context.services;
+    const parcel = db.updateTable("parcels").set({ status: "out_for_delivery" });
+    await parcel.where("tracking_number", "=", "AL000006").execute();
+    for (const [number, next] of [
+      ["AL000002", "2026-11-18T01:00:00.000Z"],
+      ["AL000004", "2026-11-18T00:00:00.000Z"],
+      ["AL000006", "2026-11-18T02:00:00.000Z"],
+      ["AL000008", "2026-11-18T03:00:00.000Z"],
+    ] as const) {
+      await db
+        .updateTable("parcel_connections")
+        .set({ next_ask_at: next, ask_now: number === "AL000008" ? 1 : 0 })
+        .where("parcel_id", "in", (eb) =>
+          eb.selectFrom("parcels").select("id").where("tracking_number", "=", number),
+        )
+        .execute();
+    }
+    const beta = (await context.services.connections.list()).find((c) => c.provider === "beta");
+    await context.services.runner.run(beta?.id ?? "");
+    expect(world("beta").trackCalls.at(-1)).toEqual([
+      "AL000008",
+      "AL000006",
+      "AL000004",
+      "AL000002",
+    ]);
+  });
+
   it("says when each ticked source asks next", async () => {
     const parcel = (await add("AL123456")).json<{ id: string }>();
     await runAll();

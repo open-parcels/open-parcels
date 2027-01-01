@@ -3,7 +3,7 @@
 Status: accepted by the owner, 2026-12-12; being built. Built: matching (`engine/accepts.ts`),
 asking every accepting provider with a cap of 12 sources (`engine/sources.ts`), per-source answers,
 ticks and backoff (`engine/source-answers.ts`, migration 0053), merging with the lead
-(`merge.ts`, `scan-dedup.ts`). Open: the per-provider queue with manifest `limits` (7), the apps.
+(`merge.ts`, `scan-dedup.ts`). Open: a quota in the manifest (7), once a provider needs it.
 
 ## Context
 
@@ -68,6 +68,10 @@ wants every source that knows a parcel to feed it.
    concurrency, a daily or monthly quota and what counts against it) on top of today's per-host
    pacing and 429/Retry-After pauses; errors back off exponentially per provider. What does not fit
    waits its turn, in order of due time, with hand-added and out-for-delivery parcels first.
+   As built (2027-01-01): one run at a time per provider's tracking connection is the queue; numbers
+   are handed to it in that order, hosts are paced and paused per provider (`http.limits`, 429),
+   and errors back off per connection. A quota in the manifest waits for a provider that needs the
+   core to count: 17TRACK, the only one with a quota, reads its own from the service.
 
 This replaces "a fallback only after 24 hours, one after another" (`engine/fallback.ts`).
 
