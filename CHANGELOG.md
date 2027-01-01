@@ -29,6 +29,19 @@ needs it.
   it; it used to stay beside the shipment as a second parcel.
 - The calendar answers about twice as fast with a long history: it no longer loads whole orders to
   see whether they are archived.
+- An inbox can be added in the web UI again: the form asks for its username and password (#27).
+- A return the shop keeps reporting after its refund no longer starts a new return, and a new
+  notification, on every sync (#42).
+- A "sync now" ping to an app that fails is sent again after 30 seconds, 2 and 10 minutes, and the
+  log says why it failed.
+- A parcel's source that never answered says why when its connection is off, signed out or failing,
+  instead of only "not answered yet" (#29).
+- While a carrier account works, public tracking beside it no longer takes a status back, and an
+  answer older than the status no longer brings an old pickup point back.
+- Dependencies with known vulnerabilities updated: mailparser (which no longer needs `domutils`),
+  glob and minimatch.
+- Tracking providers learn which carrier a number is filed under (`context.carriers`); 17TRACK uses
+  it for numbers it cannot place by itself (#40).
 - A slow carrier no longer holds up connections that come due while it is asked.
 - Raw carrier answers lose personal data under key names the carrier made up as well (such as
   `versender`); stored ones are cleaned once (migration 0063).
