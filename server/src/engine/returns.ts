@@ -1,7 +1,7 @@
 import type { Transaction } from "kysely";
 import { isoNow, type Clock } from "../clock.js";
 import type { Database, ReturnTable } from "../db/schema.js";
-import { asReturnStatus, nextReturnStatus } from "../domain/return.js";
+import { asReturnStatus, awaitingDropOff, nextReturnStatus } from "../domain/return.js";
 import { appendEvent } from "../events/bus.js";
 import { snapshot, type ParcelSnapshot, type ReturnSnapshot } from "../provider/snapshot.js";
 import { loadReturns, localDay } from "../returns/repository.js";
@@ -48,8 +48,44 @@ async function orderFor(
 }
 
 /**
+ * The closed return a report without the shop's id says again. A page or an old mail keeps
+ * reporting a finished return; read as a new one it was started, refunded and announced anew on
+ * every run (#42). A new return is one of other items, or one started after the last was
+ * rejected or cancelled.
+ */
+async function reportedAgain(
+  trx: Trx,
+  rows: readonly ReturnRow[],
+  report: ReturnSnapshot,
+): Promise<ReturnRow | undefined> {
+  // A refund for a return that is already complete (a second refund mail) still belongs to it.
+  if (report.status === "refunded") return rows[0];
+  const starts = report.status !== null && awaitingDropOff(report.status);
+  const candidates = rows.filter((row) => !starts || row.status === "refunded");
+  // Without items only the newest return can be meant.
+  if (report.items.length === 0) return candidates[0] === rows[0] ? rows[0] : undefined;
+  if (candidates.length === 0) return undefined;
+  const items = await trx
+    .selectFrom("return_items")
+    .select(["return_id", "title"])
+    .where(
+      "return_id",
+      "in",
+      candidates.map((row) => row.id),
+    )
+    .execute();
+  return candidates.find((row) => {
+    const known = items.filter((item) => item.return_id === row.id);
+    return (
+      known.length === 0 ||
+      known.some((item) => report.items.some((title) => sameTitle(item.title, title)))
+    );
+  });
+}
+
+/**
  * The stored return a report is about: the one with the shop's id; else the order's newest open
- * one (one still without an id adopts the report's).
+ * one (one still without an id adopts the report's), else a closed one it says again.
  */
 async function findReturn(
   trx: Trx,
@@ -68,11 +104,7 @@ async function findReturn(
     if (same !== undefined) return same;
     return rows.find((row) => row.external_ref === null && !CLOSED.has(row.status));
   }
-  return (
-    rows.find((row) => !CLOSED.has(row.status)) ??
-    // A refund for a return that is already complete (a second refund mail) still belongs to it.
-    (report.status === "refunded" ? rows[0] : undefined)
-  );
+  return rows.find((row) => !CLOSED.has(row.status)) ?? (await reportedAgain(trx, rows, report));
 }
 
 /** The columns after the report: what it does not say stays as it was. */
@@ -105,12 +137,22 @@ function changed(row: ReturnRow, next: Columns): boolean {
   return (Object.keys(next) as (keyof Columns)[]).some((key) => row[key] !== next[key]);
 }
 
+/** A title cut short by a mail or a page ("Some product..."). */
+const CUT_SHORT = /(?:\.{2,}|…)\s*$/u;
+
+/** Whether two titles name one item, either of them possibly cut short. */
+function sameTitle(one: string, other: string): boolean {
+  const [a, b] = [stem(one), stem(other)];
+  return (
+    a === b ||
+    (CUT_SHORT.test(one) && b.startsWith(a)) ||
+    (CUT_SHORT.test(other) && a.startsWith(b))
+  );
+}
+
 /** An item title as mails shorten it: "Some product name..." matches "Some product name, red". */
 function stem(title: string): string {
-  return title
-    .replace(/(?:\.{2,}|…)\s*$/u, "")
-    .trim()
-    .toLowerCase();
+  return title.replace(CUT_SHORT, "").trim().toLowerCase();
 }
 
 async function writeItems(
@@ -136,7 +178,7 @@ async function writeItems(
     seen.add(key);
     // A cut-short title ("Some product…") matches the line it starts; a whole one only itself, so
     // "Phone X" is not taken for "Phone X Case" (AU-1-66).
-    const cut = /(?:\.{2,}|…)\s*$/u.test(title);
+    const cut = CUT_SHORT.test(title);
     const line = lines.find((entry) =>
       cut ? stem(entry.title).startsWith(key) : stem(entry.title) === key,
     );

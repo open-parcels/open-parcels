@@ -122,7 +122,7 @@ export interface ReturnSnapshot {
   readonly order: { readonly shop: string; readonly orderNumber: string } | PaymentRef;
   /**
    * The shop's own id for the return, when it gives one. Without it the report updates the
-   * order's newest open return, or starts one.
+   * order's newest open return, a closed one it says again, or starts one.
    */
   readonly externalRef: string | null;
   /** Null: the report says something about the return, but not where it stands. */

@@ -114,6 +114,39 @@ describe("returns API", () => {
     expect(await outbox()).toEqual(["return.created", "return.updated"]);
   });
 
+  it("reads a finished return reported again without an id as that return (#42)", async () => {
+    const received = returnSnapshot({ order: ORDER, status: "received" });
+    const refunded = returnSnapshot({
+      order: ORDER,
+      status: "refunded",
+      refund: { amount: null, currency: null, status: "issued" },
+    });
+    await report(received);
+    await report(refunded);
+    for (let run = 0; run < 3; run += 1) {
+      await report(received);
+      await report(refunded);
+      await report(returnSnapshot({ order: ORDER, status: "requested" }));
+    }
+    expect(await list("all")).toHaveLength(1);
+    expect(await outbox()).toEqual(["return.created", "return.updated"]);
+  });
+
+  it("starts a new return for other items, or after the last was cancelled (#42)", async () => {
+    const kettle = (status: "requested" | "refunded" | "received") =>
+      returnSnapshot({ order: ORDER, status, items: ["Example kettle, red"] });
+    await report(kettle("requested"));
+    await report(kettle("refunded"));
+    await report(returnSnapshot({ order: ORDER, status: "received", items: ["Example ket..."] }));
+    expect(await list("all")).toHaveLength(1);
+    context.clock.advance(60_000);
+    await report(returnSnapshot({ order: ORDER, status: "requested", items: ["Example lamp"] }));
+    expect(await list("all")).toHaveLength(2);
+    await report(returnSnapshot({ order: ORDER, status: "cancelled" }));
+    await report(returnSnapshot({ order: ORDER, status: "requested" }));
+    expect(await list("open")).toHaveLength(1);
+  });
+
   it("tracks the return's parcel as an outgoing parcel", async () => {
     await report({
       ...requested,
