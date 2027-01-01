@@ -195,6 +195,9 @@ export function mergeParcel(
   );
   const prefer = <T>(fromSnapshot: T | null, stored: T | null | undefined): T | null =>
     isCarrier(authority) ? (fromSnapshot ?? stored ?? null) : (stored ?? fromSnapshot ?? null);
+  // An answer whose newest scan is older than the status names an old place too.
+  const storedAt = current?.statusAt ?? null;
+  const older = snapshotAt !== null && storedAt !== null && compareTimes(snapshotAt, storedAt) < 0;
   // A kept mapped status keeps its own raw value; a fallback shows the entry it came from.
   const keepRaw = !setStatus && current !== null && current.status !== "unknown";
   const rawStatus = keepRaw
@@ -239,10 +242,9 @@ export function mergeParcel(
         : (current?.pickup ?? snapshot.pickup),
     pickupPoint: wholeTruth
       ? snapshot.pickupPoint
-      : setStatus
-        ? prefer(snapshot.pickupPoint, current?.pickupPoint)
-        : // As `pickup`: an answer too old for the status names an old place too.
-          (current?.pickupPoint ?? snapshot.pickupPoint),
+      : older
+        ? (current?.pickupPoint ?? snapshot.pickupPoint)
+        : prefer(snapshot.pickupPoint, current?.pickupPoint),
     url: prefer(snapshot.url, current?.url),
     sender: prefer(snapshot.sender, current?.sender),
     receiver: prefer(snapshot.receiver, current?.receiver),

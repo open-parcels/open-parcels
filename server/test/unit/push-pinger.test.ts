@@ -129,4 +129,35 @@ describe("push pings", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(PUSH_RETRY_MS.length + 1);
     expect(await ctx.services.pushEndpoints.list()).toMatchObject([{ failures: 1 }]);
   });
+
+  it("are not sent again when refused, nor after the server stopped", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let status = 413;
+    const { ctx, fetchImpl } = await setUp(() => status);
+    await ctx.services.pushPinger.pingAll();
+    expect(vi.getTimerCount()).toBe(0);
+
+    status = 503;
+    ctx.clock.advance(PUSH_INTERVAL_MS);
+    const underWay = ctx.services.pushPinger.pingAll();
+    ctx.services.pushPinger.stop();
+    await underWay;
+    expect(vi.getTimerCount()).toBe(0);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("wait as long as a push service that is asked too often says", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { ctx, fetchImpl } = await setUp(() => 200);
+    fetchImpl.mockResolvedValueOnce(
+      new Response(null, { status: 429, headers: { "retry-after": "120" } }),
+    );
+    await ctx.services.pushPinger.pingAll();
+    await vi.advanceTimersByTimeAsync(PUSH_RETRY_MS[0]);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(120_000 - PUSH_RETRY_MS[0]);
+    await vi.waitFor(() => {
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    });
+  });
 });

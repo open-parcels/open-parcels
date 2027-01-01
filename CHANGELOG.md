@@ -31,7 +31,8 @@ needs it.
   see whether they are archived.
 - An inbox can be added in the web UI again: the form asks for its username and password (#27).
 - A return the shop keeps reporting after its refund no longer starts a new return, and a new
-  notification, on every sync (#42).
+  notification, on every sync (#42). Returns doubled before stay in the list as
+  closed; deleting the order removes them.
 - A "sync now" ping to an app that fails is sent again after 30 seconds, 2 and 10 minutes, and the
   log says why it failed.
 - A parcel's source that never answered says why when its connection is off, signed out or failing,

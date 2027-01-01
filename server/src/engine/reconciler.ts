@@ -3,7 +3,7 @@ import { newParcelRow } from "../parcels/new-row.js";
 import type { ExpressionBuilder, Kysely, Transaction } from "kysely";
 import { linkOrderParcel } from "./order-parcels.js";
 import type { Logger } from "pino";
-import { addMs, isoNow, type Clock } from "../clock.js";
+import { addMs, DAY_MS, isoNow, type Clock } from "../clock.js";
 import type { Database, ParcelRow, ConnectionRow } from "../db/schema.js";
 import {
   effectiveStatus,
@@ -815,7 +815,10 @@ export class Reconciler {
     return before === undefined || before.connection_id === connection.id ? "carrier" : "new_lead";
   }
 
-  /** Does a working account or shop of the parcel's own carrier report it? */
+  /**
+   * Does a working account or shop of the parcel's own carrier report it, with scans of its own and
+   * within the last day? One without scans, or that stopped listing it, cannot speak for it.
+   */
   async #followedByAccount(trx: Trx, parcel: ParcelRow): Promise<boolean> {
     const account = await trx
       .selectFrom("parcel_connections")
@@ -826,7 +829,21 @@ export class Reconciler {
       .where("parcel_connections.missing_since", "is", null)
       .where("connections.provider", "=", parcel.carrier)
       .where("connections.kind", "in", ["account", "shop"])
-      .where("connections.state", "=", "ok")
+      .where("connections.state", "in", ["ok", "idle"])
+      .where(
+        "parcel_connections.last_seen_at",
+        ">=",
+        addMs(this.clock.now(), -DAY_MS).toISOString(),
+      )
+      .where((eb) =>
+        eb.exists(
+          eb
+            .selectFrom("parcel_events")
+            .select("parcel_events.id")
+            .whereRef("parcel_events.parcel_id", "=", "parcel_connections.parcel_id")
+            .whereRef("parcel_events.connection_id", "=", "parcel_connections.connection_id"),
+        ),
+      )
       .executeTakeFirst();
     return account !== undefined;
   }

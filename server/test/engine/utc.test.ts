@@ -61,6 +61,9 @@ describe("an answer older than the status", () => {
     };
     const stored = { ...STORED, pickupPoint: "New shop" };
     expect(mergeParcel(stored, older, "carrier").pickupPoint).toBe("New shop");
+    // Without scans it is not known to be older: the carrier's word counts.
+    const untimed = { ...older, history: [] };
+    expect(mergeParcel(stored, untimed, "carrier").pickupPoint).toBe("Old shop");
   });
 });
 

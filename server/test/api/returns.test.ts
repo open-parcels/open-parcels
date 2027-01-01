@@ -147,6 +147,59 @@ describe("returns API", () => {
     expect(await list("open")).toHaveLength(1);
   });
 
+  it("keeps a refunded return refunded when an old cancellation is read again", async () => {
+    await report(returnSnapshot({ order: ORDER, status: "requested" }));
+    await report(returnSnapshot({ order: ORDER, status: "cancelled" }));
+    context.clock.advance(60_000);
+    await report(returnSnapshot({ order: ORDER, status: "requested" }));
+    await report(returnSnapshot({ order: ORDER, status: "refunded" }));
+    const before = await outbox();
+    await report(returnSnapshot({ order: ORDER, status: "cancelled" }));
+    expect((await list("all")).map((entry) => entry.status).sort()).toEqual([
+      "cancelled",
+      "refunded",
+    ]);
+    expect(await outbox()).toEqual(before);
+  });
+
+  it("starts a new return when one more item or a later deadline is named", async () => {
+    const start = (items: string[], returnBy: string | null = null) =>
+      returnSnapshot({ order: ORDER, status: "requested", items, returnBy });
+    await report(start(["Example kettle"]));
+    await report(returnSnapshot({ order: ORDER, status: "refunded" }));
+    context.clock.advance(60_000);
+    await report(start(["Example lamp", "Example kettle"]));
+    expect(await list("open")).toHaveLength(1);
+    await report(returnSnapshot({ order: ORDER, status: "refunded" }));
+    context.clock.advance(60_000);
+    await report(start([], "2026-12-20"));
+    expect(await list("open")).toMatchObject([{ return_by: "2026-12-20" }]);
+  });
+
+  it("keeps the returns of two order lines apart", async () => {
+    const [kettle, lamp] = ["Example kettle, red", "Example lamp"];
+    await context.services.reconciler.ingest(connectionId, {
+      snapshots: [],
+      orders: [
+        {
+          order: ORDER,
+          status: "delivered",
+          at: null,
+          items: [kettle, lamp],
+          total: null,
+          payment: false,
+        },
+      ],
+      complete: false,
+    });
+    await report(returnSnapshot({ order: ORDER, status: "received", items: [kettle] }));
+    context.clock.advance(60_000);
+    await report(returnSnapshot({ order: ORDER, status: "requested", items: [lamp] }));
+    expect(await list("open")).toHaveLength(2);
+    await report(returnSnapshot({ order: ORDER, status: "refunded", items: [kettle] }));
+    expect(await list("open")).toMatchObject([{ status: "requested", items: [{ title: lamp }] }]);
+  });
+
   it("tracks the return's parcel as an outgoing parcel", async () => {
     await report({
       ...requested,

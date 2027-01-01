@@ -11,6 +11,8 @@ export const PUSH_INTERVAL_MS = 30_000;
 const TIMEOUT_MS = 15_000;
 /** Waits before a failed ping is sent again: without one the app misses the change until the next. */
 export const PUSH_RETRY_MS = [30_000, 2 * 60_000, 10 * 60_000] as const;
+/** The longest pause a push service may ask for before a ping is given up. */
+const MAX_WAIT_MS = 60 * 60_000;
 /** How long the push service keeps an undelivered ping (RFC 8030 §5.2). */
 const PING_TTL_SECONDS = 3600;
 /** Events that change nothing an app shows: no reason to wake a phone. */
@@ -25,15 +27,23 @@ export interface PushPingerDeps {
 }
 
 interface Outcome {
-  readonly result: "ok" | "gone" | "failed";
+  /** `refused`: the push service will not take this ping, so sending it again is pointless. */
+  readonly result: "ok" | "gone" | "failed" | "refused";
   /** Why it failed, for the log: an HTTP status or an error code, never the address. */
   readonly reason: string;
+  /** How long the push service asks to wait (Retry-After), when it does. */
+  readonly waitMs?: number;
 }
 
-function outcomeOf(status: number): Outcome {
+function outcomeOf({ status, headers }: Response): Outcome {
   const reason = `HTTP ${status}`;
   if (status >= 200 && status < 300) return { result: "ok", reason };
-  return { result: status === 404 || status === 410 ? "gone" : "failed", reason };
+  if (status === 404 || status === 410) return { result: "gone", reason };
+  if (status === 429) {
+    const seconds = Number(headers.get("retry-after") ?? "0");
+    return { result: "failed", reason, waitMs: Number.isFinite(seconds) ? seconds * 1000 : 0 };
+  }
+  return { result: status >= 500 ? "failed" : "refused", reason };
 }
 
 /** A network error's code or name; its message may hold the endpoint's address. */
@@ -67,6 +77,7 @@ export class PushPinger {
   readonly #trailing = new Map<string, NodeJS.Timeout>();
   readonly #retries = new Map<string, NodeJS.Timeout>();
   #unsubscribe: (() => void) | undefined;
+  #stopped = false;
 
   constructor(private readonly deps: PushPingerDeps) {}
 
@@ -80,6 +91,7 @@ export class PushPinger {
   }
 
   stop(): void {
+    this.#stopped = true;
     this.#unsubscribe?.();
     for (const timers of [this.#trailing, this.#retries]) {
       for (const timer of timers.values()) clearTimeout(timer);
@@ -110,12 +122,15 @@ export class PushPinger {
 
   /** One ping after `wait`: the endpoint may have been replaced or removed meanwhile. */
   #pingLater(timers: Map<string, NodeJS.Timeout>, id: string, wait: number, retry: number): void {
+    // A ping still under way when the server stops must not leave a timer behind.
+    if (this.#stopped) return;
+    clearTimeout(timers.get(id));
     const send = async (): Promise<void> => {
       const row = await this.deps.store.get(id);
       if (row !== undefined) await this.#ping(row, retry);
     };
     const timer = setTimeout(() => {
-      timers.delete(id);
+      if (timers.get(id) === timer) timers.delete(id);
       send().catch((error: unknown) => {
         this.deps.logger.error({ err: error }, "Sending a push ping failed.");
       });
@@ -129,7 +144,8 @@ export class PushPinger {
     clearTimeout(this.#retries.get(row.id));
     this.#retries.delete(row.id);
     this.#lastSent.set(row.id, this.deps.clock.now().getTime());
-    const { result, reason } = await this.#send(row);
+    const { result, reason, waitMs } = await this.#send(row);
+    if (this.#stopped) return;
     if (result === "ok") {
       await this.deps.store.succeeded(row);
       return;
@@ -140,12 +156,15 @@ export class PushPinger {
       await this.deps.store.gone(row);
       return;
     }
-    const wait = PUSH_RETRY_MS[retry];
-    this.deps.logger.warn({ host, reason, retryInMs: wait ?? null }, "Push ping failed.");
+    const planned = result === "failed" ? PUSH_RETRY_MS[retry] : undefined;
+    const wait = planned === undefined ? undefined : Math.max(planned, waitMs ?? 0);
+    // Longer than the last wait the ping is stale: the next change, or the app itself, comes first.
+    const again = wait !== undefined && wait <= MAX_WAIT_MS;
+    this.deps.logger.warn({ host, reason, retryInMs: again ? wait : null }, "Push ping failed.");
     // Retries do not count, so a short outage does not drop the endpoint sooner.
     if (retry === 0) await this.deps.store.failed(row);
     // A newer ping that is already waiting says the same.
-    if (wait !== undefined && !this.#trailing.has(row.id)) {
+    if (again && !this.#trailing.has(row.id)) {
       this.#pingLater(this.#retries, row.id, wait, retry + 1);
     }
   }
@@ -165,7 +184,7 @@ export class PushPinger {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       await response.body?.cancel();
-      return outcomeOf(response.status);
+      return outcomeOf(response);
     } catch (error) {
       return { result: "failed", reason: reasonOf(error) };
     }
