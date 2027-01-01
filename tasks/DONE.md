@@ -13,6 +13,8 @@ Shipped work, newest first, with the commit that shipped it.
 - Account first: F8 (pickup point) and F9 (a working account before tracking). F5 (live fallback)
   waits for a provider that reads live without an account
 - mailparser, glob, minimatch updated (Dependabot)
+- Duplicate-code warning in the gates of rules, extension, HA and providers, and a baseline for
+  Android (`~/scripts/op-duplicates.py`, a baseline per repository)
 
 ## 2026-12-29
 
