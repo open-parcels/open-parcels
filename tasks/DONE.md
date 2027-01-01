@@ -2,6 +2,18 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2027-01-01
+
+- Public release: server `d21b0ab`, HA app 2.0.0.13, providers 1.0.50. Audited by Fable (ten findings
+  and one on the fixes, all fixed or answered)
+- Bugs from GitHub: #27 inbox form without sign-in, #29 silent source says why (DPD itself still
+  blocks public tracking), #30 in-store Amazon purchases (English), #34 USPS mail sender, #35 USPS
+  password round (USPS may still answer 403), #39 and #40 17TRACK, #42 repeated returns
+- Push pings are sent again after a failure; the log names the reason
+- Account first: F8 (pickup point) and F9 (a working account before tracking). F5 (live fallback)
+  waits for a provider that reads live without an account
+- mailparser, glob, minimatch updated (Dependabot)
+
 ## 2026-12-29
 
 - Lookup preview: "Check first" in "Track a parcel" (`5a7d316`, AU-2-22, the last audit finding);

@@ -55,8 +55,8 @@ org profile).
       source's answer stand, and that live tracking falls back the same way (DHL: account, else
       Home's postcode via `home_postcode`). Add a test per path.
       Done 2026-12-18 (de47b5e, live): F1/F3/F4/F10 (account parcels get tracking links, delete
-      relinks, removals judged by listings). Open: F5 live fallback, F6/F7 providers without a
-      working no-account path, F8 stale side fields, F9 lead order
+      relinks, removals judged by listings). F8, F9 done 2027-01-01. Open: F5 live fallback (no
+      provider reads live without an account yet), F6/F7 providers without a working no-account path
       (/mnt/tertiary_cache/t3/audit-account-fallback/report.md).
 - [x] Tests that pick "the first connection" row: the two in geo/resolver were the only ones
       left (402e7c3, and the refetch helper 2026-12-18).
