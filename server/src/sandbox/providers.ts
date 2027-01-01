@@ -240,6 +240,7 @@ export function isolated(
         ...connectionCall(provider, base, rawConfig, rawSecret),
         trackingNumbers,
         forced: base.forced ?? [],
+        carriers: base.carriers ?? {},
       };
       const options = connectionCapabilities(provider, base, RUN_TIMEOUT_MS);
       const answer = await sandbox.call("track", call, options);

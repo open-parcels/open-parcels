@@ -315,10 +315,13 @@ export class ConnectionRunner {
     const forced = tracked
       .filter((parcel) => parcel.ask_now === 1)
       .map((parcel) => parcel.tracking_number);
+    const carriers = Object.fromEntries(
+      tracked.map((parcel) => [parcel.tracking_number, parcel.carrier]),
+    );
     const answer = withoutPlaceholders(
       provider.manifest,
       await provider.track(
-        { ...base, forced },
+        { ...base, forced, carriers },
         config,
         secret,
         tracked.map((parcel) => parcel.tracking_number),

@@ -322,12 +322,11 @@ export class World<Config = unknown, Secret = unknown> {
     codes: readonly string[],
     config: unknown = {},
     secret: unknown = null,
-    options: { readonly forced?: readonly string[] } = {},
+    options: Pick<ProviderContext<Config, Secret>, "forced" | "carriers"> = {},
   ): Promise<FetchResult> {
     const before = this.warnings.length;
     this.#context.useConfig(config);
-    const base =
-      options.forced === undefined ? this.base() : { ...this.base(), forced: options.forced };
+    const base = { ...this.base(), ...options };
     const result = await this.provider.track(base, config, secret, codes);
     if (this.warnings.slice(before).includes(NOT_FILED_AS_TRACKED)) {
       throw new Error(

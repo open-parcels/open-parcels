@@ -110,6 +110,10 @@ linked to the source, and the admin endpoint `POST /api/v1/lookups`. Pass it to
 `RecheckLog.due` (forced codes come first, so a per-run cap keeps them). Only cooldowns yield:
 keep pacing requests, and keep stopping on a 429.
 
+**Known carriers.** `context.carriers` names the carrier each number is filed under, for a lookup
+service that must be told one (17TRACK, for a number it cannot place). It is what an email, an
+account or the owner said, so let the service detect the carrier first.
+
 **Asking again soon.** A service that answers only a while after it is first told about a number
 (17TRACK registers it on one run) returns `askAgainInMs` (one minute to an hour) and leaves those
 numbers out of `asked`; the connection then runs again that soon instead of on its usual

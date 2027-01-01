@@ -75,6 +75,12 @@ export interface ProviderContext<Config, Secret> {
    */
   readonly forced?: readonly string[];
   /**
+   * Tracking runs: the carrier each number is filed under, by number, for a lookup service that
+   * must be told the carrier when it cannot tell by itself. What an email, an account or the owner
+   * said: likely, never certain. Absent: not known.
+   */
+  readonly carriers?: Readonly<Record<string, string>>;
+  /**
    * Reports a status code, text or response key the provider could not map. The core warns once
    * per new value and records it for the "please report this" list. Pass keys or codes, never
    * values that may carry personal data.
