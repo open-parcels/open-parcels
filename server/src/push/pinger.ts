@@ -9,6 +9,8 @@ import type { PushEndpointRow, PushEndpointStore } from "./endpoints.js";
 /** At most one ping per endpoint in this window; a change within it gets one trailing ping. */
 export const PUSH_INTERVAL_MS = 30_000;
 const TIMEOUT_MS = 15_000;
+/** Waits before a failed ping is sent again: without one the app misses the change until the next. */
+export const PUSH_RETRY_MS = [30_000, 2 * 60_000, 10 * 60_000] as const;
 /** How long the push service keeps an undelivered ping (RFC 8030 §5.2). */
 const PING_TTL_SECONDS = 3600;
 /** Events that change nothing an app shows: no reason to wake a phone. */
@@ -22,11 +24,26 @@ export interface PushPingerDeps {
   readonly fetch: FetchLike;
 }
 
-type Outcome = "ok" | "gone" | "failed";
+interface Outcome {
+  readonly result: "ok" | "gone" | "failed";
+  /** Why it failed, for the log: an HTTP status or an error code, never the address. */
+  readonly reason: string;
+}
 
 function outcomeOf(status: number): Outcome {
-  if (status >= 200 && status < 300) return "ok";
-  return status === 404 || status === 410 ? "gone" : "failed";
+  const reason = `HTTP ${status}`;
+  if (status >= 200 && status < 300) return { result: "ok", reason };
+  return { result: status === 404 || status === 410 ? "gone" : "failed", reason };
+}
+
+/** A network error's code or name; its message may hold the endpoint's address. */
+function reasonOf(error: unknown): string {
+  for (const source of [error instanceof Error ? error.cause : undefined, error]) {
+    if (typeof source === "object" && source !== null && "code" in source) {
+      if (typeof source.code === "string") return source.code;
+    }
+  }
+  return error instanceof Error ? error.name : "unknown";
 }
 
 /** The endpoint's host for logs: the full address is a secret capability. */
@@ -41,12 +58,14 @@ function hostOf(endpoint: string): string {
 /**
  * UnifiedPush "sync now" pings (RFC 8030 style): when live events arrive, the same ones the event
  * stream sends, every registered endpoint gets an empty JSON message, so the app syncs instead of
- * polling. The message carries no parcel data. Pings are coalesced per endpoint.
+ * polling. The message carries no parcel data. Pings are coalesced per endpoint, and a failed one
+ * is sent again a few times unless a newer one goes out first.
  */
 export class PushPinger {
   /** When each endpoint was last pinged, by the clock. */
   readonly #lastSent = new Map<string, number>();
   readonly #trailing = new Map<string, NodeJS.Timeout>();
+  readonly #retries = new Map<string, NodeJS.Timeout>();
   #unsubscribe: (() => void) | undefined;
 
   constructor(private readonly deps: PushPingerDeps) {}
@@ -62,8 +81,10 @@ export class PushPinger {
 
   stop(): void {
     this.#unsubscribe?.();
-    for (const timer of this.#trailing.values()) clearTimeout(timer);
-    this.#trailing.clear();
+    for (const timers of [this.#trailing, this.#retries]) {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+    }
   }
 
   /** Pings every endpoint now, or once its window has passed; resolves when the direct ones are sent. */
@@ -84,34 +105,49 @@ export class PushPinger {
       await this.#ping(row);
       return;
     }
+    this.#pingLater(this.#trailing, row.id, wait, 0);
+  }
+
+  /** One ping after `wait`: the endpoint may have been replaced or removed meanwhile. */
+  #pingLater(timers: Map<string, NodeJS.Timeout>, id: string, wait: number, retry: number): void {
+    const send = async (): Promise<void> => {
+      const row = await this.deps.store.get(id);
+      if (row !== undefined) await this.#ping(row, retry);
+    };
     const timer = setTimeout(() => {
-      this.#trailing.delete(row.id);
-      this.#pingLater(row.id).catch((error: unknown) => {
+      timers.delete(id);
+      send().catch((error: unknown) => {
         this.deps.logger.error({ err: error }, "Sending a push ping failed.");
       });
     }, wait);
     timer.unref();
-    this.#trailing.set(row.id, timer);
+    timers.set(id, timer);
   }
 
-  /** A trailing ping: the endpoint may have been replaced or removed meanwhile. */
-  async #pingLater(id: string): Promise<void> {
-    const row = await this.deps.store.get(id);
-    if (row !== undefined) await this.#ping(row);
-  }
-
-  async #ping(row: PushEndpointRow): Promise<void> {
+  /** `retry`: how often this change's ping failed before. */
+  async #ping(row: PushEndpointRow, retry = 0): Promise<void> {
+    clearTimeout(this.#retries.get(row.id));
+    this.#retries.delete(row.id);
     this.#lastSent.set(row.id, this.deps.clock.now().getTime());
-    const outcome = await this.#send(row);
-    if (outcome === "ok") {
+    const { result, reason } = await this.#send(row);
+    if (result === "ok") {
       await this.deps.store.succeeded(row);
       return;
     }
-    this.deps.logger.warn(
-      { host: hostOf(row.endpoint), outcome },
-      outcome === "gone" ? "Push endpoint is gone; removing it." : "Push ping failed.",
-    );
-    await (outcome === "gone" ? this.deps.store.gone(row) : this.deps.store.failed(row));
+    const host = hostOf(row.endpoint);
+    if (result === "gone") {
+      this.deps.logger.warn({ host, reason }, "Push endpoint is gone; removing it.");
+      await this.deps.store.gone(row);
+      return;
+    }
+    const wait = PUSH_RETRY_MS[retry];
+    this.deps.logger.warn({ host, reason, retryInMs: wait ?? null }, "Push ping failed.");
+    // Retries do not count, so a short outage does not drop the endpoint sooner.
+    if (retry === 0) await this.deps.store.failed(row);
+    // A newer ping that is already waiting says the same.
+    if (wait !== undefined && !this.#trailing.has(row.id)) {
+      this.#pingLater(this.#retries, row.id, wait, retry + 1);
+    }
   }
 
   async #send(row: PushEndpointRow): Promise<Outcome> {
@@ -130,8 +166,8 @@ export class PushPinger {
       });
       await response.body?.cancel();
       return outcomeOf(response.status);
-    } catch {
-      return "failed";
+    } catch (error) {
+      return { result: "failed", reason: reasonOf(error) };
     }
   }
 }
