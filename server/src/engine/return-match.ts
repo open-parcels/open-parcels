@@ -76,12 +76,15 @@ function ofOtherItems(known: OrderReturns, row: ReturnRow, report: ReturnSnapsho
   return !named.some((id) => stored.includes(id));
 }
 
-/** Does the report name a later deadline, another label or another parcel than this return? */
+/**
+ * Does the report name a later deadline, a label where this return has none, or another parcel? A
+ * different label proves nothing: a return keeps only its last one, and an old mail read again
+ * brings an earlier one.
+ */
 function namesAnother(row: ReturnRow, report: ReturnSnapshot): boolean {
-  const label = safeUrl(report.labelUrl);
   return (
     (report.returnBy !== null && (row.return_by === null || report.returnBy > row.return_by)) ||
-    (label !== null && label !== row.label_url) ||
+    (safeUrl(report.labelUrl) !== null && row.label_url === null) ||
     (report.tracking !== null && report.tracking.trackingNumber !== row.tracking_number)
   );
 }

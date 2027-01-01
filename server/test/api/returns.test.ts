@@ -176,6 +176,20 @@ describe("returns API", () => {
     expect(await list("open")).toMatchObject([{ return_by: "2026-12-20" }]);
   });
 
+  it("knows a refunded return by an earlier label when old emails are read again", async () => {
+    const mail = (name: string) =>
+      returnSnapshot({
+        order: ORDER,
+        status: "requested",
+        labelUrl: `https://shop.example.invalid/returns/label/${name}`,
+      });
+    const refund = returnSnapshot({ order: ORDER, status: "refunded" });
+    for (let read = 0; read < 2; read += 1) {
+      for (const step of [mail("L1"), mail("L2"), refund]) await report(step);
+    }
+    expect(await list("all")).toHaveLength(1);
+  });
+
   it("keeps the returns of two order lines apart", async () => {
     const [kettle, lamp] = ["Example kettle, red", "Example lamp"];
     await context.services.reconciler.ingest(connectionId, {
