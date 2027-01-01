@@ -792,7 +792,8 @@ export class Reconciler {
    * How much this snapshot may change the parcel: a carrier's account or shop as before; a mail or
    * a shop's hand-off as someone else's view; of the tracking sources the one that leads it
    * (`pickLead`, counting this answer as found) under the carrier's rules (`new_lead` when another
-   * one led until now: it never takes the status back), every other one only adds scans. So does
+   * one led until now, or the carrier's own account reports the parcel: it never takes the status
+   * back), every other one only adds scans. So does
    * a source the owner unticked while its answer was on its way.
    */
   async #authority(
@@ -809,8 +810,25 @@ export class Reconciler {
     }
     const lead = pickLead(links, connection.id);
     if (lead !== undefined && lead.connection_id !== connection.id) return "follower";
+    if (await this.#followedByAccount(trx, existing)) return "new_lead";
     const before = pickLead(links);
     return before === undefined || before.connection_id === connection.id ? "carrier" : "new_lead";
+  }
+
+  /** Does a working account or shop of the parcel's own carrier report it? */
+  async #followedByAccount(trx: Trx, parcel: ParcelRow): Promise<boolean> {
+    const account = await trx
+      .selectFrom("parcel_connections")
+      .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+      .select("connections.id")
+      .where("parcel_connections.parcel_id", "=", parcel.id)
+      .where("parcel_connections.role", "=", "primary")
+      .where("parcel_connections.missing_since", "is", null)
+      .where("connections.provider", "=", parcel.carrier)
+      .where("connections.kind", "in", ["account", "shop"])
+      .where("connections.state", "=", "ok")
+      .executeTakeFirst();
+    return account !== undefined;
   }
 
   /**

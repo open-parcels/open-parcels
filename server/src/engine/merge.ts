@@ -26,8 +26,8 @@ export interface ParcelState {
  * `secondary`: someone else's view of it, e.g. the shop after a hand-off, or a mail.
  * `follower`: a tracking source behind the one that leads: it only adds scans the lead lacks
  * (stored by the reconciler) and changes nothing of the parcel's state.
- * `new_lead`: a tracking source that leads now instead of another one: as `carrier`, but it never
- * moves the status back ({@link goesBack}), whatever its scans say: it did not set the status.
+ * `new_lead`: a tracking source that leads now instead of another one, or beside the parcel's own
+ * working account (which comes first): as `carrier`, but it never moves the status back ({@link goesBack}), whatever its scans say: it did not set the status.
  *
  * Only the carrier going on with its own story (a missed delivery back in transit, OP-022) may move
  * the status back; nobody else ever does, and nobody else clears Delivered: only the owner can.
@@ -239,7 +239,10 @@ export function mergeParcel(
         : (current?.pickup ?? snapshot.pickup),
     pickupPoint: wholeTruth
       ? snapshot.pickupPoint
-      : prefer(snapshot.pickupPoint, current?.pickupPoint),
+      : setStatus
+        ? prefer(snapshot.pickupPoint, current?.pickupPoint)
+        : // As `pickup`: an answer too old for the status names an old place too.
+          (current?.pickupPoint ?? snapshot.pickupPoint),
     url: prefer(snapshot.url, current?.url),
     sender: prefer(snapshot.sender, current?.sender),
     receiver: prefer(snapshot.receiver, current?.receiver),

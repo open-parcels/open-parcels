@@ -47,6 +47,73 @@ describe("times with an offset", () => {
   });
 });
 
+describe("an answer older than the status", () => {
+  it("does not bring an old pickup point back", () => {
+    const older = {
+      ...snapshot({
+        carrier: "fakepost",
+        trackingNumber: "FP9004",
+        status: "in_transit",
+        rawStatus: "Moving",
+        history: [scan("2026-11-18T10:00:00.000Z", "Moving", "in_transit")],
+      }),
+      pickupPoint: "Old shop",
+    };
+    const stored = { ...STORED, pickupPoint: "New shop" };
+    expect(mergeParcel(stored, older, "carrier").pickupPoint).toBe("New shop");
+  });
+});
+
+describe("the carrier's own account beside its tracking", () => {
+  it("comes first: while it works, tracking never takes its status back", async () => {
+    const context = await createTestContext({ providers: [fakePost(new FakeWorld())] });
+    try {
+      const { connections, reconciler, db } = context.services;
+      const base = { provider: "fakepost", config: {} };
+      const account = await connections.create({
+        ...base,
+        kind: "account",
+        label: "account",
+        secret: { username: "user@example.invalid", password: ["p", "q"].join("-") },
+      });
+      const tracking = await connections.create({
+        ...base,
+        kind: "tracking",
+        label: "tracking",
+        secret: null,
+      });
+      const at = (hour: string, status: "out_for_delivery" | "in_transit") => ({
+        snapshots: [
+          snapshot({
+            carrier: "fakepost",
+            trackingNumber: "FP9005",
+            status,
+            rawStatus: status,
+            history: [scan(`2026-11-18T${hour}:00:00.000Z`, status, status)],
+          }),
+        ],
+        complete: false,
+      });
+      const status = async () =>
+        (await db.selectFrom("parcels").select("status").executeTakeFirstOrThrow()).status;
+      await reconciler.ingest(account.id, at("09", "out_for_delivery"));
+      await reconciler.ingest(tracking.id, at("10", "in_transit"));
+      expect(await status()).toBe("out_for_delivery");
+
+      // Signed out, the account says nothing any more: tracking is the carrier's word again.
+      await db
+        .updateTable("connections")
+        .set({ state: "needs_sign_in" })
+        .where("id", "=", account.id)
+        .execute();
+      await reconciler.ingest(tracking.id, at("11", "in_transit"));
+      expect(await status()).toBe("in_transit");
+    } finally {
+      await context.close();
+    }
+  });
+});
+
 describe("stored times", () => {
   let context: TestContext;
   let post: FakeWorld;
