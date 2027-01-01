@@ -64,7 +64,8 @@ export function ConnectionDialog(props: {
   readonly onCreated: (connection: Connection) => void;
 }): ReactNode {
   const carriers = useCarriers();
-  const inbox = useInboxForm().data?.config_schema;
+  const inboxForm = useInboxForm().data;
+  const inbox = inboxForm?.config_schema;
   const add = useAddConnection();
   const update = useUpdateConnection();
   const list = useMemo(() => carriers.data ?? [], [carriers.data]);
@@ -82,11 +83,16 @@ export function ConnectionDialog(props: {
       editing?.config,
     ),
   );
+  const [secret, setSecret] = useState<FormValues>({});
   const mutation = editing === null ? add : update;
+  // The server connects a new inbox at once, so its sign-in data belongs to adding it (#27).
+  const secretSchema =
+    editing === null && provider === INBOX_PROVIDER ? asSchema(inboxForm?.secret_schema) : null;
 
   const chooseProvider = (next: string): void => {
     setProvider(next);
     setKind("");
+    setSecret({});
     setValues(initialValues(configSchema(next, list, inbox), undefined));
     const name =
       next === INBOX_PROVIDER ? t.connections.inboxName : list.find((c) => c.id === next)?.name;
@@ -106,7 +112,11 @@ export function ConnectionDialog(props: {
     if (effectiveKind === "") {
       return;
     }
-    add.mutate({ provider, kind: effectiveKind, label, config }, { onSuccess: props.onCreated });
+    const body = { provider, kind: effectiveKind, label, config };
+    add.mutate(
+      secretSchema === null ? body : { ...body, secret: cleanValues(secretSchema, secret) },
+      { onSuccess: props.onCreated },
+    );
   };
 
   return (
@@ -121,7 +131,7 @@ export function ConnectionDialog(props: {
       {editing === null && provider === "" ? (
         <ProviderPicker entries={entries} onChoose={chooseProvider} />
       ) : (
-        <form onSubmit={submit} className="stack">
+        <form onSubmit={submit} className="stack" autoComplete="off">
           {editing === null ? (
             <>
               {chosen === undefined ? null : (
@@ -171,7 +181,10 @@ export function ConnectionDialog(props: {
           {provider === "" ? null : (
             <SchemaFields schema={schema} values={values} onChange={setValues} />
           )}
-          {editing === null && provider !== "" ? (
+          {secretSchema === null ? null : (
+            <SchemaFields schema={secretSchema} values={secret} onChange={setSecret} />
+          )}
+          {editing === null && provider !== "" && secretSchema === null ? (
             <p className="muted">{t.connections.afterAdding}</p>
           ) : null}
           <ErrorNotice error={mutation.error} />

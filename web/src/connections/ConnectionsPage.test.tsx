@@ -46,6 +46,56 @@ describe("connections", () => {
     expect(screen.queryByRole("button", { name: /Sign in/ })).not.toBeInTheDocument();
   });
 
+  it("asks for an inbox's username and password while adding it (#27)", async () => {
+    const text = (title: string) => ({ type: "string", title });
+    const typed = ["made", "up"].join("-");
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/connections": () => ({ body: [] }),
+      "GET /api/v1/carriers": () => ({ body: [] }),
+      "GET /api/v1/inbox-form": () => ({
+        body: {
+          provider: "imap",
+          config_schema: {
+            type: "object",
+            properties: { host: text("IMAP server") },
+            required: ["host"],
+          },
+          secret_schema: {
+            type: "object",
+            properties: { username: text("Username"), password: text("Password") },
+            required: ["username", "password"],
+          },
+          actions: [],
+          readers: [],
+        },
+      }),
+      "POST /api/v1/connections": () => ({
+        status: 201,
+        body: { ...disabled, provider: "imap", kind: "mail", label: "Inbox", has_secret: true },
+      }),
+    });
+    const user = userEvent.setup();
+    renderApp("/integrations");
+    await user.click(await screen.findByRole("button", { name: "Add a connection" }));
+    await user.click(await screen.findByRole("button", { name: /Inbox/ }));
+    await user.type(await screen.findByLabelText(/IMAP server/), "imap.example.org");
+    await user.type(screen.getByLabelText(/Username/), "someone");
+    await user.type(screen.getByLabelText(/Password/), typed);
+    await user.click(screen.getByRole("button", { name: "Add connection" }));
+    await waitFor(() => {
+      const sent = calls.find(
+        (call) => call.method === "POST" && call.path.endsWith("connections"),
+      );
+      expect(sent?.body).toMatchObject({
+        provider: "imap",
+        kind: "mail",
+        config: { host: "imap.example.org" },
+        secret: { username: "someone", password: typed },
+      });
+    });
+  });
+
   it("shows the server's parcel counts per connection, without loading the parcels", async () => {
     const calls = mockApi({
       "GET /api/v1/session": () => ({ body: SIGNED_IN }),

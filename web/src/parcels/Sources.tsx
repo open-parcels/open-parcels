@@ -1,11 +1,12 @@
 import { RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
-import { useAskSource, useSetSourceIgnored } from "../api/queries";
-import type { ParcelDetail } from "../api/types";
+import { useAskSource, useConnections, useSetSourceIgnored } from "../api/queries";
+import type { Connection, ParcelDetail } from "../api/types";
 import { useIsAdmin } from "../auth/session";
 import { CarrierLogo, ProviderName, useProviderName } from "../components/CarrierLogo";
 import { Timed } from "../components/Time";
 import { ErrorNotice } from "../components/ui";
+import { StateCause } from "../connections/StateCause";
 import { t } from "../i18n";
 import { CONNECTION_KIND_LABELS } from "../lib/format";
 import { timeMark } from "../lib/time-mark";
@@ -24,6 +25,31 @@ function nextAskText(source: Source): string | null {
   return t.parcels.sourceNextAsk({ relative: timeMark(source.next_ask_at) });
 }
 
+/** States a connection asks nothing in, or fails in: an answer may never come. */
+const SILENT_STATES: ReadonlySet<Connection["state"]> = new Set([
+  "idle",
+  "needs_sign_in",
+  "error",
+  "disabled",
+]);
+
+/** Why a source that never answered stays silent, instead of a wait without an end (#29). */
+function SilentCause(props: {
+  readonly source: Source;
+  readonly connection: Connection | undefined;
+}): ReactNode {
+  const { source, connection } = props;
+  if (source.kind !== "tracking" || source.ignored || source.answer !== null) return null;
+  if (connection === undefined || !SILENT_STATES.has(connection.state)) return null;
+  return (
+    <StateCause
+      as="div"
+      reason={connection.state_reason}
+      carrierMessage={connection.carrier_message}
+    />
+  );
+}
+
 /**
  * One source: a tracking source with its tick, any other connection as it reports. Named by its
  * connection's own label, which tells two accounts or keys of one provider apart; the provider's
@@ -31,6 +57,7 @@ function nextAskText(source: Source): string | null {
  */
 function SourceRow(props: {
   readonly source: Source;
+  readonly connection: Connection | undefined;
   readonly canEdit: boolean;
   readonly busy: boolean;
   readonly onTick: (ignored: boolean) => void;
@@ -101,6 +128,7 @@ function SourceRow(props: {
           <RefreshCw size={14} aria-hidden="true" /> {t.parcels.askNow}
         </button>
       ) : null}
+      <SilentCause source={source} connection={props.connection} />
     </li>
   );
 }
@@ -112,6 +140,7 @@ function SourceRow(props: {
  */
 export function Sources({ parcel }: { readonly parcel: ParcelDetail }): ReactNode {
   const canEdit = useIsAdmin();
+  const connections = useConnections().data;
   const tick = useSetSourceIgnored(parcel.id);
   const ask = useAskSource(parcel.id);
   const deferred = ask.data?.deferred_until ?? null;
@@ -132,6 +161,7 @@ export function Sources({ parcel }: { readonly parcel: ParcelDetail }): ReactNod
               <SourceRow
                 key={`${source.connection_id}-${source.role}`}
                 source={source}
+                connection={connections?.find((entry) => entry.id === source.connection_id)}
                 canEdit={canEdit}
                 busy={tick.isPending || ask.isPending}
                 onTick={(ignored) => {

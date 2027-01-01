@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { Parcel } from "../api/types";
+import type { Connection, Parcel } from "../api/types";
 import {
   mockApi,
   parcel,
@@ -425,6 +425,49 @@ describe("parcel sources", () => {
     const patch = calls.find((call) => call.method === "PATCH");
     expect(patch?.path).toBe(`/api/v1/parcels/${id}/sources/c-lookup`);
     expect(patch?.body).toEqual({ ignored: true });
+  });
+
+  it("says why a source that never answered stays silent (#29)", async () => {
+    const id = "00000000-0000-4000-8000-0000000000c4";
+    const source = {
+      connection_id: "c-dpd",
+      provider: "dpd",
+      label: "DPD tracking",
+      kind: "tracking" as const,
+      role: "primary" as const,
+      read_by: null,
+      last_seen_at: "2026-11-18T09:00:00.000Z",
+      ignored: false,
+      answer: null,
+      answered_at: null,
+      next_ask_at: null,
+      lead: false,
+    };
+    const connection: Connection = {
+      id: "c-dpd",
+      provider: "dpd",
+      kind: "tracking",
+      label: "DPD tracking",
+      config: {},
+      has_secret: false,
+      state: "idle",
+      state_reason: "provider_idle",
+      carrier_message: "Public tracking off: nothing to look up.",
+      next_run_at: null,
+      last_run_at: null,
+      last_ok_at: null,
+    };
+    mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/carriers": () => ({ body: [] }),
+      "GET /api/v1/connections": () => ({ body: [connection] }),
+      "GET /api/v1/settings": () => ({ body: { home: null } }),
+      [`GET /api/v1/parcels/${id}`]: () => ({ body: parcelDetail({ id, connections: [source] }) }),
+      "GET /api/v1/parcels": () => ({ body: [] }),
+    });
+    renderApp(`/parcels/${id}`);
+    const sources = await screen.findByRole("region", { name: "Sources" });
+    expect(await within(sources).findByText(/Public tracking off/)).toBeInTheDocument();
   });
 
   it("says when a source asks next, and asks it now on request", async () => {

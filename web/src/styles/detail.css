@@ -267,6 +267,11 @@
   font-size: 12px;
 }
 
+.sources .connection-detail {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+
 .chip.chip-lead {
   margin-left: 0;
   color: var(--accent-hover);
