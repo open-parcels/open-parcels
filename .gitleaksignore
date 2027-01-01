@@ -1,0 +1,8 @@
+# Known findings of gitleaks over the history: made-up test values, and the public keys of three carriers' own apps.
+11cca51f16e47f33f4f2126002de4dc305324dc5:server/test/api/config-settings.test.ts:generic-api-key:176
+24e7b180668aaeab486ca636eca7c542ee58b1c6:server/src/carriers/evri/api.ts:generic-api-key:17
+3e76b0ce00da4083d8ce1e950acdcd5b5c35660b:server/test/unit/migration-ha-fingerprints.test.ts:generic-api-key:26
+3e76b0ce00da4083d8ce1e950acdcd5b5c35660b:server/test/unit/migration-ha-fingerprints.test.ts:generic-api-key:28
+73277bf4f54d4303b5fd175133b587c5518eb002:server/src/carriers/an-post/auth.ts:generic-api-key:14
+97191a34f20461d682f951e4e080e0001ae397ef:server/src/carriers/hermes/account.ts:generic-api-key:19
+b231db08ba74b34480a783b22241a3db3daaf17a:server/test/api/audit.test.ts:generic-api-key:38

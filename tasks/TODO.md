@@ -82,17 +82,19 @@ org profile).
       the Android and providers gates.
 - [ ] More gate checks (owner 2026-12-17, "all"), each warn-only with a baseline first, failing
       once the baseline is cleaned:
-      - every repo: gitleaks, typos, lychee, editorconfig-checker, jscpd
+      - done 2027-01-01 for every repo (`~/scripts/op-extra-checks.sh`): gitleaks over the history,
+        shellcheck, hadolint, actionlint, typos over the English texts; jscpd in the gates
+      - every repo: lychee, editorconfig-checker
       - open-parcels: npm audit + osv-scanner, madge, dependency-cruiser layer rules, Stryker
-        (weekly, mail/scheduler/sync), size-limit, Lighthouse CI/axe, sqlfluff, hadolint,
-        shellcheck, trivy image scan
+        (weekly, mail/scheduler/sync), size-limit, Lighthouse CI/axe, sqlfluff,
+        trivy image scan
       - rules: knip, regex backtracking check (recheck/safe-regex2) over all patterns, ruff +
         mypy for the Python port
       - providers: its own gate (AU-3-3), regex check over email-rules.json, manifest host check
       - providers-nc: ESLint, prettier, knip, licence check (AU-9-2)
       - extension: prettier, knip
       - ha: hassfest + HACS validation locally, pytest with coverage in the gate, bandit
-      - ha-apps: hadolint, shellcheck, yamllint + config.yaml schema
+      - ha-apps: yamllint + config.yaml schema
       - android: detekt, ktlint/ktfmt, OWASP dependency-check, dependency analysis plugin
       - registry + website: schema check before signing (AU-8-4), html-validate, lychee
 
@@ -122,9 +124,10 @@ org profile).
 - [ ] Amazon history paging: Amazon ignored `startIndex` 8 times in the 2026-12-10 import, so
       years stopped early there; find the mobile list's real paging (a page token?) before the
       next import
-- [ ] Android app parity gaps (`open-parcels-android/docs/parity.md`, the ❌ rows that are not a
-      deliberate phone decision): overlay map layers (borders & labels), the animated route and
-      vehicle icons of the web's maps, which providers read the inbox
+- [~] Android app 0.5.0 (inbox readers, "Check first", why a source stays silent): built and signed
+      2027-01-01, not released; it waits for a look on a real device (the owner's yes)
+- [ ] Android: target API 37 (Android 17) with its local network permission, tested on a device;
+      then remove `OldTargetApi` from `app/build.gradle.kts`
 - [ ] OP-093: record one real answer per carrier (BRT history with `eventDateAndTimeZoneId`,
       GOFO's European routes, CTT, CTT Express, GLS DE/NA, Better Trucks, Poste Italiane, Pošta
       Slovenije, Posten Bring, Nova Post), decide the zone and write the evidence into the comment
