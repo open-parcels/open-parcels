@@ -4,7 +4,7 @@ import { MAX_SOURCES, relinkSources } from "../../src/engine/sources.js";
 import { missBackoffMs, pickLead } from "../../src/engine/source-answers.js";
 import type { RegisteredProvider } from "../../src/engine/registry.js";
 import { FakeWorld, fakeShop, fakeSource, scan, snapshot } from "../fakes/carriers.js";
-import { createTestContext, signIn, type TestContext } from "../helpers.js";
+import { OWNER_PASSWORD, createTestContext, signIn, type TestContext } from "../helpers.js";
 
 /* Decision record 0008: every provider that accepts a number is asked. Every code is made up. */
 
@@ -328,12 +328,103 @@ describe("a provider switched off (#33)", () => {
     const connection = (await context.services.connections.list()).find(
       (entry) => entry.provider === "beta",
     );
-    if (connection !== undefined) expect(connection.state).toBe("idle");
+    expect(connection).toMatchObject({ state: "idle", stateReason: "provider_switched_off" });
 
     expect((await switchBeta(true)).statusCode).toBe(204);
     await context.services.relink();
     await runAll();
     expect(world("beta").trackCalls.at(-1)).toEqual(expect.arrayContaining(["AL222222"]));
+  });
+
+  it("keeps its links, the owner's ticks and its connection", async () => {
+    await setUp(standard);
+    const { id } = (await add("AL123456")).json<{ id: string }>();
+    await runAll();
+    const { db } = context.services;
+    const link = () =>
+      db
+        .selectFrom("parcel_connections")
+        .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+        .select(["connections.id", "parcel_connections.ignored", "parcel_connections.misses"])
+        .where("connections.provider", "=", "beta")
+        .where("parcel_connections.parcel_id", "=", id)
+        .executeTakeFirst();
+    const connection = (await link())?.id ?? "";
+    await db
+      .updateTable("parcel_connections")
+      .set({ ignored: 1, misses: 4 })
+      .where("connection_id", "=", connection)
+      .execute();
+    await switchBeta(false);
+    await context.services.relink();
+    expect(await link()).toEqual({ id: connection, ignored: 1, misses: 4 });
+    await switchBeta(true);
+    await context.services.relink();
+    expect(await link()).toEqual({ id: connection, ignored: 1, misses: 4 });
+  });
+
+  it("does not let a parcel nobody is asked about be archived as not found", async () => {
+    await setUp(() => [fakeSource("beta", world("beta"), { accepts: "[A-Z]{2}[0-9]{6}" })]);
+    const { id } = (await add("AL123456")).json<{ id: string }>();
+    await runAll();
+    const archived = async () => {
+      const policy = { ...context.services.config.retention, notFoundArchiveDays: 30 };
+      return (await context.services.parcels.applyRetention(policy)).notFoundArchived;
+    };
+    const state = async () =>
+      context.services.db
+        .selectFrom("parcels")
+        .select("lookup_state")
+        .where("id", "=", id)
+        .executeTakeFirstOrThrow();
+    expect((await state()).lookup_state).toBe("not_found");
+    await switchBeta(false);
+    await context.services.relink();
+    context.clock.advance(40 * 24 * 60 * 60 * 1000);
+    expect(await archived()).toBe(0);
+    // On again, the 30 days start anew: the carrier gets its chance to answer.
+    // The first login ended in those 40 days.
+    const login = await app.inject({
+      method: "POST",
+      url: "/api/v1/session",
+      payload: { password: OWNER_PASSWORD },
+    });
+    const session = login.cookies.find((cookie) => cookie.name === "op_session")?.value ?? "";
+    const csrf = login.json<{ csrf_token: string }>().csrf_token;
+    headers = { cookie: `op_session=${session}`, "x-csrf-token": csrf };
+    expect((await switchBeta(true)).statusCode).toBe(204);
+    expect(await archived()).toBe(0);
+    context.clock.advance(31 * 24 * 60 * 60 * 1000);
+    expect(await archived()).toBe(1);
+  });
+
+  it("is neither probed by name, named by Check now, nor taken for a new connection", async () => {
+    await setUp(standard);
+    const { id } = (await add("AL123456")).json<{ id: string }>();
+    await switchBeta(false);
+    const check = await app.inject({
+      method: "POST",
+      url: `/api/v1/parcels/${id}/check`,
+      headers,
+    });
+    expect(check.body).not.toContain("beta");
+    expect(check.body).toContain("alpha");
+    const probe = await app.inject({
+      method: "POST",
+      url: "/api/v1/lookups",
+      headers,
+      payload: { tracking_number: "AL123456", provider: "beta" },
+    });
+    expect(probe.json()).toMatchObject({ answers: [{ outcome: "no_connection" }] });
+    const made = await app.inject({
+      method: "POST",
+      url: "/api/v1/connections",
+      headers,
+      payload: { provider: "beta", kind: "tracking", label: "beta", config: {} },
+    });
+    expect(made.statusCode).toBe(400);
+    expect(made.json()).toMatchObject({ params: { reason: "provider_switched_off" } });
+    expect(world("beta").trackCalls).toEqual([]);
   });
 
   it("is refused for providers that are not installed", async () => {

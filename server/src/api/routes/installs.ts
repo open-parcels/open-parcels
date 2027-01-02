@@ -2,6 +2,7 @@ import { z } from "zod";
 import { editDistance } from "../../installs/community.js";
 import { InstallError } from "../../installs/install-error.js";
 import type { InstalledRecord, WaitingUpdate } from "../../installs/service.js";
+import { restartNotFound } from "../../engine/providers-off.js";
 import { blocked, INSTALL_KINDS, type InstallKind } from "../../installs/registry.js";
 import { isDeclarative } from "../../provider/manifest.js";
 import type { Services } from "../../services.js";
@@ -192,13 +193,16 @@ async function switchProviders(
   const known = new Set(ids.filter((id) => services.registry.get(id) !== undefined));
   if (known.size === 0) throw notFound("route");
   await services.settings.switchProviders([...known], on);
+  if (on) await restartNotFound(services.db, services.clock, [...known]);
   services.registry.switched();
   // Both ways at once: on, they ask again; off, they say why they do not.
   for (const connection of await services.connections.list()) {
     if (known.has(connection.provider) && connection.state !== "disabled") {
+      if (!on) services.live.setTargets(connection.id, []);
       await services.connections.requestRun(connection.id);
     }
   }
+  services.jobs.wake();
   services.scheduler.wake();
 }
 

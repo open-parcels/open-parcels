@@ -4,6 +4,7 @@ import type { Database } from "../db/schema.js";
 import { appendEvent } from "../events/bus.js";
 import { parcelEventPayload } from "../events/payload.js";
 import { deleteParcels } from "../parcels/bulk-delete.js";
+import { providerIsOff } from "./providers-off.js";
 import { ParcelRepository, RAW_PRESENTATION, type Presentation } from "../parcels/repository.js";
 
 export interface RetentionPolicy {
@@ -87,6 +88,30 @@ async function archive(
   return ids.length;
 }
 
+/** A parcel's ticked tracking sources, for a `parcels` query. */
+const tickedSources = (eb: ExpressionBuilder<Database, "parcels">) =>
+  eb
+    .selectFrom("parcel_connections")
+    .innerJoin("connections", "connections.id", "parcel_connections.connection_id")
+    .select("parcel_connections.parcel_id")
+    .whereRef("parcel_connections.parcel_id", "=", "parcels.id")
+    .where("connections.kind", "=", "tracking")
+    .where("parcel_connections.ignored", "=", 0);
+
+/**
+ * "Not found" is only an answer while somebody asks: a parcel whose sources are switched off, all
+ * that ever answered, waits for them (#33).
+ */
+const stillAsked = (eb: ExpressionBuilder<Database, "parcels">) =>
+  eb.or([
+    eb.not(eb.exists(tickedSources(eb).where(providerIsOff))),
+    eb.exists(
+      tickedSources(eb)
+        .where("parcel_connections.answer", "is not", null)
+        .where((inner) => inner.not(providerIsOff)),
+    ),
+  ]);
+
 /**
  * Applies the retention policy to the parcels' effective delivered state and time. Every parcel it
  * archives fires `parcel.archived` and every one it deletes `parcel.deleted`, in one transaction;
@@ -124,6 +149,7 @@ export async function applyRetention(
             .where("manual_status", "is", null)
             .where("lookup_state", "=", "not_found")
             .where("lookup_since", "<", iso(policy.notFoundArchiveDays))
+            .where(stillAsked)
             .execute();
     // Marked, so a later report that the parcel moves brings it back (AU-1-15).
     const notFoundArchived = await archive(

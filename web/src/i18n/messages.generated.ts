@@ -409,6 +409,7 @@ export interface Messages {
       readonly provider_missing: string;
       readonly update_failed: string;
       readonly provider_idle: string;
+      readonly provider_switched_off: string;
       readonly inbox_sign_in_rejected: string;
       readonly inbox_settings_invalid: string;
       readonly inbox_unreachable: string;
@@ -522,6 +523,7 @@ export interface Messages {
     readonly switchOffShown: (values: { count: number }) => string;
     readonly switchOnShown: (values: { count: number }) => string;
     readonly switchOffOthers: (values: { count: number }) => string;
+    readonly switchOffUsed: (values: { count: number }) => string;
     readonly declarative: string;
     readonly declarativeHint: string;
     readonly readsEmailFrom: (values: { domains: string }) => string;
@@ -1282,6 +1284,7 @@ export interface Messages {
         readonly inbox_kind: string;
         readonly inbox_fields: string;
         readonly unknown_provider: (values: { provider: string }) => string;
+        readonly provider_switched_off: (values: { provider: string }) => string;
         readonly no_such_kind: (values: { provider: string }) => string;
         readonly secret_mismatch: (values: { provider: string }) => string;
         readonly invalid_fields: (values: { fields: string }) => string;

@@ -251,6 +251,13 @@ export class ConnectionService {
         { provider: input.provider },
       );
     }
+    if (!this.registry.isOn(input.provider)) {
+      throw new InvalidConnectionConfigError(
+        `${provider.info.name} is switched off under Carrier plugins.`,
+        "provider_switched_off",
+        { provider: provider.info.name },
+      );
+    }
     if (!provider.info.connectionKinds.includes(input.kind)) {
       throw new InvalidConnectionConfigError(
         `${provider.info.name} has no ${input.kind} connection.`,

@@ -1,4 +1,5 @@
 import type { Parcel } from "../domain/parcel.js";
+import { providerIsOff } from "../engine/providers-off.js";
 import { RUNNABLE_STATES } from "../engine/scheduler.js";
 import type { Services } from "../services.js";
 
@@ -31,6 +32,8 @@ export async function checkParcel(services: CheckServices, parcel: Parcel): Prom
     .select(["id", "label", "last_run_at"])
     .where("state", "in", RUNNABLE_STATES)
     .where("kind", "!=", "mail")
+    // Switched off, it is not asked, so it is not named either; `ask_now` waits for it.
+    .where((eb) => eb.not(providerIsOff))
     .where((eb) =>
       eb.or([
         eb(

@@ -531,6 +531,7 @@
                               "provider_missing",
                               "update_failed",
                               "provider_idle",
+                              "provider_switched_off",
                               "inbox_sign_in_rejected",
                               "inbox_settings_invalid",
                               "inbox_unreachable"
@@ -634,6 +635,7 @@
                               "provider_missing",
                               "update_failed",
                               "provider_idle",
+                              "provider_switched_off",
                               "inbox_sign_in_rejected",
                               "inbox_settings_invalid",
                               "inbox_unreachable"
@@ -13748,6 +13750,7 @@
                           "provider_missing",
                           "update_failed",
                           "provider_idle",
+                          "provider_switched_off",
                           "inbox_sign_in_rejected",
                           "inbox_settings_invalid",
                           "inbox_unreachable"
@@ -13903,6 +13906,7 @@
                         "provider_missing",
                         "update_failed",
                         "provider_idle",
+                        "provider_switched_off",
                         "inbox_sign_in_rejected",
                         "inbox_settings_invalid",
                         "inbox_unreachable"
@@ -14140,6 +14144,7 @@
                         "provider_missing",
                         "update_failed",
                         "provider_idle",
+                        "provider_switched_off",
                         "inbox_sign_in_rejected",
                         "inbox_settings_invalid",
                         "inbox_unreachable"
@@ -25020,6 +25025,7 @@
                               "provider_missing",
                               "update_failed",
                               "provider_idle",
+                              "provider_switched_off",
                               "inbox_sign_in_rejected",
                               "inbox_settings_invalid",
                               "inbox_unreachable"

@@ -137,6 +137,41 @@ describe("connection actions", () => {
   });
 });
 
+describe("a provider switched off (#33)", () => {
+  const switchTo = (on: boolean) =>
+    app.inject({
+      method: "PUT",
+      url: "/api/v1/providers/switches",
+      headers,
+      payload: { ids: ["fakejobs"], on },
+    });
+
+  it("starts no action, and a paused job waits until it is on again", async () => {
+    const id = await connection();
+    const resting = await start(id, "rest");
+    expect((await job(resting.id)).state).toBe("paused");
+    await switchTo(false);
+    expect((await post(`/api/v1/connections/${await pausedFree()}/actions/walk`)).statusCode).toBe(
+      409,
+    );
+    context.clock.advance(24 * 60 * 60 * 1000);
+    context.services.jobs.wake();
+    expect((await job(resting.id)).state).toBe("queued");
+    await switchTo(true);
+    await vi.waitFor(async () => {
+      expect((await job(resting.id)).state).not.toBe("queued");
+    });
+  });
+
+  /** A second connection without a job, made while the provider was on. */
+  async function pausedFree(): Promise<string> {
+    await switchTo(true);
+    const id = await connection({ host: "shop.example.com" });
+    await switchTo(false);
+    return id;
+  }
+});
+
 describe("jobs", () => {
   it("runs a task as a job: results as it goes, progress, summary and live events", async () => {
     const id = await connection();

@@ -220,7 +220,7 @@ describe("providers page", () => {
     await user.selectOptions(within(plugins).getByRole("combobox", { name: "Country" }), "DE");
     expect(within(plugins).queryByText("Hrvatska pošta")).not.toBeInTheDocument();
     await user.click(
-      within(plugins).getByRole("button", { name: "Switch off 1 from other countries" }),
+      within(plugins).getByRole("button", { name: "Switch off those of other countries (1)" }),
     );
     // DHL is worldwide: not another country's.
     await waitFor(() => {

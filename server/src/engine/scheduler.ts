@@ -355,7 +355,12 @@ export class Scheduler {
         .where("id", "=", connection.id)
         .execute();
       const state = outcome.idle === undefined ? "ok" : "idle";
-      const why = outcome.idle === undefined ? NO_CAUSE : cause("provider_idle", outcome.idle);
+      const why =
+        outcome.idle === undefined
+          ? NO_CAUSE
+          : outcome.idle === null
+            ? cause("provider_switched_off")
+            : cause("provider_idle", outcome.idle);
       if (
         connection.state !== state ||
         connection.state_reason !== why.reason ||

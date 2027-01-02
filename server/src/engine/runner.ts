@@ -36,9 +36,6 @@ import { secretAad, sessionAad } from "./connections.js";
 import { cause, type StateCause } from "./state-reason.js";
 import { recordUnknown } from "./vocab.js";
 
-/** What a connection says while its provider is switched off (#33). */
-const SWITCHED_OFF = "This provider is switched off under Carrier plugins.";
-
 export type RunOutcome =
   | {
       readonly ok: true;
@@ -46,8 +43,11 @@ export type RunOutcome =
       readonly updated: number;
       readonly events: number;
       readonly liveTargets: readonly LiveTargetOfParcel[];
-      /** Why the provider did nothing, when it chose to; such a run is not a success. */
-      readonly idle?: string;
+      /**
+       * Why the provider did nothing, when it chose to; null: it is switched off and was not asked
+       * (#33). Such a run is not a success.
+       */
+      readonly idle?: string | null;
       /** The provider asked to be run again this soon (`FetchResult.askAgainInMs`). */
       readonly askAgainInMs?: number;
     }
@@ -184,7 +184,8 @@ export class ConnectionRunner {
       };
     }
     if (!registry.isOn(row.provider)) {
-      return { ok: true, created: 0, updated: 0, events: 0, liveTargets: [], idle: SWITCHED_OFF };
+      const nothing = { created: 0, updated: 0, events: 0, liveTargets: [] };
+      return { ok: true, ...nothing, idle: null };
     }
     const log = this.deps.logger.child({ provider: row.provider, connection: row.id });
     try {

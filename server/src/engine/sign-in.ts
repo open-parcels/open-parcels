@@ -316,6 +316,9 @@ export class SignInService {
     if (connection === undefined || provider === undefined) {
       throw new SignInError("not_found", "The connection was not found.");
     }
+    if (!this.deps.registry.isOn(connection.provider)) {
+      throw new SignInError("invalid_connection", "The provider is switched off.");
+    }
     return { connection, provider };
   }
 

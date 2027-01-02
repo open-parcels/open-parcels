@@ -47,6 +47,7 @@ export type InvalidConnectionReason =
   | "inbox_kind"
   | "inbox_fields"
   | "unknown_provider"
+  | "provider_switched_off"
   | "no_such_kind"
   | "secret_mismatch"
   | "invalid_fields"

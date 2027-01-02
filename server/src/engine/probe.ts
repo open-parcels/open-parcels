@@ -84,6 +84,9 @@ async function probeOne(
   number: string,
 ): Promise<ProbeAnswer> {
   const id = provider.manifest.id;
+  if (!deps.registry.isOn(id)) {
+    return { provider: id, connection_id: null, outcome: "no_connection" };
+  }
   const row = await deps.db
     .selectFrom("connections")
     .selectAll()

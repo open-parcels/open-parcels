@@ -258,6 +258,12 @@ export class JobService {
     return until > this.deps.clock.now() ? until.toISOString() : null;
   }
 
+  /** Whether the provider behind an action is switched off; the core's own actions never are. */
+  #switchedOff(source: ActionSource | undefined): boolean {
+    const provider = source?.provider;
+    return provider !== undefined && !this.deps.registry.isOn(provider.info.id);
+  }
+
   /** The actions of the connection's kind, each with whether it may start now. */
   async actionsOf(connectionId: string): Promise<ConnectionAction[] | undefined> {
     const row = await this.#connection(connectionId);
@@ -276,7 +282,10 @@ export class JobService {
           action.kind === "link"
             ? provider !== undefined &&
               linkUrl(provider.manifest, action.url, JSON.parse(row.config)) !== undefined
-            : stateAllows && active === undefined && cooldownUntil === null;
+            : stateAllows &&
+              active === undefined &&
+              cooldownUntil === null &&
+              !this.#switchedOff(source);
         return { action, available, cooldownUntil };
       }),
     );
@@ -307,6 +316,9 @@ export class JobService {
     }
     if (!(action.when_state as readonly string[]).includes(row.state)) {
       throw new JobError("action_unavailable", `Not while the connection is ${row.state}.`);
+    }
+    if (this.#switchedOff(source)) {
+      throw new JobError("action_unavailable", "Not while the provider is switched off.");
     }
     if ((await this.store.active(row.id)) !== undefined) {
       throw new JobError("job_running", "This connection has a job already.");
@@ -474,6 +486,8 @@ export class JobService {
           );
           continue;
         }
+        // Waits in the queue until its provider is switched on again.
+        if (this.#switchedOff(source)) continue;
         const heavy = action.weight === "heavy";
         if (heavy && heavyBusy) continue;
         heavyBusy ||= heavy;

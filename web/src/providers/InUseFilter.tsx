@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useSwitchProviders } from "../api/installs";
+import { useConnections } from "../api/queries";
 import type { InstalledItem } from "../api/types";
 import { ErrorNotice } from "../components/ui";
 import { countryName } from "../connections/picker";
@@ -24,9 +25,19 @@ function BulkButton(props: {
   readonly text: (input: { count: number }) => string;
 }): ReactNode {
   const change = useSwitchProviders();
+  const connections = useConnections().data ?? [];
   const ids = props.items.filter((item) => item.switched_off === props.on).map((item) => item.id);
   if (ids.length === 0) return null;
   const text = props.text({ count: ids.length });
+  // Connections the server made on its own are not worth a warning; they come and go.
+  const used = new Set(
+    connections
+      .filter((one) => one.kind !== "tracking" || one.has_secret)
+      .map((one) => one.provider),
+  );
+  const affected = props.on ? 0 : ids.filter((id) => used.has(id)).length;
+  const question =
+    affected === 0 ? `${text}?` : `${text}? ${t.providers.switchOffUsed({ count: affected })}`;
   return (
     <>
       <button
@@ -34,7 +45,7 @@ function BulkButton(props: {
         className="button"
         disabled={change.isPending}
         onClick={() => {
-          if (window.confirm(`${text}?`)) change.mutate({ ids, on: props.on });
+          if (window.confirm(question)) change.mutate({ ids, on: props.on });
         }}
       >
         {text}
@@ -59,35 +70,42 @@ export function InUseFilter(props: {
   const shown = props.shown.filter(isProvider);
   const others = all.filter(
     (item) =>
-      isProvider(item) && !item.countries.includes(country) && !item.countries.includes("*"),
+      isProvider(item) &&
+      // None known: it does not run, so there is nothing to switch.
+      item.countries.length > 0 &&
+      !item.countries.includes(country) &&
+      !item.countries.includes("*"),
   );
   return (
-    <div className="actions">
-      <label className="footer-picker">
-        <span>{t.providers.country}</span>
-        <select
-          value={country}
-          onChange={(event) => {
-            props.onCountry(event.target.value);
-          }}
-        >
-          <option value="">{t.providers.allCountries}</option>
-          {countriesOf(all).map((code) => (
-            <option key={code} value={code}>
-              {countryName(code)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {props.admin && country !== "" ? (
-        <>
-          <BulkButton items={shown} on={false} text={t.providers.switchOffShown} />
-          <BulkButton items={shown} on text={t.providers.switchOnShown} />
-          {country === "*" ? null : (
-            <BulkButton items={others} on={false} text={t.providers.switchOffOthers} />
-          )}
-        </>
-      ) : null}
+    <div className="stack">
+      <p className="muted">{`${t.providers.inUse}: ${t.providers.inUseHint}`}</p>
+      <div className="actions">
+        <label className="footer-picker">
+          <span>{t.providers.country}</span>
+          <select
+            value={country}
+            onChange={(event) => {
+              props.onCountry(event.target.value);
+            }}
+          >
+            <option value="">{t.providers.allCountries}</option>
+            {countriesOf(all).map((code) => (
+              <option key={code} value={code}>
+                {countryName(code)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {props.admin && country !== "" ? (
+          <>
+            <BulkButton items={shown} on={false} text={t.providers.switchOffShown} />
+            <BulkButton items={shown} on text={t.providers.switchOnShown} />
+            {country === "*" ? null : (
+              <BulkButton items={others} on={false} text={t.providers.switchOffOthers} />
+            )}
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }

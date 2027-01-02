@@ -31,6 +31,8 @@ export const STATE_REASONS = [
   "update_failed",
   /** The provider chose to do nothing (state `idle`); `carrier_message` says why. */
   "provider_idle",
+  /** The admin does not use the provider (state `idle`): it is not asked. */
+  "provider_switched_off",
   /** An inbox's mail server refused the password. */
   "inbox_sign_in_rejected",
   /** An inbox's stored settings could not be read. */

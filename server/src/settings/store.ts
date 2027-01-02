@@ -5,6 +5,7 @@ import { isoNow, type Clock } from "../clock.js";
 import type { Database } from "../db/schema.js";
 import { appendEvent, type EventBus } from "../events/bus.js";
 import { PARCEL_LABEL_MODES, type ParcelLabelMode } from "../domain/parcel.js";
+import { PROVIDERS_OFF } from "../engine/providers-off.js";
 import { tailscaleSettingsSchema, type TailscaleSettings } from "../tailscale/state.js";
 
 export const homeSchema = z
@@ -33,7 +34,6 @@ const FEED_HASH = "calendar_feed_token_hash";
 const INSTALL_ID = "install_id";
 const TAILSCALE = "tailscale";
 const LOOKUP_ORDER = "lookup_order";
-const PROVIDERS_OFF = "providers_off";
 
 /** Provider ids of any-number lookup services, first counts most; at most 50. */
 export const lookupOrderSchema = z

@@ -14,6 +14,7 @@ import {
 import { removeOrphanedAutoConnections } from "./connections.js";
 import { detectCarrier } from "./detect.js";
 import { NO_HOME, trackingConnectionIn, type HomeOf } from "./linking.js";
+import { providerIsOff } from "./providers-off.js";
 import type { ProviderRegistry } from "./registry.js";
 
 /**
@@ -272,7 +273,8 @@ export async function linkPlanned(
  * Removes the parcel's tracking links that are not in `planned` and never found it: no `found`
  * answer and no scan from them. They were linked only because the number looked like theirs (links
  * made before a shop owned the number, or before a pattern was tightened) and would otherwise stay
- * on the parcel forever. Server-made connections left without parcels go too.
+ * on the parcel forever. Server-made connections left without parcels go too. Links of a provider
+ * that is only switched off stay.
  */
 async function dropLookAlikes(
   db: Kysely<Database>,
@@ -286,6 +288,7 @@ async function dropLookAlikes(
     .select("parcel_connections.connection_id")
     .where("parcel_connections.parcel_id", "=", parcelId)
     .where("connections.kind", "=", "tracking")
+    .where((eb) => eb.not(providerIsOff))
     .where((eb) =>
       eb.or([
         eb("parcel_connections.answer", "is", null),
