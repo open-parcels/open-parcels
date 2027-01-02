@@ -2,6 +2,13 @@
 
 Shipped work, newest first, with the commit that shipped it.
 
+## 2027-01-02
+
+- Public release: server `08e5e8d`, HA app 2.0.0.14, providers 1.0.51, Android 0.5.0 (looked at on the
+  owner's tablet). Audited by Fable, twice
+- Providers switched off (#33), sounds muted (#44), PostNL without an account (#43, pull request by
+  Molier), urgent numbers first; replies posted on the fixed issues
+
 ## 2027-01-01
 
 - Public release: server `d21b0ab`, HA app 2.0.0.13, providers 1.0.50. Audited by Fable (ten findings

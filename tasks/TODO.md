@@ -124,8 +124,6 @@ org profile).
 - [ ] Amazon history paging: Amazon ignored `startIndex` 8 times in the 2026-12-10 import, so
       years stopped early there; find the mobile list's real paging (a page token?) before the
       next import
-- [~] Android app 0.5.0 (inbox readers, "Check first", why a source stays silent): built and signed
-      2027-01-01, not released; it waits for a look on a real device (the owner's yes)
 - [ ] Android: target API 37 (Android 17) with its local network permission, tested on a device;
       then remove `OldTargetApi` from `app/build.gradle.kts`
 - [ ] OP-093: record one real answer per carrier (BRT history with `eventDateAndTimeZoneId`,
