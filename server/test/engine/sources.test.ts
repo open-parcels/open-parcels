@@ -294,6 +294,61 @@ describe("a provider whose pattern stops taking a number", () => {
   });
 });
 
+describe("a provider switched off (#33)", () => {
+  const switchBeta = (on: boolean) =>
+    app.inject({
+      method: "PUT",
+      url: "/api/v1/providers/switches",
+      headers,
+      payload: { ids: ["beta", "not_installed"], on },
+    });
+  const betaOf = async (url: string, pick: (body: unknown) => unknown) => {
+    const list = pick((await app.inject({ url, headers })).json()) as Record<string, unknown>[];
+    return list.find((item) => item["id"] === "beta");
+  };
+
+  it("is asked about no parcel, offered nowhere and still known; on again, it goes on", async () => {
+    await setUp(standard);
+    await add("AL123456");
+    await runAll();
+    const asked = world("beta").trackCalls.length;
+    expect(asked).toBeGreaterThan(0);
+
+    expect((await switchBeta(false)).statusCode).toBe(204);
+    expect(await betaOf("/api/v1/carriers", (body) => body)).toMatchObject({
+      name: expect.any(String) as string,
+      switched_off: true,
+    });
+    expect(
+      await betaOf("/api/v1/providers/installed", (body) => (body as { items: unknown }).items),
+    ).toMatchObject({ switched_off: true });
+    await add("AL222222");
+    await runAll();
+    expect(world("beta").trackCalls.length).toBe(asked);
+    const connection = (await context.services.connections.list()).find(
+      (entry) => entry.provider === "beta",
+    );
+    if (connection !== undefined) expect(connection.state).toBe("idle");
+
+    expect((await switchBeta(true)).statusCode).toBe(204);
+    await context.services.relink();
+    await runAll();
+    expect(world("beta").trackCalls.at(-1)).toEqual(expect.arrayContaining(["AL222222"]));
+  });
+
+  it("is refused for providers that are not installed", async () => {
+    await setUp(standard);
+    const response = await app.inject({
+      method: "PUT",
+      url: "/api/v1/providers/switches",
+      headers,
+      payload: { ids: ["not_installed"], on: false },
+    });
+    expect(response.statusCode).toBe(404);
+    expect(context.services.settings.providersOff.size).toBe(0);
+  });
+});
+
 describe("the owner's order of lookup services", () => {
   it("ranks them in that order, re-ranks parcels when it changes, and shows them in it", async () => {
     await setUp(() => [

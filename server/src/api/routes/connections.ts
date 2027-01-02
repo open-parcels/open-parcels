@@ -71,6 +71,9 @@ const carrierSchema = z.object({
       "The monogram's background and text colour (#rrggbb), or null: a colour from the id.",
     ),
   connection_kinds: z.array(providerKindSchema),
+  switched_off: z
+    .boolean()
+    .describe("The admin does not use it (Carrier plugins): do not offer it for new connections."),
   fallback: z
     .boolean()
     .describe(
@@ -171,6 +174,7 @@ function registerCarrierRoutes(app: TypedApp, services: Services): void {
         logo: logoPath(provider.info.id, provider.info.logoUrl),
         brand_colors: provider.info.brandColors === null ? null : [...provider.info.brandColors],
         connection_kinds: [...provider.info.connectionKinds],
+        switched_off: !services.registry.isOn(provider.info.id),
         fallback: provider.info.fallback,
         sign_in: provider.info.signIn,
         sign_in_flows: provider.info.signInFlows.map((flow) => flowSummary(language, flow)),

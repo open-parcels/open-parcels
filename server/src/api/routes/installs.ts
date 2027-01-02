@@ -54,6 +54,14 @@ const installedSchema = z.object({
     .describe(
       "A running provider's sender domains, whose emails inboxes hand it; empty otherwise.",
     ),
+  switched_off: z
+    .boolean()
+    .describe("The admin does not use this provider: installed, but never asked (providers only)."),
+  countries: z
+    .array(z.string())
+    .describe(
+      "A running provider's countries (ISO alpha-2, `*` worldwide); empty for other kinds.",
+    ),
   declarative: z
     .boolean()
     .describe(
@@ -153,21 +161,45 @@ function installedView(
     blocked: record.blocked,
     update: waiting === null ? null : { ...waiting, adds: [...waiting.adds] },
     preview: previewUrl(services, record.kind, record.id),
-    ...emailOf(services, record.kind, record.id),
+    ...providerFacts(services, record.kind, record.id),
   };
 }
 
-/** What a running provider reads: its sender domains, and whether that is all it does. */
-function emailOf(
+/** A provider's own facts: its switch, its countries, and the emails it reads. */
+function providerFacts(
   services: Services,
   itemKind: InstallKind,
   id: string,
-): { reads_email_from: string[]; declarative: boolean } {
+): Pick<
+  z.infer<typeof installedSchema>,
+  "reads_email_from" | "declarative" | "switched_off" | "countries"
+> {
   const manifest = itemKind === "provider" ? services.registry.get(id)?.manifest : undefined;
   return {
     reads_email_from: [...(manifest?.email?.from_domains ?? [])],
     declarative: manifest !== undefined && isDeclarative(manifest),
+    switched_off: itemKind === "provider" && !services.registry.isOn(id),
+    countries: [...(manifest?.countries ?? [])],
   };
+}
+
+/** Saves the switches, links parcels anew and runs the providers' connections once. */
+async function switchProviders(
+  services: Services,
+  ids: readonly string[],
+  on: boolean,
+): Promise<void> {
+  const known = new Set(ids.filter((id) => services.registry.get(id) !== undefined));
+  if (known.size === 0) throw notFound("route");
+  await services.settings.switchProviders([...known], on);
+  services.registry.switched();
+  // Both ways at once: on, they ask again; off, they say why they do not.
+  for (const connection of await services.connections.list()) {
+    if (known.has(connection.provider) && connection.state !== "disabled") {
+      await services.connections.requestRun(connection.id);
+    }
+  }
+  services.scheduler.wake();
 }
 
 function builtinItems(services: Services): z.infer<typeof installedSchema>[] {
@@ -185,7 +217,7 @@ function builtinItems(services: Services): z.infer<typeof installedSchema>[] {
     blocked: null,
     update: null,
     preview: previewUrl(services, itemKind, id),
-    ...emailOf(services, itemKind, id),
+    ...providerFacts(services, itemKind, id),
   });
   return [
     ...services.registry
@@ -300,7 +332,32 @@ function registerUploadRoute(app: TypedApp, services: Services): void {
   );
 }
 
+/** "In use" per provider (#33). */
+function registerSwitchRoute(app: TypedApp, services: Services): void {
+  app.put(
+    "/api/v1/providers/switches",
+    {
+      preHandler: requireScope("admin"),
+      schema: {
+        tags: ["providers"],
+        summary: "Switches providers on or off.",
+        description:
+          "A provider switched off stays installed and updated, but is never asked, is linked to no " +
+          "parcel, reads no email and is not offered for new connections. Its connections and what " +
+          "they brought stay; switched on again, they go on. Ids that are not installed are ignored.",
+        body: z.object({ ids: z.array(z.string().max(64)).min(1).max(5000), on: z.boolean() }),
+        response: { 204: z.null(), ...errors },
+      },
+    },
+    async (request, reply) => {
+      await switchProviders(services, request.body.ids, request.body.on);
+      return reply.code(204).send(null);
+    },
+  );
+}
+
 export function registerInstallRoutes(app: TypedApp, services: Services): void {
+  registerSwitchRoute(app, services);
   const read = requireScope("read");
   const admin = requireScope("admin");
   const installs = services.installs;

@@ -60,7 +60,7 @@ export function acceptsEmptyConfig(
 
 /**
  * The tracking connection of a provider in `db` (which may be a transaction), created on first use and
- * due at once. Undefined when no installed provider can track the carrier, or when its provider needs
+ * due at once. Undefined when no installed provider can track the carrier (or it is switched off), or when its provider needs
  * settings (a postcode, a country) that only the user can give; such parcels stay unfollowed until
  * the user adds the connection, and are linked to it then. A lookup service the user disabled is
  * not one. Looked up and made in one transaction, so callers at the same time share one connection.
@@ -73,7 +73,7 @@ export function trackingConnectionIn(
 ): TrackingConnectionFor {
   return async (carrier) => {
     const provider = registry.get(carrier);
-    if (provider?.canTrack !== true) {
+    if (provider?.canTrack !== true || !registry.isOn(carrier)) {
       return undefined;
     }
     const find = (trx: Kysely<Database>) => connectionOf(trx, clock, provider, carrier, home());

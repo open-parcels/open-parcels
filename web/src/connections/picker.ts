@@ -61,9 +61,10 @@ export function pickerEntries(carriers: readonly Carrier[]): PickerEntry[] {
     logo: null,
     other: true,
   };
-  // A declarative provider offers no connection: it reads its shop's emails in every inbox.
+  // A declarative provider offers no connection: it reads its shop's emails in every inbox. One the
+  // admin switched off is not offered (#33).
   const providers = carriers
-    .filter((carrier) => carrier.connection_kinds.length > 0)
+    .filter((carrier) => carrier.connection_kinds.length > 0 && !carrier.switched_off)
     .map((carrier): PickerEntry => ({
       id: carrier.id,
       name: carrier.name,

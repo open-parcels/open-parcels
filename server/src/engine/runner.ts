@@ -36,6 +36,9 @@ import { secretAad, sessionAad } from "./connections.js";
 import { cause, type StateCause } from "./state-reason.js";
 import { recordUnknown } from "./vocab.js";
 
+/** What a connection says while its provider is switched off (#33). */
+const SWITCHED_OFF = "This provider is switched off under Carrier plugins.";
+
 export type RunOutcome =
   | {
       readonly ok: true;
@@ -180,6 +183,9 @@ export class ConnectionRunner {
         why: cause("provider_missing"),
       };
     }
+    if (!registry.isOn(row.provider)) {
+      return { ok: true, created: 0, updated: 0, events: 0, liveTargets: [], idle: SWITCHED_OFF };
+    }
     const log = this.deps.logger.child({ provider: row.provider, connection: row.id });
     try {
       const { result, asked, empty } = await this.#fetch(row, provider, log);
@@ -284,7 +290,8 @@ export class ConnectionRunner {
       .where("id", "=", connectionId)
       .executeTakeFirst();
     const provider = row === undefined ? undefined : this.deps.registry.get(row.provider);
-    if (row === undefined || provider?.canReadLive !== true) {
+    const on = row !== undefined && this.deps.registry.isOn(row.provider);
+    if (!on || provider?.canReadLive !== true) {
       return null;
     }
     const { base, config, secret } = this.contextFor(

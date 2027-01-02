@@ -21,6 +21,7 @@ import { Segmented } from "../components/Segmented";
 import { ErrorNotice, ReadOnlyHint, Spinner } from "../components/ui";
 import { LANGUAGE, t } from "../i18n";
 import { InstallDialog } from "./InstallDialog";
+import { InUseFilter, InUseSwitch } from "./InUseFilter";
 import { ThemeHead, ThemeSwitch } from "./ThemeCard";
 
 type Tab = "installed" | "available";
@@ -122,6 +123,7 @@ function InstalledRow(props: { readonly item: InstalledItem; readonly admin: boo
         </p>
       )}
       <div className="actions">
+        {item.kind === "provider" ? <InUseSwitch item={item} admin={props.admin} /> : null}
         {item.auto_update_fixed ? null : (
           <label className="checkbox">
             <input
@@ -189,6 +191,7 @@ function InstalledTab(props: {
   readonly query: string;
 }): ReactNode {
   const installed = useInstalledItems();
+  const [country, setCountry] = useState("");
   const data = installed.data;
   if (data === undefined)
     return installed.isPending ? <Spinner /> : <ErrorNotice error={installed.error} />;
@@ -196,6 +199,7 @@ function InstalledTab(props: {
   const items = byName(data.items).filter(
     (item) =>
       onShelf(props.shelf, item.kind) &&
+      (country === "" || item.countries.includes(country)) &&
       (needle === "" || `${item.name} ${item.id}`.toLowerCase().includes(needle)),
   );
   return (
@@ -211,6 +215,15 @@ function InstalledTab(props: {
         <p className="notice notice-warning">
           {t.providers.registryStale({ days: data.registry.stale_days })}
         </p>
+      ) : null}
+      {props.shelf === "plugins" ? (
+        <InUseFilter
+          all={data.items}
+          shown={items}
+          admin={props.admin}
+          country={country}
+          onCountry={setCountry}
+        />
       ) : null}
       {items.length === 0 ? (
         <p className="muted">{t.providers.empty}</p>

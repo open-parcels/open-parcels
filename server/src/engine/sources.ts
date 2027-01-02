@@ -59,7 +59,7 @@ function homeSignature(home: ReturnType<HomeOf>): string[] {
 }
 
 /**
- * What a relink pass compares: the tracking providers installed, the numbers they accept, and the
+ * What a relink pass compares: the tracking providers installed and switched on, the numbers they accept, and the
  * tracking connections the user added (a lookup service, a carrier that needs settings), and Home's
  * postcode (a provider that `needs_postcode` gets its connection made once Home has one), and the
  * owner's order of any-number services (it ranks them). Any of
@@ -68,11 +68,11 @@ function homeSignature(home: ReturnType<HomeOf>): string[] {
  */
 export async function sourcesSignature(
   db: Kysely<Database>,
-  registry: { list(): readonly Candidate[] },
+  registry: { listOn(): readonly Candidate[] },
   { home, order }: SourceSettings = NO_SOURCE_SETTINGS,
 ): Promise<string> {
   const providers = registry
-    .list()
+    .listOn()
     .filter((provider) => provider.canTrack)
     .map((provider) => `${provider.manifest.id}\u0000${provider.manifest.tracking?.accepts ?? ""}`)
     .sort();

@@ -1,5 +1,6 @@
 import { chime } from "./chime";
 import type { News } from "./news";
+import { soundsOn } from "./sounds";
 
 export interface Toast extends News {
   readonly key: number;
@@ -24,7 +25,7 @@ export function showToast(news: News): void {
   nextKey += 1;
   set([...others, { ...news, key: nextKey }].slice(-MAX_TOASTS));
   // A browser that refuses sound still shows the toast.
-  chime(news.error === true).catch(() => undefined);
+  if (soundsOn()) chime(news.error === true).catch(() => undefined);
 }
 
 export function dismissToast(key: number): void {

@@ -8,6 +8,7 @@ import {
   postApiV1ProvidersInstall,
   postApiV1ProvidersKindIdRollback,
   postApiV1ProvidersUpload,
+  putApiV1ProvidersSwitches,
   type GetApiV1ProvidersAvailableSource,
   type PostApiV1ProvidersCheckBody,
   type PostApiV1ProvidersInstallBody,
@@ -111,6 +112,16 @@ export function useSetAutoUpdate() {
     mutationFn: (input: { kind: InstallKind; id: string; on: boolean }) =>
       patchApiV1ProvidersKindId(input.kind, input.id, { auto_update: input.on }),
     onSuccess: () => invalidate(client),
+  });
+}
+
+/** Switches providers on or off; the connections that stop or go on are read again, too. */
+export function useSwitchProviders() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { ids: string[]; on: boolean }) => putApiV1ProvidersSwitches(input),
+    onSuccess: () =>
+      Promise.all([invalidate(client), client.invalidateQueries({ queryKey: ["connections"] })]),
   });
 }
 

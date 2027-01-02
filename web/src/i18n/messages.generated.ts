@@ -86,6 +86,9 @@ export interface Messages {
     readonly theme: string;
     readonly design: string;
     readonly designFixed: string;
+    readonly sounds: string;
+    readonly soundsHint: string;
+    readonly soundsServerOff: string;
     readonly appearance: string;
     readonly modes: {
       readonly automatic: string;
@@ -512,6 +515,13 @@ export interface Messages {
     };
     readonly version: (values: { version: string }) => string;
     readonly autoUpdate: string;
+    readonly inUse: string;
+    readonly inUseHint: string;
+    readonly country: string;
+    readonly allCountries: string;
+    readonly switchOffShown: (values: { count: number }) => string;
+    readonly switchOnShown: (values: { count: number }) => string;
+    readonly switchOffOthers: (values: { count: number }) => string;
     readonly declarative: string;
     readonly declarativeHint: string;
     readonly readsEmailFrom: (values: { domains: string }) => string;
@@ -865,6 +875,7 @@ export interface Messages {
       readonly OPENPARCELS_TRUST_PROXY: string;
       readonly OPENPARCELS_CORS_ORIGINS: string;
       readonly OPENPARCELS_SECURE_COOKIES: string;
+      readonly OPENPARCELS_SOUNDS: string;
       readonly OPENPARCELS_LINK_PREVIEWS: string;
       readonly OPENPARCELS_ADMIN_PASSWORD: string;
       readonly OPENPARCELS_PASSWORD: string;

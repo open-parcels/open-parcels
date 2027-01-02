@@ -30,6 +30,9 @@ const sessionStateSchema = z.object({
   csrf_token: z.string().nullable(),
   reader_required: z.boolean().describe("OPENPARCELS_PASSWORD is set: reading needs a login."),
   setup_required: z.boolean(),
+  sounds: z
+    .boolean()
+    .describe("OPENPARCELS_SOUNDS: the web UI may play a sound with its messages."),
   reader_password_notice: z
     .boolean()
     .describe(
@@ -150,6 +153,7 @@ export function registerSessionRoutes(app: TypedApp, services: Services): void {
         csrf_token: auth?.kind === "session" ? auth.csrfToken : null,
         reader_required: services.access.readerRequired,
         setup_required: services.access.setupPending,
+        sounds: services.config.sounds,
         reader_password_notice:
           auth?.role === "admin" &&
           !services.access.readerRequired &&

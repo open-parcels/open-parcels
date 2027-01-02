@@ -17,6 +17,18 @@ that cannot be guessed.
 "Track a parcel" has a "Check first" button for admins: it shows what each service knows about the
 number before the parcel is saved.
 
+### Added: switch providers off
+
+Every provider has an "In use" switch under Carrier plugins (#33). Switched off, it stays installed
+and updated and keeps its name on old parcels, but it is never asked, reads no emails and is not
+offered for new connections; switched on, everything goes on. Pick a country to switch its
+providers, or those of all other countries, at once. API: `PUT /api/v1/providers/switches`.
+
+### Added: mute the sounds
+
+The footer has a switch for the sound of messages, per browser (#44). `OPENPARCELS_SOUNDS=false`
+(Settings, Server) switches them off for everyone.
+
 ### Added: the delta sync's current cursor
 
 `GET /api/v1/sync/cursor` gives the current cursor without data, for clients that load their own

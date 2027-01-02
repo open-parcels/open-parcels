@@ -524,6 +524,7 @@ export function register<Config, Secret>(
 export class ProviderRegistry {
   readonly #providers = new Map<string, RegisteredProvider>();
   readonly #listeners = new Set<() => void>();
+  #off: () => ReadonlySet<string> = () => new Set();
 
   constructor(providers: readonly RegisteredProvider[]) {
     for (const provider of providers) {
@@ -554,6 +555,29 @@ export class ProviderRegistry {
     return () => {
       this.#listeners.delete(listener);
     };
+  }
+
+  /** Where the ids the admin switched off are read (the settings). */
+  offFrom(off: () => ReadonlySet<string>): void {
+    this.#off = off;
+  }
+
+  /** Tells the listeners that providers were switched on or off. */
+  switched(): void {
+    this.#changed();
+  }
+
+  /**
+   * Whether the provider is used (#33). One switched off stays installed and known (its name and
+   * logo on old parcels, its updates), but is never asked, links no parcel and reads no email.
+   */
+  isOn(id: string): boolean {
+    return !this.#off().has(id);
+  }
+
+  /** The installed providers that are switched on. */
+  listOn(): RegisteredProvider[] {
+    return this.list().filter((provider) => this.isOn(provider.info.id));
   }
 
   #changed(): void {

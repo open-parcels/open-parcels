@@ -1,14 +1,38 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useThemes } from "../api/queries";
+import { useSession } from "../auth/session";
 import { BRAND, t } from "../i18n";
 import { setMode, setTheme, useAppearance, type Mode } from "../lib/theme";
+import { setServerSounds, setSounds, useOwnSounds } from "../toasts/sounds";
 
 const DEFAULT_THEME = "default";
 const MODES: readonly Mode[] = ["automatic", "light", "dark"];
 
+/** This browser's switch for the sound of messages; locked while the server has sounds off. */
+function SoundSwitch(): ReactNode {
+  const own = useOwnSounds();
+  const allowed = useSession().data?.sounds ?? true;
+  useEffect(() => {
+    setServerSounds(allowed);
+  }, [allowed]);
+  return (
+    <label className="checkbox" title={allowed ? t.shell.soundsHint : t.shell.soundsServerOff}>
+      <input
+        type="checkbox"
+        checked={own && allowed}
+        disabled={!allowed}
+        onChange={(event) => {
+          setSounds(event.target.checked);
+        }}
+      />
+      {t.shell.sounds}
+    </label>
+  );
+}
+
 /**
  * The footer, on every screen: the two appearance pickers, the theme and its design (Automatic,
- * Light or Dark). A theme with one variant fixes the design, which then shows it and is locked.
+ * Light or Dark), and the sound switch. A theme with one variant fixes the design, which then shows it and is locked.
  */
 export function AppFooter(): ReactNode {
   const themes = useThemes().data ?? [];
@@ -55,6 +79,7 @@ export function AppFooter(): ReactNode {
             ))}
           </select>
         </label>
+        <SoundSwitch />
       </div>
     </footer>
   );

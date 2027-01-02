@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setMode, setTheme } from "../lib/theme";
 import { mockApi, renderApp, SIGNED_IN } from "../test/helpers";
+import { setServerSounds, soundsOn } from "../toasts/sounds";
 
 const tokens = { font: "serif", mono: "monospace", radius: "4px", space: "16px" };
 const THEMES = [
@@ -43,6 +44,36 @@ async function footer(): Promise<HTMLElement> {
   await within(element).findByRole("option", { name: "Paper" });
   return element;
 }
+
+describe("the footer's sound switch (#44)", () => {
+  it("mutes this browser", async () => {
+    const element = await footer();
+    const user = userEvent.setup();
+    const box = within(element).getByRole("checkbox", { name: "Sounds" });
+    expect(box).toBeChecked();
+    await user.click(box);
+    expect(box).not.toBeChecked();
+    expect(soundsOn()).toBe(false);
+    await user.click(box);
+    expect(soundsOn()).toBe(true);
+  });
+
+  it("is locked while the server has sounds off", async () => {
+    mockApi({
+      "GET /api/v1/session": () => ({ body: { ...SIGNED_IN, sounds: false } }),
+      "GET /api/v1/parcels": () => ({ body: [] }),
+      "GET /api/v1/themes": () => ({ body: THEMES }),
+    });
+    renderApp();
+    const box = await screen.findByRole("checkbox", { name: "Sounds" });
+    await waitFor(() => {
+      expect(box).toBeDisabled();
+    });
+    expect(box).not.toBeChecked();
+    expect(soundsOn()).toBe(false);
+    setServerSounds(true);
+  });
+});
 
 describe("the footer's theme pickers", () => {
   it("offers each theme once and the design apart from it", async () => {

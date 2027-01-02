@@ -191,6 +191,15 @@ export const SETTINGS = {
     apply: "env",
     kind: "boolean",
   }),
+  OPENPARCELS_SOUNDS: setting({
+    group: "server",
+    description:
+      "The web UI plays a short sound with its messages (a new parcel, a delivery). Off: for everyone. On: each browser can still switch it off in the footer.",
+    schema: booleanFlag,
+    default: true,
+    apply: "live",
+    kind: "boolean",
+  }),
   OPENPARCELS_LINK_PREVIEWS: setting({
     group: "security",
     description:
@@ -623,6 +632,7 @@ export interface AppConfig {
   readonly ingressPort: number | undefined;
   readonly secureCookies: boolean;
   /** Pages of parcels and orders tell chat apps what they show, without a login. */
+  readonly sounds: boolean;
   readonly linkPreviews: boolean;
   /** From the environment; a password saved in the UI (hashed, in `owner`) wins over it. */
   readonly adminPassword: string | undefined;
@@ -699,6 +709,7 @@ export function toConfig(values: Readonly<SettingValues>, env: ParsedEnv): AppCo
         : directoryUrl(values.OPENPARCELS_PUBLIC_URL),
     ingressPort: values.OPENPARCELS_INGRESS_PORT,
     secureCookies: values.OPENPARCELS_SECURE_COOKIES,
+    sounds: values.OPENPARCELS_SOUNDS,
     linkPreviews: values.OPENPARCELS_LINK_PREVIEWS,
     adminPassword: values.OPENPARCELS_ADMIN_PASSWORD,
     readerPassword: values.OPENPARCELS_PASSWORD,

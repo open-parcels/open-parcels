@@ -1029,6 +1029,10 @@
                     "setup_required": {
                       "type": "boolean"
                     },
+                    "sounds": {
+                      "type": "boolean",
+                      "description": "OPENPARCELS_SOUNDS: the web UI may play a sound with its messages."
+                    },
                     "reader_password_notice": {
                       "type": "boolean",
                       "description": "Show the admin that OPENPARCELS_PASSWORD is not set (anyone who reaches the server can read), until the admin dismisses it."
@@ -1043,6 +1047,7 @@
                     "csrf_token",
                     "reader_required",
                     "setup_required",
+                    "sounds",
                     "reader_password_notice"
                   ],
                   "additionalProperties": false
@@ -3660,6 +3665,7 @@
                           "OPENPARCELS_TRUST_PROXY",
                           "OPENPARCELS_CORS_ORIGINS",
                           "OPENPARCELS_SECURE_COOKIES",
+                          "OPENPARCELS_SOUNDS",
                           "OPENPARCELS_LINK_PREVIEWS",
                           "OPENPARCELS_ADMIN_PASSWORD",
                           "OPENPARCELS_PASSWORD",
@@ -3857,6 +3863,7 @@
                           "OPENPARCELS_TRUST_PROXY",
                           "OPENPARCELS_CORS_ORIGINS",
                           "OPENPARCELS_SECURE_COOKIES",
+                          "OPENPARCELS_SOUNDS",
                           "OPENPARCELS_LINK_PREVIEWS",
                           "OPENPARCELS_ADMIN_PASSWORD",
                           "OPENPARCELS_PASSWORD",
@@ -4134,6 +4141,7 @@
                           "OPENPARCELS_TRUST_PROXY",
                           "OPENPARCELS_CORS_ORIGINS",
                           "OPENPARCELS_SECURE_COOKIES",
+                          "OPENPARCELS_SOUNDS",
                           "OPENPARCELS_LINK_PREVIEWS",
                           "OPENPARCELS_ADMIN_PASSWORD",
                           "OPENPARCELS_PASSWORD",
@@ -13126,6 +13134,10 @@
                           ]
                         }
                       },
+                      "switched_off": {
+                        "type": "boolean",
+                        "description": "The admin does not use it (Carrier plugins): do not offer it for new connections."
+                      },
                       "fallback": {
                         "type": "boolean",
                         "description": "A lookup service, not a carrier: asked about every number it accepts once the user added its connection (it is never added on its own), and never leads a parcel ahead of the number's carrier."
@@ -13324,6 +13336,7 @@
                       "logo",
                       "brand_colors",
                       "connection_kinds",
+                      "switched_off",
                       "fallback",
                       "sign_in",
                       "sign_in_flows",
@@ -25850,6 +25863,241 @@
         }
       }
     },
+    "/api/v1/providers/switches": {
+      "put": {
+        "summary": "Switches providers on or off.",
+        "tags": [
+          "providers"
+        ],
+        "description": "A provider switched off stays installed and updated, but is never asked, is linked to no parcel, reads no email and is not offered for new connections. Its connections and what they brought stay; switched on again, they go on. Ids that are not installed are ignored.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 5000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ids",
+                  "on"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "nullable": true,
+                  "enum": [
+                    null
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized",
+                        "forbidden",
+                        "csrf",
+                        "admin_required",
+                        "not_found",
+                        "invalid_request",
+                        "internal",
+                        "invalid_range",
+                        "carrier_not_detected",
+                        "duplicate",
+                        "backup_failed",
+                        "delete_backup_failed",
+                        "confirmation_required",
+                        "invalid_setting",
+                        "geocode_failed",
+                        "tile",
+                        "image",
+                        "too_many_attempts",
+                        "current_required",
+                        "invalid_password",
+                        "no_environment_password",
+                        "already_set_up",
+                        "bad_setup_code",
+                        "wrong_password",
+                        "login_ended",
+                        "sync_expired",
+                        "invalid_connection",
+                        "connection_backing_off",
+                        "sign_in_expired",
+                        "sign_in_timeout",
+                        "sign_in_refused",
+                        "sign_in_failed",
+                        "sign_in_wrong_step",
+                        "sign_in_poll_too_soon",
+                        "sign_in_unavailable",
+                        "sign_in_captcha",
+                        "no_sign_in",
+                        "no_such_action",
+                        "action_unavailable",
+                        "action_cooldown",
+                        "invalid_input",
+                        "job_running",
+                        "job_state",
+                        "invalid_consumer",
+                        "install_refused",
+                        "tailscale_unavailable",
+                        "tailscale_signed_in",
+                        "tailscale_invalid",
+                        "tailscale_failed"
+                      ],
+                      "description": "Stable machine-readable error code."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "English explanation, for logs and scripts."
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "description": "Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words."
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message",
+                    "params"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/providers/installed": {
       "get": {
         "summary": "Installed providers, themes and consumers, built-in ones first.",
@@ -25959,6 +26207,17 @@
                             },
                             "description": "A running provider's sender domains, whose emails inboxes hand it; empty otherwise."
                           },
+                          "switched_off": {
+                            "type": "boolean",
+                            "description": "The admin does not use this provider: installed, but never asked (providers only)."
+                          },
+                          "countries": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "A running provider's countries (ISO alpha-2, `*` worldwide); empty for other kinds."
+                          },
                           "declarative": {
                             "type": "boolean",
                             "description": "A running provider that is data only: it reads email with its rules and offers no connection."
@@ -25979,6 +26238,8 @@
                           "update",
                           "preview",
                           "reads_email_from",
+                          "switched_off",
+                          "countries",
                           "declarative"
                         ],
                         "additionalProperties": false
@@ -26712,6 +26973,17 @@
                       },
                       "description": "A running provider's sender domains, whose emails inboxes hand it; empty otherwise."
                     },
+                    "switched_off": {
+                      "type": "boolean",
+                      "description": "The admin does not use this provider: installed, but never asked (providers only)."
+                    },
+                    "countries": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "A running provider's countries (ISO alpha-2, `*` worldwide); empty for other kinds."
+                    },
                     "declarative": {
                       "type": "boolean",
                       "description": "A running provider that is data only: it reads email with its rules and offers no connection."
@@ -26732,6 +27004,8 @@
                     "update",
                     "preview",
                     "reads_email_from",
+                    "switched_off",
+                    "countries",
                     "declarative"
                   ],
                   "additionalProperties": false
@@ -27053,6 +27327,17 @@
                       },
                       "description": "A running provider's sender domains, whose emails inboxes hand it; empty otherwise."
                     },
+                    "switched_off": {
+                      "type": "boolean",
+                      "description": "The admin does not use this provider: installed, but never asked (providers only)."
+                    },
+                    "countries": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "A running provider's countries (ISO alpha-2, `*` worldwide); empty for other kinds."
+                    },
                     "declarative": {
                       "type": "boolean",
                       "description": "A running provider that is data only: it reads email with its rules and offers no connection."
@@ -27073,6 +27358,8 @@
                     "update",
                     "preview",
                     "reads_email_from",
+                    "switched_off",
+                    "countries",
                     "declarative"
                   ],
                   "additionalProperties": false
@@ -27392,6 +27679,17 @@
                       },
                       "description": "A running provider's sender domains, whose emails inboxes hand it; empty otherwise."
                     },
+                    "switched_off": {
+                      "type": "boolean",
+                      "description": "The admin does not use this provider: installed, but never asked (providers only)."
+                    },
+                    "countries": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "A running provider's countries (ISO alpha-2, `*` worldwide); empty for other kinds."
+                    },
                     "declarative": {
                       "type": "boolean",
                       "description": "A running provider that is data only: it reads email with its rules and offers no connection."
@@ -27412,6 +27710,8 @@
                     "update",
                     "preview",
                     "reads_email_from",
+                    "switched_off",
+                    "countries",
                     "declarative"
                   ],
                   "additionalProperties": false

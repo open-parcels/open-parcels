@@ -86,7 +86,7 @@ describe("tracking.accepts", () => {
         return true;
       }),
     ];
-    const found = await acceptingProviders({ list: () => list }, "rr 473124829 de");
+    const found = await acceptingProviders({ listOn: () => list }, "rr 473124829 de");
     expect(found.map((item) => [item.providerId, item.checked, item.any])).toEqual([
       ["post", true, false],
       ["other", null, false],

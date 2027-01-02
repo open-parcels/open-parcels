@@ -116,16 +116,16 @@ export function acceptanceRank(item: Acceptance, order: LookupOrder = NO_ORDER):
   return item.checked === false ? 2 : 1;
 }
 
-/** Every installed tracking provider that accepts the number, best first (decision record 0008). */
+/** Every tracking provider in use that accepts the number, best first (decision record 0008). */
 export async function acceptingProviders(
-  registry: { list(): readonly Candidate[] },
+  registry: { listOn(): readonly Candidate[] },
   raw: string,
   order: LookupOrder = NO_ORDER,
 ): Promise<Acceptance[]> {
   const number = normalizedNumber(raw);
   const found = await Promise.all(
     registry
-      .list()
+      .listOn()
       .filter((provider) => provider.canTrack && accepts(provider.manifest, number))
       .map(async (provider) => ({
         providerId: provider.manifest.id,

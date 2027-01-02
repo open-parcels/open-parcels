@@ -91,9 +91,9 @@ otherwise only to these:
 - **Tracking links with your postcode:** some carriers only show a parcel together with the
   recipient's postcode, so the link to their tracking page that open-parcels stores and shows
   ("Open on the carrier's site") carries it: bpost, Colis Privé, DHL Netherlands, GLS Netherlands
-  and Spain, Paack and Trunkrs. Anyone you share such a link with sees the postcode.
+  and Spain, Paack, PostNL (without an account) and Trunkrs. Anyone you share such a link with sees the postcode.
 - **Home postcode** (Settings → Home): carriers that look parcels up by the recipient's postcode
-  (GLS, Mondial Relay, bpost, Evri, Colis Privé, Dynalogic, Paack, TIPSA, Trunkrs) send it to that
+  (GLS, Mondial Relay, bpost, Evri, Colis Privé, Dynalogic, Paack, PostNL, TIPSA, Trunkrs) send it to that
   carrier with each lookup, when their connection has no postcode of its own. Other providers
   never get it.
 - **Address search** (Settings → Home location): the text you search for goes to the place search

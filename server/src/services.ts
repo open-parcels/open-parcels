@@ -182,7 +182,7 @@ function emailRouter(registry: ProviderRegistry, deps: ServiceDeps): EmailRouter
     if (provider.emailRules !== null) ruleReader.prepare(provider.emailRules);
   }
   return new EmailRouter({
-    providers: () => registry.list(),
+    providers: () => registry.listOn(),
     enabled: () => deps.config.emailRouting,
     ruleReader,
     clock: deps.clock,
@@ -437,6 +437,7 @@ export async function createServices(deps: ServiceDeps): Promise<Services> {
     logger,
   );
   const registry = new ProviderRegistry(deps.providers ?? builtins);
+  registry.offFrom(() => settings.providersOff);
   const connections = new ConnectionService(db, registry, deps.secrets, bus, clock);
   const { images, deliveryPhotos, keepPhoto } = imageProxies(deps, registry);
   const { tiles, geocoder } = mapServices(deps);

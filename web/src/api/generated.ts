@@ -452,6 +452,8 @@ export type GetApiV1Session200 = {
   /** OPENPARCELS_PASSWORD is set: reading needs a login. */
   reader_required: boolean;
   setup_required: boolean;
+  /** OPENPARCELS_SOUNDS: the web UI may play a sound with its messages. */
+  sounds: boolean;
   /** Show the admin that OPENPARCELS_PASSWORD is not set (anyone who reaches the server can read), until the admin dismisses it. */
   reader_password_notice: boolean;
 };
@@ -1833,6 +1835,7 @@ export type GetApiV1SettingsConfig200ItemKey =
   | "OPENPARCELS_TRUST_PROXY"
   | "OPENPARCELS_CORS_ORIGINS"
   | "OPENPARCELS_SECURE_COOKIES"
+  | "OPENPARCELS_SOUNDS"
   | "OPENPARCELS_LINK_PREVIEWS"
   | "OPENPARCELS_ADMIN_PASSWORD"
   | "OPENPARCELS_PASSWORD"
@@ -1913,6 +1916,7 @@ export type PatchApiV1SettingsConfig200ItemKey =
   | "OPENPARCELS_TRUST_PROXY"
   | "OPENPARCELS_CORS_ORIGINS"
   | "OPENPARCELS_SECURE_COOKIES"
+  | "OPENPARCELS_SOUNDS"
   | "OPENPARCELS_LINK_PREVIEWS"
   | "OPENPARCELS_ADMIN_PASSWORD"
   | "OPENPARCELS_PASSWORD"
@@ -2058,6 +2062,7 @@ export type DeleteApiV1SettingsConfigKey200ItemKey =
   | "OPENPARCELS_TRUST_PROXY"
   | "OPENPARCELS_CORS_ORIGINS"
   | "OPENPARCELS_SECURE_COOKIES"
+  | "OPENPARCELS_SOUNDS"
   | "OPENPARCELS_LINK_PREVIEWS"
   | "OPENPARCELS_ADMIN_PASSWORD"
   | "OPENPARCELS_PASSWORD"
@@ -6868,6 +6873,8 @@ export type GetApiV1Carriers200Item = {
    */
   brand_colors: string[] | null;
   connection_kinds: GetApiV1Carriers200ItemConnectionKindsItem[];
+  /** The admin does not use it (Carrier plugins): do not offer it for new connections. */
+  switched_off: boolean;
   /** A lookup service, not a carrier: asked about every number it accepts once the user added its connection (it is never added on its own), and never leads a parcel ahead of the number's carrier. */
   fallback: boolean;
   /** Type of the default sign-in flow: none, credentials, api_key or interactive. */
@@ -13396,6 +13403,150 @@ export type GetApiV1ThemesIdFilesFileParams = {
   v?: string;
 };
 
+export type PutApiV1ProvidersSwitchesBody = {
+  /**
+   * @minItems 1
+   * @maxItems 5000
+   * @items.maxLength 64
+   */
+  ids: string[];
+  on: boolean;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PutApiV1ProvidersSwitches400Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PutApiV1ProvidersSwitches400Params = { [key: string]: string | number };
+
+export type PutApiV1ProvidersSwitches400 = {
+  /** Stable machine-readable error code. */
+  error: PutApiV1ProvidersSwitches400Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PutApiV1ProvidersSwitches400Params;
+};
+
+/**
+ * Stable machine-readable error code.
+ */
+export type PutApiV1ProvidersSwitches404Error =
+  | "unauthorized"
+  | "forbidden"
+  | "csrf"
+  | "admin_required"
+  | "not_found"
+  | "invalid_request"
+  | "internal"
+  | "invalid_range"
+  | "carrier_not_detected"
+  | "duplicate"
+  | "backup_failed"
+  | "delete_backup_failed"
+  | "confirmation_required"
+  | "invalid_setting"
+  | "geocode_failed"
+  | "tile"
+  | "image"
+  | "too_many_attempts"
+  | "current_required"
+  | "invalid_password"
+  | "no_environment_password"
+  | "already_set_up"
+  | "bad_setup_code"
+  | "wrong_password"
+  | "login_ended"
+  | "sync_expired"
+  | "invalid_connection"
+  | "connection_backing_off"
+  | "sign_in_expired"
+  | "sign_in_timeout"
+  | "sign_in_refused"
+  | "sign_in_failed"
+  | "sign_in_wrong_step"
+  | "sign_in_poll_too_soon"
+  | "sign_in_unavailable"
+  | "sign_in_captcha"
+  | "no_sign_in"
+  | "no_such_action"
+  | "action_unavailable"
+  | "action_cooldown"
+  | "invalid_input"
+  | "job_running"
+  | "job_state"
+  | "invalid_consumer"
+  | "install_refused"
+  | "tailscale_unavailable"
+  | "tailscale_signed_in"
+  | "tailscale_invalid"
+  | "tailscale_failed";
+/**
+ * Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words.
+ */
+export type PutApiV1ProvidersSwitches404Params = { [key: string]: string | number };
+
+export type PutApiV1ProvidersSwitches404 = {
+  /** Stable machine-readable error code. */
+  error: PutApiV1ProvidersSwitches404Error;
+  /** English explanation, for logs and scripts. */
+  message: string;
+  /** Values a client's own text for the code needs, e.g. `resource` for `not_found`, `seconds` for `too_many_attempts`, `detail` for a carrier's or validator's own words. */
+  params: PutApiV1ProvidersSwitches404Params;
+};
+
 export type GetApiV1ProvidersInstalled200ItemsItemKind = "provider" | "theme" | "consumer";
 export type GetApiV1ProvidersInstalled200ItemsItemTier =
   "builtin" | "verified" | "custom" | "community";
@@ -13448,6 +13599,10 @@ export type GetApiV1ProvidersInstalled200ItemsItem = {
   preview: string | null;
   /** A running provider's sender domains, whose emails inboxes hand it; empty otherwise. */
   reads_email_from: string[];
+  /** The admin does not use this provider: installed, but never asked (providers only). */
+  switched_off: boolean;
+  /** A running provider's countries (ISO alpha-2, `*` worldwide); empty for other kinds. */
+  countries: string[];
   /** A running provider that is data only: it reads email with its rules and offers no connection. */
   declarative: boolean;
 };
@@ -13827,6 +13982,10 @@ export type PostApiV1ProvidersInstall200 = {
   preview: string | null;
   /** A running provider's sender domains, whose emails inboxes hand it; empty otherwise. */
   reads_email_from: string[];
+  /** The admin does not use this provider: installed, but never asked (providers only). */
+  switched_off: boolean;
+  /** A running provider's countries (ISO alpha-2, `*` worldwide); empty for other kinds. */
+  countries: string[];
   /** A running provider that is data only: it reads email with its rules and offers no connection. */
   declarative: boolean;
 };
@@ -14026,6 +14185,10 @@ export type PostApiV1ProvidersUpload200 = {
   preview: string | null;
   /** A running provider's sender domains, whose emails inboxes hand it; empty otherwise. */
   reads_email_from: string[];
+  /** The admin does not use this provider: installed, but never asked (providers only). */
+  switched_off: boolean;
+  /** A running provider's countries (ISO alpha-2, `*` worldwide); empty for other kinds. */
+  countries: string[];
   /** A running provider that is data only: it reads email with its rules and offers no connection. */
   declarative: boolean;
 };
@@ -14216,6 +14379,10 @@ export type PostApiV1ProvidersKindIdRollback200 = {
   preview: string | null;
   /** A running provider's sender domains, whose emails inboxes hand it; empty otherwise. */
   reads_email_from: string[];
+  /** The admin does not use this provider: installed, but never asked (providers only). */
+  switched_off: boolean;
+  /** A running provider's countries (ISO alpha-2, `*` worldwide); empty for other kinds. */
+  countries: string[];
   /** A running provider that is data only: it reads email with its rules and offers no connection. */
   declarative: boolean;
 };
@@ -18038,6 +18205,26 @@ export const getApiV1ThemesIdFilesFile = async (
   return apiFetch<void>(getGetApiV1ThemesIdFilesFileUrl(id, file, params), {
     ...options,
     method: "GET",
+  });
+};
+
+export const getPutApiV1ProvidersSwitchesUrl = () => {
+  return `/api/v1/providers/switches`;
+};
+
+/**
+ * A provider switched off stays installed and updated, but is never asked, is linked to no parcel, reads no email and is not offered for new connections. Its connections and what they brought stay; switched on again, they go on. Ids that are not installed are ignored.
+ * @summary Switches providers on or off.
+ */
+export const putApiV1ProvidersSwitches = async (
+  putApiV1ProvidersSwitchesBody: PutApiV1ProvidersSwitchesBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<null> => {
+  return apiFetch<null>(getPutApiV1ProvidersSwitchesUrl(), {
+    ...options,
+    method: "PUT",
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    body: JSON.stringify(putApiV1ProvidersSwitchesBody),
   });
 };
 

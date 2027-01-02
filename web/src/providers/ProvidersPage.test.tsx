@@ -28,6 +28,8 @@ const INSTALLED = {
       preview: null,
       reads_email_from: [".zalando.de", ".zalando.at"],
       declarative: true,
+      switched_off: false,
+      countries: ["DE", "AT"],
     },
     {
       kind: "provider",
@@ -45,6 +47,27 @@ const INSTALLED = {
       preview: null,
       reads_email_from: [],
       declarative: false,
+      switched_off: false,
+      countries: ["*"],
+    },
+    {
+      kind: "provider",
+      id: "hrvatska_posta",
+      name: "Hrvatska pošta",
+      tier: "verified",
+      version: "1.0.32",
+      repository: "https://github.com/open-parcels/open-parcels-providers",
+      commit: COMMIT,
+      auto_update: true,
+      auto_update_fixed: false,
+      previous_version: null,
+      blocked: null,
+      update: null,
+      preview: null,
+      reads_email_from: [],
+      declarative: false,
+      switched_off: false,
+      countries: ["HR"],
     },
     {
       kind: "theme",
@@ -62,6 +85,8 @@ const INSTALLED = {
       preview: null,
       reads_email_from: [],
       declarative: false,
+      switched_off: false,
+      countries: [],
     },
     {
       kind: "theme",
@@ -79,6 +104,8 @@ const INSTALLED = {
       preview: "/api/v1/themes/carrier_dhl/files/preview.webp?v=abc",
       reads_email_from: [],
       declarative: false,
+      switched_off: false,
+      countries: [],
     },
     {
       kind: "theme",
@@ -96,6 +123,8 @@ const INSTALLED = {
       preview: "/api/v1/themes/default/files/preview.webp?v=def",
       reads_email_from: [],
       declarative: false,
+      switched_off: false,
+      countries: [],
     },
   ],
   registry: { checked_at: "2026-11-18T12:00:00.000Z", stale_days: 0, error: null },
@@ -168,6 +197,40 @@ function section(name: string): HTMLElement {
 }
 
 describe("providers page", () => {
+  it("switches one provider off, or all of other countries at once (#33)", async () => {
+    const calls = mockApi({
+      "GET /api/v1/session": () => ({ body: SIGNED_IN }),
+      "GET /api/v1/providers/installed": () => ({ body: INSTALLED }),
+      "PUT /api/v1/providers/switches": () => ({ status: 204 }),
+    });
+    const user = userEvent.setup();
+    renderApp("/providers");
+    const plugins = await screen.findByRole("region", { name: "Carrier plugins" });
+    const card = (await within(plugins).findByText("Hrvatska pošta")).closest("li");
+    if (card === null) throw new Error("no card");
+    await user.click(within(card).getByRole("checkbox", { name: "In use" }));
+    await waitFor(() => {
+      expect(calls.find((call) => call.method === "PUT")?.body).toEqual({
+        ids: ["hrvatska_posta"],
+        on: false,
+      });
+    });
+
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await user.selectOptions(within(plugins).getByRole("combobox", { name: "Country" }), "DE");
+    expect(within(plugins).queryByText("Hrvatska pošta")).not.toBeInTheDocument();
+    await user.click(
+      within(plugins).getByRole("button", { name: "Switch off 1 from other countries" }),
+    );
+    // DHL is worldwide: not another country's.
+    await waitFor(() => {
+      expect(calls.filter((call) => call.method === "PUT").at(-1)?.body).toEqual({
+        ids: ["hrvatska_posta"],
+        on: false,
+      });
+    });
+  });
+
   it("says while the official providers install, and when the repository is unreachable", async () => {
     const official = (state: string) => ({
       ...INSTALLED,
@@ -215,6 +278,7 @@ describe("providers page", () => {
     expect(
       within(within(plugins).getByText("DHL").closest("li") ?? document.body).queryByRole(
         "checkbox",
+        { name: "Update automatically" },
       ),
     ).toBeNull();
     const themes = section("Themes");
